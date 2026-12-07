@@ -3,6 +3,8 @@
 A fan-made companion for **Final Fantasy Brave Exvius**, as a website, an installable app (Android,
 desktop) or a Docker image.
 
+Link: https://bigboss00snake.github.io/FFBE-Companion-App/
+
 Please note that this project is vibed coded. If that is an issue for you, then you are more than welcome to not engage. All updates by me would be vibe coded or otherwise. **NOTE/MOTO**: Ai is but a tool. How you use it and how it's implemented is what makes the difference.
 
 > **Fan project.** This project does not own the rights to any characters, names, logos or artwork.
