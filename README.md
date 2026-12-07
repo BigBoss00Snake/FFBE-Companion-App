@@ -3,6 +3,8 @@
 A fan-made companion for **Final Fantasy Brave Exvius**, as a website, an installable app (Android,
 desktop) or a Docker image.
 
+Please note that this project is vibed coded. If that is an issue for you, then you are more than welcome to not engage. All updates by me would be vibe coded or otherwise. **NOTE/MOTO**: Ai is but a tool. How you use it and how it's implemented is what makes the difference.
+
 > **Fan project.** This project does not own the rights to any characters, names, logos or artwork.
 > FINAL FANTASY BRAVE EXVIUS and all related content are © SQUARE ENIX CO., LTD. All rights reserved to
 > SQUARE ENIX. Not affiliated with Square Enix or gumi. See [NOTICE.md](NOTICE.md).
