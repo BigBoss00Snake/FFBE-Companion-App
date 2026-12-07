@@ -237,7 +237,7 @@ export async function homeView() {
   const [ui, ii, bi, ev, sh, vi, ei] = await Promise.all([load('data/units.json'), load('data/items.json'), load('data/summons-index.json'), load('data/events-index.json'), load('data/shops.json'), load('data/visioncards.json'), load('data/espers.json')]);
   const nVc = Object.keys(vi?.rows || {}).length, nEs = Object.keys(ei?.rows || {}).length;
   const navIcon = r => cfg().nav.find(n => n.route === r)?.icon || null;
-  const off = O.isOffline(), m = off ? await O.meta() : null, ver = await appVersion();
+  const off = O.isOffline(), m = off ? await O.meta() : null;
   const boxN = Object.keys(readBox().units || {}).length; // this side's box
   const units = rows(ui), items = rows(ii);
   const featured = (cfg().featured?.items || []).map(k => items.find(x => x.id === k)).filter(Boolean);
@@ -248,9 +248,8 @@ export async function homeView() {
 
   const hero = h('section.home-hero',
     cfg().logo ? h('h1.home-logo', img(cfg().logo.hero, cfg().name, { w: cfg().logo.heroSize[0], h: cfg().logo.heroSize[1], eager: true, priority: 'high' }), h('span.sr', `${cfg().name} Companion`)) : null,
-    h('p.eyebrow', `${cfg().short} companion · data as of ${fmt.date(cfg().dataAsOf)}${ver ? ` · v${ver.version}` : ''}`),
+    h('p.eyebrow', `${cfg().short} companion · data as of ${fmt.date(cfg().dataAsOf)}`), // the version and build are on the About page
     cfg().logo ? null : h('h1.home-title', cfg().name),
-    h('p.home-tag', cfg().tagline),
     searchBox('home'),
     h('p.try', 'Try ', ...['eithne', 'azure perl', 'magic attacker', 'clash of wills'].map((q, i) =>
       [i ? ' ' : '', h('a.try-chip', { href: `#/search?q=${encodeURIComponent(q)}` }, q)])));
