@@ -112,7 +112,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.v.outputs.tag }}
-          name: FFBE Companion v${{ steps.v.outputs.version }} (build ${{ steps.v.outputs.build }})
+          name: FFBE Companion v${{ steps.v.outputs.version }}
           body_path: dist/notes.md
           generate_release_notes: true
           files: |

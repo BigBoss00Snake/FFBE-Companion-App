@@ -75,6 +75,7 @@ publishes it to `ghcr.io/<owner>/<repo>` (`.github/workflows/docker.yml`).
 The [Releases page](../../releases) has, for every version:
 - **Android app** (`ffbe-companion-v<version>-build<n>.apk`): the whole site inside, works with no connection. Open it on the
   phone and allow installing from your browser or Files app. New versions install over the old one and keep your box.
+  When opened, the app checks GitHub for a newer release (at most every 6 hours) and offers Download / Later / Skip.
 - **Web build** (`ffbe-companion-web-…zip`): the `site/` folder for any static host.
 - **Docker image**: `docker run -d -p 8820:80 ghcr.io/<owner>/<repo>:<version>`, or download
   `ffbe-companion-docker-…tar.gz` and `docker load -i` it. Tags: `<version>`, `build-<n>`, `latest`.
@@ -384,7 +385,7 @@ To release:
    It raises the build number by one, sets the date, and renames the offline cache in `site/sw.js`.
 2. Commit, then push the tag it prints: `git tag v1.0.1 && git push origin v1.0.1`.
 3. `.github/workflows/release.yml` builds the APK, the web zip and the Docker image (pushed to ghcr.io, amd64 + arm64,
-   plus a `docker load` file) and publishes a GitHub release named "FFBE Companion v<version> (build <n>)".
+   plus a `docker load` file) and publishes a GitHub release named "FFBE Companion v<version>". (The build number stays in the app, the file names and the Docker `build-<n>` tag.)
 
 Local Docker builds use the same numbers: `node tools/docker-build.mjs`.
 

@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -17,13 +20,15 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.ByteArrayInputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
  * The whole companion runs from the APK's assets/www folder. WebViewAssetLoader serves it at
  * https://appassets.androidplatform.net/assets/www/, a secure origin, so the site's fetch() calls, ES modules
- * and localStorage behave as they do on the web. Nothing is fetched from the internet.
+ * and localStorage behave as they do on the web. The WebView never reaches the internet: any other address is
+ * answered with a 403 here. The only network call is the update check (UpdateChecker), made natively.
  */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
@@ -42,7 +47,23 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         web = new WebView(this);
         web.setBackgroundColor(0xFF070B1C);
-        setContentView(web);
+        // Android 15 draws apps edge to edge (behind the status bar and the gesture bar): keep the page clear of
+        // them by padding the container with the system bar and camera cut-out insets
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF070B1C);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int l, t, r, b;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                l = i.left; t = i.top; r = i.right; b = i.bottom;
+            } else {
+                l = insets.getSystemWindowInsetLeft(); t = insets.getSystemWindowInsetTop(); r = insets.getSystemWindowInsetRight(); b = insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(l, t, r, b);
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
+        });
+        setContentView(root);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -62,13 +83,16 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-                return loader.shouldInterceptRequest(req.getUrl());
+                WebResourceResponse r = loader.shouldInterceptRequest(req.getUrl());
+                if (r != null) return r;
+                // nothing outside the app's own files is ever fetched by the page
+                return new WebResourceResponse("text/plain", "utf-8", 403, "Blocked", null, new ByteArrayInputStream(new byte[0]));
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
-                String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+                String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(java.util.Locale.ROOT);
                 if ("https".equals(scheme) && HOST.equals(u.getHost())) return false;
                 // only ordinary web links leave the app, opened in the phone's browser; intent:, file:, content:,
                 // javascript: and every other scheme are refused, so a link can never start another app's screen
@@ -111,7 +135,11 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
         if (state != null) web.restoreState(state);
-        else web.loadUrl(START);
+        else {
+            web.loadUrl(START);
+            // a fresh launch (not a rotation or a return from the background): see if GitHub has a newer release
+            new UpdateChecker(this, BuildConfig.VERSION_NAME).checkOnLaunch();
+        }
     }
 
     @Override

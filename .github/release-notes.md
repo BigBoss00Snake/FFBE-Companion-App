@@ -1,4 +1,4 @@
-**FFBE Companion v{{VERSION}} · build {{BUILD}}**
+**FFBE Companion v{{VERSION}}**
 
 A fan-made companion for Final Fantasy Brave Exvius: the Official archive and the Exvius Offline side, units, banners, items, events, My Box, the Team Builder and the Campaign page (import your Exvius Offline save).
 

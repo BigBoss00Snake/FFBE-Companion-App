@@ -248,7 +248,7 @@ export async function homeView() {
 
   const hero = h('section.home-hero',
     cfg().logo ? h('h1.home-logo', img(cfg().logo.hero, cfg().name, { w: cfg().logo.heroSize[0], h: cfg().logo.heroSize[1], eager: true, priority: 'high' }), h('span.sr', `${cfg().name} Companion`)) : null,
-    h('p.eyebrow', `${cfg().short} companion · data as of ${fmt.date(cfg().dataAsOf)}${ver ? ` · ${versionLabel(ver)}` : ''}`),
+    h('p.eyebrow', `${cfg().short} companion · data as of ${fmt.date(cfg().dataAsOf)}${ver ? ` · v${ver.version}` : ''}`),
     cfg().logo ? null : h('h1.home-title', cfg().name),
     h('p.home-tag', cfg().tagline),
     searchBox('home'),

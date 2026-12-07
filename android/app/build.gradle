@@ -19,7 +19,10 @@ android {
         targetSdk 35
         versionCode ver.build as int
         versionName ver.version as String
+        // the repository the update check asks for its latest release (CI passes its own; this is the default)
+        buildConfigField 'String', 'UPDATE_REPO', '"' + (System.getenv('GITHUB_REPOSITORY') ?: 'BigBoss00Snake/FFBE-Companion-App') + '"'
     }
+    buildFeatures { buildConfig true }
     signingConfigs {
         release {
             if (ks) {
