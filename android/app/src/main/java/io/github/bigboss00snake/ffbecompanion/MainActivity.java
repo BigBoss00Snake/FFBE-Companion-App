@@ -4,9 +4,7 @@ import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -19,8 +17,6 @@ import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -34,8 +30,12 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/assets/www/index.html";
     private static final int PICK_FILE = 7;
 
+    private static final int MAX_SAVE = 16 * 1024 * 1024;
+
     private WebView web;
     private ValueCallback<Uri[]> pendingPick;
+    /** The page currently shown (kept on the UI thread, read by the bridge, which runs on another thread). */
+    private volatile String currentUrl = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -49,6 +49,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);          // My Box, teams and imported saves live in localStorage
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setGeolocationEnabled(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setSafeBrowsingEnabled(true);
         s.setSupportMultipleWindows(false);    // target="_blank" links come through shouldOverrideUrlLoading
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -65,10 +68,24 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
-                if (HOST.equals(u.getHost())) return false;
-                // links to other sites (credits, sources) open in the phone's browser
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+                if ("https".equals(scheme) && HOST.equals(u.getHost())) return false;
+                // only ordinary web links leave the app, opened in the phone's browser; intent:, file:, content:,
+                // javascript: and every other scheme are refused, so a link can never start another app's screen
+                if ("https".equals(scheme) || "http".equals(scheme)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); } catch (Exception ignored) { }
+                }
                 return true;
+            }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                currentUrl = url == null ? "" : url;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                currentUrl = url == null ? "" : url;
             }
         });
 
@@ -123,25 +140,26 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public String saveFile(String name, String text) {
-            String safe = name.replaceAll("[^\\w.\\-]+", "_");
+            // only the app's own pages may use the bridge, only for a JSON file of a sensible size, only into
+            // Downloads/FFBE Companion (through Android's MediaStore: no storage permission, no other folders)
+            Uri page = Uri.parse(currentUrl);
+            if (!"https".equals(page.getScheme()) || !HOST.equals(page.getHost())) return "Not allowed.";
+            if (name == null || text == null || text.length() > MAX_SAVE) return "Could not save the file.";
+            String safe = name.replaceAll("[^A-Za-z0-9._-]+", "_").replaceAll("^\\.+", "");
+            if (safe.length() > 80) safe = safe.substring(0, 80);
+            if (!safe.endsWith(".json")) safe = safe + ".json";
             byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
             try {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    ContentValues v = new ContentValues();
-                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, safe);
-                    v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
-                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/FFBE Companion");
-                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                    if (uri == null) throw new Exception("no file");
-                    try (OutputStream o = getContentResolver().openOutputStream(uri)) { o.write(bytes); }
-                    return "Saved to Downloads/FFBE Companion/" + safe;
-                }
-                File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-                File f = new File(dir, safe);
-                try (FileOutputStream o = new FileOutputStream(f)) { o.write(bytes); }
-                return "Saved to " + f.getAbsolutePath();
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, safe);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/FFBE Companion");
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) return "Could not save the file.";
+                try (OutputStream o = getContentResolver().openOutputStream(uri)) { o.write(bytes); }
+                return "Saved to Downloads/FFBE Companion/" + safe;
             } catch (Exception e) {
-                return "Could not save the file: " + e.getMessage();
+                return "Could not save the file.";
             }
         }
     }

@@ -344,7 +344,9 @@ Every unit page has a Form switch, one chip per form the unit can take, and thre
 
 `#/campaign`, on the Exvius Offline side only. Import an Exvius Offline save export to see how far the account has come. Its units and parties go to the Offline side's My Box and Team Builder; the Official side's box is never touched.
 - **What to import:** in Exvius Offline, *Save transfer > Export save* writes `Download/Exvius Saves/<name>-<date>.zip`.
-  The page takes that zip, the folder it unzips to (desktop browsers), or the `campaign.json` inside it. Drag and drop works.
+  The page takes that zip, or the folder it unzips to (desktop browsers). Drag and drop works. A `campaign.json` on its
+  own is refused: without its manifest it can't be verified.
+- **Verification:** `campaign.json` must match the length and SHA-256 that the export's `manifest.json` records.
 - **What is read:** only `manifest.json` and `campaign.json`. The zip is read in the browser (its central directory,
   then `DecompressionStream('deflate-raw')` for just those two entries); the `client/` folder (login, device and
   settings files) is never unpacked. Nothing is uploaded.
@@ -391,6 +393,13 @@ Android signing: the release workflow signs with the repository secrets `ANDROID
 update. Without the secrets the APK is debug-signed. The Android project is in `android/` (a WebView serving the bundled
 site through `WebViewAssetLoader`; no internet permission). Build it yourself with `gradle -p android assembleRelease`
 (Gradle 8.10, Android SDK 35, Java 17).
+
+## Security
+
+Imported saves and box files are treated as untrusted: only verified Exvius Offline exports are accepted (size and
+SHA-256 must match the export's manifest), zips are unpacked with size caps, CRC checks and zip-bomb protection, every field
+is checked, and nothing is ever run or shown as HTML. The Android app has no permissions and only shows its own bundled
+files. See [SECURITY.md](SECURITY.md).
 
 ## Credits and rights
 

@@ -91,7 +91,8 @@ export function unitBase() {
   const el = document.createElement('span');
   el.className = 'ubase';
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<svg viewBox="0 0 240 80" width="240" height="80" focusable="false">
+  // parsed as SVG (not innerHTML): the drawing is built from fixed numbers only, never from data or uploads
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80" focusable="false">
   <defs>
     <radialGradient id="ubT${n}" cx="50%" cy="45%" r="60%"><stop offset="0" style="stop-color:var(--ub-glow)" stop-opacity=".42"/><stop offset=".55" stop-color="#101a44" stop-opacity=".95"/><stop offset="1" stop-color="#070b20"/></radialGradient>
     <linearGradient id="ubS${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a3460"/><stop offset=".5" stop-color="#151c3c"/><stop offset="1" stop-color="#090d22"/></linearGradient>
@@ -115,6 +116,7 @@ export function unitBase() {
     </g>
   </g>
 </svg>`;
+  el.append(document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true));
   return el;
 }
 

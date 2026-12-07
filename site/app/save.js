@@ -49,36 +49,94 @@ export function migrateSplit() {
 }
 
 /* =========================================================
-   Reading the files: a zip, a folder's files, or the JSON alone
-   ========================================================= */
+   Reading the files safely: a zip, a folder's files, or a JSON file
+   =========================================================
+   A save is untrusted input. Nothing in it is ever run: files are only unpacked and parsed as JSON, then checked
+   field by field by the game's reader, and whatever is shown is inserted as plain text. On top of that:
+   - size caps on the upload, on each unpacked file and on the number of zip entries;
+   - zip entries are inflated as a stream that stops the moment it passes the declared size or the cap (zip bombs);
+   - encrypted entries and unknown packing methods are refused; every unpacked file must match its CRC-32;
+   - only the files the reader names are unpacked; anything else in the archive is never decompressed. */
+const MAX_UPLOAD = 64 * 1024 * 1024;   // the whole file or zip
+const MAX_ENTRY = 32 * 1024 * 1024;    // one unpacked file (a real campaign.json is under 2 MB)
+const MAX_ENTRIES = 256;
+
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+
+// SHA-256 (hex): the browser's own when it offers it (https, localhost, the Android app), otherwise a small JS one
+export async function sha256(bytes) {
+  if (globalThis.crypto?.subtle) return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const len = bytes.length, total = ((len + 9 + 63) >> 6) << 6, m = new Uint8Array(total);
+  m.set(bytes); m[len] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(total - 4, (len * 8) >>> 0); dv.setUint32(total - 8, Math.floor(len / 0x20000000));
+  const w = new Uint32Array(64), r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) w[i] = (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 16] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10)) + w[i - 7] >>> 0;
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i] >>> 0;
+      const t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+      h = g; g = f; f = e; e = d + t1 >>> 0; d = c; c = b; b = a; a = t1 + t2 >>> 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((x, i) => (H[i] = H[i] + x >>> 0));
+  }
+  return H.map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+async function inflate(data, expect) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack zip files. Unzip it and choose the folder instead.');
+  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > expect || n > MAX_ENTRY) { reader.cancel().catch(() => {}); throw new Error('The zip archive unpacks to far more than it says: it is not a genuine save.'); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
 // Only entries whose name is in `wants` are unpacked (central directory sizes, so data descriptors are fine).
 async function unzip(buf, wants) {
   const dv = new DataView(buf);
+  if (buf.byteLength < 22 || dv.getUint32(0, true) !== 0x04034b50) throw new Error('This file is not a zip archive.');
   let e = -1;
   for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error('This file is not a zip archive.');
   const count = dv.getUint16(e + 10, true);
+  if (count > MAX_ENTRIES) throw new Error('This zip holds far too many files to be a save.');
   let p = dv.getUint32(e + 16, true);
   const out = new Map();
   for (let k = 0; k < count; k++) {
     if (p + 46 > buf.byteLength || dv.getUint32(p, true) !== 0x02014b50) throw new Error('The zip archive is damaged.');
-    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+    const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true), crc = dv.getUint32(p + 16, true);
+    const csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
     const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    if (p + 46 + nlen > buf.byteLength) throw new Error('The zip archive is damaged.');
     const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nlen));
     p += 46 + nlen + xlen + clen;
     const base = name.replace(/^.*\//, '');
-    // top level only (or one wrapping folder): client/… files are never matched
-    if (!wants.includes(base) || name.split('/').length > 2 || /(^|\/)client\//.test(name)) continue;
+    // top level only (or one wrapping folder): client/… files are never matched or unpacked
+    if (!wants.includes(base) || name.split('/').length > 2 || /(^|\/)client\//.test(name) || out.has(base)) continue;
+    if (flags & 1) throw new Error('The save is encrypted: it is not a genuine export.');
+    if (usize > MAX_ENTRY) throw new Error(`${base} is far too large to be a save.`);
     if (off + 30 > buf.byteLength || dv.getUint32(off, true) !== 0x04034b50) throw new Error('The zip archive is damaged.');
     const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
-    const data = new Uint8Array(buf, start, size);
+    if (start + csize > buf.byteLength) throw new Error('The zip archive is damaged.');
+    const data = new Uint8Array(buf, start, csize);
     let bytes;
-    if (method === 0) bytes = data;
-    else if (method === 8) {
-      if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack zip files. Unzip it and choose campaign.json instead.');
-      bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-    } else throw new Error(`The zip uses a packing method this page can't read (${method}). Unzip it and choose campaign.json.`);
-    if (!out.has(base)) out.set(base, new TextDecoder().decode(bytes));
+    if (method === 0) bytes = data.slice();
+    else if (method === 8) bytes = await inflate(data, usize);
+    else throw new Error(`The zip uses a packing method a genuine export never uses (${method}).`);
+    if (bytes.length !== usize || crc32(bytes) !== crc) throw new Error(`${base} in the zip is damaged or was changed (its checksum does not match).`);
+    out.set(base, bytes);
   }
   return out;
 }
@@ -86,24 +144,50 @@ async function unzip(buf, wants) {
 async function readFiles(fileList, wants) {
   const files = [...fileList];
   if (!files.length) throw new Error('No file chosen.');
+  if (files.length > 2000) throw new Error('That folder holds far too many files to be a save.');
   const out = new Map();
   for (const f of files) {
-    if (f.size > MAX_BYTES) throw new Error(`${f.name} is too large to be a save (${fmt.num(Math.round(f.size / 1048576))} MB).`);
     const rel = f.webkitRelativePath || f.name;
-    if (/\.zip$/i.test(f.name) || f.type === 'application/zip' || f.type === 'application/x-zip-compressed') {
-      for (const [k, v] of await unzip(await f.arrayBuffer(), wants)) if (!out.has(k)) out.set(k, v);
-    } else if (wants.includes(f.name) && rel.split('/').length <= 2 && !/(^|\/)client\//.test(rel)) {
-      out.set(f.name, await f.text());
-    }
+    const isZip = /\.zip$/i.test(f.name) || f.type === 'application/zip' || f.type === 'application/x-zip-compressed';
+    const wanted = wants.includes(f.name) && rel.split('/').length <= 2 && !/(^|\/)client\//.test(rel);
+    if (!isZip && !wanted) continue; // other files in a folder are never opened
+    if (f.size > (isZip ? MAX_UPLOAD : MAX_ENTRY)) throw new Error(`${f.name} is too large to be a save (${fmt.num(Math.round(f.size / 1048576))} MB).`);
+    if (isZip) { for (const [k, v] of await unzip(await f.arrayBuffer(), wants)) if (!out.has(k)) out.set(k, v); }
+    else out.set(f.name, new Uint8Array(await f.arrayBuffer()));
   }
   return out;
 }
 
 /* =========================================================
-   Import: adapter -> account -> My Box + Team Builder
+   Import: verify -> adapter -> account -> My Box + Team Builder
    ========================================================= */
 let adapterP;
 const adapter = () => (adapterP ??= import(new URL(asset(cfg().adapter), document.baseURI).href));
+
+// last line of defence, whatever the reader returned: known units and forms only, sane numbers, short text
+const FORMS = new Set(['1★', '2★', '3★', '4★', '5★', '6★', '7★', 'NV', 'NV+']);
+const ID = /^\d{1,12}$/;
+function cleanAccount(acc, map) {
+  const known = new Set(Object.values(map.units || {}).map(x => x[0]));
+  const unit = c => (c && known.has(c.uid) && FORMS.has(c.f) ? { uid: c.uid, f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 ? { ex: c.ex } : {}) } : null);
+  const txt = (v, n = 40) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n) : null);
+  const num = (v, max = 1e15) => (Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.floor(+v))) : 0);
+  const idMap = (o, max) => { const r = Object.create(null); for (const [k, v] of Object.entries(o || {}).slice(0, 20000)) if (ID.test(k)) r[k] = num(v, max); return { ...r }; };
+  return {
+    source: txt(acc.source, 60), format: txt(acc.format, 40), build: txt(acc.build, 40), exportedAt: txt(acc.exportedAt, 40), verified: acc.verified === true,
+    profile: { name: txt(acc.profile?.name), rank: num(acc.profile?.rank, 9999) || null, gil: num(acc.profile?.gil), lapis: num(acc.profile?.lapis) },
+    units: (acc.units || []).slice(0, 20000).map(unit).filter(Boolean),
+    unknownUnits: (acc.unknownUnits || []).slice(0, 500).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, n: num(x.n, 99999) })),
+    vcs: idMap(acc.vcs, 9999),
+    espers: (acc.espers || []).slice(0, 200).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, rank: num(x.rank, 9), level: num(x.level, 999) })),
+    parties: (acc.parties || []).slice(0, 20).map(pt => ({ name: txt(pt.name) || 'Party', active: pt.active === true,
+      members: (pt.members || []).slice(0, 6).map(m => (m?.missing ? { missing: true } : unit(m))) })),
+    cleared: { m: (acc.cleared?.m || []).slice(0, 200000).filter(x => ID.test(x)),
+      c: (() => { const r = Object.create(null); for (const [k, v] of Object.entries(acc.cleared?.c || {}).slice(0, 200000)) if (ID.test(k) && Array.isArray(v)) r[k] = v.filter(n => Number.isInteger(n) && n >= 0 && n < 16).slice(0, 16); return { ...r }; })() },
+    counters: (() => { const r = Object.create(null); for (const [k, v] of Object.entries(acc.counters || {}).slice(0, 2000)) if (/^(TOTAL|MAX)_[A-Z0-9_]{1,60}$/.test(k)) r[k] = num(v); return { ...r }; })(),
+    trophies: num(acc.trophies, 99999),
+  };
+}
 
 export async function importSave(fileList) {
   if (!cfg().adapter) throw new Error('This game has no save reader.');
@@ -111,7 +195,8 @@ export async function importSave(fileList) {
   const [A, map] = await Promise.all([adapter(), load('data/save-map.json')]);
   if (!map) throw new Error('The save data map has not been built yet (tools/<game>-save.mjs build).');
   const files = await readFiles(fileList, A.wants);
-  const acc = A.parse(files, map);
+  // the reader verifies the export (manifest checksums) and checks every field it takes
+  const acc = cleanAccount(await A.parse(files, map, { sha256 }), map);
   const box = fillFromSave(acc.units, acc.vcs);
   const account = { v: 1, ...acc, importedAt: new Date().toISOString() };
   store.set(scoped('account'), account);
@@ -155,7 +240,7 @@ export function importPanel(onDone) {
     ondrop(e) { e.preventDefault(); zone.classList.remove('over'); if (e.dataTransfer?.files?.length) run(e.dataTransfer.files); },
   },
   h('p.cp-drop-t', `Drop your ${c.label || 'game'} save here`),
-  h('p.dim.small', c.fileHint || 'A save export (.zip), the folder it unzips to, or its campaign.json.'),
+  h('p.dim.small', c.fileHint || 'A save export (.zip) or the folder it unzips to.'),
   h('div.cp-drop-b',
     h('button.btn', { type: 'button', onclick() { file.click(); } }, 'Choose a file'),
     'webkitdirectory' in HTMLInputElement.prototype && !matchMedia('(pointer: coarse)').matches ? h('button.btn.sm.ghost', { type: 'button', onclick() { folder.click(); } }, 'Choose a folder') : null),
@@ -317,6 +402,7 @@ async function filled(acc, C, UI, redraw) {
   /* ---------- the save itself ---------- */
   const unk = acc.unknownUnits || [];
   const saveInfo = h('div',
+    acc.verified ? h('p.ab-t', pill('Verified export', 'green'), ' campaign.json matched the size and SHA-256 checksum recorded in the export\'s manifest, so it is exactly the file Exvius Offline wrote.') : null,
     h('p.ab-t', `Imported ${fmt.date(acc.importedAt.slice(0, 10))}${acc.build ? ` from game build ${acc.build}` : ''}. `,
       `${fmt.num(acc.units.length)} unit copies and ${fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0))} vision cards went into `, h('a', { href: '#/box' }, 'My Box'),
       '; copies you added by hand are kept, and importing a newer save replaces only what the last one added.'),

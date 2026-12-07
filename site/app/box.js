@@ -65,6 +65,23 @@ export function summary(list) {
   return [...m].map(([k, n]) => (n > 1 ? `${k} ×${n}` : k)).join(' · ');
 }
 
+/* ---------- a box file from someone's Export: untrusted, so only known ids, forms and sane numbers are kept ---------- */
+const BOX_FORMS = new Set(['1★', '2★', '3★', '4★', '5★', '6★', '7★', 'NV', 'NV+']);
+function cleanBoxFile(d, units, vcs) {
+  if (!d || typeof d !== 'object' || d.v !== 1 || !d.units || typeof d.units !== 'object' || Array.isArray(d.units)) throw new Error('this is not a My Box export');
+  const out = { units: {}, vcs: {}, added: {} };
+  for (const [id, list] of Object.entries(d.units).slice(0, 20000)) {
+    if (!/^\d{1,12}$/.test(id) || !units.has(id) || !Array.isArray(list)) continue;
+    const copies = list.slice(0, 200).filter(c => c && BOX_FORMS.has(c.f)).map(c => ({ f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 && (c.f === 'NV' || c.f === 'NV+') ? { ex: c.ex } : {}) }));
+    if (copies.length) { out.units[id] = copies; out.added[`u:${id}`] = Number.isFinite(d.added?.[`u:${id}`]) ? d.added[`u:${id}`] : Date.now(); }
+  }
+  for (const [id, n] of Object.entries(d.vcs && typeof d.vcs === 'object' ? d.vcs : {}).slice(0, 20000)) {
+    if (/^\d{1,12}$/.test(id) && vcs.has(id) && Number.isInteger(n) && n > 0) { out.vcs[id] = Math.min(n, 9999); out.added[`v:${id}`] = Date.now(); }
+  }
+  if (!Object.keys(out.units).length && !Object.keys(out.vcs).length) throw new Error('no units or vision cards this companion knows are in it');
+  return out;
+}
+
 /* ---------- the editor: a dialog listing each copy ---------- */
 export function openUnitEditor(u, onDone) {
   const forms = formsFor(u.rarity, u.maxRarity);
@@ -211,11 +228,11 @@ export async function boxView() {
   const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, async onchange() {
     const f = file.files[0]; if (!f) return;
     try {
-      const d = JSON.parse(await f.text());
-      if (d?.v !== 1 || typeof d.units !== 'object') throw new Error('not a box file');
+      if (f.size > 8 * 1024 * 1024) throw new Error('that file is far too large to be a box export');
+      const d = cleanBoxFile(JSON.parse(await f.text()), units, vcs);
       const cur = readBox();
-      const merged = { ...empty(), units: { ...cur.units, ...d.units }, vcs: { ...cur.vcs, ...(d.vcs || {}) }, added: { ...cur.added, ...(d.added || {}) } };
-      writeBox(merged); toast(`Imported ${Object.keys(d.units).length} units`); draw();
+      const merged = { ...cur, units: { ...cur.units, ...d.units }, vcs: { ...cur.vcs, ...d.vcs }, added: { ...cur.added, ...d.added } };
+      writeBox(merged); toast(`Imported ${Object.keys(d.units).length} units and ${Object.keys(d.vcs).length} vision cards`); draw();
     } catch (e) { toast(`Could not import: ${e.message}`); }
     file.value = '';
   } });

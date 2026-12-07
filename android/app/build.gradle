@@ -15,7 +15,7 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId 'io.github.bigboss00snake.ffbecompanion'
-        minSdk 24
+        minSdk 29   // Android 10+: older versions no longer get security patches
         targetSdk 35
         versionCode ver.build as int
         versionName ver.version as String

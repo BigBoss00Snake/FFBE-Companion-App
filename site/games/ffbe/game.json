@@ -856,7 +856,7 @@
       "application/zip",
       "application/json"
     ],
-    "fileHint": "The .zip from Exvius Offline's Export save, the folder it unzips to, or the campaign.json inside it.",
+    "fileHint": "The .zip from Exvius Offline's Export save, or the folder it unzips to. The save is checked against its own export checksum before anything is read.",
     "reads": [
       "manifest.json",
       "campaign.json"
@@ -865,7 +865,7 @@
     "steps": [
       "In Exvius Offline, open Save transfer and choose Export save, then the save slot.",
       "The export lands in Download/Exvius Saves/ on the phone as <name>-<date>.zip.",
-      "Choose that zip here (on a computer, copy it over first, or unzip it and choose the folder)."
+      "Choose that zip here (on a computer, copy it over first, or unzip it and choose the whole folder)."
     ],
     "records": [
       [

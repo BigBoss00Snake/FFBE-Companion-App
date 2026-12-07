@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
+  <!-- only this site's own files may load or run (GitHub Pages and the Android app can't send this as a header) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="theme-color" content="#070b1c">
   <title>FFBE Companion</title>
   <meta name="description" content="A fan-made archive companion for Final Fantasy Brave Exvius: where to pull units and find items, your box, a team builder and your campaign progress from a save.">
