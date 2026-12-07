@@ -111,6 +111,9 @@ def render(fid):
             return p
         ps = [to_p(f) for f in frames]
         ps[0].save(dest, save_all=True, append_images=ps[1:], duration=durs, loop=0, disposal=2, transparency=255)
+    elif fmt == 'png':
+        # a still: the first frame only, on the same canvas as the animation (so it lines up the same on a base)
+        frames[0].save(dest, optimize=True)
     else:
         frames[0].save(dest, save_all=True, append_images=frames[1:], duration=durs, loop=0, lossless=True, method=4)
     return f'{len(frames)} frames {W}x{H}'

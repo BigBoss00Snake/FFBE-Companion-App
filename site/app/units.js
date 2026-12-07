@@ -37,24 +37,49 @@ const ROLE_FROM = {
 };
 const rarityChip = r => h('span.rar', { 'data-r': r }, r);
 
-/* the unit's idle animation (rendered from the game's own sprite sheet and timeline) with a still/play
-   switch; readers who ask for reduced motion get the still sprite first */
-// o.under: drawn behind the figure (the unit page's base); o.extra: a button placed beside the play switch
+/* The unit's sprite, four ways: the game's IDLE animation (unit_idle_cgs) or its BATTLE stance (unit_standby_cgs),
+   each ANIMATED or as a STILL (the idle still is the game's own still sprite; the battle still is the stance's first
+   frame). Two remembered switches pick them: Animated | Still ("anim.on") and Idle | Battle ("anim.pose").
+   Readers who ask for reduced motion start on the still.
+   anim = battle animation, still = idle still (an element); o.idle = idle animation, o.battle = battle still;
+   o.under: drawn behind the figure (the unit page's base); o.extra: a button placed beside the switches;
+   o.footAnim / o.footIdle / o.footStill / o.footBattle: how far each image sits above its feet (tools/ffbe-ground.py). */
 export function animatedSprite(anim, still, name, o = {}) {
-  if (!anim && !o.under && !o.extra) return still;
+  if (!anim && !o.idle && !o.under && !o.extra) return still;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let playing = !!anim && !reduce && store.get('anim.on', true);
-  const moving = anim ? img(anim, `${name} idle animation`, { cls: 'sprite anim', eager: true, priority: 'high' }) : null;
-  moving?.addEventListener('load', () => { moving.style.width = `${Math.min(moving.naturalWidth * 2.4, 320)}px`; });
-  if (o.under) { if (moving) seat(moving, o.footAnim); if (still?.tagName === 'IMG' && still.classList.contains('fstill')) seat(still, o.footStill); }
-  const fig = h('span.anim-fig', playing ? moving : still);
+  let moving = (anim || o.idle) && !reduce && store.get('anim.on', true);
+  let pose = store.get('anim.pose', 'idle') === 'battle' ? 'battle' : 'idle';
+  const art = (src, alt, foot) => {
+    if (!src) return null;
+    const im = img(src, alt, { cls: 'sprite anim', eager: true, priority: 'high' });
+    im.addEventListener('load', () => { im.style.width = `${Math.min(im.naturalWidth * 2.4, 320)}px`; });
+    if (o.under) seat(im, foot);
+    return im;
+  };
+  const made = {};
+  const pick = (m, p) => {
+    const key = `${m ? 'a' : 's'}-${p}`;
+    if (key in made) return made[key];
+    let el = null;
+    if (m && p === 'idle') el = art(o.idle, `${name}, idle animation`, o.footIdle);
+    else if (m && p === 'battle') el = art(anim, `${name}, battle animation`, o.footAnim);
+    else if (!m && p === 'battle') el = art(o.battle, `${name}, battle stance`, o.footBattle);
+    else { el = still; if (o.under && still?.tagName === 'IMG' && still.classList.contains('fstill')) seat(still, o.footStill); }
+    return (made[key] = el);
+  };
+  // what each combination falls back to when a form lacks that file
+  const show = () => pick(moving, pose) || pick(moving, pose === 'idle' ? 'battle' : 'idle') || pick(false, pose) || still;
+  const fig = h('span.anim-fig', show());
   const slot = h('span.anim-slot', o.under || null, fig);
-  const btn = anim ? h('button.anim-tg', { type: 'button', 'aria-pressed': String(playing), onclick() {
-    playing = !playing; store.set('anim.on', playing);
-    fig.replaceChildren(playing ? moving : still);
-    btn.setAttribute('aria-pressed', String(playing)); btn.textContent = playing ? 'Idle animation' : 'Still sprite';
-  } }, playing ? 'Idle animation' : 'Still sprite') : null;
-  return h('span.anim-wrap', slot, h('span.anim-btns', btn, o.extra || null));
+  const has = { anim: !!(anim || o.idle), battle: !!(anim || o.battle) };
+  const group = (label, opts, cur, set) => h('span.anim-seg', { role: 'group', 'aria-label': label },
+    opts.map(([v, text]) => h('button.anim-tg', { type: 'button', 'aria-pressed': String(cur() === v), onclick() {
+      set(v); fig.replaceChildren(show());
+      this.parentNode.querySelectorAll('.anim-tg').forEach(b => b.setAttribute('aria-pressed', String(b === this)));
+    } }, text)));
+  const motion = has.anim ? group('Motion', [[true, 'Animated'], [false, 'Still']], () => moving, v => { moving = v; store.set('anim.on', v); }) : null;
+  const poseSw = has.battle ? group('Pose', [['idle', 'Idle'], ['battle', 'Battle']], () => pose, v => { pose = v; store.set('anim.pose', v); }) : null;
+  return h('span.anim-wrap', slot, h('span.anim-btns', motion, poseSw, o.extra || null));
 }
 
 /* sprite images carry transparent rows under the feet (an animation's box covers every frame), so on a base
@@ -260,11 +285,11 @@ export async function unitView(id, q = new URLSearchParams()) {
   const drawForm = (save = true) => {
     const f = F(), x = W();
     hero.dataset.tier = side === 'shift' ? 'shift' : nvForm(f) ? 'nv' : 'star';
-    // art: the form's own idle animation and still sprite (the unit's main sprite only when a form has none)
+    // art: the form's own idle and battle animations and stills (the unit's main sprite only when a form has none)
     const still = f?.still ? img(f.still, `${x.name} at ${formName(f, 0)}`, { cls: 'sprite fstill', eager: true, priority: 'high' }) : null;
     if (still) still.addEventListener('load', () => { still.style.width = `${Math.min(still.naturalWidth * 2.4, 320)}px`; });
     const fallback = x.sprite ? img(x.sprite, `${x.name} sprite`, { cls: 'sprite', w: 87, h: 88, eager: true, priority: 'high' }) : uIcon(x, 112);
-    put(formArt, animatedSprite(f ? f.anim : x.anim, still || fallback, f ? `${x.name} at ${formName(f, 0)}` : x.name, { under: unitBase(), extra: baseBtn(), footAnim: f?.animFoot, footStill: f?.stillFoot }));
+    put(formArt, animatedSprite(f ? f.anim : x.anim, still || fallback, f ? `${x.name} at ${formName(f, 0)}` : x.name, { under: unitBase(), extra: baseBtn(), footAnim: f?.animFoot, footStill: f?.stillFoot, idle: f?.idle, footIdle: f?.idleFoot, battle: f?.battle, footBattle: f?.battleFoot }));
     if (formSw) put(formSw,
       partner ? h('div.fs-row', { role: 'group', 'aria-label': 'Brave Shift' }, h('span.fs-l', 'Shift'),
         [['normal', 'Normal'], ['shift', 'Brave Shift']].map(([k, label]) => h('button.chip', { type: 'button', 'aria-pressed': String(side === k), onclick() {
@@ -395,7 +420,7 @@ export async function unitView(id, q = new URLSearchParams()) {
         a.gil ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(a.gil)), h('span.mat-t', cfg().currency.soft.name)) : null))))) : null;
   const equip = u.equip.length ? section('equip', 'Equipment', 'steel', h('ul.names', u.equip.map(e => h('li', e)))) : null;
 
-  const nav = [...(O.isOffline() ? [['eo-get', 'Offline banners'], ['eo-odds', 'Odds']] : [['get', 'How to get'], p ? ['odds', 'Odds'] : null]), ['kit', 'Kit'], formSec ? ['form', 'Form'] : null, enh ? ['enhance', 'Enhance'] : null, latent ? ['latent', 'Latent'] : null, stats ? ['stats', 'Stats'] : null, trust ? ['trust', 'Trust'] : null, awaken ? ['awaken', 'Awaken'] : null, ['sources', 'Sources']].filter(Boolean);
+  const nav = [...(O.isOffline() ? [['eo-get', 'How to get'], ['eo-odds', 'Odds']] : [['get', 'How to get'], p ? ['odds', 'Odds'] : null]), ['kit', 'Kit'], formSec ? ['form', 'Form'] : null, enh ? ['enhance', 'Enhance'] : null, latent ? ['latent', 'Latent'] : null, stats ? ['stats', 'Stats'] : null, trust ? ['trust', 'Trust'] : null, awaken ? ['awaken', 'Awaken'] : null, ['sources', 'Sources']].filter(Boolean);
   return h('div.page.entity',
     archiveNote(), hero, O.isOffline() ? await O.unitQuick(id) : answers, jumpBar(nav),
     h('div.cols', h('div.col-main', O.isOffline() ? await O.unitSection(id, u.name) : null, O.isOffline() ? null : howTo, O.isOffline() ? null : oddsSec, kit, enh, latent), h('aside.col-side', formSec, stats, trust, awaken, equip)),

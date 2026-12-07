@@ -295,3 +295,12 @@ docker exec ffbe-companion nginx -s reload
 - [x] Update check (`UpdateChecker.java`): on a fresh launch, at most every 6 hours, it asks GitHub `releases/latest` (1 MB cap, 8 s timeouts) and offers Download (the release APK in the browser; https github.com links only), Later or Skip this version. Between checks it reminds from the cached result without a network call. INTERNET is used only for this; the WebView answers every non-local request with a 403. Version compare unit-tested (newer, same, older, junk and oversized tags).
 - [x] Release titles now read "FFBE Companion vX.Y.Z" (no build); the home page shows just the version; the About page, file names and the Docker build-N tag keep the build.
 - [x] Checks: debug APK builds (lint: only SetJavaScriptEnabled), 88-load regression 0 problems. Not testable here: the insets and the update dialog on a real phone.
+
+## Phase 22: idle and battle sprites, banner cropping, "How to get" tab, plain file names, v1.0.3 (2026-12-07)
+- [x] Reported: the unit "idle animation" was really the battle stance (`unit_standby_cgs`); the still sprite is the true idle pose. Wanted: the real idle animation, the battle one kept and labelled, an Animated/Still switch and an Idle/Battle switch.
+- [x] The packs hold `unit_idle_cgs` (plus atk, magic_atk, limit_atk, win, move, dying…); 7,207 idle timelines extracted. `ffbe-anim.py` rendered 3,931 idle animations (`assets/units/idle/`, 77 MB) and, with a new `png` output, 3,931 battle stills (first stance frame, `assets/units/battle/`, 34 MB). `ffbe-ground.py` measures `idle/` and `battle/` too; unit forms gain `idle`, `idleFoot`, `battle`, `battleFoot`.
+- [x] Unit page: two remembered switches, Animated | Still (`anim.on`) and Idle | Battle (`anim.pose`, idle by default), with fallbacks when a form lacks a file; reduced-motion readers start on the still. Tested all four, plus reload persistence.
+- [x] Summon art comes in 8:3, 4:1 and 1.6:1, and was cropped to 8:3 with cover. Now lists keep an 8:3 frame with the whole picture inside (contain), and "How to get" rows show each banner at its own shape: 48 banners checked in both modes and orientations, 0 cropped.
+- [x] Offline unit tab "Offline banners" and section "In Exvius Offline" are now "How to get", as on the Official side.
+- [x] Release file names drop the build (`ffbe-companion-v1.0.3.apk`); the build stays in the app, its versionCode and the Docker build-N tag.
+- [x] Rebuilt ground → units → offline → extras → team → save. 88-load regression and split tests: 0 problems. Site now 412 MB.

@@ -271,6 +271,9 @@ async function cmdBuild() {
   // per-form art (tools/ffbe-forms.mjs + ffbe-anim.py): forms/<entry>.png stills, anim/<entry>.webp idle animations
   const formStill = new Set(await fs.readdir(path.join(GAME, 'assets', 'units', 'forms')).catch(() => []));
   const formAnim = new Set(await fs.readdir(path.join(GAME, 'assets', 'units', 'anim')).catch(() => []));
+  // idle = the game's idle animation (unit_idle_cgs); battle = the first frame of the battle stance, as a still
+  const formIdle = new Set(await fs.readdir(path.join(GAME, 'assets', 'units', 'idle')).catch(() => []));
+  const formBattle = new Set(await fs.readdir(path.join(GAME, 'assets', 'units', 'battle')).catch(() => []));
   // empty rows under each sprite's solid pixels, over all frames (tools/ffbe-ground.py): seats units on their base
   const ground = await readJson(path.join(CACHE, 'unit-ground.json')).catch(() => ({}));
   const itemIdx = await readJson(path.join(DATA, 'items.json'));
@@ -441,6 +444,8 @@ async function cmdBuild() {
       still: formStill.has(`${eid}.png`) ? `assets/units/forms/${eid}.png` : null,
       anim: formAnim.has(`${eid}.webp`) ? `assets/units/anim/${eid}.webp` : null,
       stillFoot: ground[`forms/${eid}.png`]?.[0] ?? null, animFoot: ground[`anim/${eid}.webp`]?.[0] ?? null,
+      idle: formIdle.has(`${eid}.webp`) ? `assets/units/idle/${eid}.webp` : null, idleFoot: ground[`idle/${eid}.webp`]?.[0] ?? null,
+      battle: formBattle.has(`${eid}.png`) ? `assets/units/battle/${eid}.png` : null, battleFoot: ground[`battle/${eid}.png`]?.[0] ?? null,
       stats: Object.keys(e.stats || {}).length ? Object.fromEntries(Object.entries(e.stats).map(([k, a]) => [k, Array.isArray(a) ? [a[0], a[1]] : [a, a]])) : null,
       pots: Object.keys(e.stats || {}).length ? Object.fromEntries(Object.entries(e.stats).map(([k, a]) => [k, Array.isArray(a) ? a[2] ?? 0 : 0])) : null,
       lbId: e.limitburst_id || null, leader: leaderOf(e.leader_skill_id), slots: e.ability_slots ?? null,

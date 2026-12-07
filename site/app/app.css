@@ -1305,3 +1305,16 @@ html[data-mode="offline"] [data-only="official"], html:not([data-mode="offline"]
 @keyframes livepulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .status[data-state="active"] .status-dot { animation: none; } }
 b.eo { color: var(--t-violet); }
+
+/* ---------- banner art keeps its whole picture (2026-12-07) ----------
+   Summon art comes in three shapes (8:3, a wide 4:1, and a taller 1.6:1). Cropping every one to 8:3 cut the sides or
+   the top and bottom off. In lists the frame stays 8:3 so cards line up, and the picture fits inside it; on a unit's
+   or item's "How to get" rows the picture takes its own shape. */
+img.ban { object-fit: contain; background: rgba(3, 6, 20, .55); }
+.get-art img.ban, .evban img.ban, .get-art > img { aspect-ratio: auto 640 / 240; height: auto; object-fit: contain; background: none; }
+
+/* ---------- unit sprite switches: Animated | Still and Idle | Battle (2026-12-07) ---------- */
+.anim-seg { display: inline-flex; border: 1px solid var(--steel-2); border-radius: 999px; overflow: hidden; background: rgba(3, 6, 20, .6); }
+.anim-seg .anim-tg { border: 0; border-radius: 0; background: none; min-height: 30px; }
+.anim-seg .anim-tg + .anim-tg { border-left: 1px solid var(--steel-3); }
+.anim-seg .anim-tg[aria-pressed="true"] { color: #241600; background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-2)); }

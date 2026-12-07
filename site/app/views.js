@@ -414,7 +414,8 @@ export async function unitView(id) {
   /* hero */
   const hero = h('header.hero', { style: { '--el': `var(--el-${u.element})` } },
     h('div.hero-stage', h('div.hero-glow', { 'aria-hidden': 'true' }),
-      animatedSprite(gen?.anim, img(u.sprite, `${u.name} battle sprite`, { cls: 'sprite', w: u.spriteSize[0], h: u.spriteSize[1], eager: true, priority: 'high' }), u.name)),
+      animatedSprite(gen?.anim, img(u.sprite, `${u.name} sprite`, { cls: 'sprite', w: u.spriteSize[0], h: u.spriteSize[1], eager: true, priority: 'high' }), u.name,
+        { idle: gen?.forms?.at(-1)?.idle, battle: gen?.forms?.at(-1)?.battle })),
     h('div.hero-info',
       h('p.eyebrow', `Unit #${u.number[0]} · ${u.origin}`),
       h('h1.name', u.name),

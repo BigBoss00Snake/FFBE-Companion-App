@@ -188,11 +188,11 @@ export async function unitSection(uid, name) {
   const other = us?.[uid] || [];
   const otherSec = other.length ? section('eo-more', 'Other ways to get it in Exvius Offline', 'green', why('Free claims, shops, Clash of Wills levels and login rewards that the offline app gives out.'), h('ul.xlist', fold(moreRows(other, true), 12, 'sources'))) : null;
   const story = (await offlineReach()).story.has(uid);
-  if (!mine.length) return h('div', section('eo-get', 'In Exvius Offline', 'violet', h('p.ab-t', other.length ? `${name} is not in any summon pool the offline app serves; it is given out another way (below).` : story ? `${name} comes from the story or an event. The offline app keeps every quest, and every event stays open in its Vortex.` : `No Exvius Offline source is recorded for ${name}: it is not in any summon pool, free claim, shop or reward list the offline app serves.`)), otherSec);
+  if (!mine.length) return h('div', section('eo-get', 'How to get', 'violet', h('p.ab-t', other.length ? `${name} is not in any summon pool the offline app serves; it is given out another way (below).` : story ? `${name} comes from the story or an event. The offline app keeps every quest, and every event stays open in its Vortex.` : `No Exvius Offline source is recorded for ${name}: it is not in any summon pool, free claim, shop or reward list the offline app serves.`)), otherSec);
   const best = mine[0];
   const bRow = id => list.find(b => b.id === id);
   return h('div',
-    section('eo-get', 'In Exvius Offline', 'violet',
+    section('eo-get', 'How to get', 'violet',
       why(`Every offline banner whose pool includes ${name}, best chance first. All of them are always open in the app's Summon menu.`),
       h('ul.gets', fold(mine.map(([bid, p]) => { const b = bRow(bid); return h('li.get',
         h('div.get-head', h('span.mtag', { 'data-tone': 'violet' }, h('span', 'Summon')), b ? pill(b.tab, 'steel') : null),

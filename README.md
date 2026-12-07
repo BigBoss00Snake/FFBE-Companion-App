@@ -73,7 +73,7 @@ publishes it to `ghcr.io/<owner>/<repo>` (`.github/workflows/docker.yml`).
 
 ### Download a release
 The [Releases page](../../releases) has, for every version:
-- **Android app** (`ffbe-companion-v<version>-build<n>.apk`): the whole site inside, works with no connection. Open it on the
+- **Android app** (`ffbe-companion-v<version>.apk`): the whole site inside, works with no connection. Open it on the
   phone and allow installing from your browser or Files app. New versions install over the old one and keep your box.
   When opened, the app checks GitHub for a newer release (at most every 6 hours) and offers Download / Later / Skip.
 - **Web build** (`ffbe-companion-web-…zip`): the `site/` folder for any static host.
@@ -378,7 +378,7 @@ Build order after a data change: items → units → offline → extras → team
 
 `site/version.json` (`{ "version": "1.0.0", "build": 1, "date": … }`) is the single source of truth. The app shows it on the
 About page and the home page; the Android app uses the version as its versionName and the build as its versionCode;
-Docker images are tagged `<version>`, `build-<n>` and `latest`; every release file name carries both.
+Docker images are tagged `<version>`, `build-<n>` and `latest`; every release file name carries the version.
 
 To release:
 1. `node tools/release.mjs patch` (or `minor`, `major`, an exact `1.2.3`, or `build` for a rebuild of the same version).

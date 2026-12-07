@@ -36,8 +36,11 @@ def foot(path):
 
 
 done = 0
-for sub, ext in (('anim', '.webp'), ('forms', '.png')):
+# anim = battle-stance animation, idle = idle animation, forms = idle still, battle = battle still (2026-12-07)
+for sub, ext in (('anim', '.webp'), ('forms', '.png'), ('idle', '.webp'), ('battle', '.png')):
     d = os.path.join(ROOT, sub)
+    if not os.path.isdir(d):
+        continue
     for name in sorted(os.listdir(d)):
         if not name.endswith(ext):
             continue

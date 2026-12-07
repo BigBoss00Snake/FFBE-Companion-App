@@ -1,9 +1,9 @@
 # Builds a release when a version tag is pushed (git tag v1.0.0 && git push origin v1.0.0), or by hand from
 # the Actions tab. The tag must match site/version.json (tools/release.mjs sets both version and build).
-# Release files, all named with version and build:
-#   ffbe-companion-v<ver>-build<n>.apk              Android app (the whole site inside, works offline)
-#   ffbe-companion-web-v<ver>-build<n>.zip          the site/ folder, for any static web host
-#   ffbe-companion-docker-v<ver>-build<n>.tar.gz    the Docker image, for `docker load`
+# Release files, named with the version only (the build number lives inside the app and on the Docker build-<n> tag):
+#   ffbe-companion-v<ver>.apk              Android app (the whole site inside, works offline)
+#   ffbe-companion-web-v<ver>.zip          the site/ folder, for any static web host
+#   ffbe-companion-docker-v<ver>.tar.gz    the Docker image, for `docker load`
 #   SHA256SUMS.txt
 # The Docker image is also pushed to ghcr.io/<owner>/<repo> as :<ver>, :build-<n> and :latest (amd64 + arm64).
 # APK signing: repository secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (same key every release,
@@ -37,7 +37,7 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "build=${BUILD}" >> "$GITHUB_OUTPUT"
           echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "name=v${VERSION}-build${BUILD}" >> "$GITHUB_OUTPUT"
+          echo "name=v${VERSION}" >> "$GITHUB_OUTPUT"
           echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
           mkdir -p dist
 
