@@ -1,0 +1,5 @@
+# Small image for reading text on banner art (used by tools/ffbe-banner-ocr.py).
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir pillow==11.0.0 pytesseract==0.3.13

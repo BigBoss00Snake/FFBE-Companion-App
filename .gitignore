@@ -1,0 +1,24 @@
+# build caches: datamines, wiki pages, content-server packs (gigabytes; rebuilt by tools/*.mjs)
+tools/cache/
+__pycache__/
+*.pyc
+node_modules/
+
+# local and private files: never commit game saves, login files or secrets
+.env
+.env.*
+*.zip
+*.apk
+/saves/
+**/Exvius Saves/
+**/client/auth.xml
+**/client/LKCBK.dat
+**/client/gamedata.xml
+**/client/Cocos2dxPrefsFile.xml
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

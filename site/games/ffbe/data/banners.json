@@ -1,0 +1,61 @@
+{
+  "gl-2024-06-27-eithne": {
+    "name": "Eithne & Fundamental Force featured summon",
+    "nameInferred": true,
+    "nameNote": "The wiki's featured-summon archive stops in April 2023, so the in-game title of this banner was never recorded. This name is ours, for reference.",
+    "server": "Global",
+    "type": "Featured rare summon",
+    "opened": "2024-06-27",
+    "closes": null,
+    "closesNote": "End date not recorded. Featured banners in the wiki's 2023 archive ran 13 to 20 days.",
+    "featured": [
+      {
+        "unit": "401016507",
+        "rarity": "NV"
+      },
+      {
+        "name": "Fundamental Force",
+        "rarity": "NV",
+        "icon": "assets/img/unit-icon-401016407.webp",
+        "sprite": "assets/img/unit-fundamental-force-nv.webp",
+        "role": "Physical Attacker"
+      }
+    ],
+    "ratesKnown": [
+      "NV"
+    ],
+    "ratesNote": "Only the NV line-up of this banner is known. Any featured 5★, 4★ or 3★ units were not recorded, so those rows show totals only.",
+    "art": "assets/img/banner-fundamental-forces-the-final-chapter.webp",
+    "artNote": "Art from the story event that opened the same day. The summon banner's own art is not archived.",
+    "evidence": [
+      "The wiki update schedule lists \"Eithne NV, Fundamental Force NV\" as the 27 June 2024 unit release, with acquisition \"Rare Summon\" on both unit pages.",
+      "@FFBE_EN announced them together: \"The fight of the century will set off with the arrival of new units, Eithne, and Fundamental Force.\""
+    ],
+    "sameDay": [
+      {
+        "label": "Story Event #54: Fundamental Forces: The Final Chapter"
+      },
+      {
+        "label": "Clash of Wills: Evil Deity of Unknown Origin",
+        "event": "cow-evil-deity"
+      },
+      {
+        "label": "Main story Chapter 12, Part 1"
+      }
+    ],
+    "sources": [
+      {
+        "label": "FFBE Wiki: Update Schedule (27-June-2024 rows)",
+        "url": "https://exvius.fandom.com/wiki/Update_Schedule"
+      },
+      {
+        "label": "@FFBE_EN announcement",
+        "url": "https://x.com/FFBE_EN/status/1805065874124279964"
+      },
+      {
+        "label": "FFBE Wiki: Summon (rate model)",
+        "url": "https://exvius.fandom.com/wiki/Summon"
+      }
+    ]
+  }
+}

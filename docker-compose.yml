@@ -1,0 +1,13 @@
+# Local run: docker compose up -d, then open http://127.0.0.1:8820
+# site/ is mounted read-only, so data or code edits need only a browser refresh.
+# To reach it from a phone on the same network, change the port line to "8820:80".
+services:
+  ffbe-companion:
+    image: nginx:1.27-alpine
+    container_name: ffbe-companion
+    ports:
+      - "127.0.0.1:8820:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped

@@ -1,0 +1,6 @@
+{
+  "default": "ffbe",
+  "games": [
+    { "id": "ffbe", "name": "Final Fantasy Brave Exvius" }
+  ]
+}

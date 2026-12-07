@@ -1,0 +1,51 @@
+/* FFBE theme: tokens only. The engine stylesheet (app/app.css) reads nothing but
+   these variables, so a new game swaps this file and keeps the components.
+   Palette sampled from FFBE's own banner chrome: silver ornate frames, chrome-blue
+   title text over deep navy, gold reward text, and the summon crystal colours. */
+
+@font-face { font-family: "Cinzel"; src: url("assets/fonts/cinzel-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Barlow SC"; src: url("assets/fonts/barlow-sc-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow SC"; src: url("assets/fonts/barlow-sc-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow SC"; src: url("assets/fonts/barlow-sc-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  /* type: a display face for titles, a condensed UI face for labels and numbers, plain text for reading */
+  --f-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --f-ui: "Barlow SC", "Arial Narrow", "Segoe UI", sans-serif;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* page */
+  --bg: #070b1c;
+  --bg-2: #0c1330;
+  --backdrop: radial-gradient(120% 70% at 50% -10%, #1b2a6b 0%, transparent 60%),
+              radial-gradient(80% 50% at 100% 100%, #1a1240 0%, transparent 70%),
+              linear-gradient(#070b1c, #050816);
+
+  /* the Final Fantasy menu window: navy gradient behind a silver rim */
+  --win-1: #213275;  --win-2: #131e4f;  --win-3: #0a1234;
+  --steel-hi: #f6f8ff; --steel: #c4cbe0; --steel-2: #7f88a3; --steel-3: #2a3048;   /* light / rim / shadow / deep */
+
+  /* accents, each a ramp: hi / main / rim / shadow */
+  --gold-hi: #fff1c4; --gold: #f3c85f; --gold-2: #c38f2e; --gold-3: #5d3f0e;        /* rewards, numbers, primary */
+  --cyan-hi: #dcf7ff; --cyan: #74d6ff; --cyan-2: #2b8fd8; --cyan-3: #0c3866;        /* interactive, focus, Lapis */
+  --nv-hi: #ffe2b4;   --nv: #ff9b3e;   --nv-2: #d2611b;   --nv-3: #5a2309;          /* NV crystal, summons */
+
+  /* ink: neutrals tinted toward the brand's blue, never flat grey */
+  --text: #f3f1ea;   /* 15.9:1 on --win-2 */
+  --dim: #b3bad6;    /* 8.4:1 on --win-2 */
+  --faint: #8790b4;  /* 4.9:1 on --win-2 */
+  --line: rgba(196, 203, 224, .2);
+
+  /* elements */
+  --el-fire: #ff6a3d; --el-ice: #8fe3ff; --el-lightning: #c58bff; --el-water: #3f8dff;
+  --el-wind: #5fdc8a; --el-earth: #c99a5b; --el-light: #fff1b8; --el-dark: #a479ff; --el-none: #7f88a3;
+
+  /* tones used by tags, pills and section gems; each means something */
+  --t-nv: var(--nv); --t-gold: var(--gold); --t-cyan: var(--cyan); --t-violet: #b48cff;
+  --t-green: #6fdc8c; --t-red: #ff6b6b; --t-blue: #6f9bff; --t-steel: var(--steel);
+
+  /* shape and motion */
+  --r: 10px; --r-sm: 6px; --tap: 44px;
+  --ease: cubic-bezier(.2, .8, .2, 1); --dur: .18s;
+  --ol: 0 0 2px #000, -1px -1px 0 #04081a, 1px -1px 0 #04081a, -1px 1px 0 #04081a, 1px 1px 0 #04081a, 0 2px 3px rgba(0,0,0,.6);
+}

@@ -1,0 +1,177 @@
+{
+  "id": "azure-pearl",
+  "name": "Azure Pearl",
+  "type": "Awakening material",
+  "icon": "assets/img/icon-azure-pearl.webp",
+  "desc": "A pearl with the ability to awaken specific Neo Visions to a new dimension of power.",
+  "introduced": {
+    "Global": "2024-03-07"
+  },
+  "introducedNote": "Arrived with the NV+ feature on Global (wiki update schedule, 7 March 2024). Japan added NV+ on 30 September 2023.",
+  "provenance": {
+    "text": "FFBE Wiki reward tables · Global server",
+    "read": "2026-11-30"
+  },
+  "uses": [
+    {
+      "label": "NV → NV+ awakening",
+      "n": 300,
+      "plusGil": 3000000,
+      "text": "Raises the stat cap from equipment 400% → 600%, the level cap 120 → 130 and the LB level cap 40 → 50, and adds a fifth materia slot for EX abilities. Does not need EX levels first.",
+      "short": "NV+"
+    }
+  ],
+  "usedBy": {
+    "units": [
+      "401016507"
+    ],
+    "others": [
+      "Avalanche's Tifa",
+      "Lasswell -Esper of Destruction-",
+      "Dark Fina -Esper of Destruction-",
+      "Blood Mage Zyrus",
+      "Wing of Destiny Sterne",
+      "Winged Officer Celeste",
+      "Steel Wings of Bonds Maria",
+      "Slayer of God Fei",
+      "Fundamental Force",
+      "Jill Warrick",
+      "Clive Rosfield",
+      "Benedikta Harman",
+      "Cidolfus Telamon",
+      "Imperial Shield Wilhelm",
+      "Hero Resurrected Taivas",
+      "Crimson Knight Rain",
+      "Azure Knight Lasswell",
+      "Azure and Crimson Blades Rhus",
+      "Blade Breaker Esther"
+    ],
+    "othersNote": "Unit pages on the wiki that link to Azure Pearl (their NV+ cost). They are not in this test dataset yet."
+  },
+  "howToGet": [
+    {
+      "method": "gift",
+      "event": "nvplus-launch",
+      "amount": 600,
+      "times": 1,
+      "text": "Mailbox gift alongside Avalanche's Tifa when NV+ units arrived: enough for two NV+ awakenings."
+    },
+    {
+      "method": "ranking",
+      "event": "cow-sea-serpent",
+      "amount": 100,
+      "times": 6,
+      "text": "Individual rank rewards at levels 28, 49, 53, 56, 62 and 82."
+    },
+    {
+      "method": "ranking",
+      "event": "cow-centaur",
+      "amount": 100,
+      "times": 6,
+      "text": "Individual rank rewards at levels 28, 49, 53, 56, 62 and 82."
+    },
+    {
+      "method": "ranking",
+      "event": "cow-evil-deity",
+      "amount": 100,
+      "times": 6,
+      "text": "Individual rank rewards at levels 28, 49, 53, 56, 62 and 82. Ran alongside Eithne's release."
+    },
+    {
+      "method": "event",
+      "event": "wov-to-liberate-god",
+      "amount": 100,
+      "times": 6,
+      "text": "Individual point rewards at 525k, 700k, 825k, 1.4M, 1.7M and 2M points."
+    },
+    {
+      "method": "event",
+      "event": "wov-rosfield",
+      "amount": 100,
+      "times": 6,
+      "text": "Individual point rewards at 525k, 700k, 825k, 1.4M, 1.7M and 2M points."
+    },
+    {
+      "method": "event",
+      "event": "path-of-vengeance",
+      "amount": 300,
+      "times": 2,
+      "text": "Event point rewards at 27,500 and 90,000 points."
+    },
+    {
+      "method": "event",
+      "event": "omega-spawn",
+      "amount": 300,
+      "times": 5,
+      "text": "Event point rewards at 180k, 255k, 310k, 440k and 650k points."
+    },
+    {
+      "method": "shop",
+      "event": "omega-spawn",
+      "amount": 1,
+      "times": null,
+      "cost": {
+        "n": 50,
+        "currency": "Land Swarming with Omega Spawn Certificate"
+      },
+      "limit": null,
+      "text": "Event exchange: 1 pearl per 50 certificates, no purchase limit, so the total depended on how much you farmed."
+    },
+    {
+      "method": "trial",
+      "event": "sbb-ext-2024-07",
+      "amount": 300,
+      "times": 4,
+      "text": "Mission 3 of each EXT trial (for Kefka and Neo Exdeath: defeat the party within 20 turns). One-time rewards, 300 each."
+    },
+    {
+      "method": "shop",
+      "event": "trust-coin-shop",
+      "amount": 10,
+      "times": 30,
+      "cost": {
+        "n": 400,
+        "currency": "Trust Coin",
+        "icon": "assets/img/icon-trust-coin.webp"
+      },
+      "limit": 30,
+      "text": "10 pearls for 400 Trust Coins, up to 30 times: 300 pearls for 12,000 coins in total."
+    },
+    {
+      "method": "event",
+      "listedOnly": true,
+      "label": "Dark Visions - The Advent of Chaos",
+      "text": "The wiki lists this as a source, but its reward tables don't record the amount."
+    }
+  ],
+  "jpNote": {
+    "title": "Japan worked differently",
+    "text": "On the Japanese server, NV+ used event-specific pearls such as \"Azure Pearl (Fighting to Protect the Future)\" and \"Azure Pearl (VS Rufus Shinra)\". Each event's missions gave 10–15, and its boss dropped more. Those are separate items from the Global Azure Pearl above."
+  },
+  "sources": [
+    {
+      "label": "FFBE Wiki: Azure Pearl",
+      "url": "https://exvius.fandom.com/wiki/Azure_Pearl",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "FFBE Wiki: event reward tables (Clash of Wills, World of Visions, series events, SBB)",
+      "url": "https://exvius.fandom.com/wiki/Clash_of_Wills",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "FFBE Wiki: Trust Coin Exchange Shop",
+      "url": "https://exvius.fandom.com/wiki/Trust_Coin_Exchange_Shop",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "FFBE Wiki: Update Schedule (NV+ feature rows)",
+      "url": "https://exvius.fandom.com/wiki/Update_Schedule",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "@FFBE_EN: \"Avalanche's Tifa and Azure Pearls x600\"",
+      "url": "https://x.com/FFBE_EN/status/1768235793632674138"
+    }
+  ]
+}

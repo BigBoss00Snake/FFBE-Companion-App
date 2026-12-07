@@ -1,0 +1,271 @@
+# Progress: full item database (started 2026-11-30)
+
+Goal: every FFBE item, equipment and materia (Global + Japan-only) in the app, with where to
+get it, exchange shops and prices, quest rewards, crafting, and the drop rates the game
+actually published. Tickets and summon coins are included.
+
+Decisions (from the request):
+- Scope: items + equipment + materia. Servers: Global + Japan-only.
+- Rates: real numbers only. Most FFBE drop rates were never published, so pages say so.
+- Run all segments straight through, and keep this file current so a new session can resume.
+
+## Segments
+- [x] **1. Pipeline:** `tools/ffbe-items.mjs` (fetch / wiki / build / icons) runs in Docker.
+  - The datamines are cached in `tools/cache/datamine/{gl,jp}`.
+  - Output: `site/games/ffbe/data/items.json` (index) and `data/items/<key>.json` (11,684 detail files).
+- [x] **2. Wiki sources + published rates:** 5,892 wiki pages and 1,014 event pages are cached in `tools/cache/wiki/`.
+  - Both "How to obtain" sections and `{{#invoke:Data}}` fields are parsed.
+  - % tables are taken from event pages (Fortuna rewards etc.).
+- [x] **3. Icons:** 4,611 icon files (21 MB), so 6,881 entries show the game's icon. Japan-only entries and icon-less pages get a tinted crystal.
+- [x] **4. UI:**
+  - `site/app/items.js`: a browser with kind, category, server and "has" filters, batch rendering, and Global-first sorting.
+  - A generic item page: exchange, published rates, quest rewards, crafting, trust, wiki sources, what it buys, awakening and crafting uses.
+  - The curated Azure Pearl overlay.
+- [x] **5. Final checks + notes:** Playwright at 375 and 1440 px on 11 pages: no overflow, no errors. Typo search and filters tested.
+
+**Status: complete (2026-11-30).**
+
+## Phase 2: event + shop banners (2026-12-01): complete
+- [x] `events` and `banners` steps: 114 Japan event pages, the Update Schedule (1,740 dated rows), 1,014 banners.
+- [x] Event parser:
+  - Tables, bullet lists and quest template fields (`reward-N` with its mission text, `drop`, `steal`, `clear-bonus`).
+  - Price cells (`{{Currency|X|n}}`, `{{Phantoma|n}}`) become prices, not items.
+  - Day-first Japan dates are fixed.
+- [x] `site/app/events.js`: event browser (server, has, year, type filters), event page, shop browser, shop page, and an item "Events" section.
+- [x] Checks: 13 page types at 375 and 1440 px: no overflow, no errors.
+- Not done (as asked): summon banners. They were added in phase 3.
+
+## Phase 3: units + summon banners (2026-12-01): complete
+- [x] `tools/ffbe-units.mjs` (`wiki` / `art` / `build`):
+  - 1,642 units, 780 banners, 2,778 images.
+  - Same-named units are told apart by the rarity note in the schedule.
+  - Untranslated effect codes are dropped.
+- [x] `site/app/units.js`: unit browser and page, banner browser and page, rates by era.
+- [x] Checks: 16 page types at 375 and 1440 px: no overflow, no errors.
+
+## Resume commands
+```
+cd "Final Fantasy Brave Exvius Companion App"
+docker run --rm -v "%CD%:/work" -w /work node:22-alpine node tools/ffbe-items.mjs icons
+docker run --rm -v "%CD%:/work" -w /work node:22-alpine node --max-old-space-size=4096 tools/ffbe-items.mjs build
+docker exec ffbe-companion nginx -s reload
+```
+`fetch` and `wiki` skip files that are already cached. Delete `tools/cache/...` to refresh them.
+
+## Known limits
+- **Drop rates:** monster drops, chests and collection points have no published rates. Only about 20 items have real % rows, all from event reward tables on the wiki.
+- **JP-only entries:** the datamine has no English names for them, so they show in Japanese.
+- **Quest lists** are capped at 120 rows per item (Global first). The page shows the full count.
+
+## Phase 4: Exvius Offline toggle + English names (2026-12-01): complete
+- [x] `tools/ffbe-offline.mjs` (fetch / build): pinned to commit 34d9971 (v0.1.93, r39). 840 banners, 965 units reachable, 750 items with offline sources, 912 Vortex events, 30 bundles.
+- [x] `site/app/offline.js` with a header toggle: Official / Exvius Offline. Mode-aware banners, units, items, events, shops and About pages.
+- [x] Japanese names: the wiki Unit List/JP, Exvius Offline's name labels, and shared Japanese names for alternate forms. Units in Japanese went from 204 to 1 (ヒーロー, no source). Banners in Japanese went from 20 to 0.
+
+## Phase 5: Vision Cards, Espers, Box, banner art, UI pass (2026-12-01): complete
+- [x] `tools/ffbe-extras.mjs` (wiki / art / build):
+  - 360 vision cards (305 with art), 21 espers (20 with art), 102 expeditions.
+  - `summon-art.json`: 283 official and 399 offline banners with art.
+- [x] Units build:
+  - Enhancements (+1/+2) and latent skills on unit pages.
+  - Units with no rarity entry now read their rarity from the last digit of their id. Those with an implausible digit show "?", where they used to show "undefined★".
+- [x] UI:
+  - Official logo, new nav icons (Unit's Prism, Elixir, Summon Coin, Vision Souls, Esper Cryst, Moogle Plushie), and a Summons tab.
+  - A phone More sheet, and `filterPanel` (no sliders).
+  - Art on banner cards, title plates for events, and picture cards for offline events.
+  - VC, Esper, Expedition and My Box pages.
+- [x] Checks: 25 routes × 2 modes × (375, 1440 px), with no overflow, no errors and no broken images. The box editor, More sheet, export and import were all tested in Playwright.
+- **Open (next session, as the user asked):** missing icons.
+  - 211 units have no icon (208 of them Japan-only) and 278 have no sprite.
+  - 4,803 items have no icon (2,952 of them Japan-only).
+  - Art is also missing for 55 vision cards (49 Japan-only), 114 events, and 453 summon banners (360 of them Japan).
+
+### Build order after a data change
+`ffbe-items.mjs build` → `ffbe-units.mjs build` → `ffbe-offline.mjs build` → `ffbe-extras.mjs build` → `ffbe-team.mjs build`. The extras step reads the other three steps' outputs; the team step reads the units output and the cached wiki event pages.
+
+## Phase 6: missing icons from the game files (2026-12-01): complete
+- [x] Source: the archive.org end-of-service content-server dumps. Packs are fetched one by one, then unpacked with a CPK reader (table XOR, per-member FFBE transform, CRILAYLA).
+  - About 1.1 GB is cached in `tools/cache/cdn/`, and about 26,000 PNGs are extracted to `x-gl` and `x-jp`.
+- [x] `tools/ffbe-fill.mjs` filled: 211 unit icons, 278 sprites, 4,796 item icons, 55 vision card arts and 5 esper images. Ticket variants share an icon.
+- [x] Event series banners (`event-art.json`) and full-sprite stages on art-less summon cards.
+- [x] Global 2023-24 summon banners matched by XMP creation date + OCR of the printed names (`ffbe-banner-ocr.py`, `ffbe-ocr` image).
+- Not available: Japan featured-summon banners (not on the Japan content server), numbered area event banners (need the area master table), and 7 items with no icon in the game data.
+- See `tools/ffbe-cdn.md`.
+
+## Phase 7: unit animations, event-list banners, exchange shop banners, jump bar (2026-12-01): complete
+- [x] Idle animations for all 1,642 units, rendered from the game's sheets and timelines (`tools/ffbe-anim.py`, animated WebP). The unit hero shows them with a still/animated switch, and reduced-motion readers get the still sprite.
+- [x] Events with art: 84 of the 114 that had none now have some. 50 use the game's own list banner (matched through dungeons.json), and 34 use a series banner.
+- [x] Item "Exchange" rows show each shop's event banner and link to its shop page, plus the currency's own page.
+- [x] Jump bar:
+  - A clicked link lights up at once.
+  - The last section wins at the end of the page.
+  - The link is centred without `scrollIntoView`, which used to scroll the whole page back up near the end.
+- [x] Checks: the full route check in both modes and at both widths, plus click tests of the jump bar on desktop and phone.
+
+## Phase 8: Team Builder (2026-12-01): complete
+- [x] Studied BF Revive's Team builder (`/my-summoner/builder`, sign-in only) from its source: 49 modules.
+- [x] `tools/ffbe-team.mjs` (`art` / `build`): 1,642 unit role profiles per form (15 jobs, damage power, elements, imperils, imbues, killers, ailments, stats) and 881 events with boss needs (1,145 bosses, 5,169 attacks, 233 bonus-unit tables). Role icons copied from the game dump.
+- [x] `site/app/team.js` + `game.json` → `team`: party floor (5 + friend, idle sprites), Keep, picker, auto-pick with undo, goals, event bosses, What to bring, recommended types and units, coverage, damage, elements, killers, stats, weak spots, why each one is in, how it works. Address and storage keep the team.
+- [x] Checks (Playwright, 375 and 1440 px, 60-unit test box): auto-pick fills 5 + friend, event build, slot sheet, picker search, reload keeps the team, My Box link; no console errors, no overflow, no broken images, no stray text.
+- **Errors and fixes:** a test clicked the bold word "Auto-pick" instead of the button; `replaceChildren` printed `null` and `[object …]` as text (now a `put()` helper that flattens and drops empties); the fit % saturated at 100% so the friend slot got a weak unit (Solid now scores 85%, three hitters count, the tie-break bonus is hidden from the %); late NV units had no release date and scored low on damage (form era floor added).
+- **Known limits:** damage power does not read chain boosts, gear or espers; event needs are only as complete as the wiki's boss pages (events without listed attacks get general needs); +1/+2 enhancements are assumed done.
+
+## Phase 9: unit role tags from skills (2026-12-01): complete
+- [x] Reported: Rain had no tags. Found 149 Japan-only units with no role at all and 904 with only one, because tags came only from the wiki's role icons.
+- [x] `ffbe-team.mjs tags`:
+  - Keeps the wiki roles (`wikiRoles`) and adds the jobs read from each unit's skills.
+  - Breaker and Debuffer have stricter rules (Strong breaks; Strong imperil on 3+ elements).
+  - Light jobs are the fallback, then the unit's other versions for the 18 entries with no data.
+  - Writes `roleSources`.
+  - Result: 0 units without a role, 296 with a single tag.
+- [x] Unit page: tags show their source in a tooltip, and tags read from skills are dashed. Units list: the Role filter covers every tag (e.g. Mitigator finds 285).
+- [x] Checks: 5 unit pages (three Rain forms, a Japan-only Aldore King Rain, a no-data Raegen) and the role filter, at 375 and 1440 px; Team Builder regression passed; no errors.
+- **Errors and fixes:** the first pass tagged 1,101 units Debuffer (every hitter imperils its own element), so the 3-element rule was added. The wiki's generic primary "Attacker" was dropped and left "Support" as primary, so the specific attacker now takes its place.
+
+## Phase 10: unit page gap audit (2026-12-01): complete
+- [x] Audited all 1,642 unit files field by field. Gaps that had a source were fixed in `ffbe-units.mjs`:
+  - **Datamine choice:** a stub Global record no longer hides the full Japan record. Stats, LB, gear and trust were filled for 151 units.
+  - **Normal-attack hits:** read correctly (was null for every unit). Now shown on unit pages.
+  - **Brave Shift forms** take their normal form's release dates (446 units), and the page links to the normal form.
+  - **New `pages` step:** 948 Global wiki unit pages are cached. The wiki words 618 leader skills and 92 passives the datamine left untranslated.
+- [x] Before → after:
+  - No release date: 624 → 176.
+  - Leader skill without text: 589 → 9.
+  - Skills without text: 91 → 4.
+  - No stats: 151 → 0.
+  - No LB: 151 → 12.
+  - No gear or trust: 152 → 1.
+- [x] Rebuilt units → offline → extras → team. Checks: 6 unit pages at 375 and 1440 px, plus the tag and Team Builder tests; no errors or overflow.
+- **Errors and fixes:**
+  - The first wiki pass linked only pages with Normal/Brave Shift tab labels (one-form pages have none), so it now reads every infobox id.
+  - Brave Shift forms missing from their page's tabs got a same-name plus same-id-prefix fallback.
+  - An unescaped apostrophe in a new unit-page string was caught by `node --check`.
+- **Not wrong, just unknown:** 23 Global units (e.g. the Hunter series) show only a Japan release, because the Update Schedule lists only their Japan date.
+
+## Phase 11: item page gap audit (2026-12-01): complete
+- [x] Audited all 11,684 item files field by field, split by kind and server.
+- [x] **Main gap fixed:** 5,080 equipment and materia pages said only "Grant 'X' passive". `ffbe-items.mjs` now writes `grants` (name, type, MP, effects) from the skill tables, and pages show what each skill does (6,460 skills). The 59 cooldown abilities also show their unlocked effect.
+- [x] The datamine's "Unknown skill (0)" placeholder is dropped (it showed on 29 equipment pages).
+- [x] Rebuilt items → units → offline → extras → team. Checks: 5 item pages at 375 and 1440 px, plus the unit, tag and Team Builder tests; no errors or overflow.
+- **Left as is, because no source has it:**
+  - English names and descriptions for the 2,952 Japan-only items. They never had English names, even on the wiki or in Exvius Offline; their effects are now English through `grants`.
+  - Sources for 2,709 items (mostly summon tickets, unit fragments, keys and Meteor materials from login bonuses, campaigns and bundles). Only 24 are even named in the cached wiki event pages. Their pages say no source is recorded.
+  - 7 items whose game record has no icon.
+- Sell price: about 1,600 items have none because they can't be sold. The page simply shows no price.
+
+## Phase 12: health check + improvements carried back from TAC (2026-12-05): complete
+- [x] Health check: container up, every route served, all 19,003 JSON files parse, and every asset path in the data exists (the 1,642 `team-units.json → anim` names resolve under `assets/units/anim/`). No personal names or local paths in the project.
+- [x] Sources checked for new data: Exvius Offline's newest release is still the pinned v0.1.93 (`34d99715`, 2026-11-29); aEnigmatic/ffbe last changed 2024-09-02 and ffbe-jp 2025-10-03, both before this build. Nothing to refresh.
+- [x] Carried over from the TAC Companion engine (general fixes only; TAC's Babel, banner gallery, rune odds, Mementos and TE depend on TAC data):
+  - `core.js` search skips empty or non-text extra words instead of crashing on `norm(null)`.
+  - `main.js` router: the id is everything after the route name (ids with "/" survive) and the `?query` options are passed to every view as a second argument, so a link can open a list pre-filtered (TAC uses this for `#/banners?odds=yes`). No FFBE view reads them yet.
+  - `main.js`: Escape closes the phone More sheet and returns focus to its button.
+  - `app.css`: `overflow-wrap: break-word` on the body, a safety net for long unbroken strings.
+  - `index.html`: the Loading message has `role="status"`.
+- [x] TAC bugs checked and absent here: the `.ph` / `.sub` class collisions (FFBE's placeholder is `.ph-ic`) and button groups inside a `<label>`.
+- [x] Lesson recorded: nginx serves webp/png with `max-age=604800`, so a changed image must ship under a new file name or the owner's browser keeps the old one for a week.
+- [x] Checks (Playwright 1.49.1 in Docker on the site's network): 12 list routes plus 34 detail pages found on them, in Official and Exvius Offline modes at 375 and 1440 px (164 loads), plus search and the More sheet. Before: 2 problems (Escape left the More sheet open). After: 0 script errors, failed requests, error pages or sideways overflow (text-node ranges included).
+
+## Phase 13: unit star forms with NV / NV+ and EX stars (2026-12-06): complete
+- [x] Asked for: show a unit's star forms like the esper rank switch, NV and NV+ ("NV Neo") included, with the extra (EX) stars.
+- [x] `tools/ffbe-forms.mjs` (new): copies each form's still sprite (`unit_ills_<entry>.png`) to `assets/units/forms/<entry>.png` and lists every form for `ffbe-anim.py`. It reads both datamines, because a page can use the Japan record and that one often has more forms. 3,385 forms listed (some are shared by two records); 1,743 idle animations newly rendered (3,379 now in `assets/units/anim/`, 55 MB, was 34 MB; stills 3,379 files, 17 MB).
+- [x] `ffbe-units.mjs build`: each unit file now has `forms` (entry id, label, still, anim, max-level stats with level 1, pots, LB id, leader skill, ability slots, attack hits, resistances, EX step stat bonuses) plus `lbs` (each form's LB).
+  - 7★ entries are now labelled in order. A unit born NV gets NV then NV+ (its NV awakening). An older unit gets 7★, NV, then NV+. 148 units now top out at NV+ (they were all labelled NV before).
+  - A form that repeats the one before it (same compendium number, Global only: Wild Rose Firion, Dark Mage Exdeath) is a data duplicate and is dropped. The wiki tops both out at NV.
+- [x] Unit page: under the chips there is a Form switch (one chip per form) and, on NV forms, three EX stars (tap a star to go to that level; tap the top lit star to step back). The switch changes:
+  - the sprite and idle animation (each form's own);
+  - a new side section, "This form": stats with EX added, pots, slots, attack hits, LB, leader skill, resistances;
+  - the Kit's LB, and the abilities. Abilities not yet learned are dimmed with "Needs NV EX2" and the like, and the heading reads "Abilities (x of N at NV+ EX2)".
+  - The address keeps the choice (`#/unit/<id>?form=NV%2B&ex=2`), so a link opens the same form.
+- [x] Ability unlock rules from the game data: `rarity: "NV+2"` = EX2 on an NV form; level 101–120 skills on a 7★ rarity = NV levels; otherwise the form's rarity must reach the skill's. Fixed the old "from NV+2★" text, which now reads "from NV EX2".
+- [x] My Box (`formsFor`) and the Team Builder (`tiersFor`, the NV flag) accept NV+ as a top rarity.
+- [x] Rebuilt units → offline → extras → team. Checks (Playwright, 375 and 1440 px):
+  - 8 units covering every form pattern (5★–6★; 5★–NV; 3★–NV; NV–NV+; a Brave Shift NV–NV+; one-form 5★; one-form NV): every chip, every EX star, step-back, deep link.
+  - Regression on units list, My Box, Team Builder, espers, banners and Exvius Offline mode.
+  - Result: 0 script errors, overflow, broken images or stray text.
+- **Errors and fixes:**
+  - A test id (100000102) was a datamine record, not a listed unit, so the page was "not found". Test units are now picked from the built data.
+  - The first art pass read only the Global record, so 196 forms had no still. It now reads both servers.
+  - 2 animations didn't render in the batch, though both render fine alone. They were re-run.
+  - `replaceChildren` printed `null[object HTMLParagraphElement]` in "This form" (it doesn't flatten lists or drop nulls). It now uses a local `put()`, like team.js.
+- **Left as is:** the older Stats section still has its own rarity switch and the all-forms table. The game data has no list of skills that only NV+ learns, so NV and NV+ unlock the same abilities except for EX steps.
+
+## Phase 14: Brave Shift forms on the switch + unit bases with an on/off toggle (2026-12-06): complete
+- [x] Asked for:
+  - add the Brave Shift form to the form switch on the units that have one;
+  - put bases under the units;
+  - add a toggle to turn the base on or off.
+- [x] `ffbe-units.mjs build`: unit files now have `shift` (the normal form's Brave Shift unit id), the reverse of `shiftOf`. 456 pairs, one shift per normal unit. Rebuilt units → offline → extras → team.
+- [x] Unit page: a **Shift** row (Normal / Brave Shift) above Form on both pages of a pair. The shift unit's page opens on Brave Shift.
+  - Switching keeps the form label when the other side has it (NV ↔ NV, NV+ ↔ NV+), or else takes that side's top form.
+  - Sprite, idle animation, "This form", the Kit's LB and the **ability list** (each side has its own) follow the side.
+  - The EX level carries over. A Brave Shift entry has no EX steps of its own, so its EX stars come from the paired normal form; they count for ability unlocks only, and a note says its stats are base values.
+  - The address keeps `&shift=1|0`.
+- [x] **Base:** `unitBase()` in units.js is an original inline SVG stand drawn for this site: a dark disc, a gold rim, a gem band, and an engraved circle that turns slowly (still for reduced-motion readers). Its glow follows the form: cyan for star forms, orange for NV, violet for Brave Shift.
+  - FFBE's own stand art is not in the archive: the content server holds only downloadable packs (units, maps, events, battle backgrounds), and the menu UI shipped inside the app. Checked against the archive.org Global listing (24,653 files).
+  - BF Revive's pedestal was not used: it is Brave Frontier art, and the mirror is study-only.
+- [x] **Base toggle:** a "Base on / Base off" button beside "Idle animation", remembered in storage (`unit.base`). Off brings back the old shadow look.
+- [x] **Seating:** animation frames carry transparent rows under the feet, so units hovered above the base. On load, `seat()` finds each image's lowest visible row on a canvas and pulls the image down by that gap (a `--seat` CSS variable, applied only while the base shows).
+- [x] `animatedSprite(anim, still, name, o)` takes `o.under` and `o.extra`. The hand-written Eithne page (3 arguments) is unchanged.
+- [x] Checks (Playwright, 375 and 1440 px):
+  - Lasswell -Esper of Destruction- on both sides with EX3, back to Normal, base off, then reload (still off).
+  - The Brave Shift unit's own page; Dark Fina from 5★ to her NV-only shift; Hunter Rain (no Shift row); Madam (one form).
+  - The Phase 13 form test, and the regression routes plus the hand-written page and Offline mode.
+  - Result: 0 errors, overflow, broken images or stray text.
+- **Errors and fixes:**
+  - With the base off, the pulled-down sprite covered the Base button, so it could not be turned back on. The pull-down now applies only while the base shows, and sprites ignore clicks.
+  - The Phase 13 test clicked the new Shift row as if it were the Form row. Its selector now targets the Form group.
+
+## Phase 15: units that still floated on their base (2026-12-06): complete
+- [x] Reported: some units still floated in Brave Shift mode, e.g. Legendary Hero Sephiroth (207002417).
+- **Cause:**
+  - Sephiroth's Brave Shift form hovers in the game itself (winged), with only a faint shadow on the ground. The page seated the shadow (opacity ≤ 156) on the base, so the body floated about 30 px above it.
+  - The page also measured only the animation's first frame, so frames that reach lower could skew it.
+- [x] New `tools/ffbe-ground.py`: for every idle animation and still (6,758 files, 2.5 min), it measures over **all frames** the empty rows under the lowest **solid** pixels. Solid means alpha ≥ 180 after a 3×3 erosion, which drops lone particles. Faint shadows and soft glows are ignored. Output: `tools/cache/unit-ground.json`.
+- [x] `ffbe-units.mjs build` writes `animFoot` / `stillFoot` into each form. `seat()` in units.js uses them (pull down by foot × display scale) and keeps the canvas read only for images with no measurement.
+- [x] Checked by eye: a contact sheet of 24 Brave Shift units (Sephiroth, Avan, Auron, Jecht, Lasswell, Dark Fina and 18 spread across the list) all stand on the base. The shift, form and regression browser tests: 0 problems.
+- **Order:** after new animations, run `ffbe-ground.py` before `ffbe-units.mjs build`.
+
+## Phase 16: bases on the Team Builder (2026-12-06): complete
+- [x] Asked for: add the bases to the Team Builder.
+- [x] Each party slot (5 plus the friend) draws `unitBase()` under its idle sprite. The glow follows the slot's form: cyan for star forms, orange for NV, violet for Brave Shift. A small base, its face centred on the stage floor, replaces the old shadow.
+- [x] Seating: `ffbe-team.mjs` writes `team-units.json → foot`, each animation's empty share under its solid pixels (from `tools/cache/unit-ground.json`), and `shift`, the Brave Shift ids. CSS drops each sprite with `translateY(var(--foot) * 100%)`, so no measuring happens in the page.
+- [x] A "Show bases" switch in the party controls. It shares the stored `unit.base` setting with the unit page's Base on/off button, so turning it off in either place turns it off in both.
+- [x] Checks (Playwright, 375 and 1440 px, auto-picked party from Every unit):
+  - 6 of 6 slots have a base, and every sprite sits 2 px above its base's face centre.
+  - Switching off hides them; the unit page then says Base off; switching back on there shows them again on the Team Builder.
+  - No errors, stray text or overflow.
+- **Errors and fixes:**
+  - A scripted edit lost the backslashes in a regex (`/^assets\/units\//`) inside a shell heredoc, so it failed before writing anything. Those edits were redone with the Edit tool.
+  - A test-script quoting slip, fixed.
+
+## Phase 17: Campaign page, save import, story units, installable app, publish prep (2026-12-07): complete
+- [x] Asked for: a page showing campaign progress, filled by importing a backed-up save; the save also fills My Box and the team slots. Update to the latest Exvius Offline build. Clean out identifying information so the project can go on GitHub, usable on Android, as a web page, or as a Docker image.
+- [x] **Exvius Offline:** checked upstream: v0.1.93 (data r39, commit `34d99715`, 2026-11-29) is still the newest release and `main` head, which is the pinned build. Nothing newer to take.
+- [x] **Save format** (read from the offline app's `SaveTransferActivity.java`): *Export save* writes a zip with `manifest.json` (`exvius-save-1`), `campaign.json` (the account) and `client/` (login, device, settings).
+- [x] **Story and event units:** the units build took only `is_summonable` units, so 136 of a 1,224-copy test roster had no unit (Rain, Lasswell, Argath, Kimahri…). `ffbe-units.mjs` now also takes units with a compendium number: 1,642 → 1,895 units, acquisition "Story / event". Art filled from the dump (253 icons and sprites, 553 form stills, 552 new idle animations, seated by `ffbe-ground.py`). Rebuilt units → offline → extras → team; Exvius Offline now reaches 1,126 units (was 965). The test roster now maps 1,218 of 1,224 copies; the other 6 are forms only Exvius Offline has, and the page lists them.
+- [x] `tools/ffbe-save.mjs build` (new, runs last): `data/save-map.json` (3,817 form ids) and `data/campaign.json` (7 story worlds, 4,114 missions with challenge counts; 1,382 event areas, 653 linked to event pages; a dungeon → area map).
+- [x] `site/app/save.js` (engine) + `site/games/ffbe/save.js` (reader): zip (central directory + `DecompressionStream`), folder or bare `campaign.json`; drag and drop. Only `manifest.json` and `campaign.json` are unpacked. Stored: a summary only (`<game>:account`), no account id, mail, purchases or client files.
+- [x] Campaign page: profile, headline numbers, Up next, story by world with folding areas (missions, challenge pips), events played (banners, links), parties (open in Team Builder) and espers, 28 lifetime records, save details, re-import, forget.
+- [x] My Box: `fillFromSave()` (copies tagged `s: 1`, `saveVcs`), so re-importing replaces only the save's copies; grid now draws 120 at a time. Team Builder: opens on the save's active party; a "Your parties in the game" row.
+- [x] Installable app: `manifest.webmanifest`, original crystal icon (`site/icons/`), `sw.js` (network-first code/data, cache-first art, offline reading). nginx serves the manifest type.
+- [x] Docker: `Dockerfile` + `.dockerignore` (self-contained image, tested on a spare port then removed); compose notes. GitHub: `.gitignore` (caches, saves, zips, client files, env), `.gitattributes`, Pages and GHCR workflows. README: install options, Campaign section, credits and legal.
+- [x] Sweep: no personal names, emails, local paths, secrets or personal image metadata in the files a commit would include (dry-run `git add` through a throwaway git dir: 39,577 files, all site, tools code and docs). Private-notes references removed from PROGRESS.md and research/NOTES.md.
+- [x] Checks (Playwright 1.49.1 in Docker, 375 and 1440 px): import by zip, folder and bare JSON; a wrong file; re-import (no doubling); forget (with and without the box); Team Builder party load; Box paging; 22 routes × 2 modes × 2 widths (88 loads); service worker offline reload. 0 script errors, failed requests, overflow or stray text.
+- **Errors and fixes:**
+  - The import read "No file chosen": the input was cleared right after `change`, which empties its live FileList before the async read. The list is now copied first.
+  - A `null` printed on the empty page: `replaceChildren` with an array holding null. Parts are now flattened and filtered.
+  - The headline story % counted the Japan-only world; it now counts worlds the save can reach.
+  - A scripted nginx edit lost a backslash (`\.webmanifest`); fixed by hand.
+  - The service worker test needed a secure origin; it ran through a localhost forwarder inside the test container.
+
+## Phase 18: Official / Exvius Offline split, credits, MIT licence, first commit (2026-12-07): complete
+- [x] Asked for: the Offline home page says the fan project is active (instead of "servers closed"), kept that way unless the project ends; Offline campaign, units, items and progress kept apart from the Official side; MIT licence; full credits (BF Companion as the basis, Exvius Offline data used from the FFBE Offline repo, fan project, all rights reserved to SQUARE ENIX); a local git repository and first commit.
+- [x] Choices (asked): fully split; manual status setting; licence holder "FFBE Companion contributors"; "based on BF Companion" wording (the code was written for FFBE, not forked); the user's own wording for the Exvius Offline credit.
+- [x] **Status:** `game.json → offline.status` (`active` / `ended`). The Offline home shows "This fan project is currently active" (green, pulsing dot), and the header badge reads Active; Official keeps "Servers closed" and Archive. `archiveNote()` is off on the Offline side.
+- [x] **Separate storage per side:** `offline.box`, `offline.team.last`, `offline.account` (`scoped()` in offline.js). Campaign page, nav link and save import on the Offline side only; Official `#/campaign` offers a switch. A one-time `migrateSplit()` moves earlier imports (tagged copies, saveVcs, account) to the Offline side.
+- [x] **Offline sources:** `ffbe-offline.mjs` now also reads explorations, treasure chests, Clash of Wills levels, Fortuna, the login calendar and streak ladder, the Trust Coin shop and free event units: items with offline sources 750 → 1,424; 177 units with non-summon sources (`unit-sources.json`). Reward kinds confirmed against the datamines (10 unit, 20 item, 21 equipment, 22 materia, 27 vision card).
+- [x] **Offline pages:** unit pages drop the original dated banners and add "Other ways to get it"; story and event units say they come with the story or an event. Item pages show offline sources plus only the quests, crafting, trust rewards and Vortex-served events (and their shops and rates). Units and Items lists keep every entry, with an "In Exvius Offline" filter and an EO mark.
+- [x] **Credits:** About page "Credits and rights" (`game.json → credits`), README banner and Credits section, `NOTICE.md`, `LICENSE` (MIT, scoped to the project's own code and art). Offline meta and build comments use the new wording.
+- [x] Checks (Playwright, 375 and 1440 px): migration; Official vs Offline home, badge, nav, Campaign; import keys only on the Offline side; Official box untouched; Offline unit, story-unit and item pages; list filter; credits; Campaign suite (zip, folder, JSON, wrong file, re-import); 88-load regression. 0 problems, 0 script errors.
+- **Errors and fixes:** test checks read uppercase-styled text (`innerText` applies `text-transform`) and cut text short; fixed in the tests. Item offline rows were split into two lists with summons first, hiding the useful rows behind a fold; now one list, summons last. A maintainer note showed in the reader-facing status; moved to the README.

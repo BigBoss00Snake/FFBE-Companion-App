@@ -1,0 +1,555 @@
+{
+  "id": "401016507",
+  "name": "Eithne",
+  "title": "Warrior of the Dark Crystal",
+  "number": [
+    8456,
+    8458
+  ],
+  "rarity": "NV",
+  "maxRarity": "NV+",
+  "role": "Magic Attacker",
+  "roleIcon": "assets/img/icon-magic-attacker.webp",
+  "origin": "FFBE (original)",
+  "gender": "Female",
+  "race": "Human",
+  "element": "dark",
+  "elements": [
+    "dark",
+    "fire",
+    "lightning",
+    "water",
+    "wind"
+  ],
+  "released": {
+    "Global": "2024-06-27"
+  },
+  "limited": false,
+  "limitedNote": "The wiki's unit list marks her \"Time Limited: no\".",
+  "acquisition": "Rare Summon",
+  "categories": [
+    "Clash of Wills",
+    "Blessing of the Crystals",
+    "Harbingers of Chaos",
+    "Mage",
+    "FFBE",
+    "CW - Dark",
+    "CW - Fire",
+    "CW - Lightning",
+    "CW - Water",
+    "CW - Wind"
+  ],
+  "sprite": "assets/img/unit-eithne-nv.webp",
+  "spriteSize": [
+    87,
+    88
+  ],
+  "art": {
+    "src": "assets/img/vc-art-battle-with-eithne.webp",
+    "w": 192,
+    "h": 256,
+    "caption": "Vision Card \"Battle with Eithne\" (Eternal Radiance Elena's card)"
+  },
+  "summary": "A five-element magic damage dealer. She switches her imbue between Dark, Fire, Lightning, Water and Wind, imperils all five by 130%, chains on Bolting Strike or Extreme Nova, and buffs the whole party's stats by 400%. Her leader skill only boosts Clash of Wills units.",
+  "provenance": {
+    "text": "FFBE Wiki + @FFBE_EN · Global server",
+    "read": "2026-11-30"
+  },
+  "howToGetIntro": "Summoning was the only way to get her. Her release banner gave the best odds; after it ended she stayed in the general summon pool.",
+  "howToGet": [
+    {
+      "method": "summon",
+      "banner": "gl-2024-06-27-eithne",
+      "rate": 1,
+      "text": "Release banner, featured alongside Fundamental Force.",
+      "basis": "Each featured NV adds 1% to the 3% NV crystal rate (wiki rate model since 18 March 2021)."
+    },
+    {
+      "method": "summon",
+      "pool": true,
+      "inferred": true,
+      "text": "After her banner: any rare summon could still give her as an off-banner NV.",
+      "basis": "She is not time-limited, so she joined the general pool. The off-banner NV share (3% minus featured NVs) was split across every NV in the pool, so her own share per pull was a small fraction of 1% that the game never published per unit."
+    },
+    {
+      "method": "ticket",
+      "inferred": true,
+      "text": "NV EX Ticket (5★/NV) from the Trust Coin Exchange Shop: 15,000 Trust Coins each, up to 40.",
+      "basis": "Exvius summons draw from a pool with no limited units. She is not limited, so she was eligible, but as one of many NVs.",
+      "event": "trust-coin-shop"
+    }
+  ],
+  "enemy": [
+    {
+      "name": "Eithne",
+      "where": "Fundamental Forces: Orphan Arc › Chapter 8",
+      "event": "ff-orphan-arc",
+      "level": 80,
+      "hp": 400000,
+      "note": "Story boss. FFBE has no capture system, so fighting her never gives the unit."
+    },
+    {
+      "name": "Vestige of Eithne",
+      "where": "Clash of Wills boss line-up",
+      "note": "Listed among the Clash of Wills bosses on the wiki."
+    }
+  ],
+  "awakening": [
+    {
+      "to": "NV+",
+      "needs": [
+        {
+          "item": "i1209002041",
+          "n": 300
+        }
+      ],
+      "gil": 3000000,
+      "gives": "Stat cap 400% → 600%, level cap 120 → 130, LB level 40 → 50, a fifth materia slot for EX abilities."
+    },
+    {
+      "to": "EX1",
+      "needs": [
+        {
+          "n": 50,
+          "item": "i310001230"
+        },
+        {
+          "n": 1,
+          "item": "i293000100"
+        }
+      ],
+      "gil": 250000,
+      "gives": "Perma-VC Select Ticket · Limitless Surge+"
+    },
+    {
+      "to": "EX2",
+      "needs": [
+        {
+          "n": 100,
+          "item": "i310001230"
+        },
+        {
+          "n": 2,
+          "item": "i293000100"
+        }
+      ],
+      "gil": 500000,
+      "gives": "Recipe: Obscura Blade+ · Devastation for Devastation · Omni-Killer+ I · Negative Emotion"
+    },
+    {
+      "to": "EX3",
+      "needs": [
+        {
+          "n": 200,
+          "item": "i310001230"
+        },
+        {
+          "n": 2,
+          "item": "i293000100"
+        }
+      ],
+      "gil": 750000,
+      "gives": "EX ability materia \"She Who Harbors Darkness\" · Shadow Magic Affinity"
+    }
+  ],
+  "awakeningNote": "NV+ does not need EX levels first: the two tracks are independent. A spare NV copy converts into 50 fragments plus 1 Transcension Pearl.",
+  "stats": {
+    "pots": {
+      "HP": 450,
+      "MP": 75,
+      "ATK": 32,
+      "DEF": 32,
+      "MAG": 32,
+      "SPR": 32
+    },
+    "potsBase": {
+      "HP": 900,
+      "MP": 150,
+      "ATK": 65,
+      "DEF": 65,
+      "MAG": 65,
+      "SPR": 65
+    },
+    "rows": [
+      {
+        "label": "NV",
+        "HP": 5350,
+        "MP": 460,
+        "ATK": 130,
+        "DEF": 230,
+        "MAG": 450,
+        "SPR": 275
+      },
+      {
+        "label": "NV EX1",
+        "HP": 6046,
+        "MP": 520,
+        "ATK": 147,
+        "DEF": 260,
+        "MAG": 567,
+        "SPR": 311
+      },
+      {
+        "label": "NV EX2",
+        "HP": 6581,
+        "MP": 566,
+        "ATK": 160,
+        "DEF": 283,
+        "MAG": 657,
+        "SPR": 339
+      },
+      {
+        "label": "NV EX3",
+        "HP": 6955,
+        "MP": 598,
+        "ATK": 169,
+        "DEF": 299,
+        "MAG": 720,
+        "SPR": 358
+      },
+      {
+        "label": "NV+",
+        "HP": 5885,
+        "MP": 506,
+        "ATK": 143,
+        "DEF": 253,
+        "MAG": 470,
+        "SPR": 303
+      },
+      {
+        "label": "NV+ EX1",
+        "HP": 6581,
+        "MP": 566,
+        "ATK": 160,
+        "DEF": 283,
+        "MAG": 587,
+        "SPR": 339
+      },
+      {
+        "label": "NV+ EX2",
+        "HP": 7116,
+        "MP": 612,
+        "ATK": 173,
+        "DEF": 306,
+        "MAG": 677,
+        "SPR": 367
+      },
+      {
+        "label": "NV+ EX3",
+        "HP": 7490,
+        "MP": 644,
+        "ATK": 182,
+        "DEF": 322,
+        "MAG": 740,
+        "SPR": 386
+      }
+    ],
+    "note": "Values at max level for each rarity, before pots. The wiki lists NV EX3 MAG (720) above NV+ (470) because EX levels add more than the NV+ step does.",
+    "resist": {
+      "fire": 75,
+      "ice": 50,
+      "lightning": 75,
+      "water": 75,
+      "wind": 75,
+      "earth": 50,
+      "light": 50,
+      "dark": 75,
+      "poison": 100,
+      "blind": 100,
+      "sleep": 0,
+      "silence": 100,
+      "paralyze": 0,
+      "confuse": 0,
+      "disease": 100,
+      "petrify": 100
+    },
+    "attackHits": 3,
+    "lbDropCheck": 4
+  },
+  "chains": {
+    "Bolting Strike": {
+      "start": 42,
+      "step": 6,
+      "hits": 9
+    },
+    "Chaos Wave Awakened": {
+      "start": 42,
+      "step": 20,
+      "hits": 8
+    },
+    "Absolute Mirror of Equity": {
+      "start": 70,
+      "step": 6,
+      "hits": 8
+    },
+    "Extreme Nova": {
+      "start": 60,
+      "step": 5,
+      "hits": 30
+    }
+  },
+  "roles": [
+    {
+      "label": "Five-element imperil",
+      "value": "−130%",
+      "from": "Blackened Rainbow"
+    },
+    {
+      "label": "Party ATK/DEF/MAG/SPR",
+      "value": "+400%",
+      "from": "Hope for Oblivion"
+    },
+    {
+      "label": "Party LB damage",
+      "value": "+300%",
+      "from": "Hope for Oblivion"
+    },
+    {
+      "label": "Party element damage",
+      "value": "+40%",
+      "from": "Blackened Rainbow (area)"
+    },
+    {
+      "label": "MAG/SPR break",
+      "value": "85% / 87%",
+      "from": "Determination to Destroy"
+    },
+    {
+      "label": "ATK/DEF break",
+      "value": "85% / 87%",
+      "from": "Strength to Destroy"
+    },
+    {
+      "label": "Self imbue",
+      "value": "5 elements",
+      "from": "Gloomy Black and its colour twins"
+    },
+    {
+      "label": "Chain modifier cap",
+      "value": "+100%",
+      "from": "Warrior of the Dark Crystal"
+    },
+    {
+      "label": "Demon / fairy killer",
+      "value": "200% · party 160%",
+      "from": "Conqueror of Demons, Devourer of Spirits"
+    }
+  ],
+  "leader": {
+    "name": "Twisted Ambitions",
+    "icon": "assets/img/ability-6000400.webp",
+    "text": "Increase ATK and MAG (900%) and DEF and SPR (200%) to all Clash of Wills allies. In morale battles, instead: ATK and MAG (1000%) and DEF and SPR (750%)."
+  },
+  "limitBurst": {
+    "name": "Rose Ruination",
+    "cost": "100 / 60",
+    "icon": "assets/img/lb.webp",
+    "levels": [
+      {
+        "at": "NV · Lv 40",
+        "text": "Decrease sword resistance (40%) for 5 turns and SPR (88%) for 3 turns to all enemies. Increase MAG (300%) for 5 turns to caster. Physical attack with magic damage (360x + 2x per 2% morale above 100%, 460x max) to all enemies.",
+        "hits": 1
+      },
+      {
+        "at": "NV+ · Lv 50",
+        "text": "Same effects, damage raised to 410x (510x max).",
+        "hits": 1
+      },
+      {
+        "at": "SLB · Rose Ruination+",
+        "text": "Sword resistance −50%, SPR −90%, MAG +400%. Damage 465x + 4x per 2% morale (665x max; 715x max at NV+ Lv 50). Chains as Extreme Nova.",
+        "chain": "Extreme Nova",
+        "icon": "assets/img/rarity-slb.webp"
+      }
+    ]
+  },
+  "abilities": [
+    {
+      "name": "Void Eruption",
+      "kind": "Active",
+      "icon": "assets/img/ability-105.webp",
+      "tag": "Finisher",
+      "text": "Physical attack with magic damage (2500x + 40x per 2% morale above 100%, 4500x max) to all enemies. 1-turn cooldown, usable on turn 1. Single cast when dual wielding.",
+      "chain": "Extreme Nova"
+    },
+    {
+      "name": "Triple / Quadruple Black Rose",
+      "kind": "Active",
+      "icon": "assets/img/global-ability-10100.webp",
+      "tag": "Multicast",
+      "text": "Cast 3 (or 4) times: innate black magic, green magic and abilities, Aura of Domination, Aura of Supremacy and Dark Germination. Void Eruption is excluded."
+    },
+    {
+      "name": "Hope for Oblivion",
+      "kind": "Active",
+      "icon": "assets/img/ability-105.webp",
+      "tag": "Party buff",
+      "text": "Increase ATK/DEF/MAG/SPR (400%) and LB damage (300%) for 5 turns to all allies. Raises her own LB modifier (120x, up to 220x with morale). 5-turn cooldown, usable on turn 1."
+    },
+    {
+      "name": "Blackened Rainbow",
+      "kind": "Active",
+      "icon": "assets/img/ability-9.webp",
+      "tag": "Imperil",
+      "mp": 100,
+      "text": "Decrease fire, lightning, water, wind and dark resistance (130%) for 5 turns to all enemies. Sets an area effect on the party: +40% physical and magic damage for those five elements for 10 turns."
+    },
+    {
+      "name": "Gloomy Black · Bloody Red · Rusty Gold · Murky Blue · Musty Green",
+      "kind": "Active",
+      "icon": "assets/img/ability-26.webp",
+      "tag": "Imbue",
+      "mp": 80,
+      "text": "Each one clears her other weapon imbues, adds Dark / Fire / Lightning / Water / Wind to her attacks for 5 turns and boosts that element's damage by 60%."
+    },
+    {
+      "name": "Strength to Destroy / Determination to Destroy",
+      "kind": "Active",
+      "icon": "assets/img/global-ability-10092.webp",
+      "tag": "Break",
+      "mp": 70,
+      "text": "Decrease ATK and DEF (or MAG and SPR) by 85% / 87% for 5 turns to all enemies, plus two magic-damage hits (400x + morale, 650x max).",
+      "chain": "Bolting Strike"
+    },
+    {
+      "name": "Innate Potential",
+      "kind": "Passive",
+      "icon": "assets/img/global-ability-10116.webp",
+      "text": "MAG +200%; DEF, SPR, HP, MP +100%. MAG +100% with a sword. Equipment MAG +300% when single wielding. Survives one fatal hit while above 10% HP."
+    },
+    {
+      "name": "Chained by Darkness",
+      "kind": "Passive",
+      "icon": "assets/img/global-ability-10116.webp",
+      "text": "LB damage +200%. Recover 15% MP per turn. Normal and elemental chain modifiers +200%."
+    },
+    {
+      "name": "Warrior of the Dark Crystal",
+      "kind": "Passive",
+      "icon": "assets/img/global-ability-10116.webp",
+      "needs": "TMR, STMR or Vision Card equipped",
+      "text": "Static HP +1000 and MAG +500. Chain modifier cap +100%. 100% killers against every race. Normal attack becomes Tranquility in Nihility (removes all buffs from one enemy)."
+    },
+    {
+      "name": "All Fades to Black",
+      "kind": "Passive",
+      "icon": "assets/img/ability-60.webp",
+      "text": "While morale is above 0%: unlocks Dark Germination (party DEF/MAG/SPR up to +100%, dark resistance up to +50%, by Focus Gems spent), Aura of Supremacy (+180% elemental damage for 2 turns) and Aura of Domination (+250% damage against beasts, demons, humans, dragons and fairies)."
+    },
+    {
+      "name": "Darkga",
+      "kind": "Magic",
+      "icon": "assets/img/ability-26.webp",
+      "mp": 20,
+      "text": "Dark magic damage (72x after 3 awakenings) to all enemies. Dark Profusion Lv 5 adds +300x to Darkga and Darkra.",
+      "chain": "Chaos Wave Awakened"
+    }
+  ],
+  "gear": {
+    "weapons": [
+      {
+        "label": "Dagger",
+        "icon": "assets/img/equip-dagger.webp"
+      },
+      {
+        "label": "Sword",
+        "icon": "assets/img/equip-sword.webp"
+      },
+      {
+        "label": "Rod",
+        "icon": "assets/img/equip-rod.webp"
+      }
+    ],
+    "armor": [
+      {
+        "label": "Hat",
+        "icon": "assets/img/equip-hat.webp"
+      },
+      {
+        "label": "Clothes",
+        "icon": "assets/img/equip-clothes.webp"
+      },
+      {
+        "label": "Light Armor",
+        "icon": "assets/img/equip-light-armor.webp"
+      },
+      {
+        "label": "Robe",
+        "icon": "assets/img/equip-robe.webp"
+      },
+      {
+        "label": "Accessory",
+        "icon": "assets/img/equip-accessory.webp"
+      }
+    ],
+    "slots": {
+      "NV": 4,
+      "NV+": 5
+    },
+    "affinity": [
+      {
+        "label": "Black magic Lv 9",
+        "icon": "assets/img/affinity-black.webp"
+      },
+      {
+        "label": "Green magic Lv 9",
+        "icon": "assets/img/affinity-green.webp"
+      }
+    ],
+    "exclusive": [
+      {
+        "name": "Obscura Blade",
+        "kind": "Trust Mastery reward · two-handed sword",
+        "icon": "assets/img/icon-obscura-blade.webp",
+        "text": "MAG +200. Damage range 125%–175%, accuracy +50%. Grants Protection Through Destruction. Exclusive to Eithne."
+      },
+      {
+        "name": "Obscura Blade+",
+        "kind": "Recipe from EX2 · two-handed sword",
+        "icon": "assets/img/icon-obscura-blade-plus.webp",
+        "text": "MAG +240. Same damage range and accuracy. Grants Protection Through Destruction+. Exclusive to Eithne."
+      },
+      {
+        "name": "Dearest Memories",
+        "kind": "Super Trust Mastery reward",
+        "icon": null,
+        "text": "Her STMR. Its effects were not part of this test's data pull."
+      }
+    ]
+  },
+  "story": {
+    "lore": "An antagonist of \"Fundamental Forces,\" a graphic novel popular throughout the whole of Paladia. Although she and Richt were raised in an orphanage, they were taken in by the Warrior of the Light Crystal after the orphanage was attacked by monsters. She displayed prowess as a potential warrior, but the Dark Progenitor successfully planted darkness in her heart, and she became the Warrior of the Dark Crystal, using her fearsome power to overwhelm Elena and the others.",
+    "quotes": [
+      {
+        "label": "Summon",
+        "text": "I will extinguish the light for you. Each and every one. It's my duty as Warrior of the Dark Crystal!"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "label": "FFBE Wiki: Eithne",
+      "url": "https://exvius.fandom.com/wiki/Eithne",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "FFBE Wiki: Eithne (Monster)",
+      "url": "https://exvius.fandom.com/wiki/Eithne_(Monster)",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "FFBE Wiki: Unit List",
+      "url": "https://exvius.fandom.com/wiki/Unit_List",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "FFBE Wiki: Trust Coin Exchange Shop",
+      "url": "https://exvius.fandom.com/wiki/Trust_Coin_Exchange_Shop",
+      "read": "2026-11-30"
+    },
+    {
+      "label": "@FFBE_EN: Rose Ruination reveal",
+      "url": "https://x.com/FFBE_EN/status/1807051393896759803"
+    }
+  ]
+}

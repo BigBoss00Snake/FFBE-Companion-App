@@ -1,0 +1,1034 @@
+{
+  "id": "ffbe",
+  "name": "Final Fantasy Brave Exvius",
+  "short": "FFBE",
+  "tagline": "Where to pull units, where to find items",
+  "theme": "theme.css",
+  "dataAsOf": "2026-11-30",
+  "logoIcon": "assets/img/unit-icon-401016507.webp",
+  "status": {
+    "state": "archived",
+    "headline": "Servers closed: this is an archive",
+    "detail": "Global ended service on 30 October 2024 and Japan on 31 October 2025, so none of these summons or events can be done any more. The pages record what was available and at what odds.",
+    "servers": [
+      {
+        "name": "Global",
+        "ended": "2024-10-30"
+      },
+      {
+        "name": "Japan",
+        "ended": "2025-10-31"
+      }
+    ],
+    "source": "Gematsu, Aug 2024 and Aug 2025 end-of-service reports"
+  },
+  "currency": {
+    "premium": {
+      "name": "Lapis",
+      "icon": "assets/img/lapis.webp"
+    },
+    "soft": {
+      "name": "Gil",
+      "icon": "assets/img/gil.webp"
+    }
+  },
+  "rarities": [
+    {
+      "id": "3",
+      "label": "3★",
+      "crystal": "Blue",
+      "tone": "blue"
+    },
+    {
+      "id": "4",
+      "label": "4★",
+      "crystal": "Gold",
+      "tone": "gold"
+    },
+    {
+      "id": "5",
+      "label": "5★",
+      "crystal": "Rainbow",
+      "tone": "rainbow"
+    },
+    {
+      "id": "NV",
+      "label": "NV",
+      "crystal": "Orange",
+      "tone": "nv",
+      "icon": "assets/img/nv.webp"
+    },
+    {
+      "id": "NV+",
+      "label": "NV+",
+      "crystal": "Orange",
+      "tone": "nv",
+      "icon": "assets/img/nv-plus.webp"
+    }
+  ],
+  "elements": [
+    {
+      "id": "fire",
+      "label": "Fire",
+      "icon": "assets/img/icon-fire-resistance.webp"
+    },
+    {
+      "id": "ice",
+      "label": "Ice",
+      "icon": "assets/img/icon-ice-resistance.webp"
+    },
+    {
+      "id": "lightning",
+      "label": "Lightning",
+      "icon": "assets/img/icon-lightning-resistance.webp"
+    },
+    {
+      "id": "water",
+      "label": "Water",
+      "icon": "assets/img/icon-water-resistance.webp"
+    },
+    {
+      "id": "wind",
+      "label": "Wind",
+      "icon": "assets/img/icon-wind-resistance.webp"
+    },
+    {
+      "id": "earth",
+      "label": "Earth",
+      "icon": "assets/img/icon-earth-resistance.webp"
+    },
+    {
+      "id": "light",
+      "label": "Light",
+      "icon": "assets/img/icon-light-resistance.webp"
+    },
+    {
+      "id": "dark",
+      "label": "Dark",
+      "icon": "assets/img/icon-dark-resistance.webp"
+    }
+  ],
+  "ailments": [
+    {
+      "id": "poison",
+      "label": "Poison",
+      "icon": "assets/img/icon-poison-resistance.webp"
+    },
+    {
+      "id": "blind",
+      "label": "Blind",
+      "icon": "assets/img/icon-blind-resistance.webp"
+    },
+    {
+      "id": "sleep",
+      "label": "Sleep",
+      "icon": "assets/img/icon-sleep-resistance.webp"
+    },
+    {
+      "id": "silence",
+      "label": "Silence",
+      "icon": "assets/img/icon-silence-resistance.webp"
+    },
+    {
+      "id": "paralyze",
+      "label": "Paralyze",
+      "icon": "assets/img/icon-paralysis-resistance.webp"
+    },
+    {
+      "id": "confuse",
+      "label": "Confuse",
+      "icon": "assets/img/icon-confuse-resistance.webp"
+    },
+    {
+      "id": "disease",
+      "label": "Disease",
+      "icon": "assets/img/icon-disease-resistance.webp"
+    },
+    {
+      "id": "petrify",
+      "label": "Petrify",
+      "icon": "assets/img/icon-petrification-resistance.webp"
+    }
+  ],
+  "stats": [
+    "HP",
+    "MP",
+    "ATK",
+    "DEF",
+    "MAG",
+    "SPR"
+  ],
+  "methods": {
+    "summon": {
+      "label": "Summon",
+      "tone": "nv"
+    },
+    "ticket": {
+      "label": "Ticket",
+      "tone": "gold"
+    },
+    "ranking": {
+      "label": "Ranking",
+      "tone": "violet"
+    },
+    "event": {
+      "label": "Event reward",
+      "tone": "cyan"
+    },
+    "trial": {
+      "label": "Trial clear",
+      "tone": "red"
+    },
+    "shop": {
+      "label": "Shop",
+      "tone": "gold"
+    },
+    "gift": {
+      "label": "Gift",
+      "tone": "green"
+    },
+    "enemy": {
+      "label": "Enemy",
+      "tone": "red"
+    }
+  },
+  "summon": {
+    "pullNoun": "pull",
+    "multi": {
+      "pulls": 11,
+      "cost": 5000,
+      "label": "10+1 multi",
+      "note": "Only the first pull of a multi uses the boosted 4★+ rate table. NV odds stay at 3% on every pull."
+    },
+    "pityNote": "Featured FFBE banners had no pity counter.",
+    "rateModel": {
+      "name": "Featured rare summon",
+      "note": "On-banner rates are not split: each featured unit adds its own share, and the off-banner share shrinks to match.",
+      "tiers": [
+        {
+          "rarity": "NV",
+          "perFeatured": 1,
+          "total": 3
+        },
+        {
+          "rarity": "5",
+          "perFeatured": 1.5,
+          "total": 12
+        },
+        {
+          "rarity": "4",
+          "perFeatured": 10,
+          "total": 42.5
+        },
+        {
+          "rarity": "3",
+          "perFeatured": 10,
+          "total": 42.5
+        }
+      ],
+      "since": "2021-03-18",
+      "source": {
+        "label": "FFBE Wiki: Summon (rare summon rate table)",
+        "url": "https://exvius.fandom.com/wiki/Summon"
+      }
+    },
+    "eras": [
+      {
+        "since": "2015-01-01",
+        "label": "Early summons",
+        "tiers": {
+          "5": {
+            "total": 1,
+            "per": null
+          }
+        },
+        "note": "Before 24 November 2017 the rainbow rate was 1% and per-unit featured rates were not published."
+      },
+      {
+        "since": "2017-11-24",
+        "label": "Rainbow 3%",
+        "tiers": {
+          "5": {
+            "total": 3,
+            "per": 1
+          }
+        }
+      },
+      {
+        "since": "2019-11-07",
+        "label": "Rainbow 5%",
+        "tiers": {
+          "5": {
+            "total": 5,
+            "per": 1.5
+          }
+        }
+      },
+      {
+        "since": "2020-08-20",
+        "label": "NV introduced",
+        "tiers": {
+          "5": {
+            "total": 8.75,
+            "per": 1.5
+          },
+          "NV": {
+            "total": 1.25,
+            "per": null
+          }
+        },
+        "note": "The per-unit share of a featured NV was not published until March 2021."
+      },
+      {
+        "since": "2020-12-03",
+        "label": "NV 2%",
+        "tiers": {
+          "5": {
+            "total": 8,
+            "per": 1.5
+          },
+          "NV": {
+            "total": 2,
+            "per": null
+          }
+        },
+        "note": "The per-unit share of a featured NV was not published until March 2021."
+      },
+      {
+        "since": "2021-03-18",
+        "label": "NV 3%",
+        "tiers": {
+          "3": {
+            "total": 42.5,
+            "per": 10
+          },
+          "4": {
+            "total": 42.5,
+            "per": 10
+          },
+          "5": {
+            "total": 12,
+            "per": 1.5
+          },
+          "NV": {
+            "total": 3,
+            "per": 1
+          }
+        }
+      }
+    ],
+    "erasSource": {
+      "label": "FFBE Wiki: Summon (summon updates history)",
+      "url": "https://exvius.fandom.com/wiki/Summon"
+    },
+    "jpNote": "The wiki only recorded Global rates. Japan banners show the Global rates for the same date as a guide; Japan’s own rates may have differed."
+  },
+  "nav": [
+    {
+      "route": "home",
+      "label": "Home",
+      "phone": true
+    },
+    {
+      "route": "units",
+      "label": "Units",
+      "icon": "assets/img/nav-units.webp",
+      "phone": true
+    },
+    {
+      "route": "banners",
+      "label": "Summon banners",
+      "short": "Summons",
+      "icon": "assets/img/nav-summons.webp",
+      "phone": true
+    },
+    {
+      "route": "items",
+      "label": "Items",
+      "icon": "assets/img/nav-items.webp",
+      "phone": true
+    },
+    {
+      "route": "visioncards",
+      "label": "Vision Cards",
+      "short": "Vision Cards",
+      "icon": "assets/img/nav-visioncards.webp"
+    },
+    {
+      "route": "espers",
+      "label": "Espers",
+      "icon": "assets/img/nav-espers.webp"
+    },
+    {
+      "route": "events",
+      "label": "Events"
+    },
+    {
+      "route": "shops",
+      "label": "Shops",
+      "icon": "assets/icons/i106200100.webp"
+    },
+    {
+      "route": "expeditions",
+      "label": "Expeditions"
+    },
+    {
+      "route": "box",
+      "label": "My Box",
+      "icon": "assets/img/nav-box.webp",
+      "phone": true
+    },
+    {
+      "route": "team",
+      "label": "Team Builder",
+      "short": "Team",
+      "icon": "assets/icons/cdn-ability_92.png"
+    },
+    {
+      "route": "campaign",
+      "label": "Campaign",
+      "only": "offline"
+    },
+    {
+      "route": "about",
+      "label": "About"
+    }
+  ],
+  "sources": [
+    {
+      "label": "aEnigmatic/ffbe and ffbe-jp datamines (MIT)",
+      "url": "https://github.com/aEnigmatic/ffbe",
+      "use": "Every item, equipment and materia record, exchange shops, quest rewards, recipes and units (Global data last updated Sept 2024)"
+    },
+    {
+      "label": "Final Fantasy Brave Exvius Wiki (Fandom)",
+      "url": "https://exvius.fandom.com/",
+      "use": "Unit, item, event and rate data, read through the MediaWiki API on 2026-11-30"
+    },
+    {
+      "label": "Official FFBE X account (@FFBE_EN)",
+      "url": "https://x.com/FFBE_EN",
+      "use": "Release announcements and the NV+ launch gift"
+    },
+    {
+      "label": "Gematsu end-of-service reports",
+      "url": "https://www.gematsu.com/2024/08/final-fantasy-brave-exvius-global-version-to-end-service-on-october-30",
+      "use": "Server closure dates"
+    },
+    {
+      "label": "FFBE end-of-service content-server archive (archive.org)",
+      "url": "https://archive.org/details/ffbe-eos-contentserver-archive",
+      "use": "The game’s own unit icons and sprites, item icons, vision card art and esper art for entries the wiki never covered (mostly Japan-only), plus Global summon banners from 2023–24"
+    },
+    {
+      "label": "Exvius Offline (FFBE Offline) by Elvlin",
+      "url": "https://github.com/Elvlin/exvius-offline",
+      "use": "Exvius Offline data and files are used from the FFBE Offline repo: the offline summon pools and rates, shops, bundles, rewards, Vortex events and the save format"
+    },
+    {
+      "label": "BF Companion (Nervequakes/BF-Companion)",
+      "url": "https://github.com/Nervequakes/BF-Companion",
+      "use": "The layout, design and intuitive approach this companion is based on"
+    }
+  ],
+  "featured": {
+    "items": [
+      "i1209002041",
+      "i293000100",
+      "i290050400",
+      "i106211340",
+      "i106200100",
+      "e1100000826"
+    ]
+  },
+  "logo": {
+    "mark": "assets/brand/logo-mark.webp",
+    "markSize": [
+      182,
+      120
+    ],
+    "hero": "assets/brand/logo-hero.webp",
+    "heroSize": [
+      276,
+      360
+    ],
+    "source": "Square Enix Latin America press site: FINAL FANTASY BRAVE EXVIUS logos (FFBEXFFX_LOGO.png), cut out for a dark background"
+  },
+  "team": {
+    "slots": 5,
+    "friend": {
+      "label": "Friend",
+      "say": "A unit borrowed from a friend: any unit in the game."
+    },
+    "levels": [
+      "None",
+      "Light",
+      "Solid",
+      "Strong"
+    ],
+    "types": {
+      "DPS": {
+        "tone": "red",
+        "say": "Deals the damage"
+      },
+      "Tank": {
+        "tone": "blue",
+        "say": "Takes hits for the party"
+      },
+      "Healer": {
+        "tone": "green",
+        "say": "Restores HP"
+      },
+      "Mitigator": {
+        "tone": "cyan",
+        "say": "Cuts the damage everyone takes"
+      },
+      "Breaker": {
+        "tone": "violet",
+        "say": "Lowers the enemy's stats and resistances"
+      },
+      "Buffer": {
+        "tone": "gold",
+        "say": "Raises the party's ATK and MAG"
+      },
+      "Support": {
+        "tone": "steel",
+        "say": "Cures, raises, LB and MP"
+      }
+    },
+    "families": [
+      {
+        "id": "pdps",
+        "label": "Physical damage",
+        "type": "DPS",
+        "core": true,
+        "icon": "assets/img/equip-sword.webp",
+        "why": "Physical hits finish the fight, and two hitters chaining together multiply each other's damage.",
+        "gap": "No strong physical hitter."
+      },
+      {
+        "id": "mdps",
+        "label": "Magic damage",
+        "type": "DPS",
+        "core": true,
+        "icon": "assets/icons/cdn-ability_21.png",
+        "why": "Magic hits ignore DEF and use the enemy's SPR instead.",
+        "gap": "No strong magic hitter."
+      },
+      {
+        "id": "ptank",
+        "label": "Physical cover",
+        "type": "Tank",
+        "core": true,
+        "icon": "assets/icons/cdn-ability_92.png",
+        "why": "A cover or provoke tank takes single-target physical hits meant for the rest of the party.",
+        "gap": "No physical cover: single-target hits land on whoever the enemy picks."
+      },
+      {
+        "id": "mtank",
+        "label": "Magic cover",
+        "type": "Tank",
+        "icon": "assets/icons/cdn-ability_43.png",
+        "why": "Takes single-target magic hits for the party.",
+        "gap": "No magic cover."
+      },
+      {
+        "id": "mitig",
+        "label": "Mitigation",
+        "type": "Mitigator",
+        "core": true,
+        "icon": "assets/icons/cdn-ability_98.png",
+        "why": "Cuts the damage every ally takes, including party-wide hits that cover cannot take.",
+        "gap": "No party mitigation: party-wide hits land in full."
+      },
+      {
+        "id": "heal",
+        "label": "Healing",
+        "type": "Healer",
+        "core": true,
+        "icon": "assets/icons/cdn-ability_4.png",
+        "why": "Party heals and regens keep everyone standing through long fights.",
+        "gap": "No party heal."
+      },
+      {
+        "id": "status",
+        "label": "Status care",
+        "type": "Support",
+        "icon": "assets/icons/cdn-ability_3.png",
+        "why": "Cures or blocks poison, blind, sleep, silence, paralysis, confusion, disease and petrify, and clears stat debuffs.",
+        "gap": "Nobody cures status ailments."
+      },
+      {
+        "id": "raise",
+        "label": "Raise",
+        "type": "Support",
+        "icon": "assets/icons/cdn-ability_1.png",
+        "why": "Brings a KO'd ally back, or sets an auto-revive before the big hit.",
+        "gap": "No raise or auto-revive."
+      },
+      {
+        "id": "breaks",
+        "label": "Breaks",
+        "type": "Breaker",
+        "core": true,
+        "icon": "assets/icons/cdn-ability_54.png",
+        "why": "Lowering the enemy's ATK and MAG cuts the damage you take; lowering its DEF and SPR raises every hit you land.",
+        "gap": "No breaks."
+      },
+      {
+        "id": "buffs",
+        "label": "Party buffs",
+        "type": "Buffer",
+        "core": true,
+        "icon": "assets/icons/cdn-ability_77.png",
+        "why": "ATK and MAG buffs for the whole party: the biggest single damage boost in FFBE.",
+        "gap": "No party ATK/MAG buff."
+      },
+      {
+        "id": "imperil",
+        "label": "Imperil",
+        "type": "Breaker",
+        "icon": "assets/icons/cdn-ability_39.png",
+        "why": "Lowers an element resistance, so elemental hits land harder.",
+        "gap": "No imperil."
+      },
+      {
+        "id": "killers",
+        "label": "Party killers",
+        "type": "Support",
+        "icon": "assets/icons/cdn-ability_37.png",
+        "why": "Extra damage against one race for the whole party.",
+        "gap": "No party killers."
+      },
+      {
+        "id": "imbue",
+        "label": "Imbue",
+        "type": "Support",
+        "icon": "assets/icons/cdn-ability_63.png",
+        "why": "Adds an element to the party's physical attacks, so a weakness can be used.",
+        "gap": "No imbue."
+      },
+      {
+        "id": "lb",
+        "label": "LB support",
+        "type": "Support",
+        "icon": "assets/img/lb.webp",
+        "why": "Fills the party's limit burst gauges faster.",
+        "gap": "No LB fill."
+      },
+      {
+        "id": "mp",
+        "label": "MP support",
+        "type": "Support",
+        "icon": "assets/icons/cdn-item_1003.png",
+        "why": "Restores the party's MP for long fights.",
+        "gap": "No MP restore."
+      }
+    ],
+    "goals": [
+      {
+        "id": "allround",
+        "label": "All-round",
+        "say": "Every job covered: the safe default.",
+        "needs": [
+          {
+            "k": "fam",
+            "fam": "ptank",
+            "min": 2,
+            "w": 2.5
+          },
+          {
+            "k": "fam",
+            "fam": "mitig",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "heal",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "breaks",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "buffs",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "imperil",
+            "min": 1,
+            "w": 0.8
+          },
+          {
+            "k": "fam",
+            "fam": "status",
+            "min": 1,
+            "w": 1
+          },
+          {
+            "k": "fam",
+            "fam": "raise",
+            "min": 1,
+            "w": 0.8
+          },
+          {
+            "k": "fam",
+            "fam": "lb",
+            "min": 1,
+            "w": 0.5
+          },
+          {
+            "k": "dmg",
+            "w": 2.5
+          }
+        ]
+      },
+      {
+        "id": "damage",
+        "label": "Damage",
+        "say": "Hits as hard as your box allows: buffs, breaks and two strong hitters.",
+        "needs": [
+          {
+            "k": "fam",
+            "fam": "buffs",
+            "min": 3,
+            "w": 3
+          },
+          {
+            "k": "fam",
+            "fam": "breaks",
+            "min": 3,
+            "w": 2.5
+          },
+          {
+            "k": "fam",
+            "fam": "imperil",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "killers",
+            "min": 1,
+            "w": 1
+          },
+          {
+            "k": "fam",
+            "fam": "ptank",
+            "min": 1,
+            "w": 1
+          },
+          {
+            "k": "fam",
+            "fam": "heal",
+            "min": 1,
+            "w": 0.8
+          },
+          {
+            "k": "fam",
+            "fam": "lb",
+            "min": 1,
+            "w": 1
+          },
+          {
+            "k": "dmg",
+            "w": 5
+          }
+        ]
+      },
+      {
+        "id": "tanky",
+        "label": "Tanky",
+        "say": "Lasts long fights: cover, mitigation, healing and cures.",
+        "needs": [
+          {
+            "k": "fam",
+            "fam": "ptank",
+            "min": 3,
+            "w": 3
+          },
+          {
+            "k": "fam",
+            "fam": "mtank",
+            "min": 2,
+            "w": 1.5
+          },
+          {
+            "k": "fam",
+            "fam": "mitig",
+            "min": 3,
+            "w": 3
+          },
+          {
+            "k": "fam",
+            "fam": "heal",
+            "min": 3,
+            "w": 2.5
+          },
+          {
+            "k": "fam",
+            "fam": "status",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "raise",
+            "min": 2,
+            "w": 1.5
+          },
+          {
+            "k": "fam",
+            "fam": "breaks",
+            "min": 1,
+            "w": 1
+          },
+          {
+            "k": "dmg",
+            "w": 1
+          }
+        ]
+      },
+      {
+        "id": "easy",
+        "label": "Easy to use",
+        "say": "Healing and protection first, so auto-battle survives.",
+        "needs": [
+          {
+            "k": "fam",
+            "fam": "heal",
+            "min": 2,
+            "w": 3
+          },
+          {
+            "k": "fam",
+            "fam": "mitig",
+            "min": 2,
+            "w": 2.5
+          },
+          {
+            "k": "fam",
+            "fam": "status",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "raise",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "fam",
+            "fam": "ptank",
+            "min": 2,
+            "w": 2
+          },
+          {
+            "k": "dmg",
+            "w": 1.5
+          }
+        ]
+      }
+    ],
+    "method": [
+      "Roles are read from each unit's own skill and limit burst text (the effect lines on its unit page), at the form your copy is held at. Enhancements count at their last step.",
+      "Levels: Light, Solid, Strong. For example mitigation of 30% or more is Solid and 50% or more Strong; party ATK/MAG buffs of 100% are Solid and 200% Strong; breaks of 55% are Solid and 75% Strong; a full physical cover is Strong.",
+      "Damage power (0–100) blends the strongest damage skill times casts a turn (45%), when the unit came out (40%: power crept up over the years) and whether the wiki lists damage as its job (15 points). Chain boosts, gear and espers are not counted, so it is a rough guide, not a ranking.",
+      "An event's needs come from its wiki page: the boss infobox (race, element and status resistances, break notes, HP) and the boss's listed attacks (physical or magic, single or party-wide, ailments, dispels, instant KO). Events without listed attacks get a general set of needs.",
+      "Auto-pick tries every unit in your box for each slot, keeps the best, then swaps slots until no single swap helps. It never puts two units with the same name in one party. The friend slot is filled from every unit in the game."
+    ]
+  },
+  "save": {
+    "adapter": "save.js",
+    "label": "Exvius Offline",
+    "accept": [
+      ".zip",
+      ".json",
+      "application/zip",
+      "application/json"
+    ],
+    "fileHint": "The .zip from Exvius Offline's Export save, the folder it unzips to, or the campaign.json inside it.",
+    "reads": [
+      "manifest.json",
+      "campaign.json"
+    ],
+    "skips": "the client folder (login, device and settings files) is skipped unread",
+    "steps": [
+      "In Exvius Offline, open Save transfer and choose Export save, then the save slot.",
+      "The export lands in Download/Exvius Saves/ on the phone as <name>-<date>.zip.",
+      "Choose that zip here (on a computer, copy it over first, or unzip it and choose the folder)."
+    ],
+    "records": [
+      [
+        "TOTAL_MISSION_CLEAR",
+        "Missions cleared"
+      ],
+      [
+        "TOTAL_MISSION_BATTLE_WIN",
+        "Battles won"
+      ],
+      [
+        "TOTAL_LOSE",
+        "Battles lost"
+      ],
+      [
+        "TOTAL_GIL_GET",
+        "Gil earned"
+      ],
+      [
+        "TOTAL_DAMAGE",
+        "Damage dealt"
+      ],
+      [
+        "MAX_DAMAGE_HIT",
+        "Biggest hit"
+      ],
+      [
+        "MAX_DAMAGE_TURN",
+        "Most damage in a turn"
+      ],
+      [
+        "MAX_CHAIN_TURN",
+        "Longest chain"
+      ],
+      [
+        "MAX_SPARK_CHAIN_TURN",
+        "Most spark chains in a turn"
+      ],
+      [
+        "MAX_ELEMENT_CHAIN_TURN",
+        "Most elemental chains in a turn"
+      ],
+      [
+        "TOTAL_CRITICAL",
+        "Critical hits"
+      ],
+      [
+        "TOTAL_LB_USE",
+        "Limit Bursts used"
+      ],
+      [
+        "TOTAL_LB_CRISTAL",
+        "LB crystals gained"
+      ],
+      [
+        "TOTAL_ABILITY_USE",
+        "Abilities used"
+      ],
+      [
+        "TOTAL_MAGIC_USE",
+        "Spells cast"
+      ],
+      [
+        "TOTAL_BEAST_USE",
+        "Espers summoned"
+      ],
+      [
+        "TOTAL_BRAVE_SHIFT_EXE_CNT",
+        "Brave Shifts"
+      ],
+      [
+        "TOTAL_NV_UNIT_GET_CNT",
+        "NV units obtained"
+      ],
+      [
+        "TOTAL_UNIT_RARE7_CLASS_UP",
+        "Units raised to 7★"
+      ],
+      [
+        "TOTAL_UNIT_CLASS_UP",
+        "Awakenings"
+      ],
+      [
+        "TOTAL_UNIT_MIX",
+        "Fusions"
+      ],
+      [
+        "TOTAL_ITEM_USE",
+        "Items used"
+      ],
+      [
+        "TOTAL_STEPS",
+        "Steps walked"
+      ],
+      [
+        "TOTAL_DAMAGE_TAKE",
+        "Damage taken"
+      ],
+      [
+        "TOTAL_ABNORMAL_GIVE",
+        "Ailments inflicted"
+      ],
+      [
+        "TOTAL_ABNORMAL_TAKE",
+        "Ailments taken"
+      ],
+      [
+        "TOTAL_QUEST_REPORT",
+        "Quests reported"
+      ],
+      [
+        "TOTAL_FRIEND_POINT",
+        "Friend points"
+      ]
+    ]
+  },
+  "offline": {
+    "status": {
+      "state": "active",
+      "headline": "This fan project is currently active",
+      "detail": "Exvius Offline is a fan-made way to keep playing FFBE on Android, and it is still being updated. This side of the companion follows what the offline app serves: its summons, shops, rewards and Vortex events, plus your own save, kept apart from the official archive.",
+      "repo": "https://github.com/Elvlin/exvius-offline",
+      "endedDetail": "Exvius Offline is no longer being updated. This side stays as a record of what its last release served."
+    }
+  },
+  "credits": {
+    "notes": [
+      "This is a fan-made project. It does not own the rights to any characters, names, art or music shown here. FINAL FANTASY BRAVE EXVIUS and all related characters, names, logos and artwork are © SQUARE ENIX CO., LTD. All rights reserved to SQUARE ENIX. Developed by gumi Inc. This project is not affiliated with or endorsed by Square Enix or gumi.",
+      "A fan adaptation of BF Companion (Nervequakes/BF-Companion) for FFBE. All credit for its layout, design and intuitive approach goes to the BF Companion project and team.",
+      "Exvius Offline data and files are used from the FFBE Offline repo (Exvius Offline by Elvlin)."
+    ],
+    "thanks": [
+      {
+        "label": "BF Companion",
+        "url": "https://github.com/Nervequakes/BF-Companion",
+        "for": "layout, design and approach"
+      },
+      {
+        "label": "Exvius Offline (FFBE Offline) by Elvlin",
+        "url": "https://github.com/Elvlin/exvius-offline",
+        "for": "offline data, files and the save format"
+      },
+      {
+        "label": "aEnigmatic/ffbe and ffbe-jp datamines",
+        "url": "https://github.com/aEnigmatic/ffbe",
+        "for": "game data (MIT licence)"
+      },
+      {
+        "label": "Final Fantasy Brave Exvius Wiki (Fandom)",
+        "url": "https://exvius.fandom.com/",
+        "for": "unit, item, event and rate data (CC BY-SA)"
+      },
+      {
+        "label": "FFBE end-of-service content-server archive",
+        "url": "https://archive.org/details/ffbe-eos-contentserver-archive",
+        "for": "the game's own icons, sprites and art"
+      },
+      {
+        "label": "SQUARE ENIX / gumi",
+        "url": "https://www.square-enix.com/",
+        "for": "the game and all of its characters and art"
+      }
+    ],
+    "licence": "The companion's own code is released under the MIT licence (LICENSE). That licence does not cover the game's names, characters, art or data, which belong to their owners."
+  }
+}
