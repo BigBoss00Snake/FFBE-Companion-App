@@ -71,6 +71,14 @@ docker run -d --name ffbe-companion -p 8820:80 --restart unless-stopped ffbe-com
 Pushing a version tag (`git tag v1.0.0 && git push --tags`) also builds the image for amd64 and arm64 and
 publishes it to `ghcr.io/<owner>/<repo>` (`.github/workflows/docker.yml`).
 
+### Download a release
+The [Releases page](../../releases) has, for every version:
+- **Android app** (`ffbe-companion-v<version>-build<n>.apk`): the whole site inside, works with no connection. Open it on the
+  phone and allow installing from your browser or Files app. New versions install over the old one and keep your box.
+- **Web build** (`ffbe-companion-web-…zip`): the `site/` folder for any static host.
+- **Docker image**: `docker run -d -p 8820:80 ghcr.io/<owner>/<repo>:<version>`, or download
+  `ffbe-companion-docker-…tar.gz` and `docker load -i` it. Tags: `<version>`, `build-<n>`, `latest`.
+
 ### Anything else
 `python -m http.server -d site 8820` (or any static server) works too. It must be served over http(s):
 opening `index.html` from disk (file://) blocks the data fetches.
@@ -362,6 +370,27 @@ How it is built:
   Another game adds its own reader and campaign data; no engine change is needed.
 
 Build order after a data change: items → units → offline → extras → team → save.
+
+## Releases and build numbers
+
+`site/version.json` (`{ "version": "1.0.0", "build": 1, "date": … }`) is the single source of truth. The app shows it on the
+About page and the home page; the Android app uses the version as its versionName and the build as its versionCode;
+Docker images are tagged `<version>`, `build-<n>` and `latest`; every release file name carries both.
+
+To release:
+1. `node tools/release.mjs patch` (or `minor`, `major`, an exact `1.2.3`, or `build` for a rebuild of the same version).
+   It raises the build number by one, sets the date, and renames the offline cache in `site/sw.js`.
+2. Commit, then push the tag it prints: `git tag v1.0.1 && git push origin v1.0.1`.
+3. `.github/workflows/release.yml` builds the APK, the web zip and the Docker image (pushed to ghcr.io, amd64 + arm64,
+   plus a `docker load` file) and publishes a GitHub release named "FFBE Companion v<version> (build <n>)".
+
+Local Docker builds use the same numbers: `node tools/docker-build.mjs`.
+
+Android signing: the release workflow signs with the repository secrets `ANDROID_KEYSTORE_BASE64` and
+`ANDROID_KEYSTORE_PASSWORD` (key alias `ffbe-companion`). Every release must use the same key, or installed copies can't
+update. Without the secrets the APK is debug-signed. The Android project is in `android/` (a WebView serving the bundled
+site through `WebViewAssetLoader`; no internet permission). Build it yourself with `gradle -p android assembleRelease`
+(Gradle 8.10, Android SDK 35, Java 17).
 
 ## Credits and rights
 

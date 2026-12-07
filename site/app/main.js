@@ -132,7 +132,8 @@ async function start() {
   addEventListener('hashchange', route);
   route();
   // installable app + offline reading (sw.js); not on file:// or where the browser has no service workers
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // (the Android app has every file inside it already, so it skips this)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.AndroidBridge) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 start().catch(e => {

@@ -1,6 +1,6 @@
 // views.js: page builders. They read labels, rarities, methods and rates from
 // game.json, so the same views serve any gacha game dropped into games/<id>/.
-import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, asset } from './core.js';
+import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, asset, appVersion, versionLabel } from './core.js';
 import { itemIndex, itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton, readBox } from './box.js';
@@ -237,7 +237,7 @@ export async function homeView() {
   const [ui, ii, bi, ev, sh, vi, ei] = await Promise.all([load('data/units.json'), load('data/items.json'), load('data/summons-index.json'), load('data/events-index.json'), load('data/shops.json'), load('data/visioncards.json'), load('data/espers.json')]);
   const nVc = Object.keys(vi?.rows || {}).length, nEs = Object.keys(ei?.rows || {}).length;
   const navIcon = r => cfg().nav.find(n => n.route === r)?.icon || null;
-  const off = O.isOffline(), m = off ? await O.meta() : null;
+  const off = O.isOffline(), m = off ? await O.meta() : null, ver = await appVersion();
   const boxN = Object.keys(readBox().units || {}).length; // this side's box
   const units = rows(ui), items = rows(ii);
   const featured = (cfg().featured?.items || []).map(k => items.find(x => x.id === k)).filter(Boolean);
@@ -248,7 +248,7 @@ export async function homeView() {
 
   const hero = h('section.home-hero',
     cfg().logo ? h('h1.home-logo', img(cfg().logo.hero, cfg().name, { w: cfg().logo.heroSize[0], h: cfg().logo.heroSize[1], eager: true, priority: 'high' }), h('span.sr', `${cfg().name} Companion`)) : null,
-    h('p.eyebrow', `${cfg().short} companion · data as of ${fmt.date(cfg().dataAsOf)}`),
+    h('p.eyebrow', `${cfg().short} companion · data as of ${fmt.date(cfg().dataAsOf)}${ver ? ` · ${versionLabel(ver)}` : ''}`),
     cfg().logo ? null : h('h1.home-title', cfg().name),
     h('p.home-tag', cfg().tagline),
     searchBox('home'),
@@ -630,6 +630,7 @@ export async function bannerView(id) {
    ========================================================= */
 export async function aboutView() {
   const c = cfg();
+  const ver = await appVersion();
   return h('div.page.about',
     h('h1.page-title', 'About this companion'),
     h('p.lede', `A fan-made reference for ${c.name}: where each unit was pulled, at what odds, and where every item came from. This is a fan project: it does not own the rights to any characters, art or names, which are reserved to SQUARE ENIX. Not affiliated with Square Enix or gumi.`),
@@ -644,6 +645,8 @@ export async function aboutView() {
       h('p.ab-t', 'The engine (app/) is game-agnostic. A game is one folder under games/: a game.json (name, rarities, elements, acquisition methods, rate model, currency, theme), a theme.css of colour and font tokens, and data/ files. Add the folder to games/index.json and open the site with ?game=<id>.')),
     await O.aboutSection(),
     creditsSection(),
+    ver ? section('version', 'Version', 'steel', h('p.ab-t', h('b', `Version ${ver.version}`), ` · build ${ver.build} · released ${fmt.date(ver.date)}`),
+      h('p.fine', 'Every release on GitHub (Android app, web build, Docker image) carries this version and build number.')) : null,
     section('privacy', 'Privacy', 'green',
       h('p.ab-t', 'No account, no ads, no trackers. Favourites, your box and your last pull count stay in this browser only.')));
 }

@@ -1,0 +1,52 @@
+// The FFBE Companion Android app: a WebView that serves the whole site/ folder from inside the APK,
+// so it works with no connection. Version and build come from site/version.json (tools/release.mjs).
+// Signing: set FFBE_KEYSTORE_FILE and FFBE_KEYSTORE_PASSWORD (the release workflow does, from repository
+// secrets). Without them the APK is signed with the debug key, which installs but can't update a release copy.
+import groovy.json.JsonSlurper
+
+plugins { id 'com.android.application' }
+
+def siteDir = rootProject.file('../site')
+def ver = new JsonSlurper().parse(new File(siteDir, 'version.json'))
+def ks = System.getenv('FFBE_KEYSTORE_FILE')
+
+android {
+    namespace 'io.github.bigboss00snake.ffbecompanion'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.bigboss00snake.ffbecompanion'
+        minSdk 24
+        targetSdk 35
+        versionCode ver.build as int
+        versionName ver.version as String
+    }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('FFBE_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('FFBE_KEY_ALIAS') ?: 'ffbe-companion'
+                keyPassword System.getenv('FFBE_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // keep every site file (the default pattern drops folders that start with "_")
+    androidResources { ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~' }
+    sourceSets { main { assets.srcDirs += layout.buildDirectory.dir('site-assets').get().asFile } }
+}
+
+// copy site/ into the APK as assets/www (the service worker is left out: the app has every file already)
+def copySite = tasks.register('copySite', Sync) {
+    from(siteDir) { exclude 'sw.js' }
+    into layout.buildDirectory.dir('site-assets/www')
+}
+preBuild.dependsOn copySite
+
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

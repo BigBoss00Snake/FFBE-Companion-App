@@ -1,0 +1,122 @@
+# Builds a release when a version tag is pushed (git tag v1.0.0 && git push origin v1.0.0), or by hand from
+# the Actions tab. The tag must match site/version.json (tools/release.mjs sets both version and build).
+# Release files, all named with version and build:
+#   ffbe-companion-v<ver>-build<n>.apk              Android app (the whole site inside, works offline)
+#   ffbe-companion-web-v<ver>-build<n>.zip          the site/ folder, for any static web host
+#   ffbe-companion-docker-v<ver>-build<n>.tar.gz    the Docker image, for `docker load`
+#   SHA256SUMS.txt
+# The Docker image is also pushed to ghcr.io/<owner>/<repo> as :<ver>, :build-<n> and :latest (amd64 + arm64).
+# APK signing: repository secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (same key every release,
+# so the app updates in place and keeps its data). Without them the APK is debug-signed.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version and build
+        id: v
+        run: |
+          VERSION=$(jq -r .version site/version.json)
+          BUILD=$(jq -r .build site/version.json)
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match site/version.json (v${VERSION}). Run tools/release.mjs first."; exit 1
+          fi
+          IMAGE=ghcr.io/$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build=${BUILD}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "name=v${VERSION}-build${BUILD}" >> "$GITHUB_OUTPUT"
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+
+      - name: Web build (zip)
+        run: cd site && zip -qr "../dist/ffbe-companion-web-${{ steps.v.outputs.name }}.zip" .
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Docker image (push to ghcr.io)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            VERSION=${{ steps.v.outputs.version }}
+            BUILD=${{ steps.v.outputs.build }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.v.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.description=FFBE Companion, a fan-made Final Fantasy Brave Exvius companion
+            org.opencontainers.image.licenses=MIT
+          tags: |
+            ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+            ${{ steps.v.outputs.image }}:build-${{ steps.v.outputs.build }}
+            ${{ steps.v.outputs.image }}:latest
+      - name: Docker image (file for docker load)
+        run: |
+          docker buildx build --load --platform linux/amd64 \
+            --build-arg VERSION=${{ steps.v.outputs.version }} --build-arg BUILD=${{ steps.v.outputs.build }} \
+            -t ffbe-companion:${{ steps.v.outputs.version }} -t ffbe-companion:build-${{ steps.v.outputs.build }} -t ffbe-companion:latest .
+          docker save ffbe-companion:${{ steps.v.outputs.version }} ffbe-companion:build-${{ steps.v.outputs.build }} ffbe-companion:latest \
+            | gzip -6 > "dist/ffbe-companion-docker-${{ steps.v.outputs.name }}.tar.gz"
+          docker image rm ffbe-companion:latest ffbe-companion:${{ steps.v.outputs.version }} ffbe-companion:build-${{ steps.v.outputs.build }} >/dev/null
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Android app (APK)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export FFBE_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore" FFBE_KEYSTORE_PASSWORD="$KS_PASS"
+          else
+            echo "::warning::No signing secrets: the APK is debug-signed and can't update an installed release copy."
+          fi
+          gradle -p android assembleRelease --no-daemon
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/ffbe-companion-${{ steps.v.outputs.name }}.apk"
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Checksums and notes
+        run: |
+          cd dist && sha256sum * > SHA256SUMS.txt && cd ..
+          sed -e "s|{{VERSION}}|${{ steps.v.outputs.version }}|g" -e "s|{{BUILD}}|${{ steps.v.outputs.build }}|g" \
+              -e "s|{{IMAGE}}|${{ steps.v.outputs.image }}|g" -e "s|{{NAME}}|${{ steps.v.outputs.name }}|g" \
+              -e "s|{{PAGES}}|https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/|g" \
+              .github/release-notes.md | sed "s|https://\([A-Za-z0-9-]*\)\.github\.io|https://\L\1.github.io|" > dist/notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          name: FFBE Companion v${{ steps.v.outputs.version }} (build ${{ steps.v.outputs.build }})
+          body_path: dist/notes.md
+          generate_release_notes: true
+          files: |
+            dist/*.apk
+            dist/*.zip
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt

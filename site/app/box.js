@@ -221,8 +221,11 @@ export async function boxView() {
   } });
   const tools = h('div.boxtools',
     h('button.btn.sm', { type: 'button', onclick() {
+      const name = `${G.id}-${isOffline() ? 'offline-' : ''}box-${new Date().toISOString().slice(0, 10)}.json`;
+      // the Android app saves to Downloads through its bridge (a WebView can't download blob links)
+      if (window.AndroidBridge?.saveFile) { toast(window.AndroidBridge.saveFile(name, JSON.stringify(readBox(), null, 1))); return; }
       const blob = new Blob([JSON.stringify(readBox(), null, 1)], { type: 'application/json' });
-      const a = h('a', { href: URL.createObjectURL(blob), download: `${G.id}-${isOffline() ? 'offline-' : ''}box-${new Date().toISOString().slice(0, 10)}.json` });
+      const a = h('a', { href: URL.createObjectURL(blob), download: name });
       document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     } }, 'Export box'),
     h('button.btn.sm', { type: 'button', onclick() { file.click(); } }, 'Import'),
