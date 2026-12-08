@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.8",
+    "date": "2026-12-08",
+    "changes": [
+      "Tap a unit on its page while it is animated to watch its basic attack. One attack at a time: the next tap works once the attack has finished.",
+      "Every pop-up, Update available and Updated to included, now uses the app's own style on Android too.",
+      "Pop-ups close only with their buttons, so a stray tap outside no longer closes them.",
+      "The phone's Back button now closes an open pop-up or the More menu instead of leaving the page.",
+      "Phones in portrait: Official and Offline are stacked into a smaller toggle, so the search box is wider, and the header sizes itself to the screen width.",
+      "The search box in the header has a magnifier icon."
+    ]
+  },
+  {
     "version": "1.0.7",
     "date": "2026-12-08",
     "changes": [

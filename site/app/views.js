@@ -315,6 +315,9 @@ export function searchBox(where, value = '') {
     if (e.key === 'Escape') { list.hidden = true; }
   });
   input.addEventListener('blur', () => setTimeout(() => (list.hidden = true), 150));
+  // a narrow box (the header on a phone in portrait) says just "Search", so the word is never cut off
+  const LONG = input.placeholder;
+  new ResizeObserver(([e]) => { const w = e.contentRect.width; if (w) input.placeholder = w < 230 ? 'Search' : LONG; }).observe(input);
   return h('div.search', { 'data-where': where }, input, list);
 }
 

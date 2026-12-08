@@ -10,7 +10,7 @@
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
 //   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level }], parties: [{ name, active, members }],
 //   cleared: { m: [mission ids], c: { mission id: [challenge numbers] } }, counters: { KEY: n }, trophies }
-import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose } from './core.js';
 import { section, why, quick, jumpBar, pill } from './views.js';
 import { fillFromSave, clearSaveCopies, formLabel } from './box.js';
 import { unitIndex } from './units.js';
@@ -675,6 +675,35 @@ export async function whatsNew() {
   const cur = log.find(x => x.version === v.version);
   if (!cur?.changes?.length) return;
   await ask({ title: 'Updated to v' + v.version, text: 'What\'s new in this version:', items: cur.changes, yes: 'Got it' });
+}
+
+// The Android app's "Update available" prompt, drawn as the app's own pop-up. The app finds the update on launch and
+// holds one prompt; takePrompt() hands it over once (now, or in an app-update event if the check finishes later).
+export function updatePrompt() {
+  const B = window.AndroidBridge;
+  if (!B?.takePrompt) return;
+  let fromPrompt = false;
+  const show = async () => {
+    let d; try { d = JSON.parse(B.takePrompt() || 'null'); } catch { d = null; }
+    if (!d?.latest) return;
+    const latest = 'v' + String(d.latest).replace(/^v/i, '');
+    const notes = Array.isArray(d.notes) ? d.notes.filter(x => typeof x === 'string' && x.trim()).slice(0, 20) : [];
+    const pick = await choose({ title: 'Update available',
+      text: `FFBE Companion ${latest} is out (you have v${d.installed || '?'}). Your box, teams and saves are kept.` + (notes.length ? ' What\'s new:' : ''),
+      items: notes, buttons: [['skip', 'Skip this version'], ['no', 'Later'], ['yes', 'Install', true]] });
+    if (pick === 'skip') B.skipUpdate?.();
+    if (pick === 'yes') { fromPrompt = true; B.installUpdate(); toast('Downloading ' + latest + '…'); }
+  };
+  addEventListener('app-update', async e => {
+    const st = e.detail?.state;
+    if (e.detail?.prompt) show();
+    else if (fromPrompt && st === 'permission') {
+      fromPrompt = false;
+      if (await ask({ title: 'One more step', text: 'Android needs your permission to install updates for FFBE Companion. Allow it on the screen that just opened, then come back here and tap Install update.', yes: 'Install update', no: 'Not now' })) { fromPrompt = true; B.installUpdate(); }
+    } else if (fromPrompt && st === 'error') { fromPrompt = false; toast(e.detail.message || 'The update failed.'); }
+    else if (fromPrompt && st === 'installing') fromPrompt = false;
+  });
+  show();
 }
 
 function worldPanel(x, done, chal, nx) {
