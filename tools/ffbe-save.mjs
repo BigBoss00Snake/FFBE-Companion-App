@@ -33,8 +33,35 @@ async function cmdBuild() {
     for (const f of u.forms || []) if (!units[f.id]) { units[f.id] = [uid, f.label]; forms++; }
     if (!units[uid]) units[uid] = [uid, u.rarity];
   }
+  // Ids a save can hold that the datamines never had (2026-12-07):
+  //  - NV+ forms Exvius Offline adds: a unit id is family (7 digits) + variant + rarity, and variant 2 with rarity 7
+  //    is the NV+ awakening (Eithne 401016507 -> 401016527). So <family>27 is the NV+ of the NV unit <family>07.
+  //  - Japan-server ids of units that Global numbered differently (SeeD Elite Squall: JP 810001007 = GL 208002907):
+  //    Exvius Offline names them (nv_vision_cards.json), and a same-named unit here takes them.
+  let aliases = 0;
+  const top = new Map();
+  for (const uid of Object.keys(idx.rows)) { const r = idx.rows[uid]; top.set(uid, r[idx.fields.indexOf('maxRarity')]); }
+  for (const [uid] of top) {
+    if (!/^\d{7}07$/.test(uid)) continue;
+    const plus = uid.slice(0, 7) + '27';
+    if (!units[plus]) { units[plus] = [uid, 'NV+']; aliases++; }
+  }
+  const byName = new Map();
+  for (const [uid, r] of Object.entries(idx.rows)) { const n = r[0]; if (!byName.has(n) || r[idx.fields.indexOf('server')] === 'GL') byName.set(n, uid); }
+  const offDir = await fs.readdir(path.join(CACHE, 'offline')).catch(() => []);
+  for (const dir of offDir) {
+    const nvvc = await readJson(path.join(CACHE, 'offline', dir, 'source__server__nv_vision_cards.json'), null);
+    for (const [id, x] of Object.entries(nvvc?.units || {})) {
+      if (!/^\d{9}$/.test(id) || units[id] || !x?.unit_name) continue;
+      const uid = byName.get(x.unit_name);
+      if (!uid) continue;
+      units[id] = [uid, 'NV']; aliases++;
+      const plus = id.slice(0, 7) + '27';
+      if (!units[plus]) { units[plus] = [uid, 'NV+']; aliases++; }
+    }
+  }
   await fs.writeFile(path.join(DATA, 'save-map.json'), JSON.stringify({ units }));
-  log('save-map: forms', forms, '· units', Object.keys(idx.rows).length);
+  log('save-map: forms', forms, '· units', Object.keys(idx.rows).length, '· aliases (NV+ and Japan ids)', aliases);
 
   /* ---------- the story ---------- */
   const W = { gl: await dm('gl', 'worlds'), jp: await dm('jp', 'worlds') };

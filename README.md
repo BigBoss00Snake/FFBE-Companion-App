@@ -75,7 +75,9 @@ publishes it to `ghcr.io/<owner>/<repo>` (`.github/workflows/docker.yml`).
 The [Releases page](../../releases) has, for every version:
 - **Android app** (`ffbe-companion-v<version>.apk`): the whole site inside, works with no connection. Open it on the
   phone and allow installing from your browser or Files app. New versions install over the old one and keep your box.
-  When opened, the app checks GitHub for a newer release (at most every 6 hours) and offers Download / Later / Skip.
+  When opened (at most once an hour), and from *Account → Save & updates → Check for updates*, the app asks GitHub for a
+  newer release and offers **Install** / Later / Skip: it downloads the APK, checks its SHA-256 against the release's
+  `SHA256SUMS.txt`, and opens Android's installer (allow "Install unknown apps" for FFBE Companion once).
 - **Web build** (`ffbe-companion-web-…zip`): the `site/` folder for any static host.
 - **Docker image**: `docker run -d -p 8820:80 ghcr.io/<owner>/<repo>:<version>`, or download
   `ffbe-companion-docker-…tar.gz` and `docker load -i` it. Tags: `<version>`, `build-<n>`, `latest`.
@@ -341,9 +343,9 @@ Every unit page has a Form switch, one chip per form the unit can take, and thre
 - Base: an original SVG stand under the sprite (`unitBase()` in units.js; the game's stand art is not in the archived files), tinted by form, with a Base on/off button that is remembered. Sprites are seated on it by the empty rows under their solid pixels, measured over every frame by `tools/ffbe-ground.py` (faint shadows ignored, so units that hover in the game stand on their body or aura); run it after new animations and before `ffbe-units.mjs build`. The Team Builder draws the same base under each party slot. It is seated from `team-units.json → foot`, written by `ffbe-team.mjs`, and its "Show bases" switch shares the unit page's setting.
 - Art: `node tools/ffbe-forms.mjs` copies each form's still to `assets/units/forms/<entry>.png` and writes `tools/cache/cdn/anim-ids-forms.txt`. Then render: `docker run --rm -v "%CD%:/w" -w /w ffbe-ocr python -I tools/ffbe-anim.py tools/cache/cdn/anim-gl,tools/cache/cdn/anim-jp site/games/ffbe/assets/units/anim tools/cache/cdn/anim-ids-forms.txt`. Then run `ffbe-units.mjs build` → offline → extras → team (the units build reads which form files exist).
 
-## Campaign and save import
+## Account page and save import
 
-`#/campaign`, on the Exvius Offline side only. Import an Exvius Offline save export to see how far the account has come. Its units and parties go to the Offline side's My Box and Team Builder; the Official side's box is never touched.
+`#/account` (formerly Campaign; `#/campaign` still works), on the Exvius Offline side only. A profile header (your in-game name, rank and wallet, with a choice of built-in icons: Rain, Lasswell, Vivi, Sora) sits over tabs: **Party** (the default: your parties with each unit's idle animation at the exact form it has in your save, standing on the game's own rarity stand, over the game's party background, which can be turned off), **Story**, **Events**, **Records** and **Save & updates** (the save upload, then the app's update check). Import an Exvius Offline save export to see how far the account has come. Its units and parties go to the Offline side's My Box and Team Builder; the Official side's box is never touched.
 - **What to import:** in Exvius Offline, *Save transfer > Export save* writes `Download/Exvius Saves/<name>-<date>.zip`.
   The page takes that zip, or the folder it unzips to (desktop browsers). Drag and drop works. A `campaign.json` on its
   own is refused: without its manifest it can't be verified.
@@ -373,6 +375,11 @@ How it is built:
   Another game adds its own reader and campaign data; no engine change is needed.
 
 Build order after a data change: items → units → offline → extras → team → save.
+
+The stands and party background are the game's own UI art: `tools/ffbe-stands.py` cuts them from
+`unit_charastand.png/.plist` and `unit_partybg_unitonly.png` in Exvius Offline's `Ver172_resources_common_tutorial.cpk`
+(data pack 006, read by range requests). The save map also learns NV+ ids (`<family>27`) and Japan-server ids named in
+Exvius Offline's `nv_vision_cards.json`.
 
 ## Releases and build numbers
 

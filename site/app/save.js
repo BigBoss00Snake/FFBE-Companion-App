@@ -10,7 +10,7 @@
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
 //   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level }], parties: [{ name, active, members }],
 //   cleared: { m: [mission ids], c: { mission id: [challenge numbers] } }, counters: { KEY: n }, trophies }
-import { G, load, rows, h, img, fmt, store, toast, asset } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, asset, appVersion } from './core.js';
 import { section, why, quick, jumpBar, pill } from './views.js';
 import { fillFromSave, clearSaveCopies, formLabel } from './box.js';
 import { unitIndex } from './units.js';
@@ -169,7 +169,7 @@ const FORMS = new Set(['1★', '2★', '3★', '4★', '5★', '6★', '7★', '
 const ID = /^\d{1,12}$/;
 function cleanAccount(acc, map) {
   const known = new Set(Object.values(map.units || {}).map(x => x[0]));
-  const unit = c => (c && known.has(c.uid) && FORMS.has(c.f) ? { uid: c.uid, f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 ? { ex: c.ex } : {}) } : null);
+  const unit = c => (c && known.has(c.uid) && FORMS.has(c.f) ? { uid: c.uid, f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 ? { ex: c.ex } : {}), ...(ID.test(c.fid || '') ? { fid: c.fid } : {}) } : null);
   const txt = (v, n = 40) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n) : null);
   const num = (v, max = 1e15) => (Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.floor(+v))) : 0);
   const idMap = (o, max) => { const r = Object.create(null); for (const [k, v] of Object.entries(o || {}).slice(0, 20000)) if (ID.test(k)) r[k] = num(v, max); return { ...r }; };
@@ -181,7 +181,7 @@ function cleanAccount(acc, map) {
     vcs: idMap(acc.vcs, 9999),
     espers: (acc.espers || []).slice(0, 200).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, rank: num(x.rank, 9), level: num(x.level, 999) })),
     parties: (acc.parties || []).slice(0, 20).map(pt => ({ name: txt(pt.name) || 'Party', active: pt.active === true,
-      members: (pt.members || []).slice(0, 6).map(m => (m?.missing ? { missing: true } : unit(m))) })),
+      members: (pt.members || []).slice(0, 6).map(m => (m?.missing ? { missing: true, ...(ID.test(m.fid || '') ? { fid: m.fid } : {}) } : unit(m))) })),
     cleared: { m: (acc.cleared?.m || []).slice(0, 200000).filter(x => ID.test(x)),
       c: (() => { const r = Object.create(null); for (const [k, v] of Object.entries(acc.cleared?.c || {}).slice(0, 200000)) if (ID.test(k) && Array.isArray(v)) r[k] = v.filter(n => Number.isInteger(n) && n >= 0 && n < 16).slice(0, 16); return { ...r }; })() },
     counters: (() => { const r = Object.create(null); for (const [k, v] of Object.entries(acc.counters || {}).slice(0, 2000)) if (/^(TOTAL|MAX)_[A-Z0-9_]{1,60}$/.test(k)) r[k] = num(v); return { ...r }; })(),
@@ -264,35 +264,130 @@ function pips(done, total) {
     Array.from({ length: total }, (_, i) => h('i', { class: set.has(i) ? 'on' : null })));
 }
 
-export async function campaignView() {
+/* =========================================================
+   Account page (#/account, formerly Campaign): a profile header and tabs
+   Party (the default) · Story · Events · Records · Save & updates
+   ========================================================= */
+const TABS = [['party', 'Party'], ['story', 'Story'], ['events', 'Events'], ['records', 'Records'], ['save', 'Save & updates']];
+// built-in profile icons (game.json can list others under save.icons)
+const ICONS = () => cfg().icons || [['100000102', 'Rain'], ['100000202', 'Lasswell'], ['209000203', 'Vivi'], ['335000105', 'Sora']];
+
+export async function campaignView(_, params) {
   if (!isOffline()) return h('div.page', h('div.empty',
-    h('h1.page-title', 'Campaign'),
-    h('p', 'Your campaign comes from an Exvius Offline save, so it lives on the Exvius Offline side, with its own My Box and Team Builder. The Official side stays the archive of the original game.'),
+    h('h1.page-title', 'Account'),
+    h('p', 'Your account comes from an Exvius Offline save, so it lives on the Exvius Offline side, with its own My Box and Team Builder. The Official side stays the archive of the original game.'),
     h('p', h('button.btn', { type: 'button', onclick() { setMode('offline'); } }, 'Switch to Exvius Offline'))));
   const [C, UI] = await Promise.all([load('data/campaign.json'), unitIndex(), eventArt()]);
+  let tab = TABS.some(t => t[0] === params?.get?.('tab')) ? params.get('tab') : 'party';
   const page = h('div.page.cppage');
+  const setTab = t => { tab = t; history.replaceState(null, '', '#/account' + (t === 'party' ? '' : '?tab=' + t)); draw(); window.scrollTo(0, 0); };
   const draw = async () => {
     const acc = readAccount();
-    page.replaceChildren(...(await (acc && C ? filled(acc, C, UI, draw) : empty(C, draw))).flat().filter(Boolean));
+    page.replaceChildren(...(await accountPage(acc, C, UI, tab, setTab, draw)).flat(Infinity).filter(Boolean));
   };
   await draw();
   return page;
 }
 
-function empty(C, redraw) {
+async function accountPage(acc, C, UI, tab, setTab, redraw) {
+  const P = acc?.profile || {};
+  /* ---------- profile header: icon, name, rank, wallet ---------- */
+  const icons = ICONS().filter(([id]) => UI.byId.get(id)?.icon);
+  const iconKey = scoped('account.icon');
+  const chosen = icons.find(([id]) => id === store.get(iconKey, null)) || icons[0];
+  const picker = h('div.cp-iconpick', { role: 'radiogroup', 'aria-label': 'Profile icon', hidden: true },
+    icons.map(([id, label]) => h('button.cp-icon-opt', { type: 'button', role: 'radio', 'aria-checked': String(chosen?.[0] === id), title: label, onclick() { store.set(iconKey, id); redraw(); } },
+      img(UI.byId.get(id).icon, label, { w: 56, h: 38 }), h('span', label))));
+  const avatar = chosen ? h('button.cp-avatar', { type: 'button', 'aria-label': 'Change profile icon', 'aria-expanded': 'false', onclick() { picker.hidden = !picker.hidden; this.setAttribute('aria-expanded', String(!picker.hidden)); } },
+    img(UI.byId.get(chosen[0]).icon, '', { w: 56, h: 38 }), h('span.cp-avatar-e', { 'aria-hidden': 'true' }, '✎')) : null;
+  const head = h('div.cp-head',
+    avatar,
+    h('div.cp-who',
+      h('p.eyebrow', acc ? (acc.source || 'Save') + (acc.exportedAt ? ' · exported ' + fmt.date(String(acc.exportedAt).slice(0, 10)) : '') : 'Exvius Offline'),
+      h('h1.page-title', P.name ? P.name + "'s account" : 'Account'),
+      acc ? h('p.cp-rank', P.rank ? h('span.cp-rank-n', h('span.dim', 'Rank '), h('b', fmt.num(P.rank))) : null,
+        P.gil ? h('span', img('assets/img/gil.webp', '', { w: 18, h: 18, cls: 'cp-ic' }), fmt.num(P.gil), h('span.dim', ' gil')) : null,
+        P.lapis ? h('span', h('b.num', fmt.num(P.lapis)), h('span.dim', ' lapis')) : null) : h('p.dim', 'Import your save to fill this page.')));
+  const tabs = h('div.cp-tabs', { role: 'tablist', 'aria-label': 'Account sections' },
+    TABS.map(([id, label]) => h('button.cp-tab', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), onclick() { if (tab !== id) setTab(id); } }, label)));
+
+  let body;
+  if (tab === 'save') body = savePanel(acc, redraw);
+  else if (!acc || !C) body = section('cp-none', 'No save yet', 'cyan',
+    why('Import a save from Exvius Offline to see your parties, your story progress, the events you played and your lifetime records. The same import fills My Box and the Team Builder.'),
+    h('p', h('button.btn', { type: 'button', onclick() { setTab('save'); } }, 'Import a save')));
+  else if (tab === 'party') body = await partyPanel(acc, UI);
+  else body = await progressPanels(acc, C, tab);
+  return [head, picker, tabs, h('div.cp-panel', { role: 'tabpanel' }, body)];
+}
+
+/* ---------- Party: each party on the game's own stands and background ---------- */
+const STAND = { '1★': 'rare1', '2★': 'rare2', '3★': 'rare3', '4★': 'rare4', '5★': 'rare5', '6★': 'rare6', '7★': 'rare7', NV: 'rarenv', 'NV+': 'rarenvplus' };
+async function partyPanel(acc, UI) {
+  const map = await load('data/save-map.json');
+  const bgKey = 'account.partybg';
+  let bgOn = store.get(bgKey, true);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || !store.get('anim.on', true);
+  // the member's exact form: by its form id in the save, else by its form label, else the unit's top form
+  const formOf = async m => {
+    let uid = m?.uid, label = m?.f, fid = m?.fid;
+    if (!uid && fid && map?.units?.[fid]) [uid, label] = map.units[fid];
+    if (!uid) return null;
+    const u = await load('data/units/' + uid + '.json');
+    if (!u) return null;
+    const forms = u.forms || [];
+    const f = forms.find(x => x.id === fid) || forms.find(x => x.label === label) || forms[forms.length - 1] || null;
+    return { u, f, label: label || f?.label || u.rarity, ex: m?.ex };
+  };
+  const slot = async m => {
+    if (!m) return h('div.ps-slot.empty', { 'aria-label': 'Empty slot' });
+    const x = await formOf(m);
+    if (!x) return h('div.ps-slot.empty', { title: 'A unit this companion has no record of' }, h('span.ps-q', '?'));
+    const { u, f, label } = x;
+    const big = label === 'NV' || label === 'NV+';
+    const stand = img('assets/ui/stands/' + (STAND[label] || 'common') + '_large.webp', '', { cls: 'ps-stand', w: big ? 190 : 160, h: big ? 215 : 168 });
+    const src = reduce ? (f?.still || u.sprite) : (f?.idle || f?.anim || f?.still || u.sprite);
+    const foot = reduce ? f?.stillFoot : f?.idle ? f?.idleFoot : f?.anim ? f?.animFoot : f?.stillFoot;
+    const sprite = src ? img(src, u.name + ' at ' + label, { cls: 'ps-unit' }) : null;
+    // seat the sprite on the stand's floor: drawn at 1.5x, pulled down by the empty rows under its feet
+    sprite?.addEventListener('load', () => {
+      const scale = Math.min(1.5, 190 / (sprite.naturalWidth || 1));
+      sprite.style.width = Math.round(sprite.naturalWidth * scale) + 'px';
+      sprite.style.setProperty('--foot', Math.round((Number.isFinite(foot) ? foot : 0) * scale) + 'px');
+    });
+    const tag = label + (x.ex ? ' EX' + x.ex : '');
+    return h('a.ps-slot', { href: '#/unit/' + u.id + '?form=' + encodeURIComponent(label), 'data-big': big ? '1' : null, title: u.name + ' · ' + tag },
+      h('span.ps-stage', stand, sprite), h('span.ps-name', u.name), h('span.ps-form', tag));
+  };
+  const stages = [];
+  for (const [i, p] of (acc.parties || []).entries()) {
+    const slots = await Promise.all(p.members.map(slot));
+    stages.push(h('li.ps-party',
+      h('div.cp-party-h', h('b', p.name), p.active ? pill('In use', 'gold') : null,
+        h('button.btn.sm', { type: 'button', onclick() { store.set(scoped('team.fromSave'), i); location.hash = '#/team'; } }, 'Open in Team Builder')),
+      h('div.ps-row', slots)));
+  }
+  const list = h('ul.ps-list', { class: bgOn ? 'withbg' : null }, stages.length ? stages : h('li.dim', 'This save has no parties.'));
+  const bgBtn = h('button.anim-tg', { type: 'button', 'aria-pressed': String(bgOn), onclick() {
+    bgOn = !bgOn; store.set(bgKey, bgOn); list.classList.toggle('withbg', bgOn);
+    this.setAttribute('aria-pressed', String(bgOn)); this.textContent = bgOn ? 'Background on' : 'Background off';
+  } }, bgOn ? 'Background on' : 'Background off');
+  const esIdx = await load('data/espers.json');
+  const esMap = new Map(rows(esIdx).map(e => [e.id, e]));
+  const esperList = acc.espers?.length ? h('ul.cp-espers', acc.espers.map(e => {
+    const r = esMap.get(e.id);
+    return h('li', h('a.cp-esper', { href: '#/esper/' + e.id }, r?.thumb ? img(r.thumb, '', { w: 48, h: 48 }) : null, h('span', h('b', r?.name || 'Esper ' + e.id), h('span.dim.small', ' ★' + e.rank + ' · Lv ' + e.level))));
+  })) : null;
   return [
-    h('h1.page-title', 'Campaign'),
-    why('Import a save from the game to see how far your story has come: every world, area and dungeon, the missions you have cleared and the challenges you have won, the events you played, and your lifetime records. The same import fills My Box with your units and vision cards and the Team Builder with your parties.'),
-    C ? null : h('p.dim', 'The campaign data has not been built yet (tools/<game>-save.mjs build).'),
-    section('c-import', 'Import a save', 'cyan', importPanel(() => redraw())),
+    section('c-team', 'Your parties', 'nv', h('div.ps-tools', why('Your parties as the game has them, each unit at the form it has in your save, on the game\'s own stand. Tap a unit for its page, or open a party in the Team Builder.'), bgBtn), list),
+    esperList ? section('c-espers', 'Espers', 'violet', esperList) : null,
   ];
 }
 
-async function filled(acc, C, UI, redraw) {
+/* ---------- Story / Events / Records ---------- */
+async function progressPanels(acc, C, tab) {
   const done = new Set(acc.cleared.m);
   const chal = acc.cleared.c || {};
-
-  /* ---------- the story, counted ---------- */
   const worlds = C.worlds.map(w => {
     const order = []; // [mission, dungeon, sub, region]
     for (const r of w.regions) for (const s of r.subs) for (const d of s.d) for (const m of d[2]) order.push([m, d, s, r]);
@@ -304,13 +399,10 @@ async function filled(acc, C, UI, redraw) {
     const next = order.slice(last + 1).find(([m]) => !done.has(m[0])) || order.find(([m]) => !done.has(m[0])) || null;
     return { w, order, total, cleared, chTotal, chDone, next };
   });
-  // the headline counts the worlds a save can reach; Japan-only worlds still get their own chip
   const reach = worlds.filter(x => !x.w.jpOnly || x.cleared);
   const storyTotal = reach.reduce((n, x) => n + x.total, 0), storyDone = reach.reduce((n, x) => n + x.cleared, 0);
   const storyCh = reach.reduce((n, x) => n + x.chDone, 0), storyChT = reach.reduce((n, x) => n + x.chTotal, 0);
   const current = worlds.filter(x => !x.w.jpOnly).find(x => x.cleared && x.cleared < x.total) || worlds.find(x => x.cleared < x.total && !x.w.jpOnly) || worlds[0];
-
-  /* ---------- events: cleared missions outside the story, by area ---------- */
   const storyIds = new Set(worlds.flatMap(x => x.order.map(([m]) => m[0])));
   const areaHits = new Map();
   for (const id of done) {
@@ -321,109 +413,113 @@ async function filled(acc, C, UI, redraw) {
     a.n++; a.ch += chal[id]?.length || 0;
     areaHits.set(area, a);
   }
-  const evRows = new Map((await eventIndex()).map(e => [e.id, e]));
-  const areas = [...areaHits.values()].map(a => ({ ...a, name: C.areas[a.id]?.[0] || `Area ${a.id}`, key: C.areas[a.id]?.[1] || null, total: C.areas[a.id]?.[2] || a.n }))
+  const areas = [...areaHits.values()].map(a => ({ ...a, name: C.areas[a.id]?.[0] || 'Area ' + a.id, key: C.areas[a.id]?.[1] || null, total: C.areas[a.id]?.[2] || a.n }))
     .sort((a, b) => b.n / b.total - a.n / a.total || b.n - a.n || a.name.localeCompare(b.name));
 
-  const units = new Set(acc.units.map(c => c.uid));
-  const nv = new Set(acc.units.filter(c => c.f === 'NV' || c.f === 'NV+').map(c => c.uid));
-  const P = acc.profile || {};
-
-  /* ---------- header + numbers ---------- */
-  const head = h('div.cp-head',
-    h('div.cp-who',
-      h('p.eyebrow', `${acc.source || 'Save'}${acc.exportedAt ? ` · exported ${fmt.date(String(acc.exportedAt).slice(0, 10))}` : ''}`),
-      h('h1.page-title', P.name ? `${P.name}'s campaign` : 'Campaign'),
-      h('p.cp-rank', P.rank ? h('span.cp-rank-n', h('span.dim', 'Rank '), h('b', fmt.num(P.rank))) : null,
-        P.gil ? h('span', img('assets/img/gil.webp', '', { w: 18, h: 18, cls: 'cp-ic' }), fmt.num(P.gil), h('span.dim', ' gil')) : null,
-        P.lapis ? h('span', h('b.num', fmt.num(P.lapis)), h('span.dim', ' lapis')) : null)));
-
-  const stats = h('div.answers.cp-answers', { role: 'list' },
-    quick('Story', h('b.big', `${pct(storyDone, storyTotal)}%`), `${fmt.num(storyDone)} of ${fmt.num(storyTotal)} missions`),
-    quick('Challenges', h('b.big', fmt.num(storyCh)), `of ${fmt.num(storyChT)} in the story`),
-    quick('Events played', h('b.big', fmt.num(areas.length)), `${fmt.num([...areaHits.values()].reduce((n, a) => n + a.n, 0))} missions cleared`),
-    quick('Units', h('b.big', fmt.num(units.size)), `${fmt.num(acc.units.length)} copies · ${fmt.num(nv.size)} NV`),
-    quick('Vision Cards', h('b.big', fmt.num(Object.keys(acc.vcs || {}).length)), `${fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0))} copies`),
-    acc.counters?.TOTAL_MISSION_CLEAR ? quick('Missions run', h('b.big', fmt.num(acc.counters.TOTAL_MISSION_CLEAR)), 'clears, repeats included') : null);
-
-  /* ---------- up next ---------- */
-  const nx = current?.next;
-  const upNext = nx ? h('div.cp-next',
-    h('span.cp-next-l', 'Up next'),
-    h('p.cp-next-m', nx[0][1]),
-    h('p.cp-next-w', [current.w.name, nx[3].name, nx[2].name !== nx[3].name ? nx[2].name : null, nx[1][1]].filter(Boolean).join(' › ')),
-    nx[0][2] ? h('p.dim.small', `${nx[0][2]} challenges`) : null)
-    : h('div.cp-next.done', h('span.cp-next-l', 'Story'), h('p.cp-next-m', 'Every story mission is cleared.'));
-
-  /* ---------- story: a chip per world, regions fold open ---------- */
-  let shown = current?.w.id;
-  const storyBody = h('div');
-  const worldChips = h('div.fg-chips.cp-worlds', { role: 'group', 'aria-label': 'World' });
-  const drawWorlds = () => {
-    worldChips.replaceChildren(...worlds.map(x => h('button.chip', { type: 'button', 'aria-pressed': String(x.w.id === shown), onclick() { shown = x.w.id; drawWorlds(); } },
-      x.w.name, h('span.cp-chip-n', ` ${fmt.num(x.cleared)}/${fmt.num(x.total)}`))));
-    const x = worlds.find(y => y.w.id === shown) || worlds[0];
-    storyBody.replaceChildren(worldPanel(x, done, chal, x === current ? nx : null));
-  };
-  drawWorlds();
-
-  /* ---------- events ---------- */
-  const evList = areas.length ? h('ul.cp-areas', areas.map(a => {
-    const ev = a.key ? evRows.get(a.key) : null;
-    const art = ev ? artFor(a.key, ev.banner) : null;
-    const body = [art ? img(art, '', { w: 160, h: 60, cls: 'cp-area-art' }) : h('span.cp-area-art.ph', { 'aria-hidden': 'true' }),
-      h('span.cp-area-t', h('b', a.name), h('span.dim.small', ev ? ` ${ev.type || ''}${ev.start ? ` · ${fmt.date(ev.start, true)}` : ''}` : '')),
-      h('span.cp-area-n', `${fmt.num(a.n)} of ${fmt.num(a.total)}`, a.ch ? h('span.dim', ` · ${fmt.num(a.ch)} challenges`) : null),
-      bar(a.n, a.total, a.n >= a.total ? 'green' : 'cyan')];
-    return h('li', a.key ? h('a.cp-area', { href: `#/event/${a.key}` }, body) : h('div.cp-area', body));
-  })) : h('p.dim', 'No event missions are cleared in this save yet.');
-
-  /* ---------- parties + espers ---------- */
-  const partyList = acc.parties?.length ? h('ul.cp-parties', acc.parties.map((p, i) => h('li.cp-party',
-    h('div.cp-party-h', h('b', p.name), p.active ? pill('In use', 'gold') : null,
-      h('button.btn.sm', { type: 'button', onclick() { store.set(scoped('team.fromSave'), i); location.hash = '#/team'; } }, 'Open in Team Builder')),
-    h('div.cp-party-u', p.members.map(m => {
-      if (!m) return h('span.cp-pu.empty', { 'aria-label': 'Empty slot' });
-      const u = m.uid && UI.byId.get(m.uid);
-      if (!u) return h('span.cp-pu.empty', { title: 'A unit this companion has no record of' }, '?');
-      return h('a.cp-pu', { href: `#/unit/${u.id}`, title: `${u.name} · ${formLabel(m)}` }, u.icon ? img(u.icon, u.name, { w: 56, h: 38 }) : h('span', u.name), h('span.cp-pu-f', formLabel(m)));
-    }))))) : h('p.dim', 'This save has no parties.');
-  const esIdx = await load('data/espers.json');
-  const esMap = new Map(rows(esIdx).map(e => [e.id, e]));
-  const esperList = acc.espers?.length ? h('ul.cp-espers', acc.espers.map(e => {
-    const r = esMap.get(e.id);
-    return h('li', h('a.cp-esper', { href: `#/esper/${e.id}` }, r?.thumb ? img(r.thumb, '', { w: 48, h: 48 }) : null, h('span', h('b', r?.name || `Esper ${e.id}`), h('span.dim.small', ` ★${e.rank} · Lv ${e.level}`))));
-  })) : null;
-
-  /* ---------- records ---------- */
+  if (tab === 'story') {
+    const units = new Set(acc.units.map(c => c.uid));
+    const nv = new Set(acc.units.filter(c => c.f === 'NV' || c.f === 'NV+').map(c => c.uid));
+    const stats = h('div.answers.cp-answers', { role: 'list' },
+      quick('Story', h('b.big', pct(storyDone, storyTotal) + '%'), fmt.num(storyDone) + ' of ' + fmt.num(storyTotal) + ' missions'),
+      quick('Challenges', h('b.big', fmt.num(storyCh)), 'of ' + fmt.num(storyChT) + ' in the story'),
+      quick('Events played', h('b.big', fmt.num(areas.length)), fmt.num([...areaHits.values()].reduce((n, a) => n + a.n, 0)) + ' missions cleared'),
+      quick('Units', h('b.big', fmt.num(units.size)), fmt.num(acc.units.length) + ' copies · ' + fmt.num(nv.size) + ' NV'),
+      quick('Vision Cards', h('b.big', fmt.num(Object.keys(acc.vcs || {}).length)), fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0)) + ' copies'),
+      acc.counters?.TOTAL_MISSION_CLEAR ? quick('Missions run', h('b.big', fmt.num(acc.counters.TOTAL_MISSION_CLEAR)), 'clears, repeats included') : null);
+    const nx = current?.next;
+    const upNext = nx ? h('div.cp-next', h('span.cp-next-l', 'Up next'), h('p.cp-next-m', nx[0][1]),
+      h('p.cp-next-w', [current.w.name, nx[3].name, nx[2].name !== nx[3].name ? nx[2].name : null, nx[1][1]].filter(Boolean).join(' › ')),
+      nx[0][2] ? h('p.dim.small', nx[0][2] + ' challenges') : null)
+      : h('div.cp-next.done', h('span.cp-next-l', 'Story'), h('p.cp-next-m', 'Every story mission is cleared.'));
+    let shown = current?.w.id;
+    const storyBody = h('div');
+    const worldChips = h('div.fg-chips.cp-worlds', { role: 'group', 'aria-label': 'World' });
+    const drawWorlds = () => {
+      worldChips.replaceChildren(...worlds.map(x => h('button.chip', { type: 'button', 'aria-pressed': String(x.w.id === shown), onclick() { shown = x.w.id; drawWorlds(); } },
+        x.w.name, h('span.cp-chip-n', ' ' + fmt.num(x.cleared) + '/' + fmt.num(x.total)))));
+      const x = worlds.find(y => y.w.id === shown) || worlds[0];
+      storyBody.replaceChildren(worldPanel(x, done, chal, x === current ? nx : null));
+    };
+    drawWorlds();
+    return [stats, upNext, section('c-story', 'Story', 'gold', why('Each world in game order. Open an area to see its dungeons, the missions you have cleared and the challenges won on each.'), worldChips, storyBody)];
+  }
+  if (tab === 'events') {
+    const evRows = new Map((await eventIndex()).map(e => [e.id, e]));
+    const evList = areas.length ? h('ul.cp-areas', areas.map(a => {
+      const ev = a.key ? evRows.get(a.key) : null;
+      const art = ev ? artFor(a.key, ev.banner) : null;
+      const body = [art ? img(art, '', { w: 160, h: 60, cls: 'cp-area-art' }) : h('span.cp-area-art.ph', { 'aria-hidden': 'true' }),
+        h('span.cp-area-t', h('b', a.name), h('span.dim.small', ev ? ' ' + (ev.type || '') + (ev.start ? ' · ' + fmt.date(ev.start, true) : '') : '')),
+        h('span.cp-area-n', fmt.num(a.n) + ' of ' + fmt.num(a.total), a.ch ? h('span.dim', ' · ' + fmt.num(a.ch) + ' challenges') : null),
+        bar(a.n, a.total, a.n >= a.total ? 'green' : 'cyan')];
+      return h('li', a.key ? h('a.cp-area', { href: '#/event/' + a.key }, body) : h('div.cp-area', body));
+    })) : h('p.dim', 'No event missions are cleared in this save yet.');
+    return section('c-events', 'Events played', 'cyan', why('Events and Vortex areas where this save has cleared missions, most complete first. Tap one for its rewards and shop.'), evList);
+  }
   const recs = (cfg().records || []).filter(([k]) => acc.counters?.[k] != null);
-  const records = recs.length ? h('div.cp-recs', recs.map(([k, label]) => h('div.cp-rec', h('span.cp-rec-l', label), h('b.cp-rec-v', fmt.num(acc.counters[k]))))) : null;
-
-  /* ---------- the save itself ---------- */
-  const unk = acc.unknownUnits || [];
-  const saveInfo = h('div',
-    acc.verified ? h('p.ab-t', pill('Verified export', 'green'), ' campaign.json matched the size and SHA-256 checksum recorded in the export\'s manifest, so it is exactly the file Exvius Offline wrote.') : null,
-    h('p.ab-t', `Imported ${fmt.date(acc.importedAt.slice(0, 10))}${acc.build ? ` from game build ${acc.build}` : ''}. `,
-      `${fmt.num(acc.units.length)} unit copies and ${fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0))} vision cards went into `, h('a', { href: '#/box' }, 'My Box'),
-      '; copies you added by hand are kept, and importing a newer save replaces only what the last one added.'),
-    unk.length ? h('p.dim.small', `${fmt.num(unk.reduce((n, x) => n + x.n, 0))} copies are of forms this companion's data does not have (they were added by ${acc.source || 'the game'} itself), so they are not in the box: ${unk.map(x => x.id).join(', ')}.`) : null,
-    h('details.cp-reimp', h('summary.btn.sm', 'Import a newer save'), importPanel(() => redraw())),
-    h('p.cp-forget',
-      h('button.linkbtn', { type: 'button', onclick() { if (confirm('Forget this save? Your campaign progress is removed from this browser. My Box keeps its units.')) { forgetSave(false); redraw(); } } }, 'Forget this save'),
-      h('span.dim', ' · '),
-      h('button.linkbtn', { type: 'button', onclick() { if (confirm('Forget this save and take its units and vision cards out of My Box? Units you added by hand stay.')) { forgetSave(true); redraw(); } } }, 'Forget it and empty its units from My Box')));
-
-  return [
-    head,
-    jumpBar([['c-story', 'Story'], ['c-events', 'Events'], ['c-team', 'Parties'], records ? ['c-recs', 'Records'] : null, ['c-save', 'Save file']].filter(Boolean)),
-    stats, upNext,
-    section('c-story', 'Story', 'gold', why('Each world in game order. Open an area to see its dungeons, the missions you have cleared and the challenges won on each.'), worldChips, storyBody),
-    section('c-events', 'Events played', 'cyan', why('Events and Vortex areas where this save has cleared missions, most complete first. Tap one for its rewards and shop.'), evList),
-    section('c-team', 'Parties and espers', 'nv', why('Your parties as the game has them. Open one in the Team Builder to see what it covers.'), partyList, esperList ? [h('h3.sub', 'Espers'), esperList] : null),
-    records ? section('c-recs', 'Lifetime records', 'violet', records) : null,
-    section('c-save', 'Save file', 'steel', saveInfo),
-  ];
+  return section('c-recs', 'Lifetime records', 'violet', recs.length ? h('div.cp-recs', recs.map(([k, label]) => h('div.cp-rec', h('span.cp-rec-l', label), h('b.cp-rec-v', fmt.num(acc.counters[k]))))) : h('p.dim', 'This save has no lifetime records.'));
 }
+
+/* ---------- Save & updates ---------- */
+function savePanel(acc, redraw) {
+  let saveSec;
+  if (!acc) saveSec = section('c-import', 'Import a save', 'cyan', importPanel(() => redraw()));
+  else {
+    const unk = acc.unknownUnits || [];
+    saveSec = section('c-save', 'Save file', 'steel',
+      acc.verified ? h('p.ab-t', pill('Verified export', 'green'), ' campaign.json matched the size and SHA-256 checksum recorded in the export\'s manifest, so it is exactly the file Exvius Offline wrote.') : null,
+      h('p.ab-t', 'Imported ' + fmt.date(acc.importedAt.slice(0, 10)) + (acc.build ? ' from game build ' + acc.build : '') + '. ',
+        fmt.num(acc.units.length) + ' unit copies and ' + fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0)) + ' vision cards went into ', h('a', { href: '#/box' }, 'My Box'),
+        '; copies you added by hand are kept, and importing a newer save replaces only what the last one added.'),
+      acc.parties?.some(p => p.members.some(m => m && !m.fid)) ? h('p.ab-t', h('b', 'Tip: '), 'import your save again to show every party member at its exact form (NV, NV+ and so on) and to place units this companion has since learned to read.') : null,
+      unk.length ? h('p.dim.small', fmt.num(unk.reduce((n, x) => n + x.n, 0)) + ' copies are of forms this companion\'s data does not have, so they are not in the box: ' + unk.map(x => x.id).join(', ') + '.') : null,
+      h('details.cp-reimp', h('summary.btn.sm', 'Import a newer save'), importPanel(() => redraw())),
+      h('p.cp-forget',
+        h('button.linkbtn', { type: 'button', onclick() { if (confirm('Forget this save? Your account is removed from this browser. My Box keeps its units.')) { forgetSave(false); redraw(); } } }, 'Forget this save'),
+        h('span.dim', ' · '),
+        h('button.linkbtn', { type: 'button', onclick() { if (confirm('Forget this save and take its units and vision cards out of My Box? Units you added by hand stay.')) { forgetSave(true); redraw(); } } }, 'Forget it and empty its units from My Box')));
+  }
+  return [saveSec, section('c-update', 'Updates', 'gold', updatesPanel())];
+}
+
+// The Android app checks GitHub for a newer release and can install it (window.AndroidBridge, see
+// android/.../UpdateChecker.java). The website and Docker copies update themselves, so they only show the version.
+function updatesPanel() {
+  const B = window.AndroidBridge;
+  const ver = h('p.ab-t');
+  appVersion().then(v => { ver.textContent = v ? 'This copy is version ' + v.version + ' (build ' + v.build + ').' : ''; });
+  if (!B?.checkUpdate) return h('div.cp-upd', ver, h('p.ab-t', 'On the website, new versions arrive by themselves: reopen the page to get the latest. The Android app checks for updates here and when it opens.'));
+  const status = h('p.cp-upd-st', { role: 'status' });
+  const buttons = h('div.cp-upd-b');
+  const btn = (label, fn, cls = 'btn.sm') => h('button.' + cls, { type: 'button', onclick: fn }, label);
+  const render = d => {
+    const st = d?.state || 'idle';
+    const latest = d?.latest ? 'v' + String(d.latest).replace(/^v/i, '') : '';
+    const words = {
+      idle: 'Check GitHub for a newer version of the app.',
+      checking: 'Checking for updates…',
+      none: 'You have the latest version' + (latest ? ' (' + latest + ')' : '') + '.',
+      available: latest + ' is available. Install it now, or leave it for later. Your box, teams and saves are kept.',
+      later: latest + ' is waiting. Install it whenever you like.',
+      permission: 'Allow FFBE Companion to install apps (Android just opened that setting), then come back and tap Install update.',
+      downloading: 'Downloading ' + latest + '…' + (d?.progress >= 0 ? ' ' + d.progress + '%' : ''),
+      verifying: 'Checking the download\'s fingerprint…',
+      installing: 'Opening Android\'s installer…',
+      error: d?.message || 'Could not reach GitHub. Check your connection and try again.',
+    };
+    status.textContent = words[st] || words.idle;
+    const check = btn('Check for updates', () => { render({ state: 'checking' }); B.checkUpdate(); }, 'btn.sm');
+    if (st === 'available' || st === 'later' || st === 'permission') put(buttons, btn('Install update', () => B.installUpdate(), 'btn'), st === 'available' ? btn('Later', () => render({ ...d, state: 'later' }), 'linkbtn') : null);
+    else if (st === 'checking' || st === 'downloading' || st === 'verifying' || st === 'installing') put(buttons);
+    else put(buttons, check);
+  };
+  const box = h('div.cp-upd', ver, status, buttons);
+  const onEvent = e => { if (!box.isConnected) { removeEventListener('app-update', onEvent); return; } render(e.detail); };
+  addEventListener('app-update', onEvent);
+  render(B.lastUpdateState ? (() => { try { return JSON.parse(B.lastUpdateState()); } catch { return null; } })() : null);
+  return box;
+}
+function put(el, ...kids) { el.replaceChildren(...kids.flat().filter(Boolean)); }
 
 function worldPanel(x, done, chal, nx) {
   const { w } = x;

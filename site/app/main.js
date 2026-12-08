@@ -19,10 +19,10 @@ const routes = {
   banners: () => (O.isOffline() ? O.bannersView() : U.bannersView()),
   banner: id => (id.startsWith('eo-') ? O.bannerView(id.slice(3)) : U.bannerView(id)),
   events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: EV.eventView, shops: EV.shopsView, shop: EV.shopView, about: V.aboutView,
-  visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, campaign: SV.campaignView,
+  visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, account: SV.campaignView, campaign: SV.campaignView, // Campaign was renamed Account; old links still work
 };
 // which nav tab lights up for each route
-const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', item: 'items', items: 'items', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'campaign' };
+const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', item: 'items', items: 'items', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'account', account: 'account' };
 
 const NS = 'http://www.w3.org/2000/svg';
 function glyph(name) {
@@ -33,7 +33,7 @@ function glyph(name) {
     more: 'M5 12h.5 M12 12h.5 M19 12h.5',
     expeditions: 'M4 20l5-12 4 7 3-4 4 9z M15 5a2 2 0 1 0 0.1 0',
     up: 'M6 15l6-6 6 6',
-    campaign: 'M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2z M9 3v16 M15 5v16',
+    account: 'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6',
   };
   const s = document.createElementNS(NS, 'svg');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.classList.add('glyph');

@@ -262,7 +262,7 @@ export async function homeView() {
 
   const tools = h('div.tools',
     toolCard('#/units', 'Units', `${fmt.num(units.length)} units, Global + Japan`, 'Where to pull each unit, the banner, its rate, and the odds over N pulls.', navIcon('units') || units[0]?.icon),
-    off ? toolCard('#/campaign', 'Campaign', 'Your Exvius Offline save', 'Import your save to see your story progress, events played and records; it also fills this side\'s My Box and Team Builder.', null)
+    off ? toolCard('#/account', 'Account', 'Your Exvius Offline save', 'Your parties on the game\'s own stands, story progress, events played and records. Import your save there; it also fills this side\'s My Box and Team Builder.', null)
       : toolCard('#/banners', 'Summon banners', `${fmt.num(nBanners)} featured summons`, 'Every unit release on Global and Japan, with its banner art, the rates of its era and the odds over N pulls.', navIcon('banners') || cfg().currency.premium.icon),
     off ? toolCard('#/banners', 'Offline summons', `${fmt.num(m?.counts?.banners || 0)} banners, always open`, 'The offline app\'s Summon menu: every banner with its exact pool and rates, and the odds over N draws.', navIcon('banners') || cfg().currency.premium.icon) : null,
     toolCard('#/items', 'Items', `${fmt.num(items.length)} items, equipment & materia`, 'Where to get each one: exchange shops and prices, quest rewards, crafting, published drop rates.', navIcon('items') || featured[0]?.icon),

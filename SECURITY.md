@@ -25,10 +25,13 @@ Files people import are treated as untrusted. Nothing in them is ever run.
   Permissions-Policy that turns off camera, microphone, location and payment.
 
 ## Android app
-- One permission: internet, used only by the update check. When the app is opened (at most every 6 hours) it asks
-  GitHub's latest-release address for this repository, and only offers https download links on github.com. The
-  WebView itself can't go online: it shows only the files bundled inside the app, served from a private
-  `https://appassets.androidplatform.net` origin, and every other address is answered with a block.
+- Two permissions, both for updates only. **Internet:** the update check asks GitHub's latest-release address for this
+  repository (when the app opens, at most once an hour, or when *Check for updates* is tapped) and only accepts https links
+  on github.com. **Install packages:** after you tap *Install update*, the APK is downloaded into the app's own folder, its
+  SHA-256 must match the release's `SHA256SUMS.txt`, and only then is it handed to Android's installer (Android asks you to
+  allow this once, and refuses any update not signed with the same key). The WebView itself can't go online: it shows only
+  the files bundled inside the app, served from a private `https://appassets.androidplatform.net` origin, and every other
+  address is answered with a block.
 - Only ordinary `http`/`https` links leave the app, and they open in the browser. Every other link type (`intent:`,
   `file:`, `content:`, `javascript:` and so on) is refused.
 - The one native bridge (My Box export) only answers the app's own pages, only writes a size-limited `.json` file, and only

@@ -48,14 +48,15 @@ export async function parse(files, map, tools) {
   const known = id => (Object.prototype.hasOwnProperty.call(U, id) ? U[id] : null);
 
   /* ---------- units: one copy per roster entry, at the form it is at ---------- */
-  const units = [], unknown = new Map(), byInstance = new Map();
+  const units = [], unknown = new Map(), byInstance = new Map(), unknownInst = new Map();
   for (const r of s.roster) {
     if (!isObj(r) || r.guest) continue;
     const mid = idOf(r.master_id);
     if (!mid) continue;
     const hit = known(mid);
-    if (!hit) { unknown.set(mid, (unknown.get(mid) || 0) + 1); continue; }
-    const c = { uid: hit[0], f: hit[1] };
+    if (!hit) { unknown.set(mid, (unknown.get(mid) || 0) + 1); const i = instOf(r.instance_id); if (i) unknownInst.set(i, mid); continue; }
+    // fid: the exact form id in the save (which star form, NV or NV+), so the party view can show that version
+    const c = { uid: hit[0], f: hit[1], fid: mid };
     const ex = num(r.nv_ex_level, 3);
     if (isNV(c.f) && ex) c.ex = ex;
     units.push(c);
@@ -72,7 +73,7 @@ export async function parse(files, map, tools) {
   const party = isObj(s.party) ? s.party : {};
   const parties = arr(party.decks, 20).filter(isObj).map(d => {
     const members = arr(d.members, 6).filter(isObj).sort((a, b) => num(a.disp_order, 99) - num(b.disp_order, 99))
-      .map(x => { const inst = instOf(x.instance_id); return inst && byInstance.get(inst) || (inst && inst !== '0' ? { missing: true } : null); });
+      .map(x => { const inst = instOf(x.instance_id); return inst && byInstance.get(inst) || (inst && inst !== '0' ? { missing: true, fid: unknownInst.get(inst) || null } : null); });
     return { name: typeof d.name === 'string' ? d.name : `Party ${num(d.id, 99) + 1}`, active: d.id === party.active_deck, members };
   }).filter(p => p.members.some(Boolean));
 

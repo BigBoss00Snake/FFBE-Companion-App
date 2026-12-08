@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     private static final int MAX_SAVE = 16 * 1024 * 1024;
 
     private WebView web;
+    private UpdateChecker updates;
     private ValueCallback<Uri[]> pendingPick;
     /** The page currently shown (kept on the UI thread, read by the bridge, which runs on another thread). */
     private volatile String currentUrl = "";
@@ -133,12 +134,15 @@ public class MainActivity extends Activity {
         });
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        // update states go to the page as an "app-update" event (the Account page's Updates card listens)
+        updates = new UpdateChecker(this, BuildConfig.VERSION_NAME, st -> runOnUiThread(() ->
+                web.evaluateJavascript("window.dispatchEvent(new CustomEvent('app-update',{detail:" + st.toString() + "}))", null)));
 
         if (state != null) web.restoreState(state);
         else {
             web.loadUrl(START);
             // a fresh launch (not a rotation or a return from the background): see if GitHub has a newer release
-            new UpdateChecker(this, BuildConfig.VERSION_NAME).checkOnLaunch();
+            updates.checkOnLaunch();
         }
     }
 
@@ -164,8 +168,25 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
-    /** window.AndroidBridge.saveFile(name, text): My Box export, saved to Downloads/FFBE Companion. */
+    /** window.AndroidBridge: My Box export, and the Account page's update card. Every method answers only the app's own pages. */
     private class Bridge {
+        private boolean ours() {
+            Uri page = Uri.parse(currentUrl);
+            return "https".equals(page.getScheme()) && HOST.equals(page.getHost());
+        }
+
+        @JavascriptInterface
+        public String appVersion() { return ours() ? BuildConfig.VERSION_NAME : ""; }
+
+        @JavascriptInterface
+        public String lastUpdateState() { return ours() ? updates.lastState() : "{}"; }
+
+        @JavascriptInterface
+        public void checkUpdate() { if (ours()) updates.checkNow(); }
+
+        @JavascriptInterface
+        public void installUpdate() { if (ours()) runOnUiThread(() -> updates.install()); }
+
         @JavascriptInterface
         public String saveFile(String name, String text) {
             // only the app's own pages may use the bridge, only for a JSON file of a sensible size, only into

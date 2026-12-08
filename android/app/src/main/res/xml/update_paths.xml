@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the downloaded update (app-specific Downloads folder) is shared, and only with Android's installer. -->
+<paths><external-files-path name="updates" path="Download/" /></paths>

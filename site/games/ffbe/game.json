@@ -385,8 +385,8 @@
       "icon": "assets/icons/cdn-ability_92.png"
     },
     {
-      "route": "campaign",
-      "label": "Campaign",
+      "route": "account",
+      "label": "Account",
       "only": "offline"
     },
     {
@@ -979,6 +979,24 @@
       [
         "TOTAL_FRIEND_POINT",
         "Friend points"
+      ]
+    ],
+    "icons": [
+      [
+        "100000102",
+        "Rain"
+      ],
+      [
+        "100000202",
+        "Lasswell"
+      ],
+      [
+        "209000203",
+        "Vivi"
+      ],
+      [
+        "335000105",
+        "Sora"
       ]
     ]
   },

@@ -246,7 +246,7 @@ export async function boxView() {
       document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     } }, 'Export box'),
     h('button.btn.sm', { type: 'button', onclick() { file.click(); } }, 'Import'),
-    isOffline() ? h('a.btn.sm', { href: '#/campaign' }, 'Import a game save') : null,
+    isOffline() ? h('a.btn.sm', { href: '#/account?tab=save' }, 'Import a game save') : null,
     h('button.linkbtn', { type: 'button', onclick() { if (confirm('Empty your whole box? Export it first if you want a copy.')) { writeBox(empty()); draw(); } } }, 'Empty box'),
     file);
 
@@ -257,5 +257,5 @@ export async function boxView() {
     h('div.fbar', h('div.search.boxadd', input, sugg), sort),
     h('p.boxteam', h('a.btn.sm', { href: '#/team' }, 'Build a team from my box'), h('span.dim.small', ' Auto-pick a party, or build one for an event.')),
     stats, fp.el, count, grid,
-    section('keep', 'Keep a copy', 'steel', h('p.ab-t', 'Your box lives in this browser only: no account and nothing is uploaded. Export it to a file to move it to another device or keep a backup; importing merges a file into this box. ' + (isOffline() ? 'To fill it from the game itself, import your Exvius Offline save on the Campaign page. ' : '') + 'The Official and Exvius Offline sides each keep their own box: switch with the toggle at the top.'), tools));
+    section('keep', 'Keep a copy', 'steel', h('p.ab-t', 'Your box lives in this browser only: no account and nothing is uploaded. Export it to a file to move it to another device or keep a backup; importing merges a file into this box. ' + (isOffline() ? 'To fill it from the game itself, import your Exvius Offline save on the Account page (Save & updates). ' : '') + 'The Official and Exvius Offline sides each keep their own box: switch with the toggle at the top.'), tools));
 }

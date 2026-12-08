@@ -1318,3 +1318,46 @@ img.ban { object-fit: contain; background: rgba(3, 6, 20, .55); }
 .anim-seg .anim-tg { border: 0; border-radius: 0; background: none; min-height: 30px; }
 .anim-seg .anim-tg + .anim-tg { border-left: 1px solid var(--steel-3); }
 .anim-seg .anim-tg[aria-pressed="true"] { color: #241600; background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-2)); }
+
+/* =========================================================
+   Account page (2026-12-07): profile icon, tabs, parties on the game's stands
+   ========================================================= */
+.cp-head { justify-content: flex-start; align-items: center; gap: 14px; }
+.cp-avatar { position: relative; flex: none; display: grid; place-items: center; width: 76px; height: 76px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 2px solid var(--gold-2); background: radial-gradient(circle at 50% 35%, var(--win-1), var(--win-3)); box-shadow: 0 0 0 2px #000, 0 4px 12px rgba(0,0,0,.5); overflow: hidden; }
+.cp-avatar img { width: 84px; height: 57px; image-rendering: pixelated; object-fit: cover; }
+.cp-avatar-e { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; color: #241600; background: var(--gold); }
+.cp-iconpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.cp-icon-opt { display: grid; justify-items: center; gap: 2px; padding: 6px 8px; min-width: 76px; border-radius: 10px; border: 1px solid var(--steel-2); background: linear-gradient(var(--win-2), var(--win-3)); color: var(--dim); font: 600 12px var(--f-ui); cursor: pointer; }
+.cp-icon-opt img { width: 56px; height: 38px; image-rendering: pixelated; }
+.cp-icon-opt[aria-checked="true"] { border-color: var(--gold); color: var(--gold-hi); box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 45%, transparent); }
+
+.cp-tabs { position: sticky; top: var(--hdr-h, 0); z-index: 5; display: flex; gap: 6px; margin: 0 -16px 14px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none;
+  background: linear-gradient(var(--bg) 70%, transparent); }
+.cp-tabs::-webkit-scrollbar { display: none; }
+.cp-tab { flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--steel-2); background: rgba(3, 6, 20, .6); color: var(--dim);
+  font: 700 13px var(--f-ui); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.cp-tab[aria-selected="true"] { color: #241600; border-color: var(--gold-hi); background: linear-gradient(var(--gold-hi), var(--gold) 55%, var(--gold-2)); }
+
+.ps-tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ps-tools .why { flex: 1 1 260px; margin: 0; }
+.ps-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.ps-party { border-radius: var(--r-sm); border: 1px solid var(--line); background: rgba(0, 0, 0, .22); padding: 10px; overflow: hidden; }
+/* the game's party-slot background: a 16 px strip repeated across the row */
+.ps-list.withbg .ps-row { background: url("../games/ffbe/assets/ui/partybg.webp") repeat-x center / auto 100%; }
+.ps-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; padding: 8px 4px 4px; border-radius: 8px; }
+.ps-slot { display: grid; justify-items: center; gap: 1px; min-width: 0; text-decoration: none; color: var(--text); }
+.ps-stage { position: relative; display: block; width: 100%; height: 178px; }
+.ps-stand { position: absolute; left: 50%; bottom: 0; width: 132px; height: auto; transform: translateX(-50%); pointer-events: none; }
+.ps-slot[data-big] .ps-stand { width: 157px; } /* the NV / NV+ stands are larger canvases (their light rays) */
+/* the unit stands on the stand's floor: ~19% up a regular stand, ~16% up an NV one; --foot drops it by the empty rows under its feet */
+.ps-unit { position: absolute; left: 50%; bottom: calc(132px * 168 / 160 * .19 - var(--foot, 0px)); max-width: 140%; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none; }
+.ps-slot[data-big] .ps-unit { bottom: calc(157px * 215 / 190 * .16 - var(--foot, 0px)); }
+.ps-name { font: 700 12.5px/1.15 var(--f-ui); text-align: center; text-shadow: var(--ol); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ps-form { font: 700 11.5px var(--f-ui); color: var(--gold); }
+.ps-slot.empty { place-content: center; min-height: 178px; border: 1px dashed var(--steel-3); border-radius: 8px; color: var(--faint); }
+.ps-q { font: 700 28px var(--f-ui); }
+a.ps-slot:hover .ps-name, a.ps-slot:focus-visible .ps-name { color: var(--gold-hi); }
+
+.cp-upd-st { margin: 6px 0 10px; color: var(--text); }
+.cp-upd-b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
