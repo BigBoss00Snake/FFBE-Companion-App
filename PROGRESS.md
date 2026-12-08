@@ -321,3 +321,9 @@ docker exec ffbe-companion nginx -s reload
 - [x] My units (Account tab, separate from the database): the save reader now keeps each copy (instance id, form id, level, LB level, EX, trust, pots, doors, equipment, materia, Brave Shift set, vision card from user_vc_id, upgrades from exvius_sublimation, favourite) and each party slot's esper (beast_decks). The page shows a searchable, sortable list and a page per copy: stand and idle sprite, tags, trust, stats (form base at max + pots (yours / max) + doors + EX bonuses), gear with item links, vision card, esper and named upgrades. `ffbe-save.mjs` writes `save-map.json → up` (10,120 upgrade skills; the step counts along the old → new chain, e.g. Darkra +3).
 - [x] Checks: header menu, My units (1,221 copies), Eithne's page, Back with scroll, party → unit → Back, stands on unit pages; regression 88/0, split and account suites: 0 problems.
 - **Errors and fixes:** the shell heredoc dropped regex backslashes again (`/^\d{1,12}$/`), so the page-side patches were run from script files. Upgrade steps first came out wrong (ranked across all units); they now count along each skill's own chain.
+
+## Phase 25: floating idle stills, no build number on screen, Later button, v1.0.6 (2026-12-08)
+- [x] Reported after the in-app update to v1.0.5 worked: idle stills floated when switching Animated → Still. Cause: the still loads with the page, but `seat()` only listened for 'load', which had already fired by the time Still was chosen, so it was never seated. `seat()` now seats an already-loaded image straight away.
+- [x] The build number no longer shows on screen (About page, Updates card, version label); it stays in version.json, the APK versionCode and the Docker build-N tag.
+- [x] The Updates card's Later is a proper button (gold Install update, ghost Later).
+- [x] Checks: still seating on 5 units, About and Updates text, regression 88/0, split and account suites, header at 360/412/1300: 0 problems.

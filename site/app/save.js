@@ -602,7 +602,7 @@ function savePanel(acc, redraw) {
 function updatesPanel() {
   const B = window.AndroidBridge;
   const ver = h('p.ab-t');
-  appVersion().then(v => { ver.textContent = v ? 'This copy is version ' + v.version + ' (build ' + v.build + ').' : ''; });
+  appVersion().then(v => { ver.textContent = v ? 'This copy is version ' + v.version + '.' : ''; });
   if (!B?.checkUpdate) return h('div.cp-upd', ver, h('p.ab-t', 'On the website, new versions arrive by themselves: reopen the page to get the latest. The Android app checks for updates here and when it opens.'));
   const status = h('p.cp-upd-st', { role: 'status' });
   const buttons = h('div.cp-upd-b');
@@ -624,7 +624,7 @@ function updatesPanel() {
     };
     status.textContent = words[st] || words.idle;
     const check = btn('Check for updates', () => { render({ state: 'checking' }); B.checkUpdate(); }, 'btn.sm');
-    if (st === 'available' || st === 'later' || st === 'permission') put(buttons, btn('Install update', () => B.installUpdate(), 'btn'), st === 'available' ? btn('Later', () => render({ ...d, state: 'later' }), 'linkbtn') : null);
+    if (st === 'available' || st === 'later' || st === 'permission') put(buttons, btn('Install update', () => B.installUpdate(), 'btn.sm.gold'), st === 'available' ? btn('Later', () => render({ ...d, state: 'later' }), 'btn.sm.ghost') : null);
     else if (st === 'checking' || st === 'downloading' || st === 'verifying' || st === 'installing') put(buttons);
     else put(buttons, check);
   };

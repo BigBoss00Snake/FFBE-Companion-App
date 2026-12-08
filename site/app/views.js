@@ -645,8 +645,8 @@ export async function aboutView() {
       h('p.ab-t', 'The engine (app/) is game-agnostic. A game is one folder under games/: a game.json (name, rarities, elements, acquisition methods, rate model, currency, theme), a theme.css of colour and font tokens, and data/ files. Add the folder to games/index.json and open the site with ?game=<id>.')),
     await O.aboutSection(),
     creditsSection(),
-    ver ? section('version', 'Version', 'steel', h('p.ab-t', h('b', `Version ${ver.version}`), ` · build ${ver.build} · released ${fmt.date(ver.date)}`),
-      h('p.fine', 'Every release on GitHub (Android app, web build, Docker image) carries this version and build number.')) : null,
+    ver ? section('version', 'Version', 'steel', h('p.ab-t', h('b', `Version ${ver.version}`), ` · released ${fmt.date(ver.date)}`),
+      h('p.fine', 'Every release on GitHub (Android app, web build, Docker image) carries this version.')) : null,
     section('privacy', 'Privacy', 'green',
       h('p.ab-t', 'No account, no ads, no trackers. Favourites, your box and your last pull count stay in this browser only.')));
 }

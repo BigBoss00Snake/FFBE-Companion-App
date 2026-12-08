@@ -29,7 +29,7 @@ export const asset = p => (p ? G.base + p : '');
 // this build's version and build number (site/version.json, written by tools/release.mjs)
 let verP;
 export const appVersion = () => (verP ??= fetch('version.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null));
-export const versionLabel = v => (v ? `v${v.version} · build ${v.build}` : '');
+export const versionLabel = v => (v ? `v${v.version}` : ''); // the build number stays inside the app (Android needs it), not on screen
 
 // Index files store each record as a positional array ("fields" names the slots).
 // That keeps the always-loaded files small once a game has thousands of entries.

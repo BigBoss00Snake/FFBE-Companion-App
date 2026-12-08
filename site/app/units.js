@@ -87,7 +87,9 @@ export function animatedSprite(anim, still, name, o = {}) {
    shadows ignored, so units that hover in the game stand on their body or aura): tools/ffbe-ground.py. The image
    is pulled down by that many rows. Without a measurement, the first frame is read on a canvas instead. */
 function seat(im, foot) {
-  im.addEventListener('load', () => {
+  // An image can finish loading before it is seated (the idle still loads with the page but is only seated when
+  // Still is chosen), and then 'load' never fires again: seat it straight away in that case.
+  const apply = () => {
     const scale = Math.min(im.naturalWidth * 2.4, 320) / (im.naturalWidth || 1); // the same size rule as the width set on load
     if (Number.isFinite(foot)) { im.style.setProperty('--seat', `${-Math.round(foot * scale) + 2}px`); return; }
     try {
@@ -101,7 +103,9 @@ function seat(im, foot) {
       const scale = Math.min(w * 2.4, 320) / w; // the same size rule as the width set on load
       im.style.setProperty('--seat', `${-Math.round((ht - 1 - row) * scale) + 2}px`); // used only while the base shows (app.css)
     } catch { /* unreadable image: leave it as it is */ }
-  }, { once: true });
+  };
+  if (im.complete && im.naturalWidth) apply();
+  else im.addEventListener('load', apply, { once: true });
 }
 
 /* the game's own unit stand for a form (image/ui/unit/unit_charastand, cut by tools/ffbe-stands.py): 1★-7★, NV, NV+.
