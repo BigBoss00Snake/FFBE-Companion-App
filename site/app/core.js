@@ -30,6 +30,10 @@ export const asset = p => (p ? G.base + p : '');
 let verP;
 export const appVersion = () => (verP ??= fetch('version.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null));
 export const versionLabel = v => (v ? `v${v.version}` : ''); // the build number stays inside the app (Android needs it), not on screen
+// what changed in each version, newest first: [{ version, date, changes: [...] }] (site/changelog.json; the release
+// workflow copies the same bullets into the GitHub release notes, which the Android update prompt shows)
+let logP;
+export const changelog = () => (logP ??= fetch('changelog.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).catch(() => []));
 
 // Index files store each record as a positional array ("fields" names the slots).
 // That keeps the always-loaded files small once a game has thousands of entries.
@@ -191,6 +195,33 @@ export function toast(msg) {
   document.body.append(t);
   requestAnimationFrame(() => t.classList.add('in'));
   setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 300); }, 2600);
+}
+
+// ask({ title, text, items, yes, no }) -> Promise<boolean>: a pop-up with a title, a line of text, an optional bullet
+// list and one or two buttons (leave `no` empty for a notice with one button). In the Android app it is Android's own
+// dialog, the same look as the update prompt (AndroidBridge.ask answers with an "app-ask" event); elsewhere a <dialog>
+// drawn as a menu window. Escape, the back button or a tap outside counts as `no`.
+let askN = 0;
+export function ask({ title, text = '', items = [], yes = 'OK', no = '' }) {
+  const B = window.AndroidBridge;
+  if (B?.ask) return new Promise(done => {
+    const id = 'q' + (++askN);
+    const on = e => { if (e.detail?.id !== id) return; removeEventListener('app-ask', on); done(!!e.detail.yes); };
+    addEventListener('app-ask', on);
+    B.ask(id, title, [text, items.map(i => '•  ' + i).join('\n')].filter(Boolean).join('\n\n'), yes, no || '');
+  });
+  return new Promise(done => {
+    const dlg = h('dialog.dlg', { 'aria-labelledby': 'dlg-t' },
+      h('form.dlg-in', { method: 'dialog' },
+        h('h2.dlg-t#dlg-t', title),
+        text ? h('p.dlg-x', text) : null,
+        items.length ? h('ul.dlg-list', items.map(i => h('li', i))) : null,
+        h('div.dlg-b', no ? h('button.btn.sm', { value: 'no' }, no) : null, h('button.btn.sm.gold', { value: 'yes', autofocus: true }, yes))));
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close('no'); }); // the backdrop
+    dlg.addEventListener('close', () => { done(dlg.returnValue === 'yes'); dlg.remove(); });
+    document.body.append(dlg);
+    dlg.showModal();
+  });
 }
 
 // Sideways rows fade the edge that has more content beyond it.

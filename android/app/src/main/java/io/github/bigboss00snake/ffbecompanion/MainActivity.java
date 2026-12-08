@@ -9,7 +9,9 @@ import android.os.Bundle;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.provider.MediaStore;
+import android.app.AlertDialog;
 import android.webkit.JavascriptInterface;
+import android.webkit.JsResult;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -23,6 +25,8 @@ import androidx.webkit.WebViewAssetLoader;
 import java.io.ByteArrayInputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+
+import org.json.JSONObject;
 
 /**
  * The whole companion runs from the APK's assets/www folder. WebViewAssetLoader serves it at
@@ -131,6 +135,21 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
+
+            // a plain alert() or confirm() gets the app's dialog too, never the WebView's "The page at ... says"
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                dialog().setTitle("FFBE Companion").setMessage(message).setPositiveButton("OK", (d, w) -> result.confirm())
+                        .setOnCancelListener(d -> result.confirm()).show();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                dialog().setTitle("FFBE Companion").setMessage(message).setPositiveButton("OK", (d, w) -> result.confirm())
+                        .setNegativeButton("Cancel", (d, w) -> result.cancel()).setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
         });
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
@@ -145,6 +164,11 @@ public class MainActivity extends Activity {
             updates.checkOnLaunch();
         }
     }
+
+    /** Every dialog in the app, the update prompt included, uses the phone's own dialog style. */
+    AlertDialog.Builder dialog() { return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert); }
+
+    private static String clip(String s, int max) { return s == null ? "" : s.length() > max ? s.substring(0, max) : s; }
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
@@ -186,6 +210,29 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void installUpdate() { if (ours()) runOnUiThread(() -> updates.install()); }
+
+        /** The page's ask(): a dialog with a title, a message and one or two buttons; the answer comes back as an "app-ask" event. */
+        @JavascriptInterface
+        public void ask(String id, String title, String message, String yes, String no) {
+            if (!ours()) return;
+            final String qid = clip(id, 40), t = clip(title, 200), m = clip(message, 6000), y = clip(yes, 40), n = clip(no, 40);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                final boolean[] sent = { false };
+                final java.util.function.Consumer<Boolean> answer = ok -> {
+                    if (sent[0]) return;
+                    sent[0] = true;
+                    JSONObject d = new JSONObject();
+                    try { d.put("id", qid); d.put("yes", ok); } catch (Exception ignored) { }
+                    web.evaluateJavascript("window.dispatchEvent(new CustomEvent('app-ask',{detail:" + d + "}))", null);
+                };
+                AlertDialog.Builder b = dialog().setTitle(t).setMessage(m)
+                        .setPositiveButton(y.isEmpty() ? "OK" : y, (d, w) -> answer.accept(true))
+                        .setOnCancelListener(d -> answer.accept(false));
+                if (!n.isEmpty()) b.setNegativeButton(n, (d, w) -> answer.accept(false));
+                b.show();
+            });
+        }
 
         @JavascriptInterface
         public String saveFile(String name, String text) {

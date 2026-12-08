@@ -34,6 +34,8 @@ import java.security.MessageDigest;
  *    must match the release's SHA256SUMS.txt, then Android's installer opens. Android itself also refuses an
  *    update that isn't signed with the same key as the installed app.
  *  - Every state change goes to the page as an "app-update" event (Listener), so the Account page can show it.
+ *  - The release notes' "What's new" bullets (from site/changelog.json, see release.yml) go with the offer, both in
+ *    the prompt and to the page as "notes".
  *  - Only this class touches the network; the WebView still can't reach the internet.
  */
 final class UpdateChecker {
@@ -80,7 +82,8 @@ final class UpdateChecker {
                 JSONObject rel = fetchJson("https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases/latest");
                 String tag = rel.optString("tag_name", "");
                 String url = apkUrl(rel);
-                prefs.edit().putLong("lastCheck", System.currentTimeMillis()).putString("latest", tag).putString("url", url).apply();
+                prefs.edit().putLong("lastCheck", System.currentTimeMillis()).putString("latest", tag).putString("url", url)
+                        .putString("notes", notes(rel.optString("body", "")).toString()).apply();
                 if (url != null && compare(tag, installed) > 0) {
                     emit(available(tag));
                     if (fromLaunch && !tag.equals(prefs.getString("skipped", null))) main.post(() -> dialog(tag));
@@ -95,9 +98,16 @@ final class UpdateChecker {
 
     private void dialog(String tag) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
+        StringBuilder msg = new StringBuilder("FFBE Companion " + vee(tag) + " is out (you have v" + installed + ").");
+        JSONArray notes = savedNotes();
+        if (notes.length() > 0) {
+            msg.append("\n\nWhat's new:");
+            for (int i = 0; i < notes.length(); i++) msg.append("\n•  ").append(notes.optString(i));
+        }
+        msg.append("\n\nInstall it now? Your box, teams and saves are kept.");
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Update available")
-                .setMessage("FFBE Companion " + vee(tag) + " is out (you have v" + installed + ").\n\nInstall it now? Your box, teams and saves are kept.")
+                .setMessage(msg.toString())
                 .setPositiveButton("Install", (d, w) -> install())
                 .setNegativeButton("Later", null)
                 .setNeutralButton("Skip this version", (d, w) -> prefs.edit().putString("skipped", tag).apply())
@@ -175,7 +185,27 @@ final class UpdateChecker {
         listener.onState(s);
     }
 
-    private JSONObject available(String tag) { JSONObject s = state("available"); put(s, "latest", tag); return s; }
+    private JSONObject available(String tag) { JSONObject s = state("available"); put(s, "latest", tag); put(s, "notes", savedNotes()); return s; }
+
+    private JSONArray savedNotes() {
+        try { return new JSONArray(prefs.getString("notes", "[]")); } catch (Exception e) { return new JSONArray(); }
+    }
+
+    /** The bullet points under the release notes' "What's new" heading, as plain text (at most 20, 300 characters each). */
+    static JSONArray notes(String body) {
+        JSONArray out = new JSONArray();
+        boolean in = false;
+        for (String raw : body.replace("\r", "").split("\n")) {
+            String line = raw.trim();
+            if (line.startsWith("#")) { in = line.toLowerCase(java.util.Locale.ROOT).replace("’", "'").contains("what's new"); continue; }
+            if (!in || !(line.startsWith("- ") || line.startsWith("* "))) continue;
+            String t = line.substring(2).replaceAll("\\*\\*|__|`", "").replaceAll("\\[([^\\]]*)\\]\\([^)]*\\)", "$1").trim();
+            if (t.isEmpty()) continue;
+            out.put(t.length() > 300 ? t.substring(0, 300) + "…" : t);
+            if (out.length() >= 20) break;
+        }
+        return out;
+    }
     private static JSONObject state(String st) { JSONObject s = new JSONObject(); put(s, "state", st); return s; }
     private static void put(JSONObject o, String k, Object v) { try { o.put(k, v); } catch (Exception ignored) { } }
     private static String vee(String tag) { return "v" + tag.replaceFirst("^[vV]", ""); }

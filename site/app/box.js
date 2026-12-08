@@ -3,7 +3,7 @@
 // Storage: localStorage "<game>:box" = { v: 1, units: { uid: [{ f: '7★' }, { f: 'NV', ex: 2 }] }, vcs: { id: n }, added: { key: time } }
 // Copies filled from a game save carry s: 1, and saveVcs holds the vision-card counts it added, so importing a
 // newer save replaces exactly those and keeps whatever was added by hand.
-import { G, load, rows, h, img, fmt, store, toast, search } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, search, ask } from './core.js';
 import { why, pill, quick, filterPanel, section } from './views.js';
 import { isOffline, scoped } from './offline.js';
 
@@ -247,7 +247,7 @@ export async function boxView() {
     } }, 'Export box'),
     h('button.btn.sm', { type: 'button', onclick() { file.click(); } }, 'Import'),
     isOffline() ? h('a.btn.sm', { href: '#/account?tab=save' }, 'Import a game save') : null,
-    h('button.linkbtn', { type: 'button', onclick() { if (confirm('Empty your whole box? Export it first if you want a copy.')) { writeBox(empty()); draw(); } } }, 'Empty box'),
+    h('button.linkbtn', { type: 'button', async onclick() { if (await ask({ title: 'Empty your whole box?', text: 'Every unit and vision card in My Box is removed from this app. Export it first if you want a copy.', yes: 'Empty box', no: 'Cancel' })) { writeBox(empty()); draw(); } } }, 'Empty box'),
     file);
 
   draw();

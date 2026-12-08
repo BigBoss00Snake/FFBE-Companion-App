@@ -191,6 +191,7 @@ async function start() {
   shell();
   addEventListener('hashchange', route);
   route();
+  SV.whatsNew(); // once after an update: a pop-up with this version's changes
   // installable app + offline reading (sw.js); not on file:// or where the browser has no service workers
   // (the Android app has every file inside it already, so it skips this)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.AndroidBridge) navigator.serviceWorker.register('sw.js').catch(() => {});

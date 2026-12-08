@@ -1,0 +1,76 @@
+[
+  {
+    "version": "1.0.7",
+    "date": "2026-12-08",
+    "changes": [
+      "Updates now come with a list of what's new: the update prompt and the Updates card show the new version's changes before you install, and the app shows them once after it has updated.",
+      "The Updates card lists what's new in your version, with earlier versions underneath.",
+      "Later now looks like the Install update button.",
+      "Forgetting a save asks in the app's own pop-up, like the update prompt, with clearer wording.",
+      "Forget this save and Forget save and remove its units are now proper buttons, like Import a newer save.",
+      "Emptying My Box asks in the same pop-up.",
+      "New icons for Events (the Vortex) and Expeditions (the Expedition compass), from the game's own menus."
+    ]
+  },
+  {
+    "version": "1.0.6",
+    "date": "2026-12-08",
+    "changes": [
+      "Idle stills sit on their stands again when you switch from Animated to Still.",
+      "Build numbers no longer show on screen; only the version does.",
+      "The Updates card's Later is a proper button."
+    ]
+  },
+  {
+    "version": "1.0.5",
+    "date": "2026-12-08",
+    "changes": [
+      "Unit pages stand on the game's own rarity stands.",
+      "A Back button above every page, which returns to where you were.",
+      "Account moved to the header (Exvius Offline side), with your profile icon and a menu of its sections.",
+      "New My units tab on the Account page: every copy from your save with its level, LB, EX, trust, pots, doors, gear, vision card, esper and upgrades."
+    ]
+  },
+  {
+    "version": "1.0.4",
+    "date": "2026-12-07",
+    "changes": [
+      "Campaign is now the Account page, with tabs: Party, Story, Events, Records and Save & updates.",
+      "Your parties show each unit at its exact form, standing on the game's stands over the party background.",
+      "The Android app can download and install updates itself (Check for updates, then Install update)."
+    ]
+  },
+  {
+    "version": "1.0.3",
+    "date": "2026-12-07",
+    "changes": [
+      "Units now have their real idle animation as well as the battle stance, with Animated / Still and Idle / Battle switches.",
+      "Summon banners are no longer cropped.",
+      "Offline unit pages call their tab How to get, as on the Official side."
+    ]
+  },
+  {
+    "version": "1.0.2",
+    "date": "2026-12-07",
+    "changes": [
+      "The Android app checks GitHub for new versions when it opens.",
+      "The page no longer runs under the status bar on Android 15.",
+      "Home page tiles fill the row on narrow phones."
+    ]
+  },
+  {
+    "version": "1.0.1",
+    "date": "2026-12-07",
+    "changes": [
+      "Save imports accept only verified Exvius Offline exports, with checks against damaged or harmful files.",
+      "A safer Android app (Android 10 or newer)."
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-12-07",
+    "changes": [
+      "First release: Android app, web download and Docker image."
+    ]
+  }
+]
