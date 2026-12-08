@@ -2,7 +2,7 @@
 // Data comes from tools/ffbe-items.mjs (index: data/items.json, detail: data/items/<key>.json).
 // Hand-written pages (data/curated/*.json) are merged in by the build and drawn on top.
 import { G, load, rows, h, img, rich, fmt, odds, store, edgeFade } from './core.js';
-import { section, why, pill, mtag, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, unitTile, filterPanel } from './views.js';
+import { section, why, pill, mtag, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, unitTile, filterPanel, filterSheet } from './views.js';
 import { itemEventsSection, eventArt, eventIndex, shopIndex, bannerImg } from './events.js';
 import * as O from './offline.js';
 
@@ -60,9 +60,8 @@ export async function itemsView() {
     grid.replaceChildren();
     drawn = 0;
     more();
-    const bits = [st.kind && KIND_LABEL[st.kind], st.cat, st.server === 'JP' ? 'JP only' : st.server === 'GL' ? 'Global' : null, st.has && HAS[st.has], off && st.eo && EO[st.eo], st.q && `"${st.q}"`].filter(Boolean);
-    count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)}`, bits.length ? h('span.dim', ` · ${bits.join(' · ')}`) : null,
-      bits.length ? h('button.linkbtn', { type: 'button', onclick() { Object.assign(st, { kind: null, cat: null, server: null, has: null, eo: null, q: '' }); input.value = ''; save(); fp.redraw(); apply(); } }, 'Clear') : null].filter(Boolean));
+    // what is on shows as removable chips under the bar (filterSheet), so the count line just counts
+    count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)}`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
     if (!shown.length) grid.append(h('div.empty', h('p', 'Nothing matches these filters.'), h('p.dim', 'Clear a filter or try a shorter search.')));
   };
   const more = () => {
@@ -78,16 +77,19 @@ export async function itemsView() {
   const counts = key => list.reduce((m, r) => (m[r[key]] = (m[r[key]] || 0) + 1, m), {});
   const catsFor = kind => [...new Set(list.filter(r => !kind || r.kind === kind).map(r => r.category))].sort();
   const kindCounts = counts('kind');
-  const fp = filterPanel([
+  const fp = filterSheet([
+    { title: 'Item', groups: [
     { key: 'kind', label: 'Kind', opts: () => Object.keys(KIND_LABEL).filter(k => kindCounts[k]).map(k => [k, `${KIND_LABEL[k]} ${fmt.compact(kindCounts[k])}`]) },
-    { key: 'cat', label: 'Category', opts: () => catsFor(st.kind).map(c => [c, c]) },
+    { key: 'cat', label: 'Category', opts: () => catsFor(st.kind).map(c => [c, c]) }] },
+    { title: 'Where it comes from', groups: [
     { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'JP only']] },
     { key: 'has', label: 'Has', opts: () => Object.entries(HAS) },
-    ...(off ? [{ key: 'eo', label: 'In Exvius Offline', opts: () => Object.entries(EO) }] : []),
+    off ? { key: 'eo', label: 'In Exvius Offline', opts: () => Object.entries(EO) } : null] },
   ], st, key => {
+    // a category belongs to a kind: changing the kind drops a category that kind doesn't have
     if (key === 'kind' && st.cat && !catsFor(st.kind).includes(st.cat)) st.cat = null;
-    fp.redraw(); save(); apply();
-  }, { cap: 14 });
+    save(); apply();
+  }, () => shown.length, { noun: 'items' });
 
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter by name or type', 'aria-label': 'Filter items', value: st.q, enterkeyhint: 'search' });
   input.value = st.q;
@@ -103,8 +105,8 @@ export async function itemsView() {
   return h('div.page',
     h('h1.page-title', 'Items, equipment & materia'),
     why(off ? 'Every item, with how to get it in Exvius Offline: its shops, summons, explorations, treasure chests, Clash of Wills, login rewards, and the quests and Vortex events it keeps. EO marks items with an offline shop, summon or reward.' : 'Every item in the Global and Japanese game data. Tap one for where to get it, the exchange prices, quest rewards, crafting, and any drop rate that was actually published.'),
-    h('div.fbar', input, sort),
-    fp.el, count, grid, sentinel,
+    h('div.fbar.fs-bar', input, fp.button, sort),
+    fp.bar, count, grid, sentinel,
     h('p.fine', 'From the aEnigmatic/ffbe (Global) and ffbe-jp (Japan) datamines plus the FFBE Wiki.'));
 }
 

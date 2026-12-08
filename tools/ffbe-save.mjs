@@ -59,6 +59,23 @@ async function cmdBuild() {
       const plus = id.slice(0, 7) + '27';
       if (!units[plus]) { units[plus] = [uid, 'NV+']; aliases++; }
     }
+    //  - Exvius Offline's own ids for late Japan units (891…/892…, e.g. the Revenge of the Lost Nation banners): each
+    //    banner file's published_pickup_bindings says which original unit an id stands for (891000008 -> 100045607).
+    //    Reported 2026-12-08: such copies were left out of My Box. (Ids no banner binds, like 891000010, have no
+    //    public mapping: Exvius Offline generates them when it installs, so they stay "not in this companion".)
+    for (const f of (await fs.readdir(path.join(CACHE, 'offline', dir)).catch(() => [])).filter(f => f.startsWith('source__server__summon__'))) {
+      const b = await readJson(path.join(CACHE, 'offline', dir, f), null);
+      for (const x of b?.published_pickup_bindings || []) {
+        const id = String(x?.unit_id || ''), src = String(x?.source_unit_id || '');
+        if (!/^\d{9}$/.test(id) || id === src || units[id] || !units[src]) continue;
+        units[id] = units[src]; aliases++;
+        // (inferred) these ids come in pairs: every bound id is even (891000000 Rain NV, 891000002 Lasswell NV …) and
+        // no odd id is ever bound or in a summon pool, as an awakening never is. So id + 1 is that unit's NV+, the way
+        // Global's <family>07 NV has <family>27 NV+. A reporter's 891000001 is then Rain -Revenge of the Lost Nation- NV+.
+        const plus = String(+id + 1);
+        if (units[src][1] === 'NV' && !units[plus]) { units[plus] = [units[src][0], 'NV+']; aliases++; }
+      }
+    }
   }
   // unit enhancements ("upgrades"): a save records each as old skill id -> new skill id. Name each new id and its step
   // (+1, +2: the order of the enhancements that share an old skill), for the Account page's "My units".

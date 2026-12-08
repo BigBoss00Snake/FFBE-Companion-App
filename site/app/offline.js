@@ -2,7 +2,7 @@
 // site between the official archive and what the offline app actually serves.
 // Data: data/offline/* (built by tools/ffbe-offline.mjs from a pinned commit of Elvlin/exvius-offline).
 import { G, load, rows, h, img, fmt, odds, store, edgeFade } from './core.js';
-import { section, why, pill, quick, fold, sourcesBlock, notFound, oddsCalc, filterPanel } from './views.js';
+import { section, why, pill, quick, fold, sourcesBlock, notFound, oddsCalc, filterSheet } from './views.js';
 import { itemIcon } from './items.js';
 import { summonArt, summonBanner, unitIndex } from './units.js';
 import { bannerImg, artFor, eventArt, shopIndex } from './events.js';
@@ -56,7 +56,8 @@ const MORE_ORDER = ['Free unit', 'Shop', 'Trust Coin shop', 'Clash of Wills', 'F
 const MORE_TONE = { 'Free unit': 'green', Shop: 'gold', 'Trust Coin shop': 'gold', 'Clash of Wills': 'red', Fortuna: 'nv', 'Login reward': 'cyan', 'Login streak': 'cyan', Exploration: 'green', 'Treasure chest': 'violet' };
 function moreRows(list, unitPage) {
   const sorted = [...list].sort((a, b) => MORE_ORDER.indexOf(a[0]) - MORE_ORDER.indexOf(b[0]));
-  return sorted.map(([type, where, detail, n]) => h('li.xrow',
+  // .more: the kind label and the place share a line, the detail sits under them on phones (app.css)
+  return sorted.map(([type, where, detail, n]) => h('li.xrow.more',
     h('span.ilink.dead', h('span.xt', { 'data-tone': MORE_TONE[type] || 'steel' }, type), h('span', where)),
     h('span.xprice', detail || '', !unitPage && n > 1 ? h('b.num', ` ×${fmt.num(n)}`) : null)));
 }
@@ -116,10 +117,11 @@ export async function bannersView() {
   };
   new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
   const groups = [...(m?.groups || []).map(g => [g.id, `${g.label} ${g.count}`]), [null, 'All']];
-  const fp = filterPanel([
-    { key: 'group', label: 'Season', required: true, opts: () => groups },
+  // the season works like the offline app's dropdown, so it is a menu in the bar, not a filter in the sheet
+  const fp = filterSheet([
+    { key: 'group', label: 'Season', inline: true, opts: () => groups },
     { key: 'tab', label: 'Tab', opts: () => [['Rare Summon', 'Rare Summon'], ['Standard Summon', 'Standard Summon'], ['Limited Time', 'Limited Time']] },
-  ], st, () => { save(); apply(); });
+  ], st, () => { save(); apply(); }, () => shown.length, { noun: 'banners' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Find a banner or unit', 'aria-label': 'Filter banners', enterkeyhint: 'search' });
   input.value = st.q;
   let t;
@@ -128,7 +130,7 @@ export async function bannersView() {
   return h('div.page',
     h('h1.page-title', 'Summon banners · Exvius Offline'),
     why('What the offline app\'s Summon menu offers: pick a season like the dropdown at the top of Summon, then a tab. Every banner is always open. Rates are the offline app\'s own tables.'),
-    h('div.fbar', input), fp.el, count, grid, sentinel);
+    h('div.fbar.fs-bar', input, fp.button, ...fp.menus), fp.bar, count, grid, sentinel);
 }
 
 export async function bannerView(id) {
@@ -257,10 +259,10 @@ export async function eventsView() {
     }));
   };
   new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
-  const fp = filterPanel([
+  const fp = filterSheet([
     { key: 'group', label: 'Vortex filter', opts: () => d.groups.map(g => [g, LABEL[g] || g]) },
     { key: 'art', label: 'Banner art', opts: () => [['yes', 'Has banner'], ['no', 'Title card']] },
-  ], st, () => { save(); apply(); });
+  ], st, () => { save(); apply(); }, () => shown.length, { noun: 'events' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter events by name', 'aria-label': 'Filter events' });
   input.value = st.q;
   let t;
@@ -269,7 +271,7 @@ export async function eventsView() {
   return h('div.page',
     h('h1.page-title', 'Events · Exvius Offline'),
     why(`The ${fmt.num(d.events.length)} events in the offline app's Vortex, grouped like its Filter. Every one is always available. Events with a page here link to their rewards.`),
-    h('div.fbar', input), fp.el, count, grid, sentinel,
+    h('div.fbar.fs-bar', input, fp.button), fp.bar, count, grid, sentinel,
     h('p.fine', `From Exvius Offline ${m?.appVersion || ''} (event_archive.json). Banner art from the FFBE Wiki event pages.`));
 }
 export async function eventChip(key) {

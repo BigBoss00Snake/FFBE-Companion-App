@@ -239,7 +239,7 @@ export async function homeView() {
   const navIcon = r => cfg().nav.find(n => n.route === r)?.icon || null;
   const off = O.isOffline(), m = off ? await O.meta() : null;
   const boxN = Object.keys(readBox().units || {}).length; // this side's box
-  const units = rows(ui), items = rows(ii);
+  const units = rows(ui).filter(u => !ui.shiftOf?.[u.id]), items = rows(ii); // each unit once (Brave Shift forms are on their unit's page)
   const featured = (cfg().featured?.items || []).map(k => items.find(x => x.id === k)).filter(Boolean);
   const nBanners = Object.values(bi?.rows || {}).filter(b => b[5]).length, nEvents = Object.keys(ev?.rows || {}).length, nShops = Object.keys(sh?.rows || {}).length;
   const st = cfg().status;
@@ -251,7 +251,7 @@ export async function homeView() {
     h('p.eyebrow', `${cfg().short} companion · data as of ${fmt.date(cfg().dataAsOf)}`), // the version and build are on the About page
     cfg().logo ? null : h('h1.home-title', cfg().name),
     searchBox('home'),
-    h('p.try', 'Try ', ...['eithne', 'azure perl', 'magic attacker', 'clash of wills'].map((q, i) =>
+    h('p.try', 'Try ', ...['eithne', 'azure pearl', 'magic attacker', 'clash of wills'].map((q, i) =>
       [i ? ' ' : '', h('a.try-chip', { href: `#/search?q=${encodeURIComponent(q)}` }, q)])));
 
   // the Offline side shows the fan project's own status instead of the closed-servers notice
@@ -327,8 +327,13 @@ export function searchEntries() {
     .then(([ui, ii, bi, ev, vi, ei]) => [
       ...rows(vi).map(v => ({ type: 'Vision Card', id: v.id, name: v.name, icon: v.icon, route: `#/vc/${v.id}`, words: ['vision card vc', v.acquisition, v.top, v.server === 'JP' ? 'jp japan' : 'global'] })),
       ...rows(ei).map(e => ({ type: 'Esper', id: e.id, name: e.name, icon: e.thumb, route: `#/esper/${e.id}`, words: ['esper', e.role, e.location] })),
-      ...rows(ui).map(u => ({ type: 'Unit', id: u.id, name: u.name, icon: u.icon, route: `#/unit/${u.id}`,
-        words: [u.role, u.rarity, u.maxRarity, u.origin, ...(u.elements || []), ...(u.tags || [])] })),
+      // each unit once: a Brave Shift form is on its unit's page (ui.shiftOf, written by tools/ffbe-kit.mjs)
+      ...rows(ui).filter(u => !ui.shiftOf?.[u.id]).map(u => ({ type: 'Unit', id: u.id, name: u.name, icon: u.icon, route: `#/unit/${u.id}`,
+        // kit tags (numbers into ui.kitTags, "group|value"): magic types and abilities make good search words. A magic tag
+        // says "Blue Magic" (the game's wording) and also answers to "Blue Mage", the way players say it
+        words: [u.role, u.rarity, u.maxRarity, u.origin, ...(u.elements || []), ...(u.tags || []),
+          ...(u.kit || []).map(i => ui.kitTags?.[i] || '').filter(t => t.startsWith('magic|') || t.startsWith('trait|')).map(t => t.split('|')[1]),
+          ...(u.kit || []).map(i => ui.kitTags?.[i] || '').filter(t => t.startsWith('magic|')).map(t => t.slice(6).replace(/ Magic$/, ' Mage'))] })),
       ...rows(ii).map(i => ({ type: i.kind === 'equip' ? 'Equipment' : i.kind === 'materia' ? 'Materia' : 'Item', id: i.id, name: i.name, icon: i.icon, route: `#/item/${i.id}`, words: [i.category, i.type, i.server === 'JP' ? 'jp japan' : 'global'] })),
       ...rows(bi).filter(b => b.units).map(b => ({ type: 'Banner', id: b.id, name: b.name, icon: cfg().currency.premium.icon, route: `#/banner/${b.id}`,
         words: [b.server === 'JP' ? 'jp japan' : 'global', b.date.slice(0, 4), 'summon banner'] })),
@@ -675,4 +680,103 @@ function remember(key) {
   store.set('recent', [key, ...r].slice(0, 12));
 }
 
-export { section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterPanel };
+/* ---------- filter sheet: a Filters button, a row of the active filters, and a sheet of folding groups ----------
+   Cleaner than a wall of chips: the page shows only the search box, a Filters button with a count, and what is
+   active (each removable). The sheet (bottom sheet on phones, side drawer on wide screens) lists the groups under a
+   few headings; each group folds and says what it is set to, long groups get their own search box, and the footer
+   button shows how many results the filters leave. Changes apply at once; only its buttons, Escape or Back close it.
+   sections: [{ title, groups: [{ key, label, opts: () => [[value, text, icon?]], hint? }] }], or just a list of groups
+   (one section with no heading, for lists with few filters). A group with `inline: true` is a must-pick choice (it
+   can't be "Any"), shown as a menu in the page's bar (fs.menus) instead of in the sheet.
+   st: the filter state (st[key] = value or null); onChange(key): re-filter; total(): how many results now;
+   o.noun: what is counted ("units"). Returns { button, bar, menus, sync, open }. */
+function filterSheet(sectionsIn, st, onChange, total, o = {}) {
+  const sections = (sectionsIn[0]?.key ? [{ title: '', groups: sectionsIn }] : sectionsIn)
+    .map(s => ({ ...s, groups: s.groups.filter(Boolean) }));
+  const inline = sections.flatMap(s => s.groups).filter(g => g.inline);
+  for (const s of sections) s.groups = s.groups.filter(g => !g.inline);
+  const groups = sections.flatMap(s => s.groups);
+  const noun = o.noun || 'results';
+  const textOf = g => { const v = st[g.key]; return v == null || v === '' ? null : ((g.opts().find(x => x[0] === v) || [, v])[1]); };
+  const activeCount = () => groups.filter(g => textOf(g) != null).length;
+  const badge = h('span.fs-badge');
+  const button = h('button.btn.sm.fs-btn', { type: 'button', 'aria-haspopup': 'dialog', onclick: () => open() },
+    h('span.fs-ic', { 'aria-hidden': 'true' }), 'Filters', badge);
+  const bar = h('div.fs-active', { 'aria-label': 'Active filters' });
+  let dlg = null, foot = null, bodyEl = null;
+  const openGroups = new Set(), findText = new Map(); // kept while the sheet redraws after each tap
+  const changed = key => { onChange(key); sync(); };
+  const clearAll = () => { for (const g of groups) st[g.key] = null; changed(null); };
+  // must-pick choices as menus for the page's bar
+  const menus = inline.map(g => {
+    // an "All" choice has the value null: it is the empty option here
+    const sel = h('select.sel.fs-menu', { 'aria-label': g.label, onchange(e) { st[g.key] = e.target.value || null; changed(g.key); } },
+      g.opts().map(([v, t]) => h('option', { value: v ?? '' }, t)));
+    sel.value = st[g.key] ?? '';
+    return sel;
+  });
+  function sync() {
+    const n = activeCount();
+    badge.textContent = n ? String(n) : '';
+    badge.hidden = !n;
+    button.setAttribute('aria-label', n ? `Filters, ${n} on` : 'Filters');
+    // (replaceChildren prints null as text, so the optional Clear all is added only when it exists)
+    bar.replaceChildren(...groups.filter(g => textOf(g) != null).map(g => h('button.chip.fs-on', { type: 'button', 'aria-label': `Remove ${g.label}: ${textOf(g)}`, onclick() { st[g.key] = null; changed(g.key); } },
+      h('span.fs-on-l', g.label), textOf(g), h('span.fs-x', { 'aria-hidden': 'true' }, '×'))),
+      ...(n > 1 ? [h('button.linkbtn', { type: 'button', onclick: clearAll }, 'Clear all')] : []));
+    bar.hidden = !n;
+    if (dlg?.open) drawSheet();
+  }
+  const groupEl = g => {
+    const opts = g.opts();
+    if (!opts.length) return null;
+    const cur = st[g.key], txt = textOf(g);
+    const isOpen = openGroups.has(g.key);
+    const find = opts.length > 16 ? h('input.search-in.local.fs-find', { type: 'search', placeholder: `Find ${g.label.toLowerCase()}`, 'aria-label': `Find ${g.label}`, autocomplete: 'off', value: findText.get(g.key) || '' }) : null;
+    const chips = h('div.fg-chips');
+    const drawChips = () => {
+      if (find) findText.set(g.key, find.value);
+      const q = (find?.value || '').trim().toLowerCase();
+      chips.replaceChildren(...opts.filter(([v, t]) => !q || String(t).toLowerCase().includes(q) || v === cur).map(([v, t, ic]) => h('button.chip', { type: 'button', 'aria-pressed': String(cur === v), onclick() {
+        st[g.key] = cur === v ? null : v; changed(g.key);
+      } }, ic ? img(ic, '', { w: 20, h: 20 }) : null, t)));
+      if (!chips.children.length) chips.append(h('p.dim.small', 'Nothing matches.'));
+    };
+    find?.addEventListener('input', drawChips);
+    drawChips();
+    const d = h('details.fs-g', { open: isOpen || null, 'data-set': txt != null ? '1' : null },
+      h('summary', h('span.fs-g-l', g.label), h('span.fs-g-v', txt ?? 'Any')),
+      h('div.fs-g-b', g.hint ? h('p.dim.small', g.hint) : null, find, chips));
+    d.addEventListener('toggle', () => { d.open ? openGroups.add(g.key) : openGroups.delete(g.key); });
+    return d;
+  };
+  function drawSheet() {
+    const keepScroll = bodyEl.scrollTop;
+    bodyEl.replaceChildren(...sections.map(s => {
+      const els = s.groups.map(groupEl).filter(Boolean);
+      return els.length ? h('section.fs-sec', s.title ? h('h3.fs-sec-t', s.title) : null, els) : null;
+    }).filter(Boolean));
+    bodyEl.scrollTop = keepScroll;
+    const n = total();
+    foot.replaceChildren(
+      h('button.btn.sm', { type: 'button', disabled: !activeCount() || null, onclick: clearAll }, 'Clear all'),
+      h('button.btn.sm.gold', { type: 'button', onclick() { dlg.close(); } }, n ? `Show ${fmt.num(n)} ${noun}` : `No ${noun} match`));
+  }
+  function open() {
+    // groups that are set start open, so what is on is visible at once
+    for (const g of groups) if (textOf(g) != null) openGroups.add(g.key);
+    bodyEl = h('div.fs-body');
+    foot = h('div.fs-foot');
+    dlg = h('dialog.fsheet', { 'aria-labelledby': 'fs-title' },
+      h('div.fs-head', h('h2.fs-title#fs-title', 'Filters'), h('button.fs-close', { type: 'button', 'aria-label': 'Close filters', onclick() { dlg.close(); } }, '×')),
+      bodyEl, foot);
+    dlg.addEventListener('close', () => { dlg.remove(); dlg = null; button.focus(); });
+    document.body.append(dlg);
+    drawSheet();
+    dlg.showModal();
+  }
+  sync();
+  return { button, bar, menus, sync, open };
+}
+
+export { section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterPanel, filterSheet };

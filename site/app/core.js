@@ -225,7 +225,7 @@ export const ask = ({ title, text = '', items = [], yes = 'OK', no = '' }) =>
 // The phone's back button (MainActivity asks window.appBack() first): close the top pop-up, then the More sheet or the
 // Account menu; only when nothing is open does Back go to the previous page.
 window.appBack = () => {
-  const dlg = [...document.querySelectorAll('dialog.dlg[open]')].pop();
+  const dlg = [...document.querySelectorAll('dialog[open]')].pop(); // any of the app's pop-ups, sheets and pickers
   if (dlg) { dlg.close('no'); return true; }
   for (const sel of ['#more-sheet:not([hidden])', '.acct-menu:not([hidden])']) {
     const el = document.querySelector(sel);

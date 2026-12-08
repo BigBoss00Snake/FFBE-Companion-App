@@ -216,6 +216,8 @@ export async function teamView() {
     goal: T.goals.some(g => g.id === pick('goal')) ? pick('goal') : T.goals[0].id,
     pool: pick('pool') === 'all' ? 'all' : 'box',
     fillFriend: pick('ff') !== '0',
+    // the party leader (a slot, 0-4), whose leader skill the party gets; null = the first member with a leader skill
+    lead: /^[0-9]$/.test(pick('ld') || '') ? +pick('ld') : null,
   };
   for (const m of st.slots) if (m) m.owned = !!box.units[m.id];
   // parties from an imported game save (Campaign page): each member at the form and EX level it has in the game
@@ -238,7 +240,7 @@ export async function teamView() {
   let EV = null; // the chosen event's file
   const save = () => {
     const enc = m => (m ? `${m.id}~${m.tier}${m.pin ? '~1' : ''}` : '');
-    const o = { u: st.slots.map(enc).join(','), fr: enc(st.friend), ev: st.ev || '', d: st.d ?? '', goal: st.goal, pool: st.pool, ff: st.fillFriend ? '' : '0' };
+    const o = { u: st.slots.map(enc).join(','), fr: enc(st.friend), ev: st.ev || '', d: st.d ?? '', goal: st.goal, pool: st.pool, ff: st.fillFriend ? '' : '0', ld: st.lead ?? '' };
     const q = new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v != null));
     history.replaceState(null, '', `#/team${q.toString() ? `?${q}` : ''}`);
     store.set(scoped('team.last'), o);
@@ -250,7 +252,8 @@ export async function teamView() {
     return profs ? member(D, id, tierOf(bestForm(list), profs), { owned: true, copy: bestForm(list) }) : null;
   }).filter(Boolean);
   let allPoolC = null;
-  const allPool = () => (allPoolC ??= Object.keys(D.tu.rows).map(id => member(D, id)).filter(Boolean));
+  // every unit once: Brave Shift forms are their unit's other side in battle, not a separate unit to pick
+  const allPool = () => (allPoolC ??= Object.keys(D.tu.rows).filter(id => !D.ui.shiftOf?.[id]).map(id => member(D, id)).filter(Boolean));
 
   const needsNow = () => (EV ? EV.groups[st.d ?? EV.groups.length - 1]?.needs || [] : T.goals.find(g => g.id === st.goal).needs);
   const party = () => [...st.slots.filter(Boolean), ...(st.friend ? [st.friend] : [])];
@@ -265,6 +268,7 @@ export async function teamView() {
   const statEl = h('div');
   const weakEl = h('div');
   const whyEl = h('div');
+  const leadEl = h('div');
 
   async function loadEvent() {
     EV = st.ev ? await load(`data/team-events/${st.ev}.json`) : null;
@@ -284,6 +288,7 @@ export async function teamView() {
     drawStats(ms);
     drawWeak(needs, c, ms);
     drawWhy(needs, c, ms);
+    drawLeader();
   }
 
   function drawStatus(needs, c, ms) {
@@ -309,7 +314,7 @@ export async function teamView() {
       h('span.tslot-n', label), h('span.tslot-plus', { 'aria-hidden': 'true' }, '+'), h('span.tslot-add', isF ? 'Friend unit' : 'Add unit'));
     const types = typesOf(m.p);
     const anim = D.anim[m.id];
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || !store.get('anim.on', true);
+    const reduce = store.get('anim.on', true) === false; // animated unless the reader chose Still on a unit page
     const pic = anim && !reduce ? img(`assets/units/anim/${anim}`, '', { cls: 'tslot-spr anim' }) : m.u.sprite ? img(m.u.sprite, '', { cls: 'tslot-spr' }) : img(m.u.icon, '', { w: 56, h: 38, cls: 'uic' });
     // stand the idle sprite on its base: drop it by the empty share under its feet (measured at build time)
     if (anim && !reduce && D.foot[m.id]) pic.style.setProperty('--foot', D.foot[m.id]);
@@ -391,9 +396,10 @@ export async function teamView() {
           h('button.btn.sm', { type: 'button', onclick() { dlg.close(); openPicker(i); } }, 'Change'),
           h('button.btn.sm.ghost', { type: 'button', 'aria-pressed': String(!!m.pin), onclick() { m.pin = !m.pin; dlg.close(); draw(); } }, m.pin ? 'Kept: let auto-pick change it' : 'Keep for auto-pick'),
           h('button.btn.sm.ghost', { type: 'button', onclick() { setM(null); dlg.close(); draw(); } }, 'Remove')),
-        h('a.linkbtn', { href: `#/unit/${m.id}`, onclick() { dlg.close(); } }, 'Open unit page')));
+        h('a.linkbtn', { href: `#/unit/${m.id}`, onclick() { dlg.close(); } }, 'Open unit page'),
+        h('button.btn.sm', { type: 'button', onclick() { dlg.close(); } }, 'Close')));
+    // only its buttons (and Escape / Back) close it, like every pop-up in the app
     dlg.addEventListener('close', () => dlg.remove());
-    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     document.body.append(dlg);
     dlg.showModal();
     bringsList(m).then(n => put(brings, n));
@@ -464,7 +470,6 @@ export async function teamView() {
       isF ? null : tabsEl, typesEl, h('div.search.boxadd', input), countEl, listEl,
       h('div.bd-foot', h('span'), h('button.btn.sm', { type: 'button', onclick() { dlg.close(); } }, 'Close')));
     dlg.addEventListener('close', () => dlg.remove());
-    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     document.body.append(dlg);
     drawTabs(); drawList();
     dlg.showModal();
@@ -699,6 +704,68 @@ export async function teamView() {
     })));
   }
 
+  /* ---------- the leader skill (feedback 2026-12-08: it wasn't shown at all) ----------
+     The unit set as party leader gives its leader skill to the party. Only NV forms have one in FFBE. Its lines say
+     which allies it helps ("to all FFVIII allies", "to all Fire or FFBE allies"); each member is checked where the
+     data allows: a series by the unit's game, an element by the elements it deals (an estimate: the game's own
+     element group isn't in the data), and groups such as Clash of Wills or The Gathering can't be checked. */
+  const leaderOf = async m => {
+    if (!m || !String(m.tier).startsWith('NV')) return null;
+    const d = await load(`data/units/${m.id}.json`);
+    return d?.leader?.effects?.length ? d.leader : null;
+  };
+  let leadN = 0;
+  async function drawLeader() {
+    const n = ++leadN;
+    const members = st.slots.map((m, i) => (m ? { m, i } : null)).filter(Boolean);
+    if (!members.length) { put(leadEl, h('p.dim', 'Add units to the party to choose a leader.')); return; }
+    const skills = await Promise.all(members.map(x => leaderOf(x.m)));
+    if (n !== leadN) return; // the party changed while loading
+    const withSkill = members.filter((x, k) => skills[k]);
+    const at = members.find(x => x.i === st.lead) || withSkill[0] || members[0];
+    const L = skills[members.indexOf(at)];
+    const ELS = G.cfg.elements || []; // (cfg() here is the Team Builder's own settings)
+    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    // does a party member belong to one target group? true / false / null (can't tell)
+    const inGroup = (u, g) => {
+      const el = ELS.find(e => e.label === g);
+      if (el) return (u.elements || []).includes(el.id);
+      const o = norm(u.origin), t = norm(g);
+      const series = (D.series ??= new Set(D.ui.list.map(x => norm(x.origin)).filter(Boolean)));
+      if (series.has(t) || [...series].some(s => s.length > 6 && (s.endsWith(t) || t.endsWith(s)))) return !!o && (o === t || (o.length > 6 && (o.endsWith(t) || t.endsWith(o))));
+      return null;
+    };
+    const lines = (L?.effects || []).filter(e => !/^\[Requirement: Set as party leader\]$/.test(e));
+    // the stat boosts each line gives, and to whom: "Increase ATK and MAG (500%) and DEF and SPR (200%) to all Fire allies"
+    const boosts = lines.map(e => {
+      const m = e.match(/^Increase (.+?) to all (.+?) allies/);
+      if (!m) return null;
+      const stats = [...m[1].matchAll(/((?:HP|MP|ATK|DEF|MAG|SPR)(?:(?:, | and | ?, and )(?:HP|MP|ATK|DEF|MAG|SPR))*) \((\d+)%\)/g)]
+        .flatMap(([, s, p]) => s.split(/, | and |, and /).map(k => `${k.replace(/^and /, '')} +${p}%`));
+      const any = !/ and /.test(m[2].replace(/, and /g, ', ')) || / or /.test(m[2]);
+      const groups = m[2].split(/, or |, and |, | or | and /).map(s => s.trim()).filter(Boolean);
+      return stats.length ? { text: e, stats, groups, any } : null;
+    }).filter(Boolean);
+    const who = (u, b) => {
+      const r = b.groups.map(g => inGroup(u, g));
+      if (b.any) return r.includes(true) ? true : r.includes(null) ? null : false;
+      return r.includes(false) ? false : r.includes(null) ? null : true;
+    };
+    const verdict = v => (v === true ? h('b.tl-yes', 'Gets it') : v === false ? h('span.tl-no', 'No') : h('span.tl-may', { title: 'This group is not in the companion\'s data' }, 'Can\'t tell'));
+    const rowsFor = [...members.map(x => x.m), ...(st.friend ? [st.friend] : [])];
+    put(leadEl,
+      h('p.ab-t', 'The unit you set as party leader gives its leader skill to the party (in FFBE only NV forms have one). Choose the leader:'),
+      h('div.tl-pick', { role: 'radiogroup', 'aria-label': 'Party leader' }, members.map((x, k) => h('button.chip', { type: 'button', role: 'radio', 'aria-checked': String(x === at), 'aria-pressed': String(x === at),
+        onclick() { st.lead = x.i; save(); drawLeader(); } }, img(x.m.u.icon, '', { w: 28, h: 19 }), x.m.name, skills[k] ? h('span.tl-star', { title: 'Has a leader skill' }, '★') : null))),
+      !L ? h('p.dim', `${at.m.name}${String(at.m.tier).startsWith('NV') ? ' has no leader skill.' : ' has no leader skill at this form: only NV forms have one.'}${withSkill.length ? ' Members marked ★ have one.' : ''}`)
+        : [h('div.tl-skill', h('p.ab-h', h('span.ab-n', L.name), h('span.pill', { 'data-tone': 'nv' }, 'Leader skill')), h('ul.effects', lines.map(e => h('li', e))),
+            L.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for it.') : null),
+          boosts.length ? h('div.tbl-wrap', h('table.tbl.tl-tbl', h('caption.sr', 'Who gets the leader skill'),
+            h('thead', h('tr', h('th', { scope: 'col' }, 'Member'), ...boosts.map((b, k) => h('th', { scope: 'col', title: b.text }, boosts.length > 1 ? `Bonus ${k + 1}: ${b.stats.join(', ')}` : b.stats.join(', '))))),
+            h('tbody', rowsFor.map(m => h('tr', h('th', { scope: 'row' }, m.name, m.friend ? h('span.dim', ' (friend)') : null), ...boosts.map(b => h('td', verdict(who(m.u, b))))))))) : h('p.dim.small', 'This leader skill doesn\'t raise stats, so there is no table.'),
+          boosts.length ? h('p.fine', 'Checked from the data: a game series by the unit\'s game, an element by the elements it deals (an estimate), and "Can\'t tell" for groups the data doesn\'t list (Clash of Wills, The Gathering, CW roles…). Auto-pick and the fit score don\'t count leader skills yet.') : null]);
+  }
+
   /* ---------- assemble ---------- */
   await loadEvent();
   if (EV) await evIndex();
@@ -707,8 +774,9 @@ export async function teamView() {
   return h('div.page.teampage',
     h('h1.page-title', 'Team Builder'),
     why('Five units plus a friend\'s. Add units yourself, or press Auto-pick to fill the party from your box. Pick an event to build for its bosses. Every level is read from the units\' own skills, so treat it as a guide.'),
-    jumpBar([['t-party', 'Party'], ['t-event', 'Event'], ['t-cover', 'Coverage'], ['t-dmg', 'Damage'], ['t-stats', 'Stats'], ['t-weak', 'Weak spots'], ['t-why', 'Why each one'], ['t-how', 'How it works']]),
+    jumpBar([['t-party', 'Party'], ['t-lead', 'Leader'], ['t-event', 'Event'], ['t-cover', 'Coverage'], ['t-dmg', 'Damage'], ['t-stats', 'Stats'], ['t-weak', 'Weak spots'], ['t-why', 'Why each one'], ['t-how', 'How it works']]),
     section('t-party', 'Your party', 'gold', status, floorEl, ctlEl),
+    section('t-lead', 'Leader skill', 'gold', leadEl),
     section('t-event', 'Build for an event', 'red', evEl),
     section('t-cover', 'What the party covers', 'cyan', covEl),
     section('t-dmg', 'Damage and elements', 'nv', dmgEl),

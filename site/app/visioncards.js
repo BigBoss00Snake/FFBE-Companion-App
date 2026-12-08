@@ -1,7 +1,7 @@
 // visioncards.js: every Vision Card (Global + Japan) with its art, stats, abilities and where it came from.
 // Data: data/visioncards.json + data/visioncards/<id>.json (built by tools/ffbe-extras.mjs).
 import { load, rows, h, img, rich, fmt, store } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterPanel } from './views.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterPanel, filterSheet } from './views.js';
 import { itemIcon } from './items.js';
 import { boxButton } from './box.js';
 
@@ -24,6 +24,7 @@ export async function vcsView() {
   const st = Object.assign({ server: null, kind: null, stat: null, unit: null, q: '' }, store.get('vc.filter', {}));
   const grid = h('div.vcgrid'), count = h('p.status-line', { role: 'status' });
   const save = () => store.set('vc.filter', st);
+  let nShown = 0; // for the filter sheet's "Show N vision cards"
   const apply = () => {
     const q = st.q.trim().toLowerCase();
     const shown = list.filter(v => (!st.server || v.server === st.server) && (!st.kind || v.kinds.split(',').includes(st.kind))
@@ -31,17 +32,18 @@ export async function vcsView() {
       && (!q || v.name.toLowerCase().includes(q)))
       .sort((a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || Number(b.id) - Number(a.id));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(list.length)} vision cards`;
+    nShown = shown.length;
     grid.replaceChildren(...(shown.length ? shown.map(v => h('a.vctile', { href: `#/vc/${v.id}` },
       vcArt(v, 120),
       h('span.vct-n', v.name),
       h('span.vct-m', v.top || 'No stat bonus', v.server === 'JP' ? h('b.jp', ' JP') : null))) : [h('div.empty', h('p', 'No vision card matches these filters.'))]));
   };
-  const fp = filterPanel([
+  const fp = filterSheet([
     { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan only']] },
     { key: 'kind', label: 'Where from', opts: () => Object.entries(KINDS) },
     { key: 'stat', label: 'Main stat', opts: () => STATS.map(s => [s, s]) },
     { key: 'unit', label: 'Unit card', opts: () => [['yes', 'Tied to a unit'], ['no', 'General']] },
-  ], st, () => { save(); apply(); });
+  ], st, () => { save(); apply(); }, () => nShown, { noun: 'vision cards' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter vision cards by name', 'aria-label': 'Filter vision cards', enterkeyhint: 'search' });
   input.value = st.q;
   let t;
@@ -50,7 +52,7 @@ export async function vcsView() {
   return h('div.page',
     h('h1.page-title', 'Vision Cards'),
     why('Every vision card in the Global and Japanese game data, newest first. Open one for its stats and abilities at each level, and every recorded way to get it.'),
-    h('div.fbar', input), fp.el, count, grid,
+    h('div.fbar.fs-bar', input, fp.button), fp.bar, count, grid,
     h('p.fine', 'Art, ability text and how-to-obtain notes from the FFBE Wiki; stats, levels and sources from the aEnigmatic datamines.'));
 }
 

@@ -3,7 +3,7 @@
 // (built by tools/ffbe-units.mjs). Hand-written pages (data/curated-units/, data/banners.json) take over when present.
 import { G, load, rows, h, img, rich, fmt, odds, store, edgeFade, asset } from './core.js';
 import * as V from './views.js';
-import { section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterPanel } from './views.js';
+import { section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterPanel, filterSheet } from './views.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
@@ -13,7 +13,29 @@ const srv = s => (s === 'JP' ? 'Japan' : 'Global');
 const srvPill = s => pill(srv(s), s === 'JP' ? 'red' : 'blue');
 
 let unitIdxP, bannerIdxP;
-export const unitIndex = () => (unitIdxP ??= load('data/units.json').then(ix => { const list = rows(ix); return { list, byId: new Map(list.map(u => [u.id, u])) }; }));
+// kit tags (tools/ffbe-kit.mjs) come as numbers into the index's kitTags list ("group|value"): turned back into text here.
+// Brave Shift forms (ix.shiftOf: shift id -> its unit) stay in byId and keep their pages, but lists use `listed`, which
+// leaves them out: a unit appears once, and its page's Normal / Brave Shift switch shows the other side.
+export const unitIndex = () => (unitIdxP ??= load('data/units.json').then(ix => {
+  const K = ix.kitTags || [];
+  const list = rows(ix);
+  for (const u of list) { u.kit = (u.kit || []).map(i => K[i]).filter(Boolean); u.shiftOf = ix.shiftOf?.[u.id] || null; }
+  return { list, listed: list.filter(u => !u.shiftOf), byId: new Map(list.map(u => [u.id, u])), shiftOf: ix.shiftOf || {} };
+}));
+
+/* ---------- kit tags: the groups the Units list filters by, and links that open it filtered ---------- */
+// [key in the address and in "group|value", label]; 'element' is the unit's damage elements (its own index field)
+export const KIT_GROUPS = [['element', 'Element'], ['magic', 'Magic'], ['trait', 'Abilities'], ['imbue', 'Imbues'], ['imperil', 'Imperils'], ['killer', 'Killer'], ['chain', 'Chain family'], ['equip', 'Can equip']];
+const KIT_KEYS = KIT_GROUPS.map(([k]) => k);
+// the index keeps element ids (fire); tags and pages show labels (Fire)
+const elIcon = name => cfg().elements?.find(e => e.label === name || e.id === name)?.icon;
+const elLabel = id => cfg().elements?.find(e => e.id === id)?.label || id;
+const kitHas = (u, group, value) => (group === 'element' ? (u.elements || []).includes(String(value).toLowerCase()) : u.kit.includes(`${group}|${value}`));
+export function kitLink(group, value, extra) {
+  const ic = ['element', 'imbue', 'imperil'].includes(group) ? elIcon(value) : null;
+  return h('a.chip.kittag', { href: `#/units?${group}=${encodeURIComponent(value)}`, 'data-g': group, title: `More units: ${KIT_GROUPS.find(g => g[0] === group)?.[1]} · ${value}` },
+    ic ? img(ic, '', { w: 18, h: 18 }) : null, value, extra ? h('span.kt-x', extra) : null);
+}
 export const bannerIndex = () => (bannerIdxP ??= load('data/summons-index.json').then(ix => rows(ix)));
 
 /* ---------- rates by date: the wiki's summon history (game.json summon.eras) ---------- */
@@ -40,14 +62,14 @@ const rarityChip = r => h('span.rar', { 'data-r': r }, r);
 /* The unit's sprite, four ways: the game's IDLE animation (unit_idle_cgs) or its BATTLE stance (unit_standby_cgs),
    each ANIMATED or as a STILL (the idle still is the game's own still sprite; the battle still is the stance's first
    frame). Two remembered switches pick them: Animated | Still ("anim.on") and Idle | Battle ("anim.pose").
-   Readers who ask for reduced motion start on the still.
+   A fresh install starts on the animated idle pose, even when the phone asks for reduced motion (Samsung's
+   "Remove animations" turns that on, and the owner wants units moving by default); Still is one tap away and remembered.
    anim = battle animation, still = idle still (an element); o.idle = idle animation, o.battle = battle still;
    o.under: drawn behind the figure (the unit page's base); o.extra: a button placed beside the switches;
    o.footAnim / o.footIdle / o.footStill / o.footBattle: how far each image sits above its feet (tools/ffbe-ground.py). */
 export function animatedSprite(anim, still, name, o = {}) {
   if (!anim && !o.idle && !o.under && !o.extra) return still;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let moving = (anim || o.idle) && !reduce && store.get('anim.on', true);
+  let moving = !!(anim || o.idle) && store.get('anim.on', true) !== false;
   let pose = store.get('anim.pose', 'idle') === 'battle' ? 'battle' : 'idle';
   const art = (src, alt, foot) => {
     if (!src) return null;
@@ -203,12 +225,22 @@ export function unitBase() {
 /* =========================================================
    Unit browser
    ========================================================= */
-export async function unitsView() {
-  const { list } = await unitIndex();
+export async function unitsView(_, params) {
+  const { listed: list } = await unitIndex(); // Brave Shift forms are reached from their unit's page, not listed twice
   const off = O.isOffline(), reach = off ? await O.offlineReach() : null;
   const EO = { pool: 'In a summon pool', other: 'Free, shop or reward', story: 'From the story or an event', none: 'No Offline source recorded' };
   const eoOf = id => (reach.pool.has(id) ? 'pool' : reach.other.has(id) ? 'other' : reach.story.has(id) ? 'story' : 'none');
-  const st = Object.assign({ rarity: null, role: null, server: null, origin: null, has: null, eo: null, q: '' }, store.get('units.filter2', {}));
+  const BLANK = { rarity: null, role: null, server: null, origin: null, has: null, eo: null, q: '', ...Object.fromEntries(KIT_KEYS.map(k => [k, null])) };
+  const st = Object.assign({ ...BLANK, sort: 'new' }, store.get('units.filter2', {}));
+  // a tag link (#/units?magic=Blue%20Magic, ?element=Fire, ?role=Healer) opens the list filtered by just that
+  const asked = [...KIT_KEYS, 'role'].filter(k => params?.get?.(k));
+  if (asked.length) { Object.assign(st, BLANK); for (const k of asked) st[k] = params.get(k); }
+  // the tags say "Blue Magic" (the game's wording); links or a saved filter from when they said "Blue Mage" still work
+  if (st.magic) st.magic = st.magic.replace(/ Mage$/, ' Magic');
+  // what the filter box matches besides the name: roles, tags, elements and kit tags ("blue magic", "dual wield"),
+  // plus "Blue Mage" for each magic type, the way players say it
+  for (const u of list) u.find ??= [u.name, u.role, ...(u.tags || []), ...(u.elements || []), ...u.kit.filter(t => !t.startsWith('equip|')).map(t => t.split('|')[1]),
+    ...u.kit.filter(t => t.startsWith('magic|')).map(t => t.slice(6).replace(/ Magic$/, ' Mage'))].join(' · ').toLowerCase();
   const grid = h('div.ugrid'), sentinel = h('div.sentinel', { 'aria-hidden': 'true' }), count = h('p.status-line', { role: 'status' });
   let shown = [], drawn = 0;
   const save = () => store.set('units.filter2', st);
@@ -216,19 +248,36 @@ export async function unitsView() {
   // every tag can be filtered on, not only primary roles (tags read from skills add Mitigator, Buffer and more)
   const roleCount = list.reduce((m, u) => { for (const r of [u.role, ...(u.tags || [])]) if (r) m[r] = (m[r] || 0) + 1; return m; }, {});
   const roles = Object.entries(roleCount).sort((a, b) => b[1] - a[1]).map(([r]) => r);
+  // kit tag choices per group: elements in the game's order (with their icons), magic with Blue first, the rest by how common
+  const kitCount = new Map();
+  for (const u of list) for (const t of [...(u.elements || []).map(e => 'element|' + elLabel(e)), ...u.kit]) kitCount.set(t, (kitCount.get(t) || 0) + 1);
+  const ELS = (cfg().elements || []).map(e => e.label), MAGIC = ['Blue Magic', 'White Magic', 'Black Magic', 'Green Magic'];
+  const kitOpts = key => {
+    const vals = [...kitCount].filter(([t]) => t.startsWith(key + '|')).map(([t, n]) => [t.slice(key.length + 1), n]);
+    if (['element', 'imbue', 'imperil'].includes(key)) vals.sort((a, b) => ELS.indexOf(a[0]) - ELS.indexOf(b[0]));
+    else if (key === 'magic') vals.sort((a, b) => MAGIC.indexOf(a[0]) - MAGIC.indexOf(b[0]));
+    else vals.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return vals.map(([v]) => [v, v, ['element', 'imbue', 'imperil'].includes(key) ? elIcon(v) : null]);
+  };
   const origins = Object.entries(cnt('origin')).sort((a, b) => b[1] - a[1]).map(([r]) => r);
   const HAS = { banner: 'Has a release banner', limited: 'Time-limited', none: 'No dated release' };
   const apply = () => {
     const q = st.q.trim().toLowerCase();
     shown = list.filter(u => (!st.rarity || u.rarity === st.rarity) && (!st.role || u.role === st.role || u.tags.includes(st.role)) && (!st.server || u.server === st.server)
       && (!st.origin || u.origin === st.origin) && (!st.has || (st.has === 'banner' ? u.released || u.releasedJp : st.has === 'limited' ? u.limited : !u.released && !u.releasedJp))
-      && (!off || !st.eo || eoOf(u.id) === st.eo) && (!q || u.name.toLowerCase().includes(q)))
-      .sort((a, b) => ((b.released || b.releasedJp || '') || '').localeCompare((a.released || a.releasedJp || '')) || a.name.localeCompare(b.name));
+      && (!off || !st.eo || eoOf(u.id) === st.eo) && KIT_KEYS.every(k => !st[k] || kitHas(u, k, st[k])) && (!q || u.find.includes(q)))
+      .sort(SORTS[st.sort]?.[1] || SORTS.new[1]);
     grid.replaceChildren(); drawn = 0; more();
-    const bits = [st.rarity, st.role, st.server && srv(st.server), st.origin, st.has && HAS[st.has], off && st.eo && EO[st.eo], st.q && `"${st.q}"`].filter(Boolean);
-    count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} units`, bits.length ? h('span.dim', ` · ${bits.join(' · ')}`) : null,
-      bits.length ? h('button.linkbtn', { type: 'button', onclick() { Object.assign(st, { rarity: null, role: null, server: null, origin: null, has: null, eo: null, q: '' }); input.value = ''; save(); fp.redraw(); apply(); } }, 'Clear') : null].filter(Boolean));
-    if (!shown.length) grid.append(h('div.empty', h('p', 'No unit matches these filters.')));
+    count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} units`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
+    if (!shown.length) grid.append(h('div.empty', h('p', 'No unit matches these filters.'),
+      h('button.btn.sm', { type: 'button', onclick() { Object.assign(st, BLANK); input.value = ''; save(); apply(); fs.sync(); } }, 'Clear filters and search')));
+  };
+  // sort: newest release first (as before), A–Z, or the highest rarity it reaches
+  const RANKS = { 'NV+': 10, NV: 9, '7★': 7, '6★': 6, '5★': 5, '4★': 4, '3★': 3, '2★': 2, '1★': 1 };
+  const SORTS = {
+    new: ['Newest first', (a, b) => ((b.released || b.releasedJp || '') || '').localeCompare((a.released || a.releasedJp || '')) || a.name.localeCompare(b.name)],
+    name: ['Name A–Z', (a, b) => a.name.localeCompare(b.name)],
+    rarity: ['Highest rarity', (a, b) => (RANKS[b.maxRarity] || 0) - (RANKS[a.maxRarity] || 0) || a.name.localeCompare(b.name)],
   };
   const more = () => {
     const next = shown.slice(drawn, drawn + 96);
@@ -236,34 +285,55 @@ export async function unitsView() {
     grid.append(...next.map(u => h('a.utile', { href: `#/unit/${u.id}` },
       uIcon(u, 56),
       h('span.utile-n', u.name),
+      u.elements?.length ? h('span.utile-el', { title: `Deals ${u.elements.map(elLabel).join(', ')} damage` }, u.elements.slice(0, 4).map(e => (elIcon(e) ? img(elIcon(e), elLabel(e), { w: 16, h: 16 }) : null)), u.elements.length > 4 ? h('span.dim', `+${u.elements.length - 4}`) : null) : null,
       h('span.utile-m', rarityChip(u.rarity), u.maxRarity !== u.rarity ? h('span.dim', `→${u.maxRarity}`) : null, u.server === 'JP' ? h('b.jp', ' JP') : null, u.limited ? h('b.lim', ' LTD') : null, off && eoOf(u.id) !== 'none' ? h('b.eo', ' EO') : null))));
   };
   new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
   const rarities = [...new Set(list.map(u => u.rarity))].filter(r => r && r !== '?').sort((a, b) => (b === 'NV') - (a === 'NV') || parseInt(b) - parseInt(a));
-  const fp = filterPanel([
-    { key: 'rarity', label: 'Base rarity', opts: () => [...rarities.map(r => [r, r]), ...(list.some(u => u.rarity === '?') ? [['?', 'Unknown']] : [])] },
-    { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan only']] },
-    ...(off ? [{ key: 'eo', label: 'In Exvius Offline', opts: () => Object.entries(EO) }] : [{ key: 'has', label: 'Release', opts: () => Object.entries(HAS) }]),
-    { key: 'role', label: 'Role', opts: () => roles.map(r => [r, r]) },
-    { key: 'origin', label: 'Game', opts: () => origins.map(r => [r, r]) },
-  ], st, () => { save(); apply(); });
-  const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter units by name', 'aria-label': 'Filter units', enterkeyhint: 'search' });
+  const kitGroup = key => ({ key, label: KIT_GROUPS.find(g => g[0] === key)[1], opts: () => kitOpts(key) });
+  // the filters, under four headings, in a sheet opened by the Filters button
+  const fs = filterSheet([
+    { title: 'Unit', groups: [
+      { key: 'rarity', label: 'Base rarity', opts: () => [...rarities.map(r => [r, r]), ...(list.some(u => u.rarity === '?') ? [['?', 'Unknown']] : [])] },
+      { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan only']] },
+      off ? { key: 'eo', label: 'In Exvius Offline', opts: () => Object.entries(EO) } : { key: 'has', label: 'Release', opts: () => Object.entries(HAS) },
+      { key: 'origin', label: 'Game', opts: () => origins.map(r => [r, r]) }] },
+    { title: 'Role and kit', groups: [
+      { key: 'role', label: 'Role', opts: () => roles.map(r => [r, r]) },
+      kitGroup('magic'), { ...kitGroup('trait'), hint: 'Read from its abilities, limit bursts and enhancements, Brave Shift included.' }] },
+    { title: 'Elements', groups: [
+      { ...kitGroup('element'), hint: 'The elements it deals damage with.' }, kitGroup('imbue'), kitGroup('imperil')] },
+    { title: 'Killers and gear', groups: [kitGroup('killer'), kitGroup('chain'), kitGroup('equip')] },
+  ], st, () => { save(); apply(); }, () => shown.length, { noun: 'units' });
+  const input = h('input.search-in.local', { type: 'search', placeholder: 'Name or tag: blue mage, fire…', 'aria-label': 'Search units by name or tag', enterkeyhint: 'search' });
   input.value = st.q;
   let t;
   input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = input.value; save(); apply(); }, 120); });
   input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+  const sort = h('select.sel.fs-sort', { 'aria-label': 'Sort units', onchange(e) { st.sort = e.target.value; save(); apply(); } },
+    Object.entries(SORTS).map(([k, [label]]) => h('option', { value: k }, label)));
+  sort.value = SORTS[st.sort] ? st.sort : 'new';
   apply();
   return h('div.page',
     h('h1.page-title', 'Units'),
-    why(off ? 'Every unit, with how to get it in Exvius Offline: its summon pools, free claims, shops and rewards. EO marks units the offline app gives out.' : 'Every unit on Global and Japan (summonable, story and event units), newest release first. Open one for its banners and odds, any shop that sold it, its kit and what it takes to awaken.'),
-    h('div.fbar', input), fp.el, count, grid, sentinel);
+    why((off ? 'Every unit, with how to get it in Exvius Offline: its summon pools, free claims, shops and rewards. EO marks units the offline app gives out.' : 'Every unit on Global and Japan (summonable, story and event units). Open one for its banners and odds, any shop that sold it, its kit and what it takes to awaken.')
+      + ' Each unit is listed once: its Brave Shift form is on its page. The icons under a name are the elements it deals damage with.'),
+    h('div.fbar.fs-bar', input, fs.button, sort), fs.bar, count, grid, sentinel);
 }
 
 /* =========================================================
    Unit page
    ========================================================= */
 export async function unitView(id, q = new URLSearchParams()) {
-  const { byId } = await unitIndex();
+  const { byId, shiftOf } = await unitIndex();
+  // A Brave Shift form opens as its unit's page with the switch on Brave Shift, so each unit has one page.
+  // (?shift= present means the page asked for this exact side: Duran and Angela chain base -> shift -> another shift.)
+  if (shiftOf[id] && !q.has('shift')) {
+    const base = shiftOf[id], nq = new URLSearchParams(q);
+    nq.set('shift', '1');
+    history.replaceState(null, '', `#/unit/${base}?${nq}`);
+    return unitView(base, nq);
+  }
   if (byId.get(id)?.curated && !O.isOffline()) return V.unitView(id); // hand-written page (official view)
   const [u, banners, artMap] = await Promise.all([load(`data/units/${id}.json`), bannerIndex(), summonArt()]);
   if (!u) return notFound('unit');
@@ -395,9 +465,13 @@ export async function unitView(id, q = new URLSearchParams()) {
       u.nameJp ? h('p.dim', { lang: 'ja' }, u.nameJp) : null,
       h('div.chips.static',
         h('span.chip.on', rarityChip(u.rarity), u.maxRarity !== u.rarity ? [h('span.arrow', '→'), rarityChip(u.maxRarity)] : null),
-        (u.roleSources || u.roles.map(tag => ({ tag, from: 'wiki' }))).map(r => h('span.chip.on.rtag', { 'data-from': r.from, title: ROLE_FROM[r.from] || '' }, r.tag)),
+        (u.roleSources || u.roles.map(tag => ({ tag, from: 'wiki' }))).map(r => h('a.chip.on.rtag', { href: `#/units?role=${encodeURIComponent(r.tag)}`, 'data-from': r.from, title: ROLE_FROM[r.from] || '' }, r.tag)),
         u.gender ? h('span.chip.on', u.gender) : null,
         srvPill(u.server), u.limited ? pill('Time-limited', 'red') : null),
+      // the elements it deals damage with and the magic it can cast, each a link to every unit that shares it
+      u.kit && (u.kit.elements.length || Object.keys(u.kit.magic).length) ? h('div.chips.static.kt-hero',
+        u.kit.elements.map(e => kitLink('element', e)),
+        Object.entries(u.kit.magic).map(([s, n]) => kitLink('magic', `${s} Magic`, n ? `Lv ${n}` : null))) : null,
       formSw,
       h('p.dim', [u.released.GL ? `Global release ${fmt.date(u.released.GL)}` : null, u.released.JP ? `Japan release ${fmt.date(u.released.JP)}` : null].filter(Boolean).join(' · ') || 'No dated release recorded'),
       // a Brave Shift form arrives with its normal form (its dates are that form's)
@@ -436,8 +510,24 @@ export async function unitView(id, q = new URLSearchParams()) {
 
   const oddsSec = p ? section('odds', 'Summon odds', 'gold', why(`At ${fmt.pct(p)} per pull on its ${srv(first.server)} release banner.`), oddsCalc(p, u.name)) : null;
 
+  /* kit tags (tools/ffbe-kit.mjs): what the whole kit can do, across every form; each tag opens every unit that has it */
+  const K = u.kit;
+  const tagRow = (label, kids) => (kids.length ? h('div.kt-row', h('span.kt-l', label), h('div.kt-chips', kids)) : null);
+  const tagRows = K ? [
+    tagRow('Deals', K.elements.map(e => kitLink('element', e))),
+    tagRow('Magic', Object.entries(K.magic).map(([s, n]) => kitLink('magic', `${s} Magic`, n ? `Lv ${n}` : null))),
+    tagRow('Abilities', K.traits.map(t => kitLink('trait', t))),
+    tagRow('Imbues', K.imbue.map(e => kitLink('imbue', e))),
+    tagRow('Imperils', K.imperil.map(e => kitLink('imperil', e))),
+    tagRow('Killer', K.killers.map(([r, pct]) => kitLink('killer', r, `${pct}%`))),
+    tagRow('Chain family', (u.chain || []).map(c => kitLink('chain', c))),
+  ].filter(Boolean) : [];
+  const tagsBox = tagRows.length ? h('div.kt-box', h('p.sub', 'Tags'), tagRows,
+    h('p.fine', 'Read from every ability, limit burst and enhancement across all of its forms, plus the game data\'s magic levels. Tap a tag for every unit that has it.')) : null;
+
   /* kit */
   const kit = section('kit', 'Kit', 'violet',
+    tagsBox,
     u.leader ? h('div.lb', h('span.gem', { 'aria-hidden': 'true' }), h('div', h('p.ab-h', h('span.ab-n', u.leader.name), pill('Leader skill', 'nv')), u.leader.effects.length ? h('ul.effects', u.leader.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Its effect text is not in the game data or on the wiki.'), u.leader.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for this effect.') : null)) : null,
     lbBox,
     kitCount,
@@ -473,7 +563,8 @@ export async function unitView(id, q = new URLSearchParams()) {
       h('div.step-to', h('span', a.from), h('span.arrow', '↓'), h('span', a.to)),
       h('div.mats', a.needs.map(n => n.key ? h('a.mat.link', { href: `#/item/${n.key}` }, itemIcon(n, 32), h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', n.name)) : h('span.mat', h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', n.name))),
         a.gil ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(a.gil)), h('span.mat-t', cfg().currency.soft.name)) : null))))) : null;
-  const equip = u.equip.length ? section('equip', 'Equipment', 'steel', h('ul.names', u.equip.map(e => h('li', e)))) : null;
+  const equip = u.equip.length ? section('equip', 'Equipment', 'steel', h('div.kt-chips', u.equip.map(e => kitLink('equip', e))),
+    h('p.fine', 'Tap a type for every unit that can equip it.')) : null;
 
   const nav = [...(O.isOffline() ? [['eo-get', 'How to get'], ['eo-odds', 'Odds']] : [['get', 'How to get'], p ? ['odds', 'Odds'] : null]), ['kit', 'Kit'], formSec ? ['form', 'Form'] : null, enh ? ['enhance', 'Enhance'] : null, latent ? ['latent', 'Latent'] : null, stats ? ['stats', 'Stats'] : null, trust ? ['trust', 'Trust'] : null, awaken ? ['awaken', 'Awaken'] : null, ['sources', 'Sources']].filter(Boolean);
   return h('div.page.entity',
@@ -532,12 +623,12 @@ export async function bannersView() {
         h('span.ecard-p', srvPill(b.server), b.rarities.split(',').filter(Boolean).map(r => pill(r, r === 'NV' ? 'nv' : 'gold')))))));
   };
   new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
-  const fp = filterPanel([
+  const fp = filterSheet([
     { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan']] },
     { key: 'rar', label: 'Features', opts: () => [['NV', 'NV'], ['5★', '5★'], ['4★', '4★'], ['3★', '3★']] },
     { key: 'year', label: 'Year', opts: () => years.map(y => [y, y]) },
     { key: 'art', label: 'Banner art', opts: () => [['yes', 'Original banner'], ['no', 'Unit stage']] },
-  ], st, () => { save(); apply(); }, { cap: 12 });
+  ], st, () => { save(); apply(); }, () => shown.length, { noun: 'banners' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Find a banner by unit name', 'aria-label': 'Filter banners', enterkeyhint: 'search' });
   input.value = st.q;
   let t;
@@ -546,7 +637,7 @@ export async function bannersView() {
   return h('div.page',
     h('h1.page-title', 'Summon banners'),
     why('Every unit release on Global and Japan, from the wiki\'s Update Schedule, newest first. Cards show the original banner where the wiki or the game\'s archived files kept it (324 of 376 Global banners); the rest stage their featured units. The game never archived its banner titles, so each banner is named by its featured units.'),
-    h('div.fbar', input), fp.el, count, grid, sentinel);
+    h('div.fbar.fs-bar', input, fp.button), fp.bar, count, grid, sentinel);
 }
 
 /* =========================================================

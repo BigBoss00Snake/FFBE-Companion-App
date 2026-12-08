@@ -10,7 +10,7 @@
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
 //   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level }], parties: [{ name, active, members }],
 //   cleared: { m: [mission ids], c: { mission id: [challenge numbers] } }, counters: { KEY: n }, trophies }
-import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search } from './core.js';
 import { section, why, quick, jumpBar, pill } from './views.js';
 import { fillFromSave, clearSaveCopies, formLabel } from './box.js';
 import { unitIndex } from './units.js';
@@ -215,7 +215,8 @@ export async function importSave(fileList) {
   const files = await readFiles(fileList, A.wants);
   // the reader verifies the export (manifest checksums) and checks every field it takes
   const acc = cleanAccount(await A.parse(files, map, { sha256 }), map);
-  const box = fillFromSave(acc.units, acc.vcs);
+  // each box copy takes the save copy's own level, pots, equipment and materia (owned), when the reader gave them
+  const box = fillFromSave(acc.owned?.length ? acc.owned : acc.units, acc.vcs);
   const account = { v: 1, ...acc, importedAt: new Date().toISOString() };
   store.set(scoped('account'), account);
   // the Team Builder opens on the party that was active in the game
@@ -309,23 +310,74 @@ export async function campaignView(_, params) {
 
 async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
   const P = acc?.profile || {};
-  /* ---------- profile header: icon, name, rank, wallet ---------- */
-  const icons = ICONS().filter(([id]) => UI.byId.get(id)?.icon);
-  const iconKey = scoped('account.icon');
-  const chosen = icons.find(([id]) => id === store.get(iconKey, null)) || icons[0];
-  const picker = h('div.cp-iconpick', { role: 'radiogroup', 'aria-label': 'Profile icon', hidden: true },
-    icons.map(([id, label]) => h('button.cp-icon-opt', { type: 'button', role: 'radio', 'aria-checked': String(chosen?.[0] === id), title: label, onclick() { store.set(iconKey, id); dispatchEvent(new CustomEvent('account-icon')); redraw(); } },
-      img(UI.byId.get(id).icon, label, { w: 56, h: 38 }), h('span', label))));
-  const avatar = chosen ? h('button.cp-avatar', { type: 'button', 'aria-label': 'Change profile icon', 'aria-expanded': 'false', onclick() { picker.hidden = !picker.hidden; this.setAttribute('aria-expanded', String(!picker.hidden)); } },
-    img(UI.byId.get(chosen[0]).icon, '', { w: 56, h: 38 }), h('span.cp-avatar-e', { 'aria-hidden': 'true' }, '✎')) : null;
+  /* ---------- profile header: icon, name, rank, wallet ----------
+     Any unit can be the profile icon (the owner's request, 2026-12-08). The five most recently picked stay one tap away (filled up
+     with the built-in icons at first), and a search box finds every other unit (each once: no Brave Shift forms). */
+  const iconKey = scoped('account.icon'), recentKey = scoped('account.iconRecent');
+  const hasIcon = id => !!(id && UI.byId.get(id)?.icon);
+  const builtIn = ICONS().map(([id]) => id).filter(hasIcon);
+  const current = hasIcon(store.get(iconKey, null)) ? store.get(iconKey, null) : builtIn[0];
+  const recentIds = [...new Set([current, ...(Array.isArray(store.get(recentKey, [])) ? store.get(recentKey, []) : []), ...builtIn])].filter(hasIcon).slice(0, 5);
+  const pickIcon = id => {
+    store.set(iconKey, id);
+    store.set(recentKey, [id, ...recentIds.filter(x => x !== id)].slice(0, 5));
+    dispatchEvent(new CustomEvent('account-icon'));
+    redraw();
+  };
+  const iconOpt = id => {
+    const u = UI.byId.get(id);
+    return h('button.cp-icon-opt', { type: 'button', role: 'radio', 'aria-checked': String(id === current), title: `${u.name} (${u.rarity})`, onclick() { pickIcon(id); } },
+      // the rarity tells same-name units apart (three Rains, a Global and a Japan Vagrant Knight Rain)
+      img(u.icon, '', { w: 56, h: 38 }), h('span.cp-icon-n', u.name), h('span.cp-icon-r', u.maxRarity && u.maxRarity !== u.rarity ? `${u.rarity} → ${u.maxRarity}` : u.rarity, u.server === 'JP' ? ' · JP' : ''));
+  };
+  const found = h('div.cp-iconrow', { role: 'radiogroup', 'aria-label': 'Search results' });
+  const iconSearch = h('input.search-in.local.cp-iconfind', { type: 'search', placeholder: 'Search every unit', 'aria-label': 'Search every unit for a profile icon', autocomplete: 'off', enterkeyhint: 'search' });
+  let iconEntries = null, iconT;
+  iconSearch.addEventListener('input', () => {
+    clearTimeout(iconT);
+    iconT = setTimeout(() => {
+      const q = iconSearch.value.trim();
+      iconEntries ??= UI.listed.filter(u => u.icon).map(u => ({ id: u.id, name: u.name, words: [u.rarity, u.maxRarity, u.origin] }));
+      const res = q ? search(iconEntries, q).slice(0, 24).map(r => r.entry.id) : [];
+      found.replaceChildren(...(res.length ? res.map(iconOpt) : q ? [h('p.dim.small', 'No unit matches.')] : []));
+    }, 120);
+  });
+  const picker = h('div.cp-iconpick', { hidden: true },
+    h('p.cp-iconpick-l', 'Recently used'),
+    h('div.cp-iconrow', { role: 'radiogroup', 'aria-label': 'Recently used profile icons' }, recentIds.map(iconOpt)),
+    h('p.cp-iconpick-l', 'Any unit'),
+    iconSearch, found);
+  const avatar = current ? h('button.cp-avatar', { type: 'button', 'aria-label': 'Change profile icon', 'aria-expanded': 'false', onclick() {
+    picker.hidden = !picker.hidden; this.setAttribute('aria-expanded', String(!picker.hidden));
+    if (!picker.hidden && matchMedia('(min-width: 700px)').matches) iconSearch.focus();
+  } }, img(UI.byId.get(current).icon, '', { w: 56, h: 38 }), h('span.cp-avatar-e', { 'aria-hidden': 'true' }, '✎')) : null;
+  /* the account's name: the save's profile name, or one the player sets here (kept on this device, per side) */
+  const nameKey = scoped('account.name');
+  const shownName = (store.get(nameKey, '') || '').trim() || P.name || '';
+  const nameRow = h('div.cp-name');
+  const drawName = editing => {
+    if (!editing) {
+      nameRow.replaceChildren(h('h1.page-title', shownName ? `${shownName}'s account` : 'Account'),
+        h('button.linkbtn.cp-rename', { type: 'button', 'aria-label': 'Rename this account', onclick() { drawName(true); } }, 'Rename'));
+      return;
+    }
+    const inp = h('input.search-in.local.cp-name-in', { type: 'text', maxlength: 24, value: shownName, 'aria-label': 'Account name', autocomplete: 'off' });
+    const done = keep => { if (keep) store.set(nameKey, inp.value.replace(/[<>]/g, '').trim().slice(0, 24)); redraw(); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
+    nameRow.replaceChildren(inp, h('button.btn.sm.gold', { type: 'button', onclick() { done(true); } }, 'Save'), h('button.btn.sm', { type: 'button', onclick() { done(false); } }, 'Cancel'),
+      P.name ? h('p.dim.small.cp-name-hint', `Leave it empty to use the save's name (${P.name}).`) : null);
+    inp.focus(); inp.select();
+  };
+  drawName(false);
   const head = h('div.cp-head',
     avatar,
     h('div.cp-who',
       h('p.eyebrow', acc ? (acc.source || 'Save') + (acc.exportedAt ? ' · exported ' + fmt.date(String(acc.exportedAt).slice(0, 10)) : '') : 'Exvius Offline'),
-      h('h1.page-title', P.name ? P.name + "'s account" : 'Account'),
+      nameRow,
       acc ? h('p.cp-rank', P.rank ? h('span.cp-rank-n', h('span.dim', 'Rank '), h('b', fmt.num(P.rank))) : null,
-        P.gil ? h('span', img('assets/img/gil.webp', '', { w: 18, h: 18, cls: 'cp-ic' }), fmt.num(P.gil), h('span.dim', ' gil')) : null,
-        P.lapis ? h('span', h('b.num', fmt.num(P.lapis)), h('span.dim', ' lapis')) : null) : h('p.dim', 'Import your save to fill this page.')));
+        // each currency with its own icon (game.json currency: soft = Gil, premium = Lapis, the game's icon_lapis)
+        P.gil ? h('span', img(G.cfg.currency?.soft?.icon || 'assets/img/gil.webp', '', { w: 18, h: 18, cls: 'cp-ic' }), fmt.num(P.gil), h('span.dim', ' gil')) : null,
+        P.lapis ? h('span', img(G.cfg.currency?.premium?.icon || 'assets/img/lapis-icon.webp', '', { w: 18, h: 18, cls: 'cp-ic' }), fmt.num(P.lapis), h('span.dim', ' lapis')) : null) : h('p.dim', 'Import your save to fill this page.')));
   const tabs = h('div.cp-tabs', { role: 'tablist', 'aria-label': 'Account sections' },
     TABS.map(([id, label]) => h('button.cp-tab', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), onclick() { if (tab !== id) setTab(id); } }, label)));
 
@@ -346,7 +398,7 @@ async function partyPanel(acc, UI) {
   const map = await load('data/save-map.json');
   const bgKey = 'account.partybg';
   let bgOn = store.get(bgKey, true);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || !store.get('anim.on', true);
+  const reduce = store.get('anim.on', true) === false; // animated unless the reader chose Still on a unit page
   // the member's exact form: by its form id in the save, else by its form label, else the unit's top form
   const formOf = async m => {
     let uid = m?.uid, label = m?.f, fid = m?.fid;

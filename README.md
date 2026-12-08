@@ -195,7 +195,7 @@ Run `node tools/ffbe-units.mjs pages` once before `build`. It caches the Global 
   - 9 Japan-only leader skills and 4 skills.
   - LB for 12 Japan entries.
   - Japan-only skills keep their Japanese names: they never had English ones, even on the wiki. Their effect text is English.
-- Build order after a units rebuild: `ffbe-offline.mjs build` → `ffbe-extras.mjs build` → `ffbe-team.mjs build` (the team step rewrites the role tags).
+- Build order after a units rebuild: `ffbe-offline.mjs build` → `ffbe-extras.mjs build` → `ffbe-team.mjs build` (the team step rewrites the role tags) → `node tools/ffbe-kit.mjs` (unit kit tags).
 
 ## Official / Exvius Offline toggle
 
@@ -374,7 +374,7 @@ How it is built:
   `site/games/ffbe/save.js`, named by `game.json → save.adapter`, with labels, steps and record names in `game.json → save`.
   Another game adds its own reader and campaign data; no engine change is needed.
 
-Build order after a data change: items → units → offline → extras → team → save.
+Build order after a data change: items → units → offline → extras → team → kit → save. (`tools/ffbe-kit.mjs` writes the unit tags: elements, magic types, abilities, imbues, imperils, killers, chain families and equipment types, a unit's tags including its Brave Shift form's, plus `units.json → shiftOf`, which keeps Brave Shift forms out of every list. It reads the built unit files, so it runs after units and team, which both rewrite `units.json`.)
 
 The stands and party background are the game's own UI art: `tools/ffbe-stands.py` cuts them from
 `unit_charastand.png/.plist` and `unit_partybg_unitonly.png` in Exvius Offline's `Ver172_resources_common_tutorial.cpk`

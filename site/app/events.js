@@ -1,7 +1,7 @@
 // events.js: event banners (Global + Japan) and exchange shops, both linked to the items they give.
 // Data: data/events-index.json + data/events/<key>.json, data/shops.json (built by tools/ffbe-items.mjs).
 import { G, load, rows, h, img, fmt, store, edgeFade } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterPanel } from './views.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterPanel, filterSheet } from './views.js';
 import { itemIndex, itemIcon } from './items.js';
 import * as O from './offline.js';
 
@@ -58,9 +58,7 @@ export async function eventsView() {
       && (!st.year || e.start.startsWith(st.year)) && (!st.has || e.kinds.split(',').includes(st.has)) && (!q || e.title.toLowerCase().includes(q)))
       .sort((a, b) => (b.start || '0').localeCompare(a.start || '0') || a.title.localeCompare(b.title));
     grid.replaceChildren(); drawn = 0; more();
-    const bits = [st.server && serverLabel(st.server), st.type, st.year, st.has && KIND[st.has].label, st.q && `"${st.q}"`].filter(Boolean);
-    count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} events`, bits.length ? h('span.dim', ` · ${bits.join(' · ')}`) : null,
-      bits.length ? h('button.linkbtn', { type: 'button', onclick() { Object.assign(st, { server: null, type: null, year: null, has: null, q: '' }); input.value = ''; save(); fp.redraw(); apply(); } }, 'Clear') : null].filter(Boolean));
+    count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} events`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
     if (!shown.length) grid.append(h('div.empty', h('p', 'No event matches these filters.')));
   };
   const more = () => {
@@ -75,12 +73,12 @@ export async function eventsView() {
   };
   new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
 
-  const fp = filterPanel([
+  const fp = filterSheet([
     { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan']] },
     { key: 'has', label: 'Has', opts: () => ORDER.map(k => [k, KIND[k].label]) },
     { key: 'year', label: 'Year', opts: () => years.map(y => [y, y]) },
     { key: 'type', label: 'Type', opts: () => types.map(t => [t, `${t} ${typeCounts[t]}`]) },
-  ], st, () => { save(); apply(); }, { cap: 12 });
+  ], st, () => { save(); apply(); }, () => shown.length, { noun: 'events' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter events by name', 'aria-label': 'Filter events', enterkeyhint: 'search' });
   input.value = st.q;
   let t;
@@ -90,7 +88,7 @@ export async function eventsView() {
   return h('div.page',
     h('h1.page-title', 'Events'),
     why('Every event the wiki recorded on Global and Japan, newest first. Open one for its rewards, shop stock, drops and published rates; every item links to its own page.'),
-    h('div.fbar', input), fp.el, count, grid, sentinel);
+    h('div.fbar.fs-bar', input, fp.button), fp.bar, count, grid, sentinel);
 }
 
 /* =========================================================
@@ -150,6 +148,7 @@ const TYPE_LABEL = { UNIT: 'Units', ITEM: 'Items', EQUIP: 'Equipment', MATERIA: 
 export async function shopsView() {
   const list = await shopIndex();
   const st = Object.assign({ kind: null, server: null, type: null, q: '' }, store.get('shops.filter', {}));
+  let nShown = 0; // for the filter sheet's "Show N shops"
   const grid = h('div.sgrid'), count = h('p.status-line', { role: 'status' });
   const save = () => store.set('shops.filter', st);
   const apply = () => {
@@ -158,6 +157,7 @@ export async function shopsView() {
       && (!st.type || s.types.split(',').includes(st.type)) && (!q || s.name.toLowerCase().includes(q)))
       .sort((a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || (b.start || '').localeCompare(a.start || '') || b.offers - a.offers);
     count.replaceChildren(`${fmt.num(shown.length)} of ${fmt.num(list.length)} shops`);
+    nShown = shown.length;
     grid.replaceChildren(...shown.slice(0, 400).map(s => h('a.scard', { href: `#/shop/${s.id}` },
       s.banner ? bannerImg(s.banner, '') : h('span.scard-ic', itemIcon(s, 56)),
       h('span.scard-b',
@@ -168,11 +168,11 @@ export async function shopsView() {
     if (!shown.length) grid.append(h('div.empty', h('p', 'No shop matches these filters.')));
   };
   const types = [...new Set(list.flatMap(s => s.types.split(',')).filter(Boolean))];
-  const fp = filterPanel([
+  const fp = filterSheet([
     { key: 'kind', label: 'Kind', opts: () => [['event', 'Event shops'], ['other', 'Permanent & summon coins']] },
     { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan']] },
     { key: 'type', label: 'Sells', opts: () => types.map(t => [t, TYPE_LABEL[t] || t]) },
-  ], st, () => { save(); apply(); });
+  ], st, () => { save(); apply(); }, () => nShown, { noun: 'shops' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter shops by currency', 'aria-label': 'Filter shops', enterkeyhint: 'search' });
   input.value = st.q;
   let t;
@@ -182,7 +182,7 @@ export async function shopsView() {
     h('h1.page-title', 'Shops'),
     why('Every exchange shop in the game data, named by the currency it takes. Event shops show their event banner. Open one for its full stock and prices.'),
     O.isOffline() ? await O.bundlesSection() : null,
-    h('div.fbar', input), fp.el, count, grid);
+    h('div.fbar.fs-bar', input, fp.button), fp.bar, count, grid);
 }
 
 /* =========================================================
