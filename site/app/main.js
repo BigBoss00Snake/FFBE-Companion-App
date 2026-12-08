@@ -11,6 +11,7 @@ import * as BX from './box.js';
 import * as EX from './expeditions.js';
 import * as TM from './team.js';
 import * as SV from './save.js';
+import { unitIndex } from './units.js';
 
 const routes = {
   '': V.homeView, home: V.homeView,
@@ -43,8 +44,33 @@ function glyph(name) {
 
 let main, NAV = 0;
 
+/* ---------- Back: the in-app trail (sessionStorage), so Back returns to the page you came from, scrolled where you were ---------- */
+const trail = { get: () => { try { return JSON.parse(sessionStorage.getItem('nav.trail') || '[]'); } catch { return []; } },
+  set: t => { try { sessionStorage.setItem('nav.trail', JSON.stringify(t.slice(-60))); } catch { /* private mode */ } } };
+const scrolls = {};
+let lastHash = null;
+// pages that rewrite their own address (Account tabs, Team Builder, a unit's Form switch) keep the trail in step
+{
+  const replace = history.replaceState.bind(history);
+  history.replaceState = (state, title, url) => {
+    replace(state, title, url);
+    const t = trail.get();
+    if (t.length) { t[t.length - 1] = location.hash || '#/'; trail.set(t); }
+    lastHash = location.hash || '#/';
+  };
+}
+// where Back goes when the page was opened straight from a link (nothing in the trail)
+const PARENT = { unit: '#/units', item: '#/items', event: '#/events', shop: '#/shops', banner: '#/banners', vc: '#/visioncards', esper: '#/espers' };
+
 async function route() {
   const nav = ++NAV;
+  const here = location.hash || '#/';
+  if (lastHash) scrolls[lastHash] = scrollY;
+  const t = trail.get();
+  const isBack = t.length > 1 && t[t.length - 2] === here;
+  if (isBack) t.pop(); else if (t[t.length - 1] !== here) t.push(here);
+  trail.set(t);
+  lastHash = here;
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
   // the id is everything after the route name, so ids that contain "/" survive; ?query options go to the view
   const [name = '', ...rest] = path.split('/');
@@ -67,15 +93,48 @@ async function route() {
   document.querySelectorAll('.mode-btn').forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === O.isOffline())));
   const strip = await O.modeStrip();
   if (nav !== NAV) return;
-  main.replaceChildren(...[strip, node].filter(Boolean));
+  // a Back button above every page but the home page
+  const back = name && name !== 'home' ? h('button.pg-back', { type: 'button', onclick() {
+    const tr = trail.get();
+    if (tr.length > 1) history.back(); else location.hash = PARENT[name] || '#/';
+  } }, h('span', { 'aria-hidden': 'true' }, '‹'), ' Back') : null;
+  main.replaceChildren(...[strip, back, node].filter(Boolean));
   main.removeAttribute('aria-busy');
-  window.scrollTo(0, 0);
+  if (isBack && scrolls[here] != null) { const y = scrolls[here]; window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); setTimeout(() => window.scrollTo(0, y), 250); }
+  else window.scrollTo(0, 0);
+  drawAccountButton();
   const tab = tabOf[name] || 'home';
   document.querySelectorAll('.nav a, .more-sheet a').forEach(a => (a.dataset.route === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const inMore = !!document.querySelector('.more-sheet a[aria-current]');
   document.querySelector('.nav-more')?.classList.toggle('cur', inMore);
   const h1 = node.querySelector('h1');
   document.title = `${h1 && name ? h1.textContent + ' · ' : ''}${G.cfg.short} Companion`;
+}
+
+/* ---------- the Account button (top right, Offline side): the profile icon you chose, and a menu of its sections ---------- */
+let acctBtn, acctMenu;
+function accountButton() {
+  acctMenu = h('div.acct-menu', { role: 'menu', hidden: true },
+    SV.TABS.map(([id, label]) => h('a', { role: 'menuitem', href: '#/account' + (id === 'party' ? '' : '?tab=' + id), onclick() { acctMenu.hidden = true; acctBtn.setAttribute('aria-expanded', 'false'); } }, label)));
+  acctBtn = h('button.acct-btn', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Account', title: 'Account', onclick(e) {
+    e.stopPropagation();
+    const open = acctMenu.hidden; acctMenu.hidden = !open; acctBtn.setAttribute('aria-expanded', String(open));
+  } }, h('span.acct-ic'), h('span.acct-caret', { 'aria-hidden': 'true' }, '▾'));
+  addEventListener('click', e => { if (!acctMenu.hidden && !e.target.closest('.acct-wrap')) { acctMenu.hidden = true; acctBtn.setAttribute('aria-expanded', 'false'); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !acctMenu.hidden) { acctMenu.hidden = true; acctBtn.setAttribute('aria-expanded', 'false'); acctBtn.focus(); } });
+  addEventListener('account-icon', drawAccountButton);
+  return h('div.acct-wrap', { 'data-only': 'offline' }, acctBtn, acctMenu);
+}
+async function drawAccountButton() {
+  if (!acctBtn) return;
+  const ui = await unitIndex();
+  const icons = G.cfg.save?.icons || [];
+  const want = (() => { try { return JSON.parse(localStorage.getItem(G.id + ':offline.account.icon')); } catch { return null; } })();
+  const id = (icons.find(([x]) => x === want) || icons[0] || [])[0];
+  const u = id && ui.byId.get(id);
+  const slot = acctBtn.querySelector('.acct-ic');
+  if (u?.icon && slot.dataset.id !== id) { slot.replaceChildren(img(u.icon, '', { w: 56, h: 38 })); slot.dataset.id = id; }
+  acctBtn.setAttribute('aria-current', location.hash.startsWith('#/account') || location.hash.startsWith('#/campaign') ? 'page' : 'false');
 }
 
 function shell() {
@@ -86,6 +145,7 @@ function shell() {
       h('span.brand-t', c.logo ? null : h('span.brand-1', c.short), h('span.brand-2', 'Companion'))),
     V.searchBox('header'),
     O.modeToggle(),
+    accountButton(),
     // the badge follows the side: Archive for the official game, Active (or Ended) for the Offline fan project
     c.status?.state === 'archived' ? h('a.badge-archive', { href: '#/about', title: c.status.headline, 'data-only': 'official' }, 'Archive') : null,
     c.offline?.status ? h('a.badge-archive.badge-live', { href: '#/about', title: c.offline.status.headline, 'data-only': 'offline', 'data-state': c.offline.status.state }, c.offline.status.state === 'active' ? 'Active' : 'Ended') : null);

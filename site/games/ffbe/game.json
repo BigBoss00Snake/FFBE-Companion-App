@@ -385,11 +385,6 @@
       "icon": "assets/icons/cdn-ability_92.png"
     },
     {
-      "route": "account",
-      "label": "Account",
-      "only": "offline"
-    },
-    {
       "route": "about",
       "label": "About"
     }

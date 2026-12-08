@@ -60,7 +60,23 @@ async function cmdBuild() {
       if (!units[plus]) { units[plus] = [uid, 'NV+']; aliases++; }
     }
   }
-  await fs.writeFile(path.join(DATA, 'save-map.json'), JSON.stringify({ units }));
+  // unit enhancements ("upgrades"): a save records each as old skill id -> new skill id. Name each new id and its step
+  // (+1, +2: the order of the enhancements that share an old skill), for the Account page's "My units".
+  // Upgrades chain: +1 turns the base skill into a new one, and +2 starts from +1's new skill. So the step of a new id
+  // is one more than the step of its old id (0 for a base skill).
+  const up = {}, oldOf = new Map(), nameOf = new Map();
+  for (const s of ['jp', 'gl']) {
+    for (const e of Object.values(await dm(s, 'enhancements'))) {
+      if (!e?.skill_id_old || !e?.skill_id_new) continue;
+      const n = String(e.skill_id_new);
+      oldOf.set(n, String(e.skill_id_old));
+      if (e.name && (!CJK.test(e.name) || !nameOf.has(n))) nameOf.set(n, e.name);
+    }
+  }
+  const step = (id, seen = 0) => (oldOf.has(id) && seen < 10 ? 1 + step(oldOf.get(id), seen + 1) : 0);
+  for (const [n, name] of nameOf) up[n] = [name, step(n)];
+  await fs.writeFile(path.join(DATA, 'save-map.json'), JSON.stringify({ units, up }));
+  log('save-map: upgrades named', Object.keys(up).length);
   log('save-map: forms', forms, '· units', Object.keys(idx.rows).length, '· aliases (NV+ and Japan ids)', aliases);
 
   /* ---------- the story ---------- */

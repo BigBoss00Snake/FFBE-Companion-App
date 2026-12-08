@@ -104,6 +104,16 @@ function seat(im, foot) {
   }, { once: true });
 }
 
+/* the game's own unit stand for a form (image/ui/unit/unit_charastand, cut by tools/ffbe-stands.py): 1★-7★, NV, NV+.
+   Placed so its floor (19% up a regular stand, 16% up the larger NV ones) meets the bottom of the sprite's slot. */
+const STAND_OF = { '1★': 'rare1', '2★': 'rare2', '3★': 'rare3', '4★': 'rare4', '5★': 'rare5', '6★': 'rare6', '7★': 'rare7', NV: 'rarenv', 'NV+': 'rarenvplus' };
+export function unitStand(label) {
+  const key = STAND_OF[label] || 'common';
+  const big = key === 'rarenv' || key === 'rarenvplus';
+  return h('span.ubase.ustand', { class: big ? 'big' : null, 'aria-hidden': 'true' },
+    img(`assets/ui/stands/${key}_large.webp`, '', { w: big ? 190 : 160, h: big ? 215 : 168, eager: true }));
+}
+
 /* a round stand for a unit to stand on: drawn for this site (not game art). Its glow follows the form
    (--ub-glow: star forms cyan, NV orange, Brave Shift violet); the engraved circle turns slowly unless the
    reader asks for reduced motion. */
@@ -289,7 +299,7 @@ export async function unitView(id, q = new URLSearchParams()) {
     const still = f?.still ? img(f.still, `${x.name} at ${formName(f, 0)}`, { cls: 'sprite fstill', eager: true, priority: 'high' }) : null;
     if (still) still.addEventListener('load', () => { still.style.width = `${Math.min(still.naturalWidth * 2.4, 320)}px`; });
     const fallback = x.sprite ? img(x.sprite, `${x.name} sprite`, { cls: 'sprite', w: 87, h: 88, eager: true, priority: 'high' }) : uIcon(x, 112);
-    put(formArt, animatedSprite(f ? f.anim : x.anim, still || fallback, f ? `${x.name} at ${formName(f, 0)}` : x.name, { under: unitBase(), extra: baseBtn(), footAnim: f?.animFoot, footStill: f?.stillFoot, idle: f?.idle, footIdle: f?.idleFoot, battle: f?.battle, footBattle: f?.battleFoot }));
+    put(formArt, animatedSprite(f ? f.anim : x.anim, still || fallback, f ? `${x.name} at ${formName(f, 0)}` : x.name, { under: unitStand(f?.label || x.rarity), extra: baseBtn(), footAnim: f?.animFoot, footStill: f?.stillFoot, idle: f?.idle, footIdle: f?.idleFoot, battle: f?.battle, footBattle: f?.battleFoot }));
     if (formSw) put(formSw,
       partner ? h('div.fs-row', { role: 'group', 'aria-label': 'Brave Shift' }, h('span.fs-l', 'Shift'),
         [['normal', 'Normal'], ['shift', 'Brave Shift']].map(([k, label]) => h('button.chip', { type: 'button', 'aria-pressed': String(side === k), onclick() {

@@ -167,9 +167,26 @@ const adapter = () => (adapterP ??= import(new URL(asset(cfg().adapter), documen
 // last line of defence, whatever the reader returned: known units and forms only, sane numbers, short text
 const FORMS = new Set(['1★', '2★', '3★', '4★', '5★', '6★', '7★', 'NV', 'NV+']);
 const ID = /^\d{1,12}$/;
+const IID = /^\d{1,20}$/;
 function cleanAccount(acc, map) {
   const known = new Set(Object.values(map.units || {}).map(x => x[0]));
-  const unit = c => (c && known.has(c.uid) && FORMS.has(c.f) ? { uid: c.uid, f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 ? { ex: c.ex } : {}), ...(ID.test(c.fid || '') ? { fid: c.fid } : {}) } : null);
+  const unit = c => (c && known.has(c.uid) && FORMS.has(c.f) ? { uid: c.uid, f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 ? { ex: c.ex } : {}), ...(ID.test(c.fid || '') ? { fid: c.fid } : {}),
+    ...(IID.test(c.iid || '') ? { iid: c.iid } : {}), ...(ID.test(c.esper || '') ? { esper: c.esper } : {}) } : null);
+  const nums = (a, n, max) => (Array.isArray(a) ? a.slice(0, n).map(v => num(v, max)) : null);
+  const idList = (a, n) => (Array.isArray(a) ? a.filter(v => ID.test(v)).slice(0, n) : []);
+  const slots = o => { const r = {}; if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (/^[1-6]$/.test(k) && ID.test(v)) r[k] = v; return r; };
+  // one copy from "My units": known unit and form, digit ids, capped numbers and lists
+  const copy = o => { const u = unit(o); if (!u) return null;
+    const r = { ...u, lv: num(o.lv, 999), lb: num(o.lb, 99) };
+    if (Array.isArray(o.tr)) r.tr = nums(o.tr, 2, 1000);
+    if (Array.isArray(o.pots)) r.pots = nums(o.pots, 6, 99999);
+    if (Array.isArray(o.doors)) r.doors = nums(o.doors, 6, 99999);
+    for (const k of ['eq', 'seq']) if (o[k]) { const sl = slots(o[k]); if (Object.keys(sl).length) r[k] = sl; }
+    for (const k of ['mat', 'smat']) if (o[k]) { const sl = idList(o[k], 6); if (sl.length) r[k] = sl; }
+    if (ID.test(o.vc || '')) r.vc = o.vc;
+    if (Array.isArray(o.up)) r.up = o.up.filter(x => Array.isArray(x) && ID.test(x[0]) && ID.test(x[1])).slice(0, 40).map(x => [x[0], x[1]]);
+    if (o.fav) r.fav = 1;
+    return r; };
   const txt = (v, n = 40) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n) : null);
   const num = (v, max = 1e15) => (Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.floor(+v))) : 0);
   const idMap = (o, max) => { const r = Object.create(null); for (const [k, v] of Object.entries(o || {}).slice(0, 20000)) if (ID.test(k)) r[k] = num(v, max); return { ...r }; };
@@ -177,6 +194,7 @@ function cleanAccount(acc, map) {
     source: txt(acc.source, 60), format: txt(acc.format, 40), build: txt(acc.build, 40), exportedAt: txt(acc.exportedAt, 40), verified: acc.verified === true,
     profile: { name: txt(acc.profile?.name), rank: num(acc.profile?.rank, 9999) || null, gil: num(acc.profile?.gil), lapis: num(acc.profile?.lapis) },
     units: (acc.units || []).slice(0, 20000).map(unit).filter(Boolean),
+    owned: (acc.owned || []).slice(0, 20000).map(copy).filter(Boolean),
     unknownUnits: (acc.unknownUnits || []).slice(0, 500).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, n: num(x.n, 99999) })),
     vcs: idMap(acc.vcs, 9999),
     espers: (acc.espers || []).slice(0, 200).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, rank: num(x.rank, 9), level: num(x.level, 999) })),
@@ -268,7 +286,7 @@ function pips(done, total) {
    Account page (#/account, formerly Campaign): a profile header and tabs
    Party (the default) · Story · Events · Records · Save & updates
    ========================================================= */
-const TABS = [['party', 'Party'], ['story', 'Story'], ['events', 'Events'], ['records', 'Records'], ['save', 'Save & updates']];
+export const TABS = [['party', 'Party'], ['units', 'My units'], ['story', 'Story'], ['events', 'Events'], ['records', 'Records'], ['save', 'Save & updates']];
 // built-in profile icons (game.json can list others under save.icons)
 const ICONS = () => cfg().icons || [['100000102', 'Rain'], ['100000202', 'Lasswell'], ['209000203', 'Vivi'], ['335000105', 'Sora']];
 
@@ -283,20 +301,20 @@ export async function campaignView(_, params) {
   const setTab = t => { tab = t; history.replaceState(null, '', '#/account' + (t === 'party' ? '' : '?tab=' + t)); draw(); window.scrollTo(0, 0); };
   const draw = async () => {
     const acc = readAccount();
-    page.replaceChildren(...(await accountPage(acc, C, UI, tab, setTab, draw)).flat(Infinity).filter(Boolean));
+    page.replaceChildren(...(await accountPage(acc, C, UI, tab, setTab, draw, params)).flat(Infinity).filter(Boolean));
   };
   await draw();
   return page;
 }
 
-async function accountPage(acc, C, UI, tab, setTab, redraw) {
+async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
   const P = acc?.profile || {};
   /* ---------- profile header: icon, name, rank, wallet ---------- */
   const icons = ICONS().filter(([id]) => UI.byId.get(id)?.icon);
   const iconKey = scoped('account.icon');
   const chosen = icons.find(([id]) => id === store.get(iconKey, null)) || icons[0];
   const picker = h('div.cp-iconpick', { role: 'radiogroup', 'aria-label': 'Profile icon', hidden: true },
-    icons.map(([id, label]) => h('button.cp-icon-opt', { type: 'button', role: 'radio', 'aria-checked': String(chosen?.[0] === id), title: label, onclick() { store.set(iconKey, id); redraw(); } },
+    icons.map(([id, label]) => h('button.cp-icon-opt', { type: 'button', role: 'radio', 'aria-checked': String(chosen?.[0] === id), title: label, onclick() { store.set(iconKey, id); dispatchEvent(new CustomEvent('account-icon')); redraw(); } },
       img(UI.byId.get(id).icon, label, { w: 56, h: 38 }), h('span', label))));
   const avatar = chosen ? h('button.cp-avatar', { type: 'button', 'aria-label': 'Change profile icon', 'aria-expanded': 'false', onclick() { picker.hidden = !picker.hidden; this.setAttribute('aria-expanded', String(!picker.hidden)); } },
     img(UI.byId.get(chosen[0]).icon, '', { w: 56, h: 38 }), h('span.cp-avatar-e', { 'aria-hidden': 'true' }, '✎')) : null;
@@ -317,6 +335,7 @@ async function accountPage(acc, C, UI, tab, setTab, redraw) {
     why('Import a save from Exvius Offline to see your parties, your story progress, the events you played and your lifetime records. The same import fills My Box and the Team Builder.'),
     h('p', h('button.btn', { type: 'button', onclick() { setTab('save'); } }, 'Import a save')));
   else if (tab === 'party') body = await partyPanel(acc, UI);
+  else if (tab === 'units') body = await myUnitsPanel(acc, UI, params);
   else body = await progressPanels(acc, C, tab);
   return [head, picker, tabs, h('div.cp-panel', { role: 'tabpanel' }, body)];
 }
@@ -381,6 +400,102 @@ async function partyPanel(acc, UI) {
   return [
     section('c-team', 'Your parties', 'nv', h('div.ps-tools', why('Your parties as the game has them, each unit at the form it has in your save, on the game\'s own stand. Tap a unit for its page, or open a party in the Team Builder.'), bgBtn), list),
     esperList ? section('c-espers', 'Espers', 'violet', esperList) : null,
+  ];
+}
+
+/* ---------- My units: the copies you own, each with its own level, stats, gear, esper and upgrades ----------
+   Separate from the unit database (#/unit/<id>), which says how to get a unit; this says what your copy has. */
+const STAT_KEYS = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'];
+const SLOT_NAMES = { 1: 'Right hand', 2: 'Left hand', 3: 'Head', 4: 'Body', 5: 'Accessory', 6: 'Accessory' };
+const RANK = { 'NV+': 9, NV: 8, '7★': 7, '6★': 6, '5★': 5, '4★': 4, '3★': 3, '2★': 2, '1★': 1 };
+
+async function myUnitsPanel(acc, UI, params) {
+  const owned = acc.owned || [];
+  if (!owned.length) return section('c-units', 'My units', 'gold', h('p.ab-t', 'Import your save again (Save & updates) to see each unit you own with its level, stats, equipment, esper and upgrades.'));
+  const iid = params?.get?.('copy');
+  if (iid) {
+    const o = owned.find(x => x.iid === iid);
+    if (o) return copyPage(acc, o, UI);
+  }
+  const st = Object.assign({ q: '', sort: 'rarity' }, store.get(scoped('account.units'), {}));
+  const grid = h('div.mu-grid'), count = h('p.status-line', { role: 'status' });
+  const draw = () => {
+    store.set(scoped('account.units'), st);
+    const q = st.q.trim().toLowerCase();
+    const list = owned.map(o => ({ o, u: UI.byId.get(o.uid) })).filter(x => x.u && (!q || x.u.name.toLowerCase().includes(q)));
+    list.sort(st.sort === 'level' ? (a, b) => b.o.lv - a.o.lv || a.u.name.localeCompare(b.u.name)
+      : st.sort === 'name' ? (a, b) => a.u.name.localeCompare(b.u.name) || (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0)
+        : (a, b) => (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0) || (b.o.ex || 0) - (a.o.ex || 0) || b.o.lv - a.o.lv || a.u.name.localeCompare(b.u.name));
+    count.textContent = fmt.num(list.length) + ' of ' + fmt.num(owned.length) + ' copies';
+    const batch = n => {
+      const more = list.length > n ? h('button.more-btn', { type: 'button', onclick() { more.replaceWith(...batch(n + 120)); } }, 'Show ' + fmt.num(Math.min(120, list.length - n)) + ' more') : null;
+      return [...list.slice(Math.max(0, n - 120), n).map(({ o, u }) => h('a.mu-tile', { href: '#/account?tab=units&copy=' + o.iid, 'data-f': o.f },
+        u.icon ? img(u.icon, '', { w: 56, h: 38, cls: 'uic' }) : null,
+        h('span.mu-n', u.name), h('span.mu-f', h('b', o.f + (o.ex ? ' EX' + o.ex : '')), h('span.dim', ' Lv ' + o.lv)),
+        o.fav ? h('span.mu-fav', { title: 'Favourite in the game', 'aria-label': 'Favourite' }, '★') : null)), more].filter(Boolean);
+    };
+    grid.replaceChildren(...(list.length ? batch(120) : [h('p.dim', 'No unit matches.')]));
+  };
+  const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter my units by name', 'aria-label': 'Filter my units', value: st.q });
+  let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = input.value; draw(); }, 120); });
+  const sort = h('select.sel', { 'aria-label': 'Sort', onchange(e) { st.sort = e.target.value; draw(); } },
+    h('option', { value: 'rarity' }, 'Rarity'), h('option', { value: 'level' }, 'Level'), h('option', { value: 'name' }, 'Name A–Z'));
+  sort.value = st.sort;
+  draw();
+  return section('c-units', 'My units', 'gold', why('Every unit copy in your save. Tap one for its level, stats, equipment, esper and upgrades. For how to get a unit, open its database page.'),
+    h('div.fbar', input, sort), count, grid);
+}
+
+async function copyPage(acc, o, UI) {
+  const [u, items, vcIdx, esIdx, map] = await Promise.all([load('data/units/' + o.uid + '.json'), load('data/items.json'), load('data/visioncards.json'), load('data/espers.json'), load('data/save-map.json')]);
+  if (!u) return h('p.dim', 'This unit is not in the companion\'s data.');
+  const f = (u.forms || []).find(x => x.id === o.fid) || (u.forms || []).find(x => x.label === o.f) || (u.forms || []).at(-1) || null;
+  const itemRow = k => (items?.rows?.[k] ? { key: k, name: items.rows[k][0], icon: items.rows[k][4] } : null);
+  const itemLink = (k, fallback) => { const it = itemRow(k); return it ? h('a.mu-item', { href: '#/item/' + k }, it.icon ? img(it.icon, '', { w: 28, h: 28 }) : null, h('span', it.name)) : h('span.dim', fallback); };
+  // the esper on this copy's party slot, if it is in a party
+  let esper = null;
+  for (const p of acc.parties || []) for (const m of p.members || []) if (m?.iid === o.iid && m.esper) esper = m.esper;
+  const esRow = esper && esIdx?.rows?.[esper] ? esIdx.rows[esper] : null;
+  const vcRow = o.vc && vcIdx?.rows?.[o.vc] ? vcIdx.rows[o.vc] : null;
+
+  /* stats: the form's base at max level, plus this copy's pots and doors (and the form's EX bonuses) */
+  const base = f?.stats || {};
+  const exAdd = {};
+  if (o.ex && Array.isArray(f?.ex)) for (const step of f.ex.slice(0, o.ex)) for (const [k, v] of Object.entries(step || {})) exAdd[k] = (exAdd[k] || 0) + (+v || 0);
+  const rowsS = STAT_KEYS.map((k, i) => {
+    const b = Array.isArray(base[k]) ? base[k][1] : base[k] || 0, pot = o.pots?.[i] || 0, door = o.doors?.[i] || 0, ex = exAdd[k] || 0;
+    return h('tr', h('th', { scope: 'row' }, k), h('td', fmt.num(b)), h('td', pot ? '+' + fmt.num(pot) : '–', f?.pots?.[k] ? h('span.dim', ' / ' + fmt.num(f.pots[k])) : null),
+      h('td', door ? '+' + fmt.num(door) : '–'), o.ex ? h('td', ex ? '+' + fmt.num(ex) : '–') : null, h('td.best', fmt.num(b + pot + door + ex)));
+  });
+  const stats = h('div.tbl-wrap', h('table.tbl.mu-stats', h('caption.sr', 'Stats'),
+    h('thead', h('tr', h('th', { scope: 'col' }, 'Stat'), h('th', { scope: 'col' }, 'Base'), h('th', { scope: 'col' }, 'Pots'), h('th', { scope: 'col' }, 'Doors'), o.ex ? h('th', { scope: 'col' }, 'EX') : null, h('th', { scope: 'col' }, 'Total'))),
+    h('tbody', rowsS)));
+
+  const gearList = (eq, mat) => [
+    h('ul.mu-gear', [1, 2, 3, 4, 5, 6].map(n => h('li', h('span.mu-slot', SLOT_NAMES[n]), eq?.[n] ? itemLink('e' + eq[n], 'Item ' + eq[n]) : h('span.dim', 'Empty')))),
+    h('ul.mu-gear', (mat?.length ? mat : []).map((id, i) => h('li', h('span.mu-slot', 'Materia ' + (i + 1)), itemLink('m' + id, 'Materia ' + id))), !mat?.length ? h('li.dim', 'No materia set') : null)];
+  const ups = (o.up || []).map(([, nid]) => map?.up?.[nid]).filter(Boolean);
+  const tr = o.tr || [];
+  const stage = h('span.ps-stage.mu-stage', img('assets/ui/stands/' + ({ '1★': 'rare1', '2★': 'rare2', '3★': 'rare3', '4★': 'rare4', '5★': 'rare5', '6★': 'rare6', '7★': 'rare7', NV: 'rarenv', 'NV+': 'rarenvplus' }[o.f] || 'common') + '_large.webp', '', { cls: 'ps-stand' }));
+  const src = f?.idle || f?.anim || f?.still || u.sprite, foot = f?.idle ? f?.idleFoot : f?.anim ? f?.animFoot : f?.stillFoot;
+  if (src) {
+    const sp = img(src, u.name + ' at ' + o.f, { cls: 'ps-unit' });
+    sp.addEventListener('load', () => { const sc = Math.min(1.5, 190 / (sp.naturalWidth || 1)); sp.style.width = Math.round(sp.naturalWidth * sc) + 'px'; sp.style.setProperty('--foot', Math.round((Number.isFinite(foot) ? foot : 0) * sc) + 'px'); });
+    stage.append(sp);
+  }
+  return [
+    h('p', h('a.linkbtn.mu-back', { href: '#/account?tab=units' }, '‹ All my units')),
+    h('div.mu-hero', { 'data-big': o.f === 'NV' || o.f === 'NV+' ? '1' : null }, stage,
+      h('div.mu-who', h('h2.mu-name', u.name), h('p.mu-tags', pill(o.f + (o.ex ? ' EX' + o.ex : ''), 'gold'), pill('Lv ' + o.lv, 'steel'), o.lb ? pill('LB Lv ' + o.lb, 'nv') : null, o.fav ? pill('★ Favourite', 'gold') : null),
+        tr.some(Boolean) ? h('p.ab-t', 'Trust ' + (tr[0] / 10).toFixed(tr[0] % 10 ? 1 : 0) + '%' + (tr[1] ? ' · Super trust ' + (tr[1] / 10).toFixed(tr[1] % 10 ? 1 : 0) + '%' : '')) : null,
+        h('p', h('a.btn.sm', { href: '#/unit/' + u.id + '?form=' + encodeURIComponent(o.f) }, 'Database page: how to get, kit and more')))),
+    section('mu-stats', 'Stats', 'gold', why('The form\'s base stats at its max level, plus this copy\'s stat pots (yours / the most it can take), doors' + (o.ex ? ' and EX bonuses' : '') + '. Equipment, materia and passives are not added.'), stats),
+    section('mu-gear', 'Equipment and materia', 'cyan', gearList(o.eq, o.mat), o.seq || o.smat ? [h('h3.sub', 'Brave Shift set'), gearList(o.seq, o.smat)] : null),
+    section('mu-more', 'Vision card, esper and upgrades', 'violet',
+      h('p.ab-t', h('b', 'Vision card: '), vcRow ? h('a', { href: '#/vc/' + o.vc }, vcRow[0]) : h('span.dim', 'none')),
+      h('p.ab-t', h('b', 'Esper: '), esRow ? h('a', { href: '#/esper/' + esper }, esRow[0]) : h('span.dim', esper ? 'Esper ' + esper : 'none set on its party slot')),
+      h('p.ab-t', h('b', 'Upgrades: '), ups.length ? null : h('span.dim', 'none')),
+      ups.length ? h('ul.mu-ups', ups.map(([n, step]) => h('li', h('b', n), step ? h('span.dim', ' +' + step) : null))) : null),
   ];
 }
 

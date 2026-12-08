@@ -48,7 +48,13 @@ export async function parse(files, map, tools) {
   const known = id => (Object.prototype.hasOwnProperty.call(U, id) ? U[id] : null);
 
   /* ---------- units: one copy per roster entry, at the form it is at ---------- */
-  const units = [], unknown = new Map(), byInstance = new Map(), unknownInst = new Map();
+  const units = [], unknown = new Map(), byInstance = new Map(), unknownInst = new Map(), owned = [];
+  // vision cards are equipped by their copy id (user_vc_id); the card itself is vc_id
+  const vcOfCopy = new Map(arr(s.vision_cards, 20000).filter(isObj).map(v => [instOf(v.user_vc_id), idOf(v.vc_id)]).filter(([a, b]) => a && b));
+  const subl = isObj(s.exvius_sublimation) && isObj(s.exvius_sublimation.skills) ? s.exvius_sublimation.skills : {};
+  const gear = o => { const r = {}; if (isObj(o)) for (const [k, v] of Object.entries(o)) { const id = idOf(String(v)); if (/^[1-6]$/.test(k) && id && id !== '0') r[k] = id; } return r; };
+  const ids = a => arr(a, 6).map(v => idOf(String(v))).filter(v => v && v !== '0');
+  const six = a => { const v = arr(a, 6).map(x => num(x, 99999)); return v.some(Boolean) ? v : null; };
   for (const r of s.roster) {
     if (!isObj(r) || r.guest) continue;
     const mid = idOf(r.master_id);
@@ -62,6 +68,25 @@ export async function parse(files, map, tools) {
     units.push(c);
     const inst = instOf(r.instance_id);
     if (inst) byInstance.set(inst, c);
+    // this copy's own details, for the Account page's "My units" (only what is set is kept)
+    const o = { iid: inst, uid: c.uid, f: c.f, fid: mid, lv: num(r.level, 999), lb: num(r.lb_level, 99) };
+    if (c.ex) o.ex = c.ex;
+    const tr = arr(r.affinity_points, 2).map(x => num(x, 1000));
+    if (tr.some(Boolean)) o.tr = tr;
+    const pots = six(r.stat_pots), doors = six(r.stat_doors);
+    if (pots) o.pots = pots;
+    if (doors) o.doors = doors;
+    const eq = gear(r.equipment), seq = gear(r.shift_equipment), mat = ids(r.materia), smat = ids(r.shift_materia);
+    if (Object.keys(eq).length) o.eq = eq;
+    if (Object.keys(seq).length) o.seq = seq;
+    if (mat.length) o.mat = mat;
+    if (smat.length) o.smat = smat;
+    const vc = vcOfCopy.get(instOf(r.vision_card));
+    if (vc) o.vc = vc;
+    const sb = inst && isObj(subl[inst]) ? Object.entries(subl[inst]).map(([a, b]) => [idOf(a), idOf(String(b))]).filter(([a, b]) => a && b) : [];
+    if (sb.length) o.up = sb.slice(0, 40);
+    if (r.favourite) o.fav = 1;
+    owned.push(o);
   }
 
   /* ---------- vision cards (one entry per copy) and espers ---------- */
@@ -71,9 +96,18 @@ export async function parse(files, map, tools) {
 
   /* ---------- parties: the main decks, in slot order ---------- */
   const party = isObj(s.party) ? s.party : {};
+  // the esper set on each party slot (beast_decks: deck -> five esper ids, 0 = none)
+  const beasts = isObj(s.beast_decks) ? s.beast_decks : {};
   const parties = arr(party.decks, 20).filter(isObj).map(d => {
+    const bd = arr(beasts[String(d.id)], 6);
     const members = arr(d.members, 6).filter(isObj).sort((a, b) => num(a.disp_order, 99) - num(b.disp_order, 99))
-      .map(x => { const inst = instOf(x.instance_id); return inst && byInstance.get(inst) || (inst && inst !== '0' ? { missing: true, fid: unknownInst.get(inst) || null } : null); });
+      .map(x => {
+        const inst = instOf(x.instance_id);
+        const m = inst && byInstance.get(inst) ? { ...byInstance.get(inst), iid: inst } : (inst && inst !== '0' ? { missing: true, fid: unknownInst.get(inst) || null } : null);
+        const es = idOf(String(bd[num(x.disp_order, 9)] ?? 0));
+        if (m && es && es !== '0') m.esper = es;
+        return m;
+      });
     return { name: typeof d.name === 'string' ? d.name : `Party ${num(d.id, 99) + 1}`, active: d.id === party.active_deck, members };
   }).filter(p => p.members.some(Boolean));
 
@@ -107,7 +141,7 @@ export async function parse(files, map, tools) {
       gil: num(cur.gil),
       lapis: num(cur.lapis_free) + num(cur.lapis_paid),
     },
-    units, unknownUnits: [...unknown].slice(0, 500).map(([id, n]) => ({ id, n })),
+    units, owned, unknownUnits: [...unknown].slice(0, 500).map(([id, n]) => ({ id, n })),
     vcs: Object.fromEntries(vcs), espers, parties,
     cleared: { m: [...cleared].sort(), c: ch },
     counters,
