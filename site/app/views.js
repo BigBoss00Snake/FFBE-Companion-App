@@ -1,10 +1,11 @@
 // views.js: page builders. They read labels, rarities, methods and rates from
 // game.json, so the same views serve any gacha game dropped into games/<id>/.
-import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, asset, appVersion, versionLabel } from './core.js';
-import { itemIndex, itemIcon } from './items.js';
+import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, appVersion } from './core.js';
+import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
-import { animatedSprite } from './units.js';
+import { animatedSprite, unitIndex } from './units.js';
+import { packEntries, unpackEntries } from './search-index.js';
 
 /* =========================================================
    Shared pieces
@@ -28,41 +29,6 @@ const stamp = (text, date) => h('p.stamp', h('span.stamp-dot', { 'aria-hidden': 
 function rarityMark(id) {
   const r = rarity(id);
   return r.icon ? img(r.icon, r.label, { cls: 'rar-ic', h: 18 }) : h('span.rar', { 'data-tone': r.tone }, r.label);
-}
-
-/* ---------- filter panel: labelled groups of wrapping chips, never a sideways slider ----------
-   groups: [{ key, label, opts: () => [[value, text, icon?]], required? }]
-   Long groups show their first `cap` options plus a "+N more" chip (the picked option always shows).
-   Wide screens open the panel; phones fold it into one "Filters" row that names what is active. */
-function filterPanel(groups, st, onChange, o = {}) {
-  const cap = o.cap ?? 10;
-  const open = new Set();
-  const body = h('div.fp-body');
-  const sum = h('span.fp-sum');
-  const wide = matchMedia('(min-width: 760px)').matches;
-  const el = h('details.fpanel', { open: wide || o.open || null }, h('summary.fp-head', h('span.fp-lab', 'Filters'), sum), body);
-  const redraw = () => {
-    const act = groups.filter(g => !g.required && st[g.key] != null && st[g.key] !== '');
-    sum.textContent = act.length ? act.map(g => (g.opts().find(x => x[0] === st[g.key]) || [, st[g.key]])[1]).join(' · ') : 'none';
-    body.replaceChildren(...groups.map(g => {
-      const opts = g.opts();
-      if (!opts.length) return null;
-      const sel = st[g.key];
-      const all = open.has(g.key) || opts.length <= cap + 2;
-      const vis = all ? opts : opts.filter((x, i) => i < cap || x[0] === sel);
-      return h('div.fgroup', { role: 'group', 'aria-label': g.label },
-        h('span.fg-l', g.label),
-        h('div.fg-chips',
-          vis.map(([v, t, ic]) => h('button.chip', { type: 'button', 'aria-pressed': String(sel === v), onclick() {
-            st[g.key] = sel === v && !g.required ? null : v; redraw(); onChange(g.key);
-          } }, ic ? img(ic, '', { w: 20, h: 20 }) : null, t)),
-          opts.length > cap + 2 ? h('button.chip.morechip', { type: 'button', 'aria-expanded': String(open.has(g.key)), onclick() {
-            open.has(g.key) ? open.delete(g.key) : open.add(g.key); redraw();
-          } }, open.has(g.key) ? 'Show fewer' : `+${opts.length - vis.length} more`) : null));
-    }));
-  };
-  redraw();
-  return { el, redraw };
 }
 
 function fold(list, n, label) {
@@ -234,13 +200,15 @@ function svgStar() {
    Home
    ========================================================= */
 export async function homeView() {
-  const [ui, ii] = await Promise.all([load('data/units.json'), load('data/items.json')]);
-  const off = O.isOffline();
-  const units = rows(ui).filter(u => !ui.shiftOf?.[u.id]), items = rows(ii); // each unit once (Brave Shift forms are on their unit's page)
-  const featured = (cfg().featured?.items || []).map(k => items.find(x => x.id === k)).filter(Boolean);
-  const st = cfg().status;
   const favs = store.get('favs', []);
   const recent = store.get('recent', []);
+  // the few items shown here are read from their own small files, not the 11,684-item index
+  const want = [...(cfg().featured?.items || []), ...(favs.length ? favs : recent).filter(k => k.startsWith('item:')).map(k => k.slice(5))];
+  const [{ listed: units }, found] = await Promise.all([unitIndex(), Promise.all([...new Set(want)].map(k => load(`data/items/${k}.json`).then(d => d && { ...d, id: k })))]); // each unit once (Brave Shift forms are on their unit's page)
+  const byKey = new Map(found.filter(Boolean).map(d => [d.id, d]));
+  const off = O.isOffline();
+  const featured = (cfg().featured?.items || []).map(k => byKey.get(k)).filter(Boolean);
+  const st = cfg().status;
 
   const hero = h('section.home-hero',
     cfg().logo ? h('h1.home-logo', img(cfg().logo.hero, cfg().name, { w: cfg().logo.heroSize[0], h: cfg().logo.heroSize[1], eager: true, priority: 'high' }), h('span.sr', `${cfg().name} Companion`)) : null,
@@ -265,7 +233,7 @@ export async function homeView() {
     h('div.start-row', (favs.length ? favs : recent).map(k => {
       const [kind, id] = k.split(':');
       const u = kind === 'unit' ? units.find(x => x.id === id) : null;
-      const it = kind === 'item' ? items.find(x => x.id === id) : null;
+      const it = kind === 'item' ? byKey.get(id) : null;
       return u ? unitTile(u) : it ? itemTile(it) : null;
     }))) : null;
 
@@ -299,23 +267,12 @@ export function searchBox(where, value = '') {
 }
 
 let entriesP;
+// data/search.json (tools/ffbe-search.mjs); built here from the six indexes only when that file is missing
 export function searchEntries() {
-  return (entriesP ??= Promise.all([load('data/units.json'), load('data/items.json'), load('data/summons-index.json'), load('data/events-index.json'), load('data/visioncards.json'), load('data/espers.json')])
-    .then(([ui, ii, bi, ev, vi, ei]) => [
-      ...rows(vi).map(v => ({ type: 'Vision Card', id: v.id, name: v.name, icon: v.icon, route: `#/vc/${v.id}`, words: ['vision card vc', v.acquisition, v.top, v.server === 'JP' ? 'jp japan' : 'global'] })),
-      ...rows(ei).map(e => ({ type: 'Esper', id: e.id, name: e.name, icon: e.thumb, route: `#/esper/${e.id}`, words: ['esper', e.role, e.location] })),
-      // each unit once: a Brave Shift form is on its unit's page (ui.shiftOf, written by tools/ffbe-kit.mjs)
-      ...rows(ui).filter(u => !ui.shiftOf?.[u.id]).map(u => ({ type: 'Unit', id: u.id, name: u.name, icon: u.icon, route: `#/unit/${u.id}`,
-        // kit tags (numbers into ui.kitTags, "group|value"): magic types and abilities make good search words. A magic tag
-        // says "Blue Magic" (the game's wording) and also answers to "Blue Mage", the way players say it
-        words: [u.role, u.rarity, u.maxRarity, u.origin, ...(u.elements || []), ...(u.tags || []),
-          ...(u.kit || []).map(i => ui.kitTags?.[i] || '').filter(t => t.startsWith('magic|') || t.startsWith('trait|')).map(t => t.split('|')[1]),
-          ...(u.kit || []).map(i => ui.kitTags?.[i] || '').filter(t => t.startsWith('magic|')).map(t => t.slice(6).replace(/ Magic$/, ' Mage'))] })),
-      ...rows(ii).map(i => ({ type: i.kind === 'equip' ? 'Equipment' : i.kind === 'materia' ? 'Materia' : 'Item', id: i.id, name: i.name, icon: i.icon, route: `#/item/${i.id}`, words: [i.category, i.type, i.server === 'JP' ? 'jp japan' : 'global'] })),
-      ...rows(bi).filter(b => b.units).map(b => ({ type: 'Banner', id: b.id, name: b.name, icon: cfg().currency.premium.icon, route: `#/banner/${b.id}`,
-        words: [b.server === 'JP' ? 'jp japan' : 'global', b.date.slice(0, 4), 'summon banner'] })),
-      ...rows(ev).map(e => ({ type: 'Event', id: e.id, name: e.title, route: `#/event/${e.id}`, words: [e.type, e.server === 'JP' ? 'jp japan' : 'global', (e.start || '').slice(0, 4)] })),
-    ]));
+  return (entriesP ??= load('data/search.json')
+    .then(p => p || Promise.all(['units', 'items', 'summons-index', 'events-index', 'visioncards', 'espers'].map(f => load(`data/${f}.json`)))
+      .then(([ui, ii, bi, ev, vi, ei]) => packEntries({ ui, ii, bi, ev, vi, ei })))
+    .then(p => unpackEntries(p, cfg().currency.premium.icon)));
 }
 
 export async function searchView(q) {
@@ -334,52 +291,6 @@ export async function searchView(q) {
         r.entry.icon ? img(r.entry.icon, '', { w: 40, h: 40 }) : h('span.row-ph'), h('span.row-t', r.entry.name), h('span.kind', type)))))))
       : h('div.empty', h('p', 'Nothing matched.'), h('p.dim', 'Search covers unit, item, banner and event names, roles, elements and tags. Small typos are fine.'),
         h('p', h('a.btn.sm', { href: '#/units' }, 'Browse units'), ' ', h('a.btn.sm', { href: '#/items' }, 'Browse items'))));
-}
-
-/* =========================================================
-   Lists
-   ========================================================= */
-export async function unitsView() {
-  const units = rows(await load('data/units.json'));
-  const state = store.get('units.filter', { el: null, role: null });
-  const grid = h('div.grid');
-  const count = h('p.status-line', { role: 'status' });
-  const roles = [...new Set(units.map(u => u.role))];
-  const chips = (list, key, label) => edgeFade(h('div.chips.scroller', { role: 'group', 'aria-label': label },
-    list.map(([v, text, icon]) => h('button.chip', { type: 'button', 'aria-pressed': String(state[key] === v), onclick(e) {
-      state[key] = state[key] === v ? null : v; store.set('units.filter', state);
-      e.currentTarget.parentNode.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === e.currentTarget && state[key] === v)));
-      draw();
-    } }, icon ? img(icon, '', { w: 20, h: 20 }) : null, text))));
-  const draw = () => {
-    const shown = units.filter(u => (!state.el || u.elements.includes(state.el)) && (!state.role || u.role === state.role));
-    count.textContent = `${shown.length} of ${units.length} unit${units.length === 1 ? '' : 's'}`;
-    grid.replaceChildren(...(shown.length ? shown.map(unitTile) : [h('div.empty', h('p', 'No unit matches those filters.'),
-      h('button.btn.sm', { type: 'button', onclick() { state.el = state.role = null; store.set('units.filter', state); location.reload(); } }, 'Clear filters'))]));
-  };
-  draw();
-  return h('div.page',
-    h('h1.page-title', 'Units'),
-    why('Tap a unit for where to pull it, its banner and rate, and what it takes to awaken.'),
-    h('div.filters', chips(cfg().elements.map(e => [e.id, e.label, e.icon]), 'el', 'Element'), chips(roles.map(r => [r, r]), 'role', 'Role')),
-    count, grid);
-}
-
-export async function bannersView() {
-  const bi = await load('data/banners.json');
-  const ui = rows(await load('data/units.json'));
-  return h('div.page',
-    h('h1.page-title', 'Banners'),
-    why('Featured summons with their units and the rate each one had.'),
-    h('ul.rowlist.banners', Object.entries(bi || {}).map(([id, b]) => h('li', h('a.bcard', { href: `#/banner/${id}` },
-      h('span.bcard-art', img(b.art, '', { w: 640, h: 240 })),
-      h('span.bcard-body',
-        h('span.bcard-t', b.name, b.nameInferred ? inferred(b.nameNote) : null),
-        h('span.bcard-m', `${b.server} · opened ${fmt.date(b.opened)}`),
-        h('span.bcard-u', b.featured.map(f => {
-          const u = f.unit && ui.find(x => x.id === f.unit);
-          return h('span.bu', img(u ? u.icon : f.icon, '', { w: 56, h: 38 }), u ? u.name : f.name);
-        }))))))));
 }
 
 /* =========================================================
@@ -779,4 +690,4 @@ function getGroup(title, cards, n = 6, noun = 'more') {
   return list.length ? h('div.htg-grp', title ? h('h3.sub.htg-h', title) : null, h('ul.gets', fold(list, n, noun))) : null;
 }
 
-export { section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterPanel, filterSheet, getCard, plateArt, getGroup };
+export { section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterSheet, getCard, plateArt, getGroup };

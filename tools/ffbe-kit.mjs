@@ -12,7 +12,7 @@
 //   data/units.json 'shiftOf'  { Brave Shift form id: its unit's id }: lists leave those forms out, and their
 //                              address opens the unit's page with the Normal / Brave Shift switch on Brave Shift
 // Run after the units build and the team build's tags step (both rewrite units.json):
-//   items -> units -> offline -> extras -> team -> kit -> save
+//   items -> units -> offline -> extras -> team -> jptext -> kit -> save -> search
 // usage: node tools/ffbe-kit.mjs      (node:22-alpine, from the project folder)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +32,8 @@ const spellSchool = new Map();
 for (const f of [path.join(DM, 'jp', 'skills_magic.json'), path.join(DM, 'gl', 'skills_magic.json')]) {
   for (const [id, s] of Object.entries(readOpt(f))) if (SCHOOLS.includes(s.magic_type)) { spellSchool.set(id, s.magic_type); if (s.name) spellSchool.set('n:' + s.name, s.magic_type); }
 }
+// unit pages show Japan-only spells by their English names (tools/ffbe-jptext.mjs): know those names too
+for (const [jp, en] of Object.entries(readOpt(path.join('tools', 'cache', 'offline', 'jp-en-names.json')))) { const t = spellSchool.get('n:' + jp); if (t && !spellSchool.has('n:' + en)) spellSchool.set('n:' + en, t); }
 // every datamine entry id -> its unit, so forms (NV, Brave Shift) find their record too
 const entryOwner = new Map();
 for (const [uid, u] of Object.entries(dmUnits)) for (const eid of Object.keys(u.entries || {})) entryOwner.set(eid, uid);

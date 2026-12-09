@@ -1,9 +1,9 @@
 // units.js: every unit (Global + Japan) and the summon banner history.
 // Data: data/units.json + data/units/<id>.json, data/summons-index.json + data/summons/<key>.json
 // (built by tools/ffbe-units.mjs). Hand-written pages (data/curated-units/, data/banners.json) take over when present.
-import { G, load, rows, h, img, rich, fmt, odds, store, edgeFade, asset } from './core.js';
+import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless } from './core.js';
 import * as V from './views.js';
-import { section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterPanel, filterSheet, getCard, plateArt } from './views.js';
+import { section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterSheet, getCard, plateArt } from './views.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
@@ -133,6 +133,20 @@ export function animatedSprite(anim, still, name, o = {}) {
   fig.addEventListener('click', attack);
   fig.replaceChildren(show());
   const slot = h('span.anim-slot', o.under || null, fig);
+  // Every pose the switches can show is laid out once in a hidden layer, and the slot keeps the tallest one's height,
+  // so switching Animated / Still or Idle / Battle never moves the stand, the switches or the hint below them.
+  if (o.under) {
+    const all = [...new Set([[true, 'idle'], [true, 'battle'], [false, 'battle'], [false, 'idle']].map(([m, p]) => pick(m, p)).filter(Boolean))];
+    const box = h('span.anim-fig.anim-measure', { 'aria-hidden': 'true' }, all.filter(el => el !== fig.firstChild));
+    slot.append(box);
+    const height = el => (el.complete && el.naturalWidth ? el.getBoundingClientRect().height + (parseFloat(getComputedStyle(el).marginBottom) || 0) : 0);
+    // only ever grows: a pose that was just switched away from leaves the page and would measure 0
+    let tallest = 190;
+    const settle = () => { tallest = Math.max(tallest, ...all.map(height)); slot.style.minHeight = `${Math.ceil(tallest)}px`; };
+    Promise.all(all.map(el => (el.complete ? null : new Promise(r => { el.addEventListener('load', r, { once: true }); el.addEventListener('error', r, { once: true }); }))))
+      .then(() => { requestAnimationFrame(settle); setTimeout(settle, 400); setTimeout(settle, 1200); }); // once laid out, and again after late sizing
+    new ResizeObserver(() => requestAnimationFrame(settle)).observe(slot); // a rotated phone sizes them again
+  }
   const has = { anim: !!(anim || o.idle), battle: !!(anim || o.battle) };
   const group = (label, opts, cur, set) => h('span.anim-seg', { role: 'group', 'aria-label': label },
     opts.map(([v, text]) => h('button.anim-tg', { type: 'button', 'aria-pressed': String(cur() === v), onclick() {
@@ -182,45 +196,54 @@ export function unitStand(label) {
     img(`assets/ui/stands/${key}_large.webp`, '', { w: big ? 190 : 160, h: big ? 215 : 168, eager: true }));
 }
 
-/* a round stand for a unit to stand on: drawn for this site (not game art). Its glow follows the form
-   (--ub-glow: star forms cyan, NV orange, Brave Shift violet); the engraved circle turns slowly unless the
-   reader asks for reduced motion. */
-let baseN = 0;
-export function unitBase() {
-  const n = ++baseN, cx = 120, cy = 34, rx = 108, ry = 26, depth = 14;
-  const tri = (r, flip) => [0, 120, 240].map(a => { const t = (a + (flip ? 180 : 0) - 90) * Math.PI / 180; return `${(r * Math.cos(t)).toFixed(1)},${(r * Math.sin(t)).toFixed(1)}`; }).join(' ');
-  // gems along the front of the band, placed on its lower curve
-  const gems = [-84, -56, -28, 0, 28, 56, 84].map(dx => { const y = cy + ry * Math.sqrt(1 - (dx / rx) ** 2) + depth / 2; return `<circle cx="${cx + dx}" cy="${y.toFixed(1)}" r="2.6" style="fill:var(--ub-glow)" opacity=".85"/>`; }).join('');
-  const el = document.createElement('span');
-  el.className = 'ubase';
-  el.setAttribute('aria-hidden', 'true');
-  // parsed as SVG (not innerHTML): the drawing is built from fixed numbers only, never from data or uploads
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80" focusable="false">
-  <defs>
-    <radialGradient id="ubT${n}" cx="50%" cy="45%" r="60%"><stop offset="0" style="stop-color:var(--ub-glow)" stop-opacity=".42"/><stop offset=".55" stop-color="#101a44" stop-opacity=".95"/><stop offset="1" stop-color="#070b20"/></radialGradient>
-    <linearGradient id="ubS${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a3460"/><stop offset=".5" stop-color="#151c3c"/><stop offset="1" stop-color="#090d22"/></linearGradient>
-    <filter id="ubB${n}" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
-  </defs>
-  <ellipse cx="${cx}" cy="${cy + depth + 6}" rx="${rx + 6}" ry="${ry * .62}" fill="#000" opacity=".55" filter="url(#ubB${n})"/>
-  <ellipse class="ub-halo" cx="${cx}" cy="${cy + depth}" rx="${rx - 4}" ry="${ry * .55}" style="fill:var(--ub-glow)" opacity=".28" filter="url(#ubB${n})"/>
-  <path d="M${cx - rx},${cy} A${rx},${ry} 0 0 0 ${cx + rx},${cy} L${cx + rx},${cy + depth} A${rx},${ry} 0 0 1 ${cx - rx},${cy + depth} Z" fill="url(#ubS${n})"/>
-  <path d="M${cx - rx},${cy + depth} A${rx},${ry} 0 0 0 ${cx + rx},${cy + depth}" fill="none" stroke="#c9a24a" stroke-width="1.6" opacity=".9"/>
-  <path d="M${cx - rx},${cy + 3} A${rx},${ry} 0 0 0 ${cx + rx},${cy + 3}" fill="none" stroke="#7d6430" stroke-width="1" opacity=".8"/>
-  ${gems}
-  <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#ubT${n})" stroke="#e2c271" stroke-width="2"/>
-  <g transform="translate(${cx} ${cy}) scale(1 ${(ry / rx).toFixed(3)})" fill="none" style="stroke:var(--ub-glow)">
-    <g class="ub-spin">
-      <circle r="94" stroke-width="1.6" opacity=".75" vector-effect="non-scaling-stroke"/>
-      <circle r="84" stroke-width="5" stroke-dasharray="2 7" opacity=".55"/>
-      <circle r="62" stroke-width="1.2" opacity=".7" vector-effect="non-scaling-stroke"/>
-      <polygon points="${tri(62)}" stroke-width="1.2" opacity=".65" vector-effect="non-scaling-stroke"/>
-      <polygon points="${tri(62, true)}" stroke-width="1.2" opacity=".65" vector-effect="non-scaling-stroke"/>
-      <circle r="24" stroke-width="1.2" opacity=".8" vector-effect="non-scaling-stroke"/>
-    </g>
-  </g>
-</svg>`;
-  el.append(document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true));
-  return el;
+/* A unit on its form's stand, as in the game's party screen: the Account party, its unit pages and the Team Builder.
+   The idle animation (or the still; or, with o.attack, the battle stance with the basic attack played once over it,
+   after which the unit stays in its looping battle-ready stance, as on the unit page) at up to 1.5x, seated
+   on the stand's floor. u, f: the unit file and its form (data/units/<id>.json); o.still: the still sprite; o.attack: the basic attack;
+   o.cls: an extra class for the stage; o.sw: the stand's width in px (default 132), which sizes the whole stage (app.css --sw). */
+const atkFiles = new Map(); // each attack file fetched once
+function attackOnce(fid) {
+  // the attack files play once (ANIM loop count 1, tools/ffbe-attack.py); a fresh address each time makes every switch
+  // to Attack play it from the start
+  if (!atkFiles.has(fid)) atkFiles.set(fid, fetch(asset(`assets/units/atk/${fid}.webp`)).then(r => (r.ok ? r.blob() : null)).catch(() => null));
+  return atkFiles.get(fid).then(b => (b ? URL.createObjectURL(b) : null));
+}
+export function standStage(u, f, label, o = {}) {
+  const big = label === 'NV' || label === 'NV+';
+  const sw = o.sw || 132;
+  const stage = h('span.ps-stage', { class: o.cls || null, 'data-big': big ? '1' : null, style: o.sw ? { '--sw': `${sw}px` } : null },
+    img(`assets/ui/stands/${STAND_OF[label] || 'common'}_large.webp`, '', { cls: 'ps-stand', w: big ? 190 : 160, h: big ? 215 : 168 }));
+  // Attack: the battle-ready animation is the figure, the attack plays over it once
+  const battle = o.attack && f?.anim;
+  const src = o.still ? (f?.still || u?.sprite) : battle ? f.anim : (f?.idle || f?.anim || f?.still || u?.sprite);
+  if (!src) return stage;
+  const foot = o.still ? f?.stillFoot : battle ? f.animFoot : f?.idle ? f?.idleFoot : f?.anim ? f?.animFoot : f?.stillFoot;
+  const sprite = img(src, `${u.name} at ${label}`);
+  const fig = h('span.ps-unit', sprite);
+  sprite.addEventListener('load', () => {
+    // drawn at up to 1.5x (a share of the stand when the stage is small), pulled down by the empty rows under its feet
+    const scale = Math.min(1.5 * sw / 132, 190 / (sprite.naturalWidth || 1));
+    fig.style.width = Math.round(sprite.naturalWidth * scale) + 'px';
+    fig.style.setProperty('--foot', Math.round((Number.isFinite(foot) ? foot : 0) * scale) + 'px');
+  }, { once: true });
+  stage.append(fig);
+  const fid = (src.match(/\/(?:idle|anim)\/(\w+)\.webp$/) || [])[1];
+  if (o.attack && fid) Promise.all([load('data/unit-atk.json'), attackOnce(fid), sprite.decode().catch(() => null)]).then(async ([m, url]) => {
+    const at = m?.[fid];
+    const [dx, dy] = battle ? [at?.[3], at?.[4]] : [at?.[1], at?.[2]];
+    if (!url || !at || dx == null) return;
+    // the attack frame is larger than the figure's: placed by its offset from that frame (unit-atk.json: idle, then
+    // battle offsets), in shares of the figure, so it lines up at any size
+    const a = new Image(); a.alt = ''; a.className = 'ps-atk'; a.src = url;
+    await a.decode().catch(() => null);
+    const W = sprite.naturalWidth, H = sprite.naturalHeight;
+    if (!W || !a.naturalWidth) return;
+    Object.assign(a.style, { left: `${dx / W * 100}%`, top: `${dy / H * 100}%`, width: `${a.naturalWidth / W * 100}%` });
+    fig.append(a); fig.classList.add('attacking');
+    // when it ends, the unit holds its battle-ready stance (the figure underneath, still animating)
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); fig.classList.remove('attacking'); }, at[0] + 40);
+  });
+  return stage;
 }
 
 /* =========================================================
@@ -257,7 +280,7 @@ export async function unitsView(_, params) {
     const vals = [...kitCount].filter(([t]) => t.startsWith(key + '|')).map(([t, n]) => [t.slice(key.length + 1), n]);
     if (['element', 'imbue', 'imperil'].includes(key)) vals.sort((a, b) => ELS.indexOf(a[0]) - ELS.indexOf(b[0]));
     else if (key === 'magic') vals.sort((a, b) => MAGIC.indexOf(a[0]) - MAGIC.indexOf(b[0]));
-    else vals.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    else vals.sort((a, b) => b[1] - a[1] || cmp(a[0], b[0]));
     return vals.map(([v]) => [v, v, ['element', 'imbue', 'imperil'].includes(key) ? elIcon(v) : null]);
   };
   const origins = Object.entries(cnt('origin')).sort((a, b) => b[1] - a[1]).map(([r]) => r);
@@ -268,7 +291,7 @@ export async function unitsView(_, params) {
       && (!st.origin || u.origin === st.origin) && (!st.has || (st.has === 'banner' ? u.released || u.releasedJp : st.has === 'limited' ? u.limited : !u.released && !u.releasedJp))
       && (!off || !st.eo || eoOf(u.id) === st.eo) && KIT_KEYS.every(k => !st[k] || kitHas(u, k, st[k])) && (!q || u.find.includes(q)))
       .sort(SORTS[st.sort]?.[1] || SORTS.new[1]);
-    grid.replaceChildren(); drawn = 0; more();
+    grid.replaceChildren(); drawn = 0; more(); recheck();
     count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} units`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
     if (!shown.length) grid.append(h('div.empty', h('p', 'No unit matches these filters.'),
       h('button.btn.sm', { type: 'button', onclick() { Object.assign(st, BLANK); input.value = ''; save(); apply(); fs.sync(); } }, 'Clear filters and search')));
@@ -276,9 +299,9 @@ export async function unitsView(_, params) {
   // sort: newest release first (as before), A–Z, or the highest rarity it reaches
   const RANKS = { 'NV+': 10, NV: 9, '7★': 7, '6★': 6, '5★': 5, '4★': 4, '3★': 3, '2★': 2, '1★': 1 };
   const SORTS = {
-    new: ['Newest first', (a, b) => ((b.released || b.releasedJp || '') || '').localeCompare((a.released || a.releasedJp || '')) || a.name.localeCompare(b.name)],
-    name: ['Name A–Z', (a, b) => a.name.localeCompare(b.name)],
-    rarity: ['Highest rarity', (a, b) => (RANKS[b.maxRarity] || 0) - (RANKS[a.maxRarity] || 0) || a.name.localeCompare(b.name)],
+    new: ['Newest first', (a, b) => cmp(b.released || b.releasedJp || '', a.released || a.releasedJp || '') || cmp(a.name, b.name)],
+    name: ['Name A–Z', (a, b) => cmp(a.name, b.name)],
+    rarity: ['Highest rarity', (a, b) => (RANKS[b.maxRarity] || 0) - (RANKS[a.maxRarity] || 0) || cmp(a.name, b.name)],
   };
   const more = () => {
     const next = shown.slice(drawn, drawn + 96);
@@ -289,7 +312,7 @@ export async function unitsView(_, params) {
       u.elements?.length ? h('span.utile-el', { title: `Deals ${u.elements.map(elLabel).join(', ')} damage` }, u.elements.slice(0, 4).map(e => (elIcon(e) ? img(elIcon(e), elLabel(e), { w: 16, h: 16 }) : null)), u.elements.length > 4 ? h('span.dim', `+${u.elements.length - 4}`) : null) : null,
       h('span.utile-m', rarityChip(u.rarity), u.maxRarity !== u.rarity ? h('span.dim', `→${u.maxRarity}`) : null, u.server === 'JP' ? h('b.jp', ' JP') : null, u.limited ? h('b.lim', ' LTD') : null, off && eoOf(u.id) !== 'none' ? h('b.eo', ' EO') : null))));
   };
-  new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
+  const recheck = endless(sentinel, () => drawn < shown.length && (more(), true));
   const rarities = [...new Set(list.map(u => u.rarity))].filter(r => r && r !== '?').sort((a, b) => (b === 'NV') - (a === 'NV') || parseInt(b) - parseInt(a));
   const kitGroup = key => ({ key, label: KIT_GROUPS.find(g => g[0] === key)[1], opts: () => kitOpts(key) });
   // the filters, under four headings, in a sheet opened by the Filters button
@@ -613,8 +636,8 @@ export async function bannersView() {
     const q = st.q.trim().toLowerCase();
     shown = list.filter(b => b.units && (!st.server || b.server === st.server) && (!st.year || b.date.startsWith(st.year)) && (!st.rar || b.rarities.split(',').includes(st.rar))
       && (!st.art || !!artOf(b) === (st.art === 'yes')) && (!q || b.name.toLowerCase().includes(q)))
-      .sort((a, b) => b.date.localeCompare(a.date) || a.server.localeCompare(b.server));
-    grid.replaceChildren(); drawn = 0; more();
+      .sort((a, b) => cmp(b.date, a.date) || cmp(a.server, b.server));
+    grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} featured summons`;
     if (!shown.length) grid.append(h('div.empty', h('p', 'No banner matches these filters.')));
   };
@@ -627,7 +650,7 @@ export async function bannersView() {
         h('span.ecard-m', `Featured summon · ${fmt.date(b.date, true)}${b.until ? ' – ' + fmt.date(b.until, true) : ''}`),
         h('span.ecard-p', srvPill(b.server), b.rarities.split(',').filter(Boolean).map(r => pill(r, r === 'NV' ? 'nv' : 'gold')))))));
   };
-  new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
+  const recheck = endless(sentinel, () => drawn < shown.length && (more(), true));
   const fp = filterSheet([
     { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan']] },
     { key: 'rar', label: 'Features', opts: () => [['NV', 'NV'], ['5★', '5★'], ['4★', '4★'], ['3★', '3★']] },

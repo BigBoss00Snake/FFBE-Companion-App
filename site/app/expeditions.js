@@ -1,6 +1,6 @@
 // expeditions.js: every expedition in the Global game data, by rank: cost, time, party size, reward and bonuses.
 // Data: data/expeditions.json (built by tools/ffbe-extras.mjs).
-import { load, h, img, fmt, store } from './core.js';
+import { load, h, fmt, store } from './core.js';
 import { why, pill, filterSheet } from './views.js';
 import { itemIcon } from './items.js';
 

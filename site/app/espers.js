@@ -1,10 +1,9 @@
 // espers.js: every esper with its art per rank, stats, evocation, full skill board and where to fight it.
 // Data: data/espers.json + data/espers/<id>.json (built by tools/ffbe-extras.mjs).
-import { G, load, rows, h, img, rich, fmt, store } from './core.js';
+import { G, load, rows, h, img, rich, fmt, store, STATS } from './core.js';
 import { section, why, pill, quick, jumpBar, sourcesBlock, archiveNote, notFound, remember, getCard, plateArt, getGroup } from './views.js';
 
 const cfg = () => G.cfg;
-const STATS = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'];
 const KIND = { stat: ['Stat', 'cyan'], ability: ['Ability', 'gold'], magic: ['Magic', 'violet'], passive: ['Passive', 'green'], resist: ['Resist', 'red'], other: ['Other', 'steel'], root: ['Start', 'steel'] };
 const stars = n => '★'.repeat(n);
 const magicitePill = m => { const c = Object.keys(m || {})[0]; return c ? pill(`${c} magicite ×${m[c]}`, ({ Blue: 'blue', Red: 'red', Green: 'green', Yellow: 'gold', Orange: 'gold', Purple: 'violet', White: 'steel', Black: 'steel' })[c] || 'steel') : null; };

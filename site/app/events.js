@@ -1,7 +1,7 @@
 // events.js: event banners (Global + Japan) and exchange shops, both linked to the items they give.
 // Data: data/events-index.json + data/events/<key>.json, data/shops.json (built by tools/ffbe-items.mjs).
-import { G, load, rows, h, img, fmt, store, edgeFade } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterPanel, filterSheet, getCard, plateArt } from './views.js';
+import { G, load, rows, h, img, fmt, store, cmp, endless } from './core.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterSheet, getCard, plateArt } from './views.js';
 import { itemIndex, itemIcon } from './items.js';
 import * as O from './offline.js';
 
@@ -93,8 +93,8 @@ export async function eventsView() {
     const q = st.q.trim().toLowerCase();
     shown = list.filter(e => (!st.server || e.servers.split(',').includes(st.server)) && (!st.type || e.type === st.type)
       && (!st.year || e.start.startsWith(st.year)) && (!st.has || e.kinds.split(',').includes(st.has)) && (!q || e.title.toLowerCase().includes(q)))
-      .sort((a, b) => (b.start || '0').localeCompare(a.start || '0') || a.title.localeCompare(b.title));
-    grid.replaceChildren(); drawn = 0; more();
+      .sort((a, b) => cmp(b.start || '0', a.start || '0') || cmp(a.title, b.title));
+    grid.replaceChildren(); drawn = 0; more(); recheck();
     count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} events`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
     if (!shown.length) grid.append(h('div.empty', h('p', 'No event matches these filters.')));
   };
@@ -108,7 +108,7 @@ export async function eventsView() {
         h('span.ecard-m', [e.type, dateRange(e.start, e.end)].filter(Boolean).join(' · ')),
         h('span.ecard-p', e.servers.split(',').map(s => pill(serverLabel(s), s === 'JP' ? 'red' : 'blue')), e.items ? pill(`${e.items} items`, 'gold') : null, seriesPill(e.id, e.banner))))));
   };
-  new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
+  const recheck = endless(sentinel, () => drawn < shown.length && (more(), true));
 
   const fp = filterSheet([
     { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan']] },
@@ -134,7 +134,7 @@ export async function eventsView() {
 export async function eventView(key) {
   const alias = (await load('data/event-alias.json')) || {};
   const k = alias[key] || key;
-  const [ev] = await Promise.all([load(`data/events/${k}.json`), eventArt()]);
+  const [ev, bat, te] = await Promise.all([load(`data/events/${k}.json`), load(`data/battles/${k}.json`), load(`data/team-events/${k}.json`), eventArt()]);
   if (!ev) return notFound('event');
   const byKind = Object.fromEntries(ORDER.map(x => [x, ev.sections.filter(s => s.kind === x)]));
   const total = new Set(ev.sections.flatMap(s => s.rows.map(r => r.key))).size;
@@ -170,12 +170,48 @@ export async function eventView(key) {
       h('ul.xlist', fold(sec.rows.map(row), 15, 'entries'))));
   });
   const nav = ORDER.filter(x => byKind[x].length).map(x => [`k-${x}`, KIND[x].label]);
+  // the fight itself, from the same wiki page (tools/ffbe-team.mjs: data/battles, data/team-events)
+  const fights = fightSections(k, bat, te);
   return h('div.page.entity',
     archiveNote(), hero, answers,
-    secs.length ? jumpBar([...nav, ['sources', 'Sources']]) : null,
+    secs.length || fights.nav.length ? jumpBar([...fights.nav, ...nav, ['sources', 'Sources']]) : null,
+    fights.secs,
     secs.length ? h('div.evsecs', secs) : section('none', 'Items', 'steel', h('p.ab-t', 'The wiki page for this event lists no items in a form we can read (often a story event whose rewards are on separate quest pages).')),
-    sourcesBlock([{ label: `FFBE Wiki: ${ev.wikiTitle}`, url: ev.url, read: '2026-11-30' }, { label: 'FFBE Wiki: Update Schedule (dates)', url: 'https://exvius.fandom.com/wiki/Update_Schedule', read: '2026-11-30' }],
-      'Event items, prices and rates are read from the wiki page. Dates come from the page or the Update Schedule.'));
+    sourcesBlock([{ label: `FFBE Wiki: ${ev.wikiTitle}`, url: ev.url, read: bat || te ? '2026-12-09' : '2026-11-30' }, { label: 'FFBE Wiki: Update Schedule (dates)', url: 'https://exvius.fandom.com/wiki/Update_Schedule', read: '2026-11-30' }],
+      'Event items, prices and rates, battles, missions, bosses, strategy and clear teams are read from the wiki page. Dates come from the page or the Update Schedule.'));
+}
+
+// Battles (energy, waves, missions and their rewards), bosses (with a link to build a team for them), the wiki's
+// strategy, and the teams players cleared it with. Each part only when the page has it.
+function fightSections(key, bat, te) {
+  const el = id => G.cfg.elements.find(e => e.id === id) || { id, label: id };
+  const reward = ([name, n, kind, id, icon, rar]) => {
+    const pic = kind === 'l' ? img(G.cfg.currency.premium.icon, '', { w: 24, h: 24 }) : icon ? img(icon, '', kind === 'u' ? { w: 42, h: 28 } : { w: 24, h: 24, cls: 'ic' }) : null;
+    const text = h('span', rar ? `${rar}★ ` : '', name, n > 1 ? h('b.num', ` ×${fmt.num(n)}`) : '');
+    return kind === 'i' || kind === 'u' ? h('a.ilink.rw', { href: `#/${kind === 'i' ? 'item' : 'unit'}/${id}` }, pic, text) : h('span.ilink.rw', pic, text);
+  };
+  const battle = b => h('article.evbattle',
+    b.label ? h('h3.sub', b.label) : null,
+    h('p.small', [b.energy && `${b.energy} energy`, b.waves && `${b.waves} battle${b.waves > 1 ? 's' : ''}`, b.gil && `${fmt.num(b.gil)} gil`, b.exp && `${fmt.num(b.exp)} unit EXP`, b.rank && `${fmt.num(b.rank)} rank EXP`].filter(Boolean).join(' · ')),
+    b.boss ? h('p.small', h('span.dim', 'Boss: '), b.boss) : null,
+    b.missions.length ? h('ol.evmiss', b.missions.map(([t, r]) => h('li', h('span.evm-t', t), h('span.evm-r', r.length ? r.map(reward) : h('span.dim', 'no reward listed'))))) : null,
+    b.clear.length ? h('p.small', h('span.dim', 'Clear bonus: '), b.clear.map(reward)) : null);
+  const els = (res, weak) => Object.entries(res).filter(([, v]) => (weak ? typeof v === 'number' && v < 0 : v === 'null' || v >= 50)).map(([e]) => img(el(e).icon, `${weak ? 'Weak to' : 'Resists'} ${el(e).label}`, { w: 20, h: 20, cls: 'elic' }));
+  const boss = b => h('li.evboss', h('b', b.name), b.race ? [' ', pill(b.race, 'violet')] : null, b.hp ? h('span.small', ' ', h('b.num', fmt.compact(b.hp)), ' HP') : null,
+    els(b.res, true).length ? h('span.small', ' · weak ', els(b.res, true)) : null, els(b.res, false).length ? h('span.small', ' · resists ', els(b.res, false)) : null,
+    b.abil.n ? h('span.small.dim', ` · ${b.abil.n} attacks listed`) : null);
+  const secs = [], nav = [];
+  const add = (id, title, label, tone, ...kids) => { secs.push(section(id, title, tone, ...kids)); nav.push([id, label]); };
+  if (bat?.battles.length) add('ev-battles', 'Battles and missions', 'Battles', 'gold', fold(bat.battles.map(battle), 4, 'battles'));
+  if (te?.groups.length) add('ev-bosses', 'Bosses', 'Bosses', 'red', te.groups.map(g => [te.groups.length > 1 ? h('h3.sub', g.label) : null, h('ul.evbosses', g.bosses.map(boss))]),
+    h('p', h('a.btn.sm.gold', { href: `#/team?ev=${key}` }, 'Build a team for this event'), ' ', h('span.small.dim', 'attacks, how it fights and what to bring are in the Team Builder')));
+  if (bat?.strategy.length) add('ev-strategy', 'Strategy (from the wiki)', 'Strategy', 'cyan', h('ul.evstrat', bat.strategy.map(l => h('li', { class: l.startsWith('  ') ? 'ind' : null }, l.trim()))));
+  if (bat?.teams.length) add('ev-teams', 'Clear teams (from the wiki)', 'Clear teams', 'green', why('Parties players cleared it with, from the wiki page\'s video table.'),
+    h('ul.evteams', fold(bat.teams.map(([who, what, units]) => h('li', h('span.evteam-u', units.map(([name, id, icon, friend]) => {
+      const pic = icon ? img(icon, name, { w: 42, h: 28 }) : h('span', name);
+      return h(id ? 'a.evtu' : 'span.evtu', { href: id ? `#/unit/${id}` : null, title: friend ? `${name} (friend)` : name, class: friend ? 'friend' : null }, pic);
+    })), h('span.small', what || 'Clear', who ? h('span.dim', ` · ${who}`) : null))), 6, 'teams')));
+  return { secs, nav };
 }
 
 /* =========================================================
@@ -192,7 +228,7 @@ export async function shopsView() {
     const q = st.q.trim().toLowerCase();
     const shown = list.filter(s => (!st.kind || (st.kind === 'event' ? s.event : !s.event)) && (!st.server || s.server === st.server)
       && (!st.type || s.types.split(',').includes(st.type)) && (!q || s.name.toLowerCase().includes(q)))
-      .sort((a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || (b.start || '').localeCompare(a.start || '') || b.offers - a.offers);
+      .sort((a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || cmp(b.start || '', a.start || '') || b.offers - a.offers);
     count.replaceChildren(`${fmt.num(shown.length)} of ${fmt.num(list.length)} shops`);
     nShown = shown.length;
     grid.replaceChildren(...shown.slice(0, 400).map(s => h('a.scard', { href: `#/shop/${s.id}` },

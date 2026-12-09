@@ -1,5 +1,29 @@
 [
   {
+    "version": "1.0.11",
+    "date": "2026-12-09",
+    "changes": [
+      "Search is about 9 times faster: suggestions keep up as you type, even with every unit, item, banner and event in the index.",
+      "Long lists (Units, Items, Banners, Events) on large screens now keep loading as you scroll. Before, a wide screen could stop after the first 96 entries.",
+      "Pages on the Official side open faster and use less data: they no longer load the full unit list just for the Account button, which only shows on the Exvius Offline side.",
+      "Sorting long lists and formatting numbers is quicker, and the app keeps one copy of the unit and item lists in memory instead of up to three.",
+      "Team Builder: every unit now stands on the game's own stand for its form, with its idle animation, the same as your Account party.",
+      "Team Builder: a new Animation switch above the party plays each unit's basic attack once, after which the units stay in their battle-ready stance (as in battle on the unit page); switch back to Idle any time.",
+      "Event pages now show everything the wiki page has for the fight: each battle's energy, waves, gil and EXP, every mission with its reward (materia and unit rewards included, which were missing), the bosses with their weaknesses and a Build a team button, the wiki's strategy, and the teams players cleared it with.",
+      "Event builds: every event was checked again against today's FFBE Wiki. Bosses fought together are one fight (The Ambitious Engineer and the Darkening Cloud now has Wave 1 and Wave 2, with Famfrit in Wave 2, not a \"Regular attacks\" button), and attacks written as lists on the wiki are now read: 731 bosses have their attacks, up from 550.",
+      "Event builds: each boss shows \"How it fights\" (its first-turn, conditional and regular attacks) where the wiki lists them. A boss with no attacks of its own uses the same boss from another difficulty or rerun, or the wiki's tips, and says so.",
+      "Event builds: element advice names the boss it is about, so a fight where one boss is weak to fire and the other resists it no longer says both \"use fire\" and \"avoid fire\".",
+      "Faster first visit: the home page no longer downloads the full item list, the app's files load together, and search uses one smaller index (40% less to download).",
+      "Team Builder: more space under the Wave and difficulty buttons; each boss attack is now a short entry (name, target, type and element, then the effect) that fits a phone screen, and attacks that ignore cover or provoke say so and ask for mitigation.",
+      "Fixed text drawn on top of other text: \"asks Solid\" over the unit levels in the Team Builder's coverage list (and that list now uses the full width on phones), long summon titles running off the screen on mid-size screens, and the odds number touching its label on unit pages.",
+      "Team Builder: the element tiles under Damage and elements no longer squeeze \"Boss weak\" and \"imperil 120%\" into a sliver beside the icon; the Build for and Auto-pick from buttons run across the row on wide screens (they stacked downward while an event was picked); Event page and Change event are proper buttons.",
+      "Hand-written unit pages (Eithne) on tablets: the name no longer breaks in two; the vision card sits under the unit until the screen is wide enough for three columns.",
+      "Japan-only units now show their skills, limit bursts, leader skills, enhancements, trust rewards and fragments in English. Most names come from the English text Exvius Offline gave them (Careena is fully in English); for the newest Japan-only units, which nothing else covers, the companion translated the names itself and shows the Japanese in brackets next to them, e.g. \"Wild Dance (乱舞)\", so a translation can be checked.",
+      "Fixed: 7 units (such as High Summoner Braska and Santa Roselia) were wrongly listed as blue mages, because a white spell and a blue spell share the Japanese name Reraise.",
+      "Unit pages: with the base switched off, units now stand on the ground instead of floating above their shadow (also in the Team Builder), and switching between Animated / Still or Idle / Battle no longer moves the unit, the stand or the buttons."
+    ]
+  },
+  {
     "version": "1.0.10",
     "date": "2026-12-09",
     "changes": [

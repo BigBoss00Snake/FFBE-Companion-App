@@ -1,8 +1,8 @@
 // items.js: the item / equipment / materia browser and the generic item page.
 // Data comes from tools/ffbe-items.mjs (index: data/items.json, detail: data/items/<key>.json).
 // Hand-written pages (data/curated/*.json) are merged in by the build and drawn on top.
-import { G, load, rows, h, img, rich, fmt, odds, store, edgeFade } from './core.js';
-import { section, why, pill, mtag, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, unitTile, filterPanel, filterSheet, getCard, plateArt, getGroup } from './views.js';
+import { G, load, rows, h, img, rich, fmt, odds, store, cmp, endless } from './core.js';
+import { section, why, pill, mtag, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, unitTile, filterSheet, getCard, plateArt, getGroup } from './views.js';
 import { eventArt, eventIndex, shopIndex, bannerImg, shopCards, eventCards, artFor } from './events.js';
 import * as O from './offline.js';
 
@@ -36,6 +36,9 @@ const serverPill = s => (s === 'JP' ? pill('JP only', 'red', { title: 'Only rele
 /* =========================================================
    Browser: ~12k entries, filtered client-side, drawn in batches
    ========================================================= */
+const norm = s => s.toLowerCase().normalize('NFKD');
+const texts = new WeakMap(); // each item's name and type, normalised once rather than on every keystroke
+const textOf = r => { let t = texts.get(r); if (!t) texts.set(r, t = [norm(r.name), norm(r.type)]); return t; };
 export async function itemsView() {
   const { list } = await itemIndex();
   const off = O.isOffline(), reach = off ? await O.offlineReach() : null;
@@ -48,18 +51,17 @@ export async function itemsView() {
   const BATCH = 96;
 
   const save = () => store.set('items.filter', st);
-  const norm = s => s.toLowerCase().normalize('NFKD');
   const HAS = { x: 'Exchangeable', c: 'Shop currency', v: 'From events', r: 'Known drop rate', q: 'Quest reward', k: 'Craftable', t: 'Trust reward', w: 'Wiki sources' };
 
   const apply = () => {
     const q = norm(st.q.trim());
     shown = list.filter(r => (!st.kind || r.kind === st.kind) && (!st.cat || r.category === st.cat) && (!st.server || r.server === st.server)
-      && (!st.has || r.flags.includes(st.has)) && (!off || !st.eo || reach.items.has(r.key) === (st.eo === 'yes')) && (!q || norm(r.name).includes(q) || norm(r.type).includes(q)));
+      && (!st.has || r.flags.includes(st.has)) && (!off || !st.eo || reach.items.has(r.key) === (st.eo === 'yes')) && (!q || textOf(r).some(t => t.includes(q))));
     const gl = (a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1); // Global entries first: they have English names
-    shown.sort(st.sort === 'cat' ? (a, b) => gl(a, b) || a.category.localeCompare(b.category) || a.name.localeCompare(b.name) : (a, b) => gl(a, b) || a.name.localeCompare(b.name));
+    shown.sort(st.sort === 'cat' ? (a, b) => gl(a, b) || cmp(a.category, b.category) || cmp(a.name, b.name) : (a, b) => gl(a, b) || cmp(a.name, b.name));
     grid.replaceChildren();
     drawn = 0;
-    more();
+    more(); recheck();
     // what is on shows as removable chips under the bar (filterSheet), so the count line just counts
     count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)}`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
     if (!shown.length) grid.append(h('div.empty', h('p', 'Nothing matches these filters.'), h('p.dim', 'Clear a filter or try a shorter search.')));
@@ -72,7 +74,7 @@ export async function itemsView() {
       h('span.itile-n', r.name),
       h('span.itile-m', r.category, r.server === 'JP' ? h('b.jp', ' JP') : null, off && reach.items.has(r.key) ? h('b.eo', ' EO') : null))));
   };
-  new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
+  const recheck = endless(sentinel, () => drawn < shown.length && (more(), true));
 
   const counts = key => list.reduce((m, r) => (m[r[key]] = (m[r[key]] || 0) + 1, m), {});
   const catsFor = kind => [...new Set(list.filter(r => !kind || r.kind === kind).map(r => r.category))].sort();
@@ -169,7 +171,7 @@ export async function itemView(key) {
   }
   if (g.exchange?.length) {
     const shops = new Map((await shopIndex()).map(s => [s.id, s]));
-    const sorted = [...g.exchange].sort((a, b) => (a.server === b.server ? (shops.get(b.shop)?.start || '').localeCompare(shops.get(a.shop)?.start || '') || a.price - b.price : a.server === 'GL' ? -1 : 1));
+    const sorted = [...g.exchange].sort((a, b) => (a.server === b.server ? cmp(shops.get(b.shop)?.start || '', shops.get(a.shop)?.start || '') || a.price - b.price : a.server === 'GL' ? -1 : 1));
     parts.push(getGroup('Exchange shops', await shopCards(sorted.map(x => ({ shop: x.shop, shopName: x.shopName, price: x.price, amount: x.amount, server: x.server }))), 6, 'shops'));
   }
   if (g.events?.length) parts.push(getGroup(`Events (${fmt.num(g.eventTotal || g.events.length)})`, eventCards(g.events), 6, 'events'));

@@ -2,16 +2,14 @@
 // level, stat pots, equipment and materia, and shows the stats that come from them. Copies filled from a game save
 // start with the save's values; anything can be changed here, and stays until the next save import replaces them.
 // Game rules (level caps, equipment slots, notes) come from game.json -> box.
-import { G, load, h, img, fmt, toast, ask } from './core.js';
+import { G, load, h, img, fmt, toast, ask, cmp, STATS } from './core.js';
 import { section, why, pill } from './views.js';
-import { readBox, writeBox, formsFor, formLabel } from './box.js';
+import { readBox, writeBox, formsFor, formLabel, isNV } from './box.js';
 import { animatedSprite, unitStand } from './units.js';
 import { isOffline } from './offline.js';
 import { readAccount } from './save.js';
 
-const STATS = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'];
 const cfg = () => G.cfg.box || {};
-const isNV = f => f === 'NV' || f === 'NV+';
 export const levelCap = f => cfg().levelCap?.[f] || 120;
 const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false && k !== ''));
 
@@ -177,7 +175,7 @@ export async function boxUnitView(uid, params) {
 function picker({ title, hint, kind, types, itemRow, items, current }) {
   return new Promise(done => {
     const all = Object.keys(items?.rows || {}).map(itemRow).filter(r => r && r.kind === kind && (!types || types.includes(r.type)))
-      .sort((a, b) => (b.rarity || 0) - (a.rarity || 0) || a.name.localeCompare(b.name));
+      .sort((a, b) => (b.rarity || 0) - (a.rarity || 0) || cmp(a.name, b.name));
     const listEl = h('ul.bxu-plist', { role: 'listbox', 'aria-label': title });
     const q = h('input.search-in.local', { type: 'search', placeholder: `Search ${fmt.num(all.length)} ${kind === 'materia' ? 'materia' : 'items'}`, 'aria-label': 'Search', autocomplete: 'off' });
     let result;

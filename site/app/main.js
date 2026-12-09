@@ -11,7 +11,6 @@ import * as BX from './box.js';
 import * as EX from './expeditions.js';
 import * as TM from './team.js';
 import * as SV from './save.js';
-import { unitIndex } from './units.js';
 
 const routes = {
   '': V.homeView, home: V.homeView,
@@ -121,8 +120,8 @@ function accountButton() {
   return h('div.acct-wrap', { 'data-only': 'offline' }, acctBtn, acctMenu);
 }
 async function drawAccountButton() {
-  if (!acctBtn) return;
-  const ui = await unitIndex();
+  if (!acctBtn || !O.isOffline()) return; // hidden on the Official side: don't load the unit list just for it
+  const ui = await U.unitIndex();
   const icons = G.cfg.save?.icons || [];
   const want = (() => { try { return JSON.parse(localStorage.getItem(G.id + ':offline.account.icon')); } catch { return null; } })();
   // any unit can be the profile icon (the Account page's picker); the first built-in one until something is picked

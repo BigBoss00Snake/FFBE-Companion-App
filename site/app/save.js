@@ -12,15 +12,14 @@
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
 //   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level }], parties: [{ name, active, members }],
 //   cleared: { m: [mission ids], c: { mission id: [challenge numbers] } }, counters: { KEY: n }, trophies }
-import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search } from './core.js';
-import { section, why, quick, jumpBar, pill } from './views.js';
-import { fillFromSave, clearSaveCopies, formLabel } from './box.js';
-import { unitIndex } from './units.js';
+import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search, cmp } from './core.js';
+import { section, why, quick, pill } from './views.js';
+import { fillFromSave, clearSaveCopies } from './box.js';
+import { unitIndex, standStage } from './units.js';
 import { eventIndex, eventArt, artFor } from './events.js';
 import { isOffline, setMode, scoped } from './offline.js';
 
 const cfg = () => G.cfg.save || {};
-const MAX_BYTES = 64 * 1024 * 1024;
 // the save belongs to the Exvius Offline side only (the official servers are closed, so there is nothing to import there)
 export const readAccount = () => { if (!isOffline()) return null; const a = store.get(scoped('account'), null); return a && a.v === 1 ? a : null; };
 
@@ -453,7 +452,6 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
 }
 
 /* ---------- Party: each party on the game's own stands and background ---------- */
-const STAND = { '1★': 'rare1', '2★': 'rare2', '3★': 'rare3', '4★': 'rare4', '5★': 'rare5', '6★': 'rare6', '7★': 'rare7', NV: 'rarenv', 'NV+': 'rarenvplus' };
 async function partyPanel(acc, UI) {
   const map = await load('data/save-map.json');
   const bgKey = 'account.partybg';
@@ -475,20 +473,9 @@ async function partyPanel(acc, UI) {
     const x = await formOf(m);
     if (!x) return h('div.ps-slot.empty', { title: 'A unit this companion has no record of' }, h('span.ps-q', '?'));
     const { u, f, label } = x;
-    const big = label === 'NV' || label === 'NV+';
-    const stand = img('assets/ui/stands/' + (STAND[label] || 'common') + '_large.webp', '', { cls: 'ps-stand', w: big ? 190 : 160, h: big ? 215 : 168 });
-    const src = reduce ? (f?.still || u.sprite) : (f?.idle || f?.anim || f?.still || u.sprite);
-    const foot = reduce ? f?.stillFoot : f?.idle ? f?.idleFoot : f?.anim ? f?.animFoot : f?.stillFoot;
-    const sprite = src ? img(src, u.name + ' at ' + label, { cls: 'ps-unit' }) : null;
-    // seat the sprite on the stand's floor: drawn at 1.5x, pulled down by the empty rows under its feet
-    sprite?.addEventListener('load', () => {
-      const scale = Math.min(1.5, 190 / (sprite.naturalWidth || 1));
-      sprite.style.width = Math.round(sprite.naturalWidth * scale) + 'px';
-      sprite.style.setProperty('--foot', Math.round((Number.isFinite(foot) ? foot : 0) * scale) + 'px');
-    });
     const tag = label + (x.ex ? ' EX' + x.ex : '');
-    return h('a.ps-slot', { href: '#/unit/' + u.id + '?form=' + encodeURIComponent(label), 'data-big': big ? '1' : null, title: u.name + ' · ' + tag },
-      h('span.ps-stage', stand, sprite), h('span.ps-name', u.name), h('span.ps-form', tag));
+    return h('a.ps-slot', { href: '#/unit/' + u.id + '?form=' + encodeURIComponent(label), title: u.name + ' · ' + tag },
+      standStage(u, f, label, { still: reduce }), h('span.ps-name', u.name), h('span.ps-form', tag));
   };
   const stages = [];
   for (const [i, p] of (acc.parties || []).entries()) {
@@ -535,9 +522,9 @@ async function myUnitsPanel(acc, UI, params) {
     store.set(scoped('account.units'), st);
     const q = st.q.trim().toLowerCase();
     const list = owned.map(o => ({ o, u: UI.byId.get(o.uid) })).filter(x => x.u && (!q || x.u.name.toLowerCase().includes(q)));
-    list.sort(st.sort === 'level' ? (a, b) => b.o.lv - a.o.lv || a.u.name.localeCompare(b.u.name)
-      : st.sort === 'name' ? (a, b) => a.u.name.localeCompare(b.u.name) || (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0)
-        : (a, b) => (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0) || (b.o.ex || 0) - (a.o.ex || 0) || b.o.lv - a.o.lv || a.u.name.localeCompare(b.u.name));
+    list.sort(st.sort === 'level' ? (a, b) => b.o.lv - a.o.lv || cmp(a.u.name, b.u.name)
+      : st.sort === 'name' ? (a, b) => cmp(a.u.name, b.u.name) || (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0)
+        : (a, b) => (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0) || (b.o.ex || 0) - (a.o.ex || 0) || b.o.lv - a.o.lv || cmp(a.u.name, b.u.name));
     count.textContent = fmt.num(list.length) + ' of ' + fmt.num(owned.length) + ' copies';
     const batch = n => {
       const more = list.length > n ? h('button.more-btn', { type: 'button', onclick() { more.replaceWith(...batch(n + 120)); } }, 'Show ' + fmt.num(Math.min(120, list.length - n)) + ' more') : null;
@@ -588,16 +575,10 @@ async function copyPage(acc, o, UI) {
     h('ul.mu-gear', (mat?.length ? mat : []).map((id, i) => h('li', h('span.mu-slot', 'Materia ' + (i + 1)), itemLink('m' + id, 'Materia ' + id))), !mat?.length ? h('li.dim', 'No materia set') : null)];
   const ups = (o.up || []).map(([, nid]) => map?.up?.[nid]).filter(Boolean);
   const tr = o.tr || [];
-  const stage = h('span.ps-stage.mu-stage', img('assets/ui/stands/' + ({ '1★': 'rare1', '2★': 'rare2', '3★': 'rare3', '4★': 'rare4', '5★': 'rare5', '6★': 'rare6', '7★': 'rare7', NV: 'rarenv', 'NV+': 'rarenvplus' }[o.f] || 'common') + '_large.webp', '', { cls: 'ps-stand' }));
-  const src = f?.idle || f?.anim || f?.still || u.sprite, foot = f?.idle ? f?.idleFoot : f?.anim ? f?.animFoot : f?.stillFoot;
-  if (src) {
-    const sp = img(src, u.name + ' at ' + o.f, { cls: 'ps-unit' });
-    sp.addEventListener('load', () => { const sc = Math.min(1.5, 190 / (sp.naturalWidth || 1)); sp.style.width = Math.round(sp.naturalWidth * sc) + 'px'; sp.style.setProperty('--foot', Math.round((Number.isFinite(foot) ? foot : 0) * sc) + 'px'); });
-    stage.append(sp);
-  }
+  const stage = standStage(u, f, o.f, { cls: 'mu-stage' });
   return [
     h('p', h('a.linkbtn.mu-back', { href: '#/account?tab=units' }, '‹ All my units')),
-    h('div.mu-hero', { 'data-big': o.f === 'NV' || o.f === 'NV+' ? '1' : null }, stage,
+    h('div.mu-hero', stage,
       h('div.mu-who', h('h2.mu-name', u.name), h('p.mu-tags', pill(o.f + (o.ex ? ' EX' + o.ex : ''), 'gold'), pill('Lv ' + o.lv, 'steel'), o.lb ? pill('LB Lv ' + o.lb, 'nv') : null, o.fav ? pill('★ Favourite', 'gold') : null),
         tr.some(Boolean) ? h('p.ab-t', 'Trust ' + (tr[0] / 10).toFixed(tr[0] % 10 ? 1 : 0) + '%' + (tr[1] ? ' · Super trust ' + (tr[1] / 10).toFixed(tr[1] % 10 ? 1 : 0) + '%' : '')) : null,
         h('p', h('a.btn.sm', { href: '#/unit/' + u.id + '?form=' + encodeURIComponent(o.f) }, 'Database page: how to get, kit and more')))),
@@ -641,7 +622,7 @@ async function progressPanels(acc, C, tab) {
     areaHits.set(area, a);
   }
   const areas = [...areaHits.values()].map(a => ({ ...a, name: C.areas[a.id]?.[0] || 'Area ' + a.id, key: C.areas[a.id]?.[1] || null, total: C.areas[a.id]?.[2] || a.n }))
-    .sort((a, b) => b.n / b.total - a.n / a.total || b.n - a.n || a.name.localeCompare(b.name));
+    .sort((a, b) => b.n / b.total - a.n / a.total || b.n - a.n || cmp(a.name, b.name));
 
   if (tab === 'story') {
     const units = new Set(acc.units.map(c => c.uid));

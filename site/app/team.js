@@ -4,10 +4,10 @@
 // Data: data/team-units.json, data/team/<id>.json, data/team-events.json, data/team-events/<key>.json
 // (tools/<game>-team.mjs). Words, roles and goals come from game.json "team"; nothing here reads skill text.
 // The address carries the whole team (u=, fr=, ev=, d=, goal=, pool=), so a link reopens it.
-import { G, load, rows, h, img, fmt, store, toast, search } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, search, cmp, STATS } from './core.js';
 import { section, why, pill, jumpBar } from './views.js';
 import { readBox, bestForm } from './box.js';
-import { unitIndex, unitBase } from './units.js';
+import { unitIndex, standStage } from './units.js';
 import { eventArt, artFor, bannerImg } from './events.js';
 import { readAccount } from './save.js';
 import { scoped } from './offline.js';
@@ -17,10 +17,8 @@ const fam = id => cfg().families.find(f => f.id === id) || { id, label: id, type
 const LEVEL = l => cfg().levels[l] || 'None';
 const elCfg = id => G.cfg.elements.find(e => e.id === id) || { id, label: id };
 const ailCfg = id => G.cfg.ailments.find(a => a.id === id) || { id, label: id };
-const cap = s => String(s || '').replace(/^./, c => c.toUpperCase());
 const TYPE_FAMS = { DPS: ['pdps', 'mdps'], Tank: ['ptank', 'mtank'], Healer: ['heal'], Mitigator: ['mitig'], Breaker: ['breaks', 'imperil'], Buffer: ['buffs'], Support: ['status', 'raise', 'killers', 'imbue', 'lb', 'mp'] };
 const TYPES = Object.keys(TYPE_FAMS);
-const STATS = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'];
 
 /* =========================================================
    Data: role profiles, decoded on first use
@@ -45,7 +43,7 @@ function teamData() {
     };
     // the best five of each stat in the game, for the stat bars
     const best5 = STATS.map((s, i) => Object.keys(tu.rows).map(id => { const p = profiles(id); return p[p.length - 1].stats?.[i] || 0; }).sort((a, b) => b - a).slice(0, 6).reduce((a, b) => a + b, 0));
-    return { tu, ui, profiles, best5, anim: tu.anim || {}, foot: tu.foot || {}, shift: new Set(tu.shift || []) };
+    return { tu, ui, profiles, best5, shift: new Set(tu.shift || []) };
   }));
 }
 // a box copy -> the profile tier it uses ('7', 'NV2', 'all')
@@ -261,6 +259,13 @@ export async function teamView() {
   /* ---------- page parts (each redrawn by draw()) ---------- */
   const status = h('div.tstatus', { role: 'status' });
   const floorEl = h('div.tfloor');
+  // Idle | Attack: how the party's units move (remembered)
+  const motionEl = h('div.fgroup.tmotion', { role: 'group', 'aria-label': 'Animation' }, h('span.fg-l', 'Animation'),
+    h('div.fg-chips', [['idle', 'Idle'], ['attack', 'Attack']].map(([v, t]) => h('button.chip', { type: 'button', 'aria-pressed': String(store.get('team.motion', 'idle') === v), onclick() {
+      store.set('team.motion', v);
+      this.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b === this)));
+      drawFloor();
+    } }, t))));
   const ctlEl = h('div.tctl');
   const evEl = h('div.tev');
   const covEl = h('div');
@@ -313,15 +318,20 @@ export async function teamView() {
     if (!m) return h('button.tslot.empty', { type: 'button', 'aria-label': isF ? 'Add a friend unit' : `Add a unit to slot ${i + 1}`, onclick: () => openPicker(i) },
       h('span.tslot-n', label), h('span.tslot-plus', { 'aria-hidden': 'true' }, '+'), h('span.tslot-add', isF ? 'Friend unit' : 'Add unit'));
     const types = typesOf(m.p);
-    const anim = D.anim[m.id];
-    const reduce = store.get('anim.on', true) === false; // animated unless the reader chose Still on a unit page
-    const pic = anim && !reduce ? img(`assets/units/anim/${anim}`, '', { cls: 'tslot-spr anim' }) : m.u.sprite ? img(m.u.sprite, '', { cls: 'tslot-spr' }) : img(m.u.icon, '', { w: 56, h: 38, cls: 'uic' });
-    // stand the idle sprite on its base: drop it by the empty share under its feet (measured at build time)
-    if (anim && !reduce && D.foot[m.id]) pic.style.setProperty('--foot', D.foot[m.id]);
+    // the unit on its form's stand, as on the Account party: its idle animation, or (the Idle | Attack switch above the
+    // party) its basic attack played once, then its battle-ready stance. The icon shows until the unit's
+    // file has loaded.
+    const stage = h('span.tslot-stage', img(m.u.icon, '', { w: 56, h: 38, cls: 'uic' }));
+    load(`data/units/${m.id}.json`).then(u => {
+      if (!u) return;
+      const want = !m.tier || m.tier === 'all' ? null : String(m.tier).startsWith('NV') ? 'NV' : `${m.tier}★`;
+      const f = (u.forms || []).find(x => x.label === want) || (u.forms || []).at(-1);
+      stage.replaceChildren(standStage(u, f, f?.label || want || u.rarity, { sw: 100, attack: store.get('team.motion', 'idle') === 'attack' }));
+    });
     const tier = D.shift.has(m.id) ? 'shift' : String(m.tier || '').startsWith('NV') ? 'nv' : 'star';
     return h('button.tslot', { type: 'button', 'data-type': types[0] || '', 'data-tier': tier, 'aria-label': `${isF ? 'Friend' : `Slot ${i + 1}`}: ${m.name} ${tierLabel(m.tier)}. Change or remove.`, onclick: () => openSlot(i) },
       h('span.tslot-n', label), m.pin ? h('span.tslot-pin', { title: 'Kept by auto-pick' }, 'Kept') : null,
-      h('span.tslot-stage', h('span.tslot-glow', { 'aria-hidden': 'true' }), unitBase(), pic),
+      stage,
       h('span.tslot-name', m.name),
       h('span.tslot-form', tierLabel(m.tier), !isF && !m.owned ? h('span.notmine', ' · not in box') : null),
       h('span.tslot-types', types.map(typePill)));
@@ -479,15 +489,15 @@ export async function teamView() {
   /* ---------- the event: picker, bosses, what to bring, recommendations ---------- */
   let evIdx = null;
   const evQuery = { q: '' };
-  async function evIndex() { return (evIdx ??= rows(await load('data/team-events.json')).sort((a, b) => String(b.start).localeCompare(String(a.start)))); }
+  async function evIndex() { return (evIdx ??= rows(await load('data/team-events.json')).sort((a, b) => cmp(String(b.start), String(a.start)))); }
   function drawEvent(needs, c, ms) {
     if (!EV) return drawEventPicker();
     const g = EV.groups[st.d];
     put(evEl, 
       h('div.tev-head',
         h('a.tev-ban', { href: `#/event/${EV.key}` }, bannerImg(artFor(EV.key, (evIdx || []).find(r => r.id === EV.key)?.banner), EV.title, false, EV.title)),
-        h('div.tev-t', h('p.tev-name', EV.title), h('div.tev-acts', h('a.linkbtn', { href: `#/event/${EV.key}` }, 'Event page'),
-          h('button.linkbtn', { type: 'button', onclick() { st.ev = null; EV = null; draw(); } }, 'Change event')))),
+        h('div.tev-t', h('p.tev-name', EV.title), h('div.tev-acts', h('a.btn.sm', { href: `#/event/${EV.key}` }, 'Event page'),
+          h('button.btn.sm.ghost', { type: 'button', onclick() { st.ev = null; EV = null; draw(); } }, 'Change event')))),
       EV.groups.length > 1 ? h('div.fgroup', { role: 'group', 'aria-label': 'Difficulty or stage' }, h('span.fg-l', 'Difficulty / stage'),
         h('div.fg-chips', EV.groups.map((x, j) => h('button.chip', { type: 'button', 'aria-pressed': String(j === st.d), onclick() { st.d = j; draw(); } }, x.label)))) : null,
       g.bosses.length ? h('div.tbosses', g.bosses.map(bossCard)) : h('p.dim', 'This event lists bonus units but no boss.'),
@@ -535,10 +545,16 @@ export async function teamView() {
       immune.length ? h('p.small', h('span.dim', 'Immune to '), immune.map(x => ailCfg(x).label).join(', ')) : null,
       b.other ? h('p.small.dim', b.other) : null,
       a.n ? h('p.small', `${a.n} listed attacks`, dmgN ? `: ${a.phys} physical, ${a.mag} magic${a.hyb ? `, ${a.hyb} hybrid` : ''}` : '', a.fixed ? `, ${a.fixed} fixed` : '', a.aoe ? ` · ${a.aoe} hit the whole party` : '',
-        a.ails.length ? ` · inflicts ${a.ails.map(x => (ailCfg(x).label || x).toLowerCase()).join(', ')}` : '', a.dispel ? ' · removes buffs' : '', a.death ? ' · can KO outright' : '') : h('p.small.dim', 'Its attacks are not listed on the wiki.'),
+        a.ails.length ? ` · inflicts ${a.ails.map(x => (ailCfg(x).label || x).toLowerCase()).join(', ')}` : '', a.dispel ? ' · removes buffs' : '', a.death ? ' · can KO outright' : '')
+        : h('p.small.dim', a.tips ? 'The wiki lists none of its attacks, but its tips say how it fights:' : 'The wiki lists none of its attacks.'),
+      // attacks the wiki lists for the same boss elsewhere (another difficulty of this event, a rerun, the Japan page)
+      a.from ? h('p.small.dim', ...(a.from[0] === EV.key ? [`Attacks as the wiki lists them for its ${a.from[2]} fight on this event.`]
+        : ['Attacks from the wiki page of ', h('a', { href: `#/event/${a.from[0]}` }, a.from[1]), ', where the same boss appears.'])) : null,
+      a.tips ? h('ul.small.tips', a.tips.lines.map(l => h('li', l))) : null,
+      a.pattern?.length ? h('details.tatk', h('summary', 'How it fights'), h('ul.small', a.pattern.map(l => h('li', { class: l.startsWith('  ') ? 'ind' : null }, l.trim()))) ) : null,
       a.list?.length ? h('details.tatk', h('summary', `Attacks (${a.list.length})`),
-        h('div.tbl-wrap', h('table.tbl', h('thead', h('tr', ['Name', 'Effect', 'Target', 'Type', 'Element'].map(x => h('th', { scope: 'col' }, x)))),
-          h('tbody', a.list.map(r => h('tr', h('th', { scope: 'row' }, r[0]), h('td', r[1]), h('td', r[2]), h('td', r[3]), h('td', r[4]))))))) : null);
+        // one entry per attack (a five-column table broke words on phones): the name with its target, type and element, then the effect
+        h('ul.tatk-l', a.list.map(([name, eff, tgt, type, el]) => h('li', h('b', name), [tgt, type, el].filter(Boolean).length ? h('span.tatk-tags', [tgt, type, el].filter(Boolean).join(' · ')) : null, eff ? h('p', eff) : null)))) : null);
   }
   const needLabel = n => (n.k === 'fam' ? fam(n.fam).label + (n.min >= 3 ? ' (Strong)' : '') : n.k === 'el' ? `${elCfg(n.el).label} damage` : n.k === 'race' ? `Killers vs ${n.races.join(', ')}` : n.k === 'dmg' ? 'Strong damage dealers' : n.k === 'bonus' ? 'Event bonus units' : n.k === 'avoid' ? `Avoid ${elCfg(n.el).label}-only hitters` : n.k);
   function bringRows(needs, c, ms) {
@@ -634,10 +650,12 @@ export async function teamView() {
       const deal = ms.filter(m => m.p.els.includes(e.id)), imb = ms.some(m => m.p.imb.includes(e.id)), imp = Math.max(0, ...ms.map(m => m.p.imp[e.id] || 0));
       const st2 = c.weak.has(e.id) ? 'weak' : c.resist.has(e.id) ? 'resist' : '';
       return h('li.tel', { 'data-on': deal.length || imb || imp ? '1' : null, 'data-boss': st2 || null },
-        img(e.icon, '', { w: 26, h: 26 }), h('b', e.label),
-        h('span.small', deal.length ? `${deal.length} hitter${deal.length > 1 ? 's' : ''}` : h('span.dim', 'no hitter')),
-        imb ? h('span.small', 'imbue') : null, imp ? h('span.small', `imperil ${imp}%`) : null,
-        st2 ? h('span.tel-boss', st2 === 'weak' ? 'Boss weak' : 'Boss resists') : null);
+        // the icon beside one column of lines, however many there are (extra lines used to fall into the icon's column)
+        img(e.icon, '', { w: 26, h: 26 }),
+        h('span.tel-t', h('b', e.label),
+          h('span.small', deal.length ? `${deal.length} hitter${deal.length > 1 ? 's' : ''}` : h('span.dim', 'no hitter')),
+          imb ? h('span.small', 'imbue') : null, imp ? h('span.small', `imperil ${imp}%`) : null,
+          st2 ? h('span.tel-boss', st2 === 'weak' ? 'Boss weak' : 'Boss resists') : null));
     });
     const races = [...new Set(ms.flatMap(m => [...Object.keys(m.p.kil), ...m.p.own]))];
     put(dmgEl, 
@@ -775,7 +793,7 @@ export async function teamView() {
     h('h1.page-title', 'Team Builder'),
     why('Five units plus a friend\'s. Add units yourself, or press Auto-pick to fill the party from your box. Pick an event to build for its bosses. Every level is read from the units\' own skills, so treat it as a guide.'),
     jumpBar([['t-party', 'Party'], ['t-lead', 'Leader'], ['t-event', 'Event'], ['t-cover', 'Coverage'], ['t-dmg', 'Damage'], ['t-stats', 'Stats'], ['t-weak', 'Weak spots'], ['t-why', 'Why each one'], ['t-how', 'How it works']]),
-    section('t-party', 'Your party', 'gold', status, floorEl, ctlEl),
+    section('t-party', 'Your party', 'gold', status, motionEl, floorEl, ctlEl),
     section('t-lead', 'Leader skill', 'gold', leadEl),
     section('t-event', 'Build for an event', 'red', evEl),
     section('t-cover', 'What the party covers', 'cyan', covEl),

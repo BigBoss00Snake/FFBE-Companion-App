@@ -80,7 +80,7 @@ The [Releases page](../../releases) has, for every version:
   `SHA256SUMS.txt`, and opens Android's installer (allow "Install unknown apps" for FFBE Companion once).
 - **Web build** (`ffbe-companion-web-…zip`): the `site/` folder for any static host.
 - **Docker image**: `docker run -d -p 8820:80 ghcr.io/<owner>/<repo>:<version>`, or download
-  `ffbe-companion-docker-…tar.gz` and `docker load -i` it. Tags: `<version>`, `build-<n>`, `latest`.
+  `ffbe-companion-docker-…tar.gz` and `docker load -i` it. Tags: `<version>`, `latest`.
 
 ### Anything else
 `python -m http.server -d site 8820` (or any static server) works too. It must be served over http(s):
@@ -305,10 +305,12 @@ The wiki's role icons were thin: 149 Japan-only units had no role, and 904 units
 Data: `tools/ffbe-team.mjs` (`art`, then `build`; or `units` / `events` / `tags` alone). Run it after `ffbe-units.mjs build`, because a units rebuild resets the tags to the wiki's:
 ```
 docker run --rm -v "%CD%:/work" -w /work node:22-alpine node tools/ffbe-team.mjs art
+docker run --rm -v "%CD%:/work" -w /work node:22-alpine node tools/ffbe-team.mjs wiki
 docker run --rm -v "%CD%:/work" -w /work node:22-alpine node --max-old-space-size=4096 tools/ffbe-team.mjs build
 ```
 - `data/team-units.json`: per unit, one row per group of forms (3★…7★, NV EX0–3) that share a profile: 15 job levels, damage power (physical / magic), damage elements, imperils, imbues, party and own killers, ailments covered, stats. `data/team/<id>.json` holds the effect line behind each level.
-- `data/team-events.json` + `data/team-events/<key>.json`: 881 events, 1,145 bosses, 5,169 boss attacks and 233 bonus-unit tables, read from the cached wiki `{{Boss Infobox}}`, `{{mstable}}` and "Unit Bonus" tables, with the needs worked out per difficulty.
+- `data/team-events.json` + `data/team-events/<key>.json`: 885 events and 1,179 bosses (swept 2026-12-09 from today's wiki pages, fetched by the `wiki` step into `tools/cache/wiki/team-events-wiki.json`), with 233 bonus-unit tables and the needs worked out per fight. A boss's attacks are read in every form the wiki writes them: `{{mstable}}` rows, filled wikitables, and bullets (`* '''Name''': effect`) under an Abilities heading; bullets under Preemptive / Conditional / Regular attack headings become its "How it fights" pattern. Boss forms in `<tabber>` tabs share the attacks after the tabs. A fight is named by the heading above it, skipping a boss's own sub-headings and name headings (bosses of one wave form one fight). Where the wiki lists no attacks, they are taken from the same boss elsewhere (another difficulty, a rerun or the Japan page, or the same name with HP within 10×), said on the page; failing that, the page's Tips are read for how it fights. Result: 731 bosses with attacks on their page, 55 borrowed, 84 from tips, 309 with nothing on the wiki (an empty table, or no attack section at all).
+- `data/battles/<key>.json` (1,067 events, same step): each Battle Infobox (energy, waves, gil, EXP, boss, clear bonus, missions with their rewards resolved to item / materia / unit / Lapis), the page's strategy bullets and the clear-video teams. The event page shows them as Battles and missions, Bosses (with a Build a team button), Strategy and Clear teams.
 - Damage power is a rough guide: 45% strongest skill × casts, 40% release era (an NV form counts from Aug 2020), 15 points if the wiki role is a damage role. Chain boosts, gear and espers are not read.
 
 ## UI notes (engine)
@@ -347,7 +349,7 @@ Every unit page plays the unit's idle (standby) animation, rendered from the gam
 Every unit page has a Form switch, one chip per form the unit can take, and three EX stars on NV forms, like the esper rank switch. It changes the sprite and idle animation (each form has its own), the "This form" section (stats with EX added, pots, slots, LB, leader skill, resistances), the Kit's LB, and which abilities are learned yet. The address keeps the choice (`?form=NV%2B&ex=2`).
 - Data: `units/<id>.json → forms` and `lbs`, written by `ffbe-units.mjs build`. A unit born NV has NV then NV+ (its NV awakening); older units have 7★, NV, NV+. A skill with `rarity "NV+2"` unlocks at EX2.
 - Brave Shift: units with a shift form (`shift` / `shiftOf` in the unit file) get a Normal / Brave Shift row; each side shows its own sprite, stats, LB and ability list, and the address keeps `&shift=1`. A shift form has no EX steps of its own, so its EX stars (from the normal form) count for abilities only.
-- Base: an original SVG stand under the sprite (`unitBase()` in units.js; the game's stand art is not in the archived files), tinted by form, with a Base on/off button that is remembered. Sprites are seated on it by the empty rows under their solid pixels, measured over every frame by `tools/ffbe-ground.py` (faint shadows ignored, so units that hover in the game stand on their body or aura); run it after new animations and before `ffbe-units.mjs build`. The Team Builder draws the same base under each party slot. It is seated from `team-units.json → foot`, written by `ffbe-team.mjs`, and its "Show bases" switch shares the unit page's setting.
+- Base: the game's own stand for the form (`unitStand()` in units.js; art cut by `tools/ffbe-stands.py`), with a Base on/off button that is remembered. Sprites are seated on it by the empty rows under their solid pixels, measured over every frame by `tools/ffbe-ground.py` (faint shadows ignored, so units that hover in the game stand on their body or aura); run it after new animations and before `ffbe-units.mjs build`. The Account party, its unit pages and the Team Builder draw units the same way through `standStage()` (units.js): the form's stand and its idle animation, seated from the unit file's `idleFoot`. The Team Builder has an Idle | Attack switch above the party (`team.motion`; Attack loops each unit's basic attack, made to loop in the browser from the play-once files), and its "Show bases" switch shares the unit page's setting. (The original SVG base, `unitBase()`, was removed on 2026-12-09.)
 - Art: `node tools/ffbe-forms.mjs` copies each form's still to `assets/units/forms/<entry>.png` and writes `tools/cache/cdn/anim-ids-forms.txt`. Then render: `docker run --rm -v "%CD%:/w" -w /w ffbe-ocr python -I tools/ffbe-anim.py tools/cache/cdn/anim-gl,tools/cache/cdn/anim-jp site/games/ffbe/assets/units/anim tools/cache/cdn/anim-ids-forms.txt`. Then run `ffbe-units.mjs build` → offline → extras → team (the units build reads which form files exist).
 
 ## Account page and save import
@@ -384,7 +386,7 @@ How it is built:
   `site/games/ffbe/save.js`, named by `game.json → save.adapter`, with labels, steps and record names in `game.json → save`.
   Another game adds its own reader and campaign data; no engine change is needed.
 
-Build order after a data change: items → units → offline → extras → team → kit → save. (`tools/ffbe-kit.mjs` writes the unit tags: elements, magic types, abilities, imbues, imperils, killers, chain families and equipment types, a unit's tags including its Brave Shift form's, plus `units.json → shiftOf`, which keeps Brave Shift forms out of every list. It reads the built unit files, so it runs after units and team, which both rewrite `units.json`.)
+Build order after a data change: items → units → offline → extras → team → jptext → kit → save → search. (`node tools/ffbe-jptext.mjs` gives Japan-only units English names for their skills, limit bursts, leader skills, enhancements, trust rewards and fragments, from Exvius Offline's English text tables; it rewrites `units/*.json` and `team/*.json`, so it runs after the units and team builds, and before kit, which reads spell names. Its inputs are fetched once into `tools/cache/offline/text/` with `python tools/remote-zip.py get <pack url> static/text_decoded/<table>.ndjson <out>` (F_TEXT_ABILITY_NAME, F_TEXT_ABILITY_EXPLAIN_SHORT, F_TEXT_MAGIC_NAME, F_TEXT_LIMIT_BURST_NAME, F_TEXT_ITEM_NAME, F_TEXT_ITEM_EQUIP_NAME, F_TEXT_MATERIA_NAME, F_TEXT_IMPORTANT_ITEM_NAME, F_TEXT_VISION_CARD_NAME) and `static/mst_decoded/<table>.ndjson` (F_ABILITY_MST, F_MAGIC_MST, F_LEADER_SKILL_MST), each from the newest pack in `tools/cache/offline/packs-index.json` that has it.) Names no source has in English (the newest Japan-only units, which Exvius Offline never imported, and which have no wiki page) come from `tools/jp-en-unofficial.json`: the companion's own translations (1,640 names, 2026-12-09), used only where Exvius Offline has nothing and shown with the Japanese in brackets ("Wild Dance (乱舞)") so readers can check them; those unit pages say so in their sources. To add or correct one, edit that file and run the step again from freshly built unit files (it leaves bracketed Japanese alone, so a second run changes nothing). (`node tools/ffbe-search.mjs` writes `data/search.json`, the search index, from the units, items, banners, events, vision cards and espers indexes; `tools/ffbe-audit.mjs` warns when it is older than any of them.) (`tools/ffbe-kit.mjs` writes the unit tags: elements, magic types, abilities, imbues, imperils, killers, chain families and equipment types, a unit's tags including its Brave Shift form's, plus `units.json → shiftOf`, which keeps Brave Shift forms out of every list. It reads the built unit files, so it runs after units and team, which both rewrite `units.json`.)
 
 The stands and party background are the game's own UI art: `tools/ffbe-stands.py` cuts them from
 `unit_charastand.png/.plist` and `unit_partybg_unitonly.png` in Exvius Offline's `Ver172_resources_common_tutorial.cpk`
@@ -395,14 +397,14 @@ Exvius Offline's `nv_vision_cards.json`.
 
 `site/version.json` (`{ "version": "1.0.0", "build": 1, "date": … }`) is the single source of truth. The app shows it on the
 About page and the home page; the Android app uses the version as its versionName and the build as its versionCode;
-Docker images are tagged `<version>`, `build-<n>` and `latest`; every release file name carries the version.
+Docker images are tagged `<version>` and `latest`; every release file name carries the version. No build number appears on anything published (commits, tags, release titles, files, images): it stays inside the app, where Android needs it as the version code.
 
 To release:
 1. `node tools/release.mjs patch` (or `minor`, `major`, an exact `1.2.3`, or `build` for a rebuild of the same version).
    It raises the build number by one, sets the date, and renames the offline cache in `site/sw.js`.
 2. Commit, then push the tag it prints: `git tag v1.0.1 && git push origin v1.0.1`.
 3. `.github/workflows/release.yml` builds the APK, the web zip and the Docker image (pushed to ghcr.io, amd64 + arm64,
-   plus a `docker load` file) and publishes a GitHub release named "FFBE Companion v<version>". (The build number stays in the app, the file names and the Docker `build-<n>` tag.)
+   plus a `docker load` file) and publishes a GitHub release named "FFBE Companion v<version>". (The build number stays inside the app only.)
 
 Local Docker builds use the same numbers: `node tools/docker-build.mjs`.
 

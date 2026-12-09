@@ -1,15 +1,13 @@
 // visioncards.js: every Vision Card (Global + Japan) with its art, stats, abilities and where it came from.
 // Data: data/visioncards.json + data/visioncards/<id>.json (built by tools/ffbe-extras.mjs).
-import { load, rows, h, img, rich, fmt, store } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterPanel, filterSheet, getCard, plateArt, getGroup } from './views.js';
+import { load, rows, h, img, rich, fmt, store, STATS } from './core.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterSheet, getCard, plateArt, getGroup } from './views.js';
 import { shopCards } from './events.js';
-import { itemIcon } from './items.js';
 import { boxButton } from './box.js';
 
 let idxP;
 export const vcIndex = () => (idxP ??= load('data/visioncards.json').then(ix => rows(ix)));
 const KINDS = { summon: 'Summon pools', shop: 'Exchange shops', quest: 'Quest rewards', awaken: 'Unit awakening' };
-const STATS = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'];
 const srvPill = s => pill(s === 'JP' ? 'Japan' : 'Global', s === 'JP' ? 'red' : 'blue');
 
 export function vcArt(r, w = 96, eager) {

@@ -21,7 +21,8 @@ let assetRefs = 0;
 const walk = (v, file) => {
   if (typeof v === 'string') {
     // some fields hold several pictures in one string, joined with | (a banner's unit icons)
-    if (v.startsWith('assets/')) for (const p of v.split('|')) { assetRefs++; if (!missingAssets.has(p) && !fs.existsSync(path.join(GAME, p))) missingAssets.set(p, file); }
+    // (search.json writes icon paths as patterns, the entry's id as *: copies of paths the other indexes hold, checked there)
+    if (v.startsWith('assets/')) for (const p of v.split('|')) { if (p.includes('*')) continue; assetRefs++; if (!missingAssets.has(p) && !fs.existsSync(path.join(GAME, p))) missingAssets.set(p, file); }
   } else if (Array.isArray(v)) v.forEach(x => walk(x, file));
   else if (v && typeof v === 'object') for (const x of Object.values(v)) walk(x, file);
 };
@@ -153,6 +154,13 @@ for (const uid of Object.keys(offU)) if (!unitIds.has(uid)) O.poolUnitNoPage.pus
 for (const k of Object.keys(offIS)) if (!itemIds.has(k)) O.itemSourceNoItem.push(k);
 for (const e of oev) { if (e.key && !evOk(e.key)) O.eventBadKey.push(`${e.area} ${e.key}`); if (!e.key && !e.art) O.eventNoPicture.push(`${e.area} ${e.name}`); }
 for (const [k, v] of Object.entries(O)) note('exvius offline', k, v);
+
+/* ---------- the search index (tools/ffbe-search.mjs) must be newer than what it is built from ---------- */
+{
+  const t = f => fs.statSync(path.join(DATA, f)).mtimeMs;
+  const srcs = ['units.json', 'items.json', 'summons-index.json', 'events-index.json', 'visioncards.json', 'espers.json'];
+  note('search index', 'older than a file it is built from (run node tools/ffbe-search.mjs)', fs.existsSync(path.join(DATA, 'search.json')) ? srcs.filter(x => t(x) > t('search.json')) : ['search.json is missing']);
+}
 
 /* ---------- print ---------- */
 console.log(`pictures: ${assetRefs} references checked in ${files.length} files`);

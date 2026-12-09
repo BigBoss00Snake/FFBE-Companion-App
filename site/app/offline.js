@@ -1,7 +1,7 @@
 // offline.js: the "Exvius Offline" view (fan project by Elvlin). A header toggle switches the whole
 // site between the official archive and what the offline app actually serves.
 // Data: data/offline/* (built by tools/ffbe-offline.mjs from a pinned commit of Elvlin/exvius-offline).
-import { G, load, rows, h, img, fmt, odds, store, edgeFade } from './core.js';
+import { G, load, rows, h, img, fmt, odds, store, cmp, endless } from './core.js';
 import { section, why, pill, quick, fold, sourcesBlock, notFound, oddsCalc, filterSheet, getCard, plateArt, getGroup } from './views.js';
 import { itemIcon, itemIndex } from './items.js';
 import { summonArt, summonBanner, unitIndex } from './units.js';
@@ -130,8 +130,8 @@ export async function bannersView() {
   const apply = () => {
     const q = st.q.trim().toLowerCase();
     shown = list.filter(b => (!st.group || b.groups.split(',').includes(st.group)) && (!st.tab || b.tab === st.tab) && (!q || b.name.toLowerCase().includes(q)))
-      .sort((a, b) => (b.release || '').localeCompare(a.release || '') || a.name.localeCompare(b.name));
-    grid.replaceChildren(); drawn = 0; more();
+      .sort((a, b) => cmp(b.release || '', a.release || '') || cmp(a.name, b.name));
+    grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} banners in ${st.group ? groupLabel(m, st.group) : 'every group'}${st.tab ? ' · ' + st.tab : ''}`;
     if (!shown.length) grid.append(h('div.empty', h('p', 'No banner here.')));
   };
@@ -144,7 +144,7 @@ export async function bannersView() {
         h('span.ecard-m', [b.tab, b.release ? fmt.date(b.release, true) : null, b.cost].filter(Boolean).join(' · ')),
         h('span.ecard-p', pill('Exvius Offline', 'violet'), pill(`${fmt.num(b.size)} in pool`, 'steel'))))));
   };
-  new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
+  const recheck = endless(sentinel, () => drawn < shown.length && (more(), true));
   const groups = [...(m?.groups || []).map(g => [g.id, `${g.label} ${g.count}`]), [null, 'All']];
   // the season works like the offline app's dropdown, so it is a menu in the bar, not a filter in the sheet
   const fp = filterSheet([
@@ -273,8 +273,8 @@ export async function eventsView() {
   const apply = () => {
     const q = st.q.trim().toLowerCase();
     shown = d.events.filter(e => (!st.group || e.group === st.group) && (!q || (e.name || '').toLowerCase().includes(q)))
-      .sort((a, b) => (b.release || '').localeCompare(a.release || ''));
-    grid.replaceChildren(); drawn = 0; more();
+      .sort((a, b) => cmp(b.release || '', a.release || ''));
+    grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} events${st.group ? ' in ' + (LABEL[st.group] || st.group) : ''} · all always available`;
     if (!shown.length) grid.append(h('div.empty', h('p', 'No event matches these filters.')));
   };
@@ -291,7 +291,7 @@ export async function eventsView() {
           h('span.ecard-p', pill('Always open', 'violet'), o?.items ? pill(`${o.items} items`, 'gold') : e.items ? pill(`${e.items.length} items`, 'gold') : null)));
     }));
   };
-  new IntersectionObserver(es => { if (es[0].isIntersecting && drawn < shown.length) more(); }, { rootMargin: '1200px' }).observe(sentinel);
+  const recheck = endless(sentinel, () => drawn < shown.length && (more(), true));
   const fp = filterSheet([
     { key: 'group', label: 'Vortex filter', opts: () => d.groups.map(g => [g, LABEL[g] || g]) },
   ], st, () => { save(); apply(); }, () => shown.length, { noun: 'events' });

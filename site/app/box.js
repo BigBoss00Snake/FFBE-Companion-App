@@ -6,8 +6,8 @@
 // Each copy can also carry its own details (shown and edited on #/box/<uid>, boxunit.js): lv (absent = the form's
 // max level), pots and doors ([HP, MP, ATK, DEF, MAG, SPR]), lb, eq ({ slot 1-6: equipment id }), mat ([materia ids]),
 // and from a save its fid (exact form id) and iid (the save's copy id).
-import { G, load, rows, h, img, fmt, store, toast, search, ask } from './core.js';
-import { why, pill, quick, filterSheet, section } from './views.js';
+import { G, load, rows, h, img, fmt, store, toast, search, ask, cmp } from './core.js';
+import { why, quick, filterSheet, section } from './views.js';
 import { isOffline, scoped } from './offline.js';
 
 // one box per side: "box" (Official) and "offline.box" (Exvius Offline, where a save import fills it)
@@ -91,7 +91,7 @@ export function formsFor(base, max) {
   for (let r = n(base); r <= top; r++) out.push(`${r}★`);
   return nv ? [...out, 'NV', 'NV+'] : out;
 }
-const isNV = f => f === 'NV' || f === 'NV+';
+export const isNV = f => f === 'NV' || f === 'NV+';
 const RANK = { 'NV+': 9, NV: 8, '7★': 7, '6★': 6, '5★': 5, '4★': 4, '3★': 3 };
 export const formLabel = c => (isNV(c.f) ? `${c.f}${c.ex ? ` EX${c.ex}` : ''}` : c.f);
 export const bestForm = list => [...(list || [])].sort((a, b) => (RANK[b.f] || 0) - (RANK[a.f] || 0) || (b.ex || 0) - (a.ex || 0))[0] || null;
@@ -234,8 +234,8 @@ export async function boxView(id, params) {
       quick('7★', h('b.big', fmt.num(uAll.filter(e => e.list.some(c => c.f === '7★')).length)), 'units'),
       quick('Vision Cards', h('b.big', fmt.num(all.filter(e => e.kind === 'vc').length)), `${fmt.num(all.filter(e => e.kind === 'vc').reduce((n, e) => n + e.n, 0))} copies`));
     let shown = nShown = all.filter(e => (!st.kind || e.kind === st.kind) && (!st.server || e.rec.server === st.server) && (!st.form || (e.kind === 'unit' && e.list.some(c => c.f === st.form))));
-    shown.sort(st.sort === 'name' ? (a, b) => a.rec.name.localeCompare(b.rec.name)
-      : st.sort === 'rarity' ? (a, b) => (RANK[bestForm(b.list)?.f] || 0) - (RANK[bestForm(a.list)?.f] || 0) || a.rec.name.localeCompare(b.rec.name)
+    shown.sort(st.sort === 'name' ? (a, b) => cmp(a.rec.name, b.rec.name)
+      : st.sort === 'rarity' ? (a, b) => (RANK[bestForm(b.list)?.f] || 0) - (RANK[bestForm(a.list)?.f] || 0) || cmp(a.rec.name, b.rec.name)
         : (a, b) => b.added - a.added);
     count.textContent = all.length ? `${fmt.num(shown.length)} of ${fmt.num(all.length)} in your box` : '';
     // drawn in batches of 120: an imported save can hold well over a thousand units
