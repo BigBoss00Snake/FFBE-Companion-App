@@ -19,7 +19,7 @@ const routes = {
   items: I.itemsView, item: I.itemView,
   banners: () => (O.isOffline() ? O.bannersView() : U.bannersView()),
   banner: id => (id.startsWith('eo-') ? O.bannerView(id.slice(3)) : U.bannerView(id)),
-  events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: EV.eventView, shops: EV.shopsView, shop: EV.shopView, about: V.aboutView,
+  events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: id => (id.startsWith('eo-') ? O.eoEventView(id.slice(3)) : EV.eventView(id)), shops: EV.shopsView, shop: EV.shopView, about: V.aboutView,
   visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, account: SV.campaignView, campaign: SV.campaignView, // Campaign was renamed Account; old links still work
 };
 // which nav tab lights up for each route
@@ -198,6 +198,9 @@ async function start() {
   route();
   // once after an update, a pop-up with this version's changes; then (Android app) "Update available" if one is waiting
   SV.whatsNew().catch(() => {}).finally(() => SV.updatePrompt());
+  // after an update, an imported save is read again by the new version (checked once; also on switching to Offline)
+  SV.refreshSave();
+  addEventListener('hashchange', () => SV.refreshSave());
   // installable app + offline reading (sw.js); not on file:// or where the browser has no service workers
   // (the Android app has every file inside it already, so it skips this)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.AndroidBridge) navigator.serviceWorker.register('sw.js').catch(() => {});

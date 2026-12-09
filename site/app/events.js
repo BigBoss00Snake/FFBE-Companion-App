@@ -1,7 +1,7 @@
 // events.js: event banners (Global + Japan) and exchange shops, both linked to the items they give.
 // Data: data/events-index.json + data/events/<key>.json, data/shops.json (built by tools/ffbe-items.mjs).
 import { G, load, rows, h, img, fmt, store, edgeFade } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterPanel, filterSheet } from './views.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterPanel, filterSheet, getCard, plateArt } from './views.js';
 import { itemIndex, itemIcon } from './items.js';
 import * as O from './offline.js';
 
@@ -33,6 +33,43 @@ export const shopIndex = () => (shopIdxP ??= load('data/shops.json').then(ix => 
 export function bannerImg(src, alt, eager, title, sub) {
   if (src) return img(src, alt, { w: 640, h: 240, cls: 'ban', eager });
   return h('span.ban.ban-ph', { 'aria-hidden': 'true' }, title ? h('span.bp-t', title) : null, sub ? h('span.bp-s', sub) : null);
+}
+/* ---------- "How to get" cards for shops and events, shared by unit, item and vision card pages (both sides) ----------
+   Shops: the shop's event banner (or the event's, or a plate with its currency), linked to the shop page (or the
+   currency's item page when the shop has no page), the price with the currency icon, and a link to earn the currency.
+   list: [{ shop: currency key, shopName?, price, amount?, server?, limit?, resetMonths?, tag?, title? }] */
+const CJK_RE = /[぀-ヿ㐀-鿿]/;
+export async function shopCards(list) {
+  const [shops, evs, idx] = await Promise.all([shopIndex(), eventIndex(), itemIndex(), eventArt()]);
+  const S = new Map(shops.map(s => [s.id, s])), E = new Map(evs.map(e => [e.id, e]));
+  return (list || []).map(x => {
+    const s = S.get(x.shop), ev = s?.event ? E.get(s.event) : null, cur = idx.byKey.get(x.shop);
+    // an English currency name: the item's, else the shop's, else the label the source gave
+    const curName = [cur?.name, s?.name, x.shopName, x.currencyName].find(n => n && !CJK_RE.test(n)) || cur?.name || x.shopName || 'currency';
+    // a real shop name ("EX Coin Shop", "Fragment Select Exchange") is kept; a currency name gets " shop" added
+    const title = x.title || (/(shop|exchange)$/i.test(x.shopName || '') && !CJK_RE.test(x.shopName) ? x.shopName : `${curName} shop`);
+    const href = s ? `#/shop/${x.shop}` : cur ? `#/item/${x.shop}` : null;
+    const curIcon = n => itemIcon(cur || { icon: s?.icon, category: 'Coin & token' }, n);
+    const art = s?.banner ? bannerImg(s.banner, '') : ev && artFor(ev.id, ev.banner) ? bannerImg(artFor(ev.id, ev.banner), '') : plateArt(curIcon(48), title);
+    const unlimited = !x.limit || x.limit >= 1e6;
+    return getCard({ tag: x.tag || 'Shop', tone: 'gold', href, art, title,
+      badges: [x.server ? pill(serverLabel(x.server), x.server === 'JP' ? 'red' : 'blue') : null],
+      meta: [ev ? ev.title : s ? 'Not tied to a single event' : null, ev?.start ? fmt.date(ev.start, true) : null].filter(Boolean).join(' · ') || null,
+      // (an offline shop can record a price without its currency: say so rather than guess)
+      pills: [!x.shop && !x.currencyName ? pill(`${fmt.num(x.price)} · currency not recorded`, 'steel') : h('span.pill.costpill', { 'data-tone': 'gold' }, curIcon(18), h('b', fmt.num(x.price)), ` ${curName}`),
+        (x.amount || x.count) > 1 ? pill(`gives ×${fmt.num(x.amount || x.count)}`, 'steel') : null,
+        x.limit && !unlimited ? pill(`limit ${fmt.num(x.limit)}${x.resetMonths ? ` per ${x.resetMonths} mo` : ''}`, 'steel') : null],
+      extra: cur ? h('p.get-x', h('a.linkbtn', { href: `#/item/${x.shop}` }, `How to earn ${curName}`)) : null });
+  });
+}
+// events that gave or sold an item (an item's g.events), as cards linked to the event page
+export function eventCards(events) {
+  return (events || []).map(e => getCard({ tag: KIND[e.kind]?.label || 'Event', tone: KIND[e.kind]?.tone || 'nv', href: `#/event/${e.ev}`,
+    art: bannerImg(artFor(e.ev, e.banner), '', false, e.title), title: e.title,
+    badges: [e.server ? pill(serverLabel(e.server), e.server === 'JP' ? 'red' : 'blue') : null],
+    meta: e.start ? fmt.date(e.start, true) : null,
+    pills: [e.n > 1 ? pill(`×${fmt.num(e.n)}`, 'gold') : null, e.price ? pill(`${fmt.num(e.price.n)} ${e.price.name}`, 'steel') : null, e.pct != null ? pill(`${e.pct}%`, 'nv') : null],
+    note: e.ctx || null }));
 }
 function dateRange(a, b) {
   if (!a) return 'Dates not recorded';
@@ -252,18 +289,3 @@ export async function shopView(key) {
 }
 
 /* ---------- the item page's "Events" section ---------- */
-export function itemEventsSection(g) {
-  if (!g.events?.length) return null;
-  return section('events', `Events (${fmt.num(g.eventTotal || g.events.length)})`, 'nv',
-    why('Events that gave or sold this, newest first. Shop lines show the price, reward lines what you had to do.'),
-    h('ul.evlist', fold(g.events.map(e => h('li.evitem',
-      h('a.evban', { href: `#/event/${e.ev}` }, bannerImg(artFor(e.ev, e.banner), '', false, e.title)),
-      h('div.evbody',
-        h('a.get-t', { href: `#/event/${e.ev}` }, e.title),
-        h('p.get-m', [serverLabel(e.server), e.start ? fmt.date(e.start, true) : null].filter(Boolean).join(' · ')),
-        h('div.pills', pill(KIND[e.kind]?.label || e.kind, KIND[e.kind]?.tone || 'steel'),
-          e.n > 1 ? pill(`×${fmt.num(e.n)}`, 'gold') : null,
-          e.price ? pill(`${fmt.num(e.price.n)} ${e.price.name}`, 'steel') : null,
-          e.pct != null ? pill(`${e.pct}%`, 'nv') : null),
-        e.ctx ? h('p.basis', e.ctx) : null))), 8, 'events')));
-}

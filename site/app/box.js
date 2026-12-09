@@ -20,9 +20,18 @@ export function readBox() {
 export function writeBox(b) { store.set(KEY(), b); dispatchEvent(new CustomEvent('box-change')); }
 
 // units: [{ uid, f, ex? }] one per copy; vcs: { id: copies }. Returns what changed.
-export function fillFromSave(units, vcs) {
+export function fillFromSave(units, vcs, prevOwned = null) {
   const b = readBox();
   const now = Date.now();
+  // a refresh (prevOwned: what the save gave last time): a save copy whose details were changed by hand in My Box
+  // keeps each changed detail; everything else, and which unit it belongs to, comes from the new read. Copies are
+  // matched by their own id in the save (iid).
+  const before = new Map(), orig = new Map();
+  if (prevOwned) {
+    for (const list of Object.values(b.units)) for (const c of list) if (c.s && c.iid) before.set(c.iid, c);
+    for (const o of prevOwned) if (o.iid) orig.set(o.iid, saveCopy(o));
+  }
+  const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
   for (const [id, list] of Object.entries(b.units)) {
     const keep = list.filter(c => !c.s);
     if (keep.length) b.units[id] = keep; else { delete b.units[id]; delete b.added[`u:${id}`]; }
@@ -32,7 +41,9 @@ export function fillFromSave(units, vcs) {
     if (left > 0) b.vcs[id] = left; else { delete b.vcs[id]; delete b.added[`v:${id}`]; }
   }
   for (const c of units) {
-    (b.units[c.uid] ??= []).push(saveCopy(c));
+    const copy = saveCopy(c), was = c.iid && before.get(c.iid), o = c.iid && orig.get(c.iid);
+    if (was && o) for (const k of new Set([...Object.keys(was), ...Object.keys(o)])) if (k !== 's' && !same(was[k], o[k])) { if (was[k] === undefined) delete copy[k]; else copy[k] = was[k]; }
+    (b.units[c.uid] ??= []).push(copy);
     b.added[`u:${c.uid}`] ??= now;
   }
   for (const [id, n] of Object.entries(vcs)) { b.vcs[id] = (b.vcs[id] || 0) + n; b.added[`v:${id}`] ??= now; }

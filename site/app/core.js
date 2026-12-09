@@ -201,6 +201,22 @@ export function toast(msg) {
 // text, an optional bullet list and its buttons ([value, label, gold?], drawn left to right). The same box on the website
 // and in the Android app. A tap outside it does nothing (only a button closes it); Escape or the phone's back button
 // gives 'no'. Pop-ups queue: a second one waits until the first is answered.
+// Every pop-up opens at its top. showModal() focuses the first (or autofocus) button, and when that button sits below
+// the fold of a long pop-up (the update notes, the save import) the browser scrolls down to it. So focus goes to the
+// pop-up itself and anything scrolled is put back to the top; a field focused on purpose straight after opening (a
+// search box) keeps its focus. Patched once here so every pop-up in the app gets it.
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal.__top) {
+  const show = HTMLDialogElement.prototype.showModal;
+  const top = d => { for (const el of [d, ...d.querySelectorAll('*')]) if (el.scrollTop) el.scrollTop = 0; };
+  HTMLDialogElement.prototype.showModal = function () {
+    show.call(this);
+    if (!this.hasAttribute('tabindex')) this.setAttribute('tabindex', '-1');
+    this.focus({ preventScroll: true });
+    top(this);
+    requestAnimationFrame(() => top(this));
+  };
+  HTMLDialogElement.prototype.showModal.__top = true;
+}
 let queue = Promise.resolve();
 export function choose({ title, text = '', items = [], buttons = [['yes', 'OK', true]] }) {
   const run = () => new Promise(done => {
@@ -209,7 +225,7 @@ export function choose({ title, text = '', items = [], buttons = [['yes', 'OK', 
         h('h2.dlg-t#dlg-t', title),
         text ? h('p.dlg-x', text) : null,
         items.length ? h('ul.dlg-list', items.map(i => h('li', i))) : null,
-        h('div.dlg-b' + (buttons.length > 2 ? '.many' : ''), buttons.map(([value, label, gold]) => h('button.btn.sm' + (gold ? '.gold' : ''), { value, autofocus: gold || null }, label)))));
+        h('div.dlg-b' + (buttons.length > 2 ? '.many' : ''), buttons.map(([value, label, gold]) => h('button.btn.sm' + (gold ? '.gold' : ''), { value }, label)))));
     dlg.addEventListener('close', () => { done(dlg.returnValue || 'no'); dlg.remove(); });
     document.body.append(dlg);
     dlg.showModal();

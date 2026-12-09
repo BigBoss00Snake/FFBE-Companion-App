@@ -1,7 +1,8 @@
 // visioncards.js: every Vision Card (Global + Japan) with its art, stats, abilities and where it came from.
 // Data: data/visioncards.json + data/visioncards/<id>.json (built by tools/ffbe-extras.mjs).
 import { load, rows, h, img, rich, fmt, store } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterPanel, filterSheet } from './views.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterPanel, filterSheet, getCard, plateArt, getGroup } from './views.js';
+import { shopCards } from './events.js';
 import { itemIcon } from './items.js';
 import { boxButton } from './box.js';
 
@@ -97,18 +98,21 @@ export async function vcView(id) {
         return h('li', m ? [h('span.req', m[1]), ' ', rich(m[2])] : rich(e));
       })))))) : h('p.dim', 'This card has no abilities.'));
 
-  const getRows = [
-    ...awaken.map(g => h('li.xrow', g.uid ? h('a.ilink', { href: `#/unit/${g.uid}` }, g.icon ? img(g.icon, '', { w: 42, h: 28, cls: 'uic' }) : null, h('span', g.unit)) : h('span.ilink.dead', h('span', g.unit)),
-      h('span.xprice', `awakening to EX${g.step}`, g.n > 1 ? ` · ×${g.n}` : '', g.server === 'JP' ? h('b.jp', ' JP') : null))),
-    ...shops.map(g => h('li.xrow', g.shop ? h('a.ilink', { href: `#/shop/${g.shop}` }, itemIcon({ icon: g.icon, category: 'Coin & token' }, 28), h('span', g.shopName)) : h('span.ilink.dead', h('span', g.shopName)),
-      h('span.xprice', g.amount > 1 ? `×${g.amount} for ` : '', h('b.num', fmt.num(g.price)), g.server === 'JP' ? h('b.jp', ' JP') : null))),
-  ];
+  // How to get, as on unit and item pages: unit awakenings (the unit's picture, linked to it), shops (their banner or
+  // currency, linked to the shop), then quest rewards and the wiki's notes
+  const awakenCards = awaken.map(g => getCard({ tag: 'Unit awakening', tone: 'nv', href: g.uid ? `#/unit/${g.uid}` : null, title: g.unit,
+    art: plateArt(g.icon ? img(g.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, g.unit),
+    badges: [pill(g.server === 'JP' ? 'Japan' : 'Global', g.server === 'JP' ? 'red' : 'blue')],
+    meta: `Awakening it to EX${g.step} gives the card${g.n > 1 ? ` ×${g.n}` : ''}` }));
+  const shopCardsOut = await shopCards(shops.filter(g => g.shop).map(g => ({ shop: g.shop, shopName: g.shopName, price: g.price, amount: g.amount, server: g.server })));
+  const anyWay = awakenCards.length || shopCardsOut.length || quests.length || d.how.length;
   const how = section('get', 'How to get', 'nv',
-    why('From the game data first (unit awakenings, exchange shops, quests), then the wiki\'s notes, which cover summon pools and bundles.'),
-    getRows.length ? h('ul.xlist', getRows) : null,
-    quests.length ? [h('h3.sub', `Quest rewards (${quests.length})`), h('ul.qlist', fold(quests.map(q => h('li.qrow', h('span.q-t', q.quest || 'Quest', q.server === 'JP' ? h('b.jp', ' JP') : null), h('span.q-w', q.where), h('span.q-n', `×${q.n}`))), 8, 'quests'))] : null,
-    d.how.length ? [h('h3.sub', 'Wiki notes'), h('ul.wl', d.how.map(l => h('li', l)))] : null,
-    !getRows.length && !quests.length && !d.how.length ? h('p.dim', 'No source is recorded for this card.') : null);
+    why('From the game data first (unit awakenings, exchange shops, quests), then the wiki\'s notes, which cover summon pools and bundles. Tap a card for its page.'),
+    getGroup('Unit awakenings', awakenCards, 6, 'units'),
+    getGroup('Shops', shopCardsOut, 6, 'shops'),
+    quests.length ? h('div.htg-grp', h('h3.sub.htg-h', `Quest rewards (${quests.length})`), h('ul.qlist', fold(quests.map(q => h('li.qrow', h('span.q-t', q.quest || 'Quest', q.server === 'JP' ? h('b.jp', ' JP') : null), h('span.q-w', q.where), h('span.q-n', `×${q.n}`))), 8, 'quests'))) : null,
+    d.how.length ? h('div.htg-grp', h('h3.sub.htg-h', 'Wiki notes'), h('ul.wl', d.how.map(l => h('li', l)))) : null,
+    !anyWay ? h('p.dim', 'No source is recorded for this card.') : null);
 
   const units = d.units.length ? section('units', 'Made for', 'cyan',
     why('The unit this card belongs to: awakening it gives the card.'),

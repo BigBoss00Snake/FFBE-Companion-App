@@ -1,5 +1,30 @@
 [
   {
+    "version": "1.0.10",
+    "date": "2026-12-09",
+    "changes": [
+      "If you used v1.0.9 or earlier: import your save again once in this version (Account › Save & updates › Import a newer save). It fixes units that were missing from My Box or at the wrong star, such as the Lost Nation units and Brave Shift forms. After that, future updates refresh your save by themselves.",
+      "Save import: every unit Exvius Offline numbers itself now goes into My Box at the right form, read from the offline app's own unit table: KOG -Revenge of the Lost Nation- NV+ and its Brave Shift, Ashal, Chosen King's Guide Lunafreya, Traitor to the Empire Celes, Brave Dragoon Fang and more.",
+      "Save import: fixed copies that v1.0.9 placed at the wrong form for units with a Brave Shift (their Brave Shift copies had been read as NV+).",
+      "How to get, on every page and both sides: one section with the same picture cards everywhere. Shops show their event banner (or their currency) and open the shop page, events open the event page, summons open the banner, and unit awakenings and trust rewards show the unit and open its page.",
+      "Item pages: everything about getting an item is in one How to get section (offline summons, shops, bundles and rewards first on the Exvius Offline side, then exchange shops, events, drop rates, quests, crafting, trust rewards and wiki notes), instead of nine separate sections and an \"Offline\" tab.",
+      "Fixed the Exvius Offline shop list on item pages: long shop names no longer print one letter per line, a shop with no limit no longer shows \"limit 2147483647\", and Japanese currency names are shown in English.",
+      "Home page: the list of page cards is gone; the pages are in the side bar (and the bottom bar on phones).",
+      "Exvius Offline events the FFBE Wiki doesn't list (241 of them, such as Glaive Castle - Exploration) now have their own page with the offline app's banner (119 have one) and their rewards. Item and unit sources link to them, and every card on the Offline events list opens a page.",
+      "Offline events list: the \"Banner art\" filter is removed.",
+      "Pop-ups (update notes, What's new and the rest) now open at their top instead of scrolled to the bottom.",
+      "Your imported save is read again by itself after each update, so fixes reach My Box and your account without importing again. Copies you changed by hand in My Box keep those changes. (Saves imported before this version need one more import first.)",
+      "Android app: checks for updates whenever you open or return to it, and every 30 minutes while it's open, not only on a fresh start.",
+      "Android app: a download that is interrupted (the phone sleeping, the app closing, no connection) is picked up again when you come back. A finished download is checked for its full size and fingerprint, then offered with Install or Delete download; an interrupted one with Download again or Delete download.",
+      "Android app: the downloaded update file is deleted once the new version is running.",
+      "Summon banners: every Exvius Offline banner now shows its own banner picture (743 were showing only unit icons), and 46 more Official banners show art, taken from the offline app's picture of the same summon.",
+      "Offline banners from the Japan era now show their featured units' icons.",
+      "16 Japan-only units (such as Ling, Xon, Aiden, Santa Roselia and the Bravely Default units) now have their skills, limit bursts and kit tags.",
+      "Units with no summon or shop of their own (a second record of the same unit in the game data, such as Immortal Knight Garland) now link to the unit that has the banners and shops.",
+      "Fixes: Exvius Offline box summons no longer show \"null★ total\" (their Trust Moogles and Metal Minituars are listed as material units); three Azure Pearl sources no longer link to pages that don't exist; Kupo Nut items have their icon."
+    ]
+  },
+  {
     "version": "1.0.9",
     "date": "2026-12-08",
     "changes": [

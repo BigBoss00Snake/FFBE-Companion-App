@@ -196,6 +196,7 @@ Run `node tools/ffbe-units.mjs pages` once before `build`. It caches the Global 
   - LB for 12 Japan entries.
   - Japan-only skills keep their Japanese names: they never had English ones, even on the wiki. Their effect text is English.
 - Build order after a units rebuild: `ffbe-offline.mjs build` → `ffbe-extras.mjs build` → `ffbe-team.mjs build` (the team step rewrites the role tags) → `node tools/ffbe-kit.mjs` (unit kit tags).
+- Before a release, run the read-only audit: `node tools/ffbe-audit.mjs`. It checks that every picture path in the data exists and every linked record exists, and counts what each units, items, banners, events, cards and espers lack (full lists in tools/cache/audit.json).
 
 ## Official / Exvius Offline toggle
 
@@ -205,6 +206,12 @@ The switch in the header changes the whole site between the **official** archive
 ```
 docker run --rm -v "%CD%:/work" -w /work node:22-alpine node tools/ffbe-offline.mjs fetch   # pinned commit, 840 pool files, banner art
 docker run --rm -v "%CD%:/work" -w /work node:22-alpine node tools/ffbe-offline.mjs build
+# offline-only event banners (Vortex art for events the wiki lacks): list the data packs once, then fetch just those PNGs
+docker run --rm -v "%CD%/tools:/t" python:3.12-alpine python -I /t/remote-zip.py list /t/cache/offline/34d997151f8c/data__latest.json /t/cache/offline/packs-index.json
+docker run --rm -v "%CD%/tools:/t" python:3.12-alpine python -I /t/remote-zip.py getmany /t/cache/offline/packs-index.json /t/cache/offline/event-banners.txt /t/cache/offline/event-banners
+# (event-banners.txt: native/en/sd/area/event_<area>.png for each key-less event; convert to WebP in site/games/ffbe/assets/offline/events/, then build again)
+# offline summon banner pictures, the same way (the list is each banner's art.banner file that the repo does not ship); WebP in site/games/ffbe/assets/offline/summons/
+docker run --rm -v "%CD%/tools:/t" python:3.12-alpine python -I /t/remote-zip.py getmany /t/cache/offline/packs-index.json /t/cache/offline/summon-banners.txt /t/cache/offline/summon-banners
 ```
 - **Pinned version:** commit 34d9971 (v0.1.93, data revision 39, 29 Nov 2026). Change `EO_COMMIT` to follow a newer release.
 - **Summon banners:** the 840 banners the offline server lists (`summon/index.json`), grouped exactly like its Summon dropdown (Permanent, Season 1 to 4, Collab) and tabs.
@@ -366,6 +373,9 @@ Every unit page has a Form switch, one chip per form the unit can take, and thre
 - **Team Builder:** opens on the party that was in use in the game; a *Your parties in the game* row loads any of them.
 
 How it is built:
+- Exvius Offline numbers some late Japan units itself (891…/892… ids in saves). Its own unit table names them; fetch
+  that one file from its data pack before the save build (about 5 MB, read by HTTP range requests, no full download):
+  `docker run --rm -v "%CD%:/w" -w /w python:3.12-alpine python -I tools/remote-zip.py get https://github.com/Elvlin/exvius-offline/releases/download/v0.1.93/exvius-trust-reward-ids-r39.zip static/mst_decoded/F_UNIT_MST.ndjson tools/cache/offline/packs/F_UNIT_MST-r39.ndjson`
 - `tools/ffbe-save.mjs build` (run last, after the units and offline builds) writes `data/save-map.json`
   (form id → unit id + form label) and `data/campaign.json` (story worlds in game order: regions, areas,
   dungeons, missions with challenge counts; plus the Dimensional Vortex event areas, each linked to an event page

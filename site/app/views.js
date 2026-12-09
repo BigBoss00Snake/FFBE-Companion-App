@@ -3,7 +3,7 @@
 import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, asset, appVersion, versionLabel } from './core.js';
 import { itemIndex, itemIcon } from './items.js';
 import * as O from './offline.js';
-import { boxButton, readBox } from './box.js';
+import { boxButton } from './box.js';
 import { animatedSprite } from './units.js';
 
 /* =========================================================
@@ -234,14 +234,10 @@ function svgStar() {
    Home
    ========================================================= */
 export async function homeView() {
-  const [ui, ii, bi, ev, sh, vi, ei] = await Promise.all([load('data/units.json'), load('data/items.json'), load('data/summons-index.json'), load('data/events-index.json'), load('data/shops.json'), load('data/visioncards.json'), load('data/espers.json')]);
-  const nVc = Object.keys(vi?.rows || {}).length, nEs = Object.keys(ei?.rows || {}).length;
-  const navIcon = r => cfg().nav.find(n => n.route === r)?.icon || null;
-  const off = O.isOffline(), m = off ? await O.meta() : null;
-  const boxN = Object.keys(readBox().units || {}).length; // this side's box
+  const [ui, ii] = await Promise.all([load('data/units.json'), load('data/items.json')]);
+  const off = O.isOffline();
   const units = rows(ui).filter(u => !ui.shiftOf?.[u.id]), items = rows(ii); // each unit once (Brave Shift forms are on their unit's page)
   const featured = (cfg().featured?.items || []).map(k => items.find(x => x.id === k)).filter(Boolean);
-  const nBanners = Object.values(bi?.rows || {}).filter(b => b[5]).length, nEvents = Object.keys(ev?.rows || {}).length, nShops = Object.keys(sh?.rows || {}).length;
   const st = cfg().status;
   const favs = store.get('favs', []);
   const recent = store.get('recent', []);
@@ -260,20 +256,6 @@ export async function homeView() {
     h('p', st.detail),
     h('p.status-servers', st.servers.map(s => h('span.pill', { 'data-tone': 'red' }, `${s.name} · closed ${fmt.date(s.ended)}`)))) : null;
 
-  const tools = h('div.tools',
-    toolCard('#/units', 'Units', `${fmt.num(units.length)} units, Global + Japan`, 'Where to pull each unit, the banner, its rate, and the odds over N pulls.', navIcon('units') || units[0]?.icon),
-    off ? toolCard('#/account', 'Account', 'Your Exvius Offline save', 'Your parties on the game\'s own stands, story progress, events played and records. Import your save there; it also fills this side\'s My Box and Team Builder.', null)
-      : toolCard('#/banners', 'Summon banners', `${fmt.num(nBanners)} featured summons`, 'Every unit release on Global and Japan, with its banner art, the rates of its era and the odds over N pulls.', navIcon('banners') || cfg().currency.premium.icon),
-    off ? toolCard('#/banners', 'Offline summons', `${fmt.num(m?.counts?.banners || 0)} banners, always open`, 'The offline app\'s Summon menu: every banner with its exact pool and rates, and the odds over N draws.', navIcon('banners') || cfg().currency.premium.icon) : null,
-    toolCard('#/items', 'Items', `${fmt.num(items.length)} items, equipment & materia`, 'Where to get each one: exchange shops and prices, quest rewards, crafting, published drop rates.', navIcon('items') || featured[0]?.icon),
-    nVc ? toolCard('#/visioncards', 'Vision Cards', `${fmt.num(nVc)} cards`, 'Card art, stats and abilities by level, and every unit, shop and quest that gave each card.', navIcon('visioncards')) : null,
-    nEs ? toolCard('#/espers', 'Espers', `${fmt.num(nEs)} espers`, 'Stats per rank, evocations, the full skill board and where to fight each one.', navIcon('espers')) : null,
-    toolCard('#/expeditions', 'Expeditions', 'Ranks D to S', 'Every expedition: cost, time, party size, reward and the units or items that raise its bonus.', navIcon('expeditions')),
-    toolCard('#/box', off ? 'My Box · Offline' : 'My Box', boxN ? `${fmt.num(boxN)} units in your box` : 'Track what you own', off ? 'Your Exvius Offline units, filled from your save or by hand. Kept apart from the Official box.' : 'List the units you have, each copy at its own rarity: 3★ to 7★, NV, NV+ and EX levels.', navIcon('box')),
-    toolCard('#/events', 'Events', off ? `${fmt.num(m?.counts?.events || 0)} events, always open` : `${fmt.num(nEvents)} events, Global + Japan`, off ? 'Every event in the offline app\'s Vortex, grouped like its filter, linked to rewards and shops.' : 'Event banners with every reward, shop item, drop and published rate, linked to the items.', navIcon('events')),
-    toolCard('#/shops', 'Shops', `${fmt.num(nShops)} exchange shops`, 'Every exchange shop by currency: full stock, prices, and the event it belonged to.', navIcon('shops')),
-    toolCard('#/about', 'About', 'Sources and method', 'Sources, how the data was gathered, and how to reuse this for another game.', null));
-
   const start = h('div.start',
     h('h2.sh', h('span.gem', { 'aria-hidden': 'true' }), h('span.sh-t', 'Start here')),
     h('div.start-row', units.slice(0, 4).map(unitTile), featured.map(itemTile)));
@@ -287,12 +269,7 @@ export async function homeView() {
       return u ? unitTile(u) : it ? itemTile(it) : null;
     }))) : null;
 
-  return h('div.page.home', hero, status, mine, start, tools);
-}
-function toolCard(href, title, count, text, icon) {
-  return h('a.tool', { href },
-    h('span.tool-ic', icon ? img(icon, '', { w: 40, h: 40 }) : h('span.tool-glyph', { 'aria-hidden': 'true' }, 'i')),
-    h('span.tool-t', title), h('span.tool-n', count), h('span.tool-p', text));
+  return h('div.page.home', hero, status, mine, start); // the pages are in the side bar (bottom bar on phones), not repeated here
 }
 
 /* ---------- search box (home + header) ---------- */
@@ -779,4 +756,27 @@ function filterSheet(sectionsIn, st, onChange, total, o = {}) {
   return { button, bar, menus, sync, open };
 }
 
-export { section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterPanel, filterSheet };
+/* ---------- "How to get" cards: one look on every page (units, items, vision cards, espers; both sides) ----------
+   A label plate saying what kind of source it is (Summon, Shop, Event, Reward…) with server or limit pills, the picture
+   (a banner; else a plate with the currency, unit or item icon and a name), the name linking to its page, one line of
+   details, the numbers as pills, and an optional note. Cards sit in .gets lists, grouped under small headings. */
+function getCard({ tag, tone = 'steel', badges = [], href, art, title, meta, pills = [], note, extra }) {
+  return h('li.get',
+    h('div.get-head', h('span.mtag', { 'data-tone': tone }, h('span', tag)), ...badges.filter(Boolean)),
+    art ? (href ? h('a.get-art', { href, 'aria-hidden': 'true', tabindex: '-1' }, art) : h('div.get-art', art)) : null,
+    h('div.get-body',
+      href ? h('a.get-t', { href }, title) : h('span.get-t', title),
+      meta ? h('p.get-m', meta) : null,
+      pills.filter(Boolean).length ? h('div.pills', pills.filter(Boolean)) : null,
+      note ? h('p.basis', note) : null,
+      extra || null));
+}
+// the picture when there is no banner: an icon and a name on the card's plate
+const plateArt = (icon, label) => h('span.ban.ban-ph.curplate', icon || null, h('span.bp-s', label));
+// a group of cards under a small heading (the first group of a section may have none)
+function getGroup(title, cards, n = 6, noun = 'more') {
+  const list = (cards || []).filter(Boolean);
+  return list.length ? h('div.htg-grp', title ? h('h3.sub.htg-h', title) : null, h('ul.gets', fold(list, n, noun))) : null;
+}
+
+export { section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterPanel, filterSheet, getCard, plateArt, getGroup };

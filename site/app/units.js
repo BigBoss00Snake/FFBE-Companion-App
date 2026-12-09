@@ -3,10 +3,11 @@
 // (built by tools/ffbe-units.mjs). Hand-written pages (data/curated-units/, data/banners.json) take over when present.
 import { G, load, rows, h, img, rich, fmt, odds, store, edgeFade, asset } from './core.js';
 import * as V from './views.js';
-import { section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterPanel, filterSheet } from './views.js';
+import { section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterPanel, filterSheet, getCard, plateArt } from './views.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
+import { shopCards } from './events.js';
 
 const cfg = () => G.cfg;
 const srv = s => (s === 'JP' ? 'Japan' : 'Global');
@@ -497,16 +498,20 @@ export async function unitView(id, q = new URLSearchParams()) {
         b.r.per ? h('div.pills', pill(`${fmt.pct(b.r.per)} per pull`, 'gold'), pill(`≈${fmt.pct(odds.atLeastOne(b.r.per, 10))} in 10`, 'steel'), pill(`≈${fmt.pct(odds.atLeastOne(b.r.per, s.multi.pulls))} per ${s.multi.label}`, 'steel'))
           : h('p.basis', b.r.total ? `${u.rarity} crystal total ${fmt.pct(b.r.total)} that era; the per-unit share was not published.` : 'Rates were not published for this era.'),
         b.server === 'JP' ? h('p.basis', s.jpNote) : null))),
-    ...u.shops.map(x => h('li.get',
-      h('div.get-head', h('span.mtag', { 'data-tone': 'gold' }, h('span', 'Shop')), srvPill(x.server)),
-      h('div.get-body',
-        x.shop ? h('a.ilink', { href: `#/shop/${x.shop}` }, itemIcon({ icon: x.icon, category: 'Coin & token' }, 28), h('span', x.shopName)) : h('span.get-t', x.shopName),
-        h('p.get-m', `Costs ${fmt.num(x.price)} ${x.shopName}`)))),
+    // shops that sold it: the same shop cards as item pages (its event banner or currency, linked to the shop page)
+    ...(await shopCards(u.shops.filter(x => x.shop).map(x => ({ shop: x.shop, shopName: x.shopName, price: x.price, server: x.server })))),
   ];
+  // no banner or shop of its own: a second record of the same unit in the game data (e.g. Immortal Knight Garland
+  // 201000527 beside 201000505, or a Japan-only id of a Global unit). The other record has the banners and shops,
+  // so each is a card to it, with no claim about how this record was handed out.
+  const versionCards = !getRows.length ? (u.related || []).map(rid => byId.get(rid)).filter(Boolean).map(r => getCard({
+    tag: 'Same unit', tone: 'steel', href: `#/unit/${r.id}`, title: r.name,
+    art: plateArt(r.icon ? img(r.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, r.name), badges: [srvPill(r.server)],
+    meta: `Another record of ${r.name} in the game data, with no summon or shop of its own: that page has them.` })) : [];
   const howTo = section('get', 'How to get', 'nv',
     why(u.banners.length ? 'Release and featured banners from the wiki\'s Update Schedule, with the rates the game used at that date, then any shop that offered the unit.' : `No dated release banner is recorded. ${u.acquisition ? `Acquisition: ${u.acquisition}.` : ''} Launch units and NV versions of older units sat in the general summon pool.`),
-    getRows.length ? h('ul.gets', getRows) : null,
-    u.related?.length ? h('p.ab-t', 'Same name, other version: ', u.related.map((rid, i) => [i ? ', ' : '', h('a', { href: `#/unit/${rid}` }, `${u.name} (other version)`)])) : null);
+    getRows.length ? h('ul.gets', getRows) : versionCards.length ? h('ul.gets', versionCards) : null,
+    u.related?.length && !versionCards.length ? h('p.ab-t', 'Same name, other version: ', u.related.map((rid, i) => [i ? ', ' : '', h('a', { href: `#/unit/${rid}` }, `${u.name} (other version)`)])) : null);
 
   const oddsSec = p ? section('odds', 'Summon odds', 'gold', why(`At ${fmt.pct(p)} per pull on its ${srv(first.server)} release banner.`), oddsCalc(p, u.name)) : null;
 

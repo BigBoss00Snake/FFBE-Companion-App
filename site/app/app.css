@@ -1618,3 +1618,26 @@ dialog.fsheet::backdrop { background: rgba(2, 4, 14, .66); }
 .tl-yes { color: var(--t-green, #6ee7a8); }
 .tl-no { color: var(--faint); }
 .tl-may { color: var(--gold); }
+
+/* ---------- "How to get" groups and cards, the same on every page (views.js getCard / getGroup) ---------- */
+.htg-grp { margin: 16px 0 0; }
+.htg-grp:first-of-type, .why + .htg-grp { margin-top: 8px; }
+.htg-h { margin: 0 0 8px; }
+.get-x { margin: 2px 0 0; }
+.get-x .linkbtn { margin-left: 0; padding-left: 0; }
+.get-art .ban-ph { width: 100%; max-width: 360px; aspect-ratio: 640 / 240; }
+.get-art .curplate .uic { width: 84px; height: 57px; image-rendering: pixelated; object-fit: contain; }
+.get-art .curplate .bp-s { max-width: 60%; text-align: left; }
+.wsub { margin: 10px 0 4px; font: 600 13px var(--f-ui); letter-spacing: .04em; color: var(--dim); }
+@media (min-width: 760px) { .gets { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); } }
+/* a plate (no banner to show) needs less height than a banner: a shorter strip keeps long shop lists compact */
+.get-art .ban-ph.curplate { aspect-ratio: auto; min-height: 76px; padding: 10px 14px; }
+/* long currency and ticket names wrap inside their pill instead of widening a phone page */
+.get-body { min-width: 0; }
+.get .pills .pill { white-space: normal; overflow-wrap: anywhere; text-align: left; max-width: 100%; }
+.get .pills .pill b, .get .pills .pill .ic { white-space: nowrap; overflow-wrap: normal; flex: none; } /* a price never splits mid-number */
+/* a pop-up takes focus itself when it opens (so it starts at its top): no focus ring around the whole box */
+dialog:focus { outline: none; }
+/* "import your save again" on the Account page (saves imported by v1.0.9 or earlier) */
+.status.reimp { margin: 0 0 14px; max-width: none; border-color: color-mix(in srgb, var(--t-gold) 60%, transparent); }
+.status.reimp .status-dot { background: var(--t-gold); }

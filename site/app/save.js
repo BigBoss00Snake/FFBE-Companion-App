@@ -5,7 +5,9 @@
 //
 // Privacy: the save never leaves the browser. Only the files the adapter names are unpacked; the rest of the
 // archive (login and device files) is skipped unread. What is kept (localStorage "<game>:account") is a summary:
-// profile name and rank, unit and card ids, party slots, cleared mission ids and lifetime counters.
+// profile name and rank, unit and card ids, party slots, cleared mission ids and lifetime counters. The two save files
+// the reader uses (campaign.json, manifest.json) are also kept on this device (IndexedDB), so that after an app update
+// the save is read again with the new version's fixes, without a new import (refreshSave). Forget save deletes them.
 //
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
 //   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level }], parties: [{ name, active, members }],
@@ -210,24 +212,82 @@ function cleanAccount(acc, map) {
 export async function importSave(fileList) {
   if (!cfg().adapter) throw new Error('This game has no save reader.');
   if (!isOffline()) throw new Error('Switch to Exvius Offline at the top first: saves belong to that side.');
+  const A = await adapter();
+  const files = await readFiles(fileList, A.wants);
+  const out = await applySave(files, null);
+  await keepFiles(files); // so the next update can read it again (refreshSave)
+  return out;
+}
+// read the save files into the account and My Box. prev (a refresh): the account as it was, so copies changed by hand
+// in My Box keep those changes, and the import date and the chosen Team Builder party stay.
+async function applySave(files, prev) {
   const [A, map] = await Promise.all([adapter(), load('data/save-map.json')]);
   if (!map) throw new Error('The save data map has not been built yet (tools/<game>-save.mjs build).');
-  const files = await readFiles(fileList, A.wants);
   // the reader verifies the export (manifest checksums) and checks every field it takes
   const acc = cleanAccount(await A.parse(files, map, { sha256 }), map);
   // each box copy takes the save copy's own level, pots, equipment and materia (owned), when the reader gave them
-  const box = fillFromSave(acc.owned?.length ? acc.owned : acc.units, acc.vcs);
-  const account = { v: 1, ...acc, importedAt: new Date().toISOString() };
+  const box = fillFromSave(acc.owned?.length ? acc.owned : acc.units, acc.vcs, prev ? (prev.owned?.length ? prev.owned : prev.units) : null);
+  const now = new Date().toISOString();
+  const account = { v: 1, ...acc, importedAt: prev?.importedAt || now, ...(prev ? { refreshedAt: now } : {}), reader: await readerStamp() };
   store.set(scoped('account'), account);
   // the Team Builder opens on the party that was active in the game
   const act = account.parties.findIndex(p => p.active);
-  if (account.parties.length) store.set(scoped('team.fromSave'), act >= 0 ? act : 0);
+  if (account.parties.length && !prev) store.set(scoped('team.fromSave'), act >= 0 ? act : 0);
   dispatchEvent(new CustomEvent('account-change'));
   return { account, box };
 }
 
+/* ---------- the save stays current after an update ----------
+   The save's two files are kept in IndexedDB (localStorage is too small for them; they never leave the device).
+   Each account records the app version and data date that read it (reader). When the app runs on the Offline side
+   with a newer version, the kept files are read again, so fixes to the save reader or the unit tables (a missing
+   unit, a wrong form) reach the account and My Box without a new import. Saves imported before v1.0.10 have no kept
+   files: one more import, then it is automatic. */
+const readerStamp = async () => { const v = await appVersion(); return `${v?.version || ''}+${v?.build || ''}|${G.cfg.dataAsOf || ''}`; };
+function saveDb(mode, fn) {
+  return new Promise((ok, no) => {
+    const open = indexedDB.open(`${G.id}-save`, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('files');
+    open.onerror = () => no(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction('files', mode), req = fn(tx.objectStore('files'));
+      tx.oncomplete = () => { db.close(); ok(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+    };
+  });
+}
+const keepFiles = files => saveDb('readwrite', st => st.put([...files], 'offline')).catch(() => {});
+const keptFiles = () => saveDb('readonly', st => st.get('offline')).then(v => (Array.isArray(v) ? new Map(v) : null)).catch(() => null);
+const dropFiles = () => saveDb('readwrite', st => st.delete('offline')).catch(() => {});
+let refreshP = null;
+export function refreshSave() {
+  if (!isOffline() || !cfg().adapter) return Promise.resolve(false);
+  return (refreshP ??= (async () => {
+    const prev = readAccount();
+    if (!prev || prev.reader === await readerStamp()) return false;
+    const files = await keptFiles();
+    if (!files?.size) {
+      // imported by v1.0.9 or earlier: nothing kept to read again. Ask once for one more import.
+      if (!prev.reader && !store.get('reimportAsked', false)) {
+        store.set('reimportAsked', true);
+        const go = await ask({ title: 'Import your save again',
+          text: 'Your save was imported by v1.0.9 or earlier. Import it once more to fix units that were missing or at the wrong star (such as the Lost Nation units and Brave Shift forms). After that, future updates refresh it by themselves.',
+          yes: 'Import now', no: 'Later' });
+        if (go) location.hash = '#/account?tab=save';
+      }
+      return false;
+    }
+    try {
+      const { box } = await applySave(files, prev);
+      toast(`Your save was read again with this version's fixes (${fmt.num(box.copies)} copies in My Box)`);
+      return true;
+    } catch (e) { console.warn('save refresh failed', e); return false; }
+  })());
+}
+
 export function forgetSave(alsoBox) {
   if (alsoBox) clearSaveCopies();
+  dropFiles();
   try { localStorage.removeItem(`${G.id}:${scoped('account')}`); localStorage.removeItem(`${G.id}:${scoped('team.fromSave')}`); } catch { /* private mode */ }
   dispatchEvent(new CustomEvent('account-change'));
 }
@@ -634,6 +694,10 @@ function savePanel(acc, redraw) {
   else {
     const unk = acc.unknownUnits || [];
     saveSec = section('c-save', 'Save file', 'steel',
+      // imported by v1.0.9 or earlier (no reader recorded, no kept files): one more import applies the fixes since
+      !acc.reader ? h('aside.status.reimp', { role: 'note' },
+        h('p.status-h', h('span.status-dot', { 'aria-hidden': 'true' }), 'Import your save again'),
+        h('p', 'This save was imported by v1.0.9 or earlier. Import it once more (Import a newer save, below) to fix units that were missing or at the wrong star, such as the Lost Nation units and Brave Shift forms. After that, future updates refresh it by themselves.')) : null,
       acc.verified ? h('p.ab-t', pill('Verified export', 'green'), ' campaign.json matched the size and SHA-256 checksum recorded in the export\'s manifest, so it is exactly the file Exvius Offline wrote.') : null,
       h('p.ab-t', 'Imported ' + fmt.date(acc.importedAt.slice(0, 10)) + (acc.build ? ' from game build ' + acc.build : '') + '. ',
         fmt.num(acc.units.length) + ' unit copies and ' + fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0)) + ' vision cards went into ', h('a', { href: '#/box' }, 'My Box'),
@@ -668,7 +732,7 @@ function updatesPanel() {
       older.length ? h('details.cp-upd-old', h('summary', 'Earlier versions'),
         older.map(x => [h('p.cp-upd-h', 'v' + x.version, x.date ? h('span.dim', ' · ' + fmt.date(x.date)) : null), notesList(x.changes)])) : null);
   });
-  if (!B?.checkUpdate) return h('div.cp-upd', ver, h('p.ab-t', 'On the website, new versions arrive by themselves: reopen the page to get the latest. The Android app checks for updates here and when it opens.'), mine);
+  if (!B?.checkUpdate) return h('div.cp-upd', ver, h('p.ab-t', 'On the website, new versions arrive by themselves: reopen the page to get the latest. The Android app checks for updates here, whenever you open or return to it, and every 30 minutes while it is open.'), mine);
   const status = h('p.cp-upd-st', { role: 'status' });
   const coming = h('div.cp-upd-new');
   const buttons = h('div.cp-upd-b');
@@ -683,20 +747,27 @@ function updatesPanel() {
       available: latest + ' is available. Install it now, or leave it for later. Your box, teams and saves are kept.',
       later: latest + ' is waiting. Install it whenever you like.',
       permission: 'Allow FFBE Companion to install apps (Android just opened that setting), then come back and tap Install update.',
-      downloading: 'Downloading ' + latest + '…' + (d?.progress >= 0 ? ' ' + d.progress + '%' : ''),
-      verifying: 'Checking the download\'s fingerprint…',
+      downloading: 'Downloading ' + latest + '…' + (d?.progress >= 0 ? ' ' + d.progress + '%' : '') + ' You can leave the app; the download carries on.',
+      paused: 'The download of ' + latest + ' is paused (waiting for a connection)' + (d?.progress >= 0 ? ' at ' + d.progress + '%' : '') + '. It carries on by itself.',
+      verifying: 'Checking that the download is complete and matches the release\'s fingerprint…',
+      ready: latest + ' is downloaded and checked. Install it now, or delete the download.',
+      interrupted: (d?.message || 'The download was interrupted.') + ' Download it again, or delete what was downloaded.',
       installing: 'Opening Android\'s installer…',
       error: d?.message || 'Could not reach GitHub. Check your connection and try again.',
     };
     status.textContent = words[st] || words.idle;
     // the newer version's bullet points, read from its GitHub release notes by the app
     const notes = Array.isArray(d?.notes) ? d.notes.filter(x => typeof x === 'string' && x.trim()).slice(0, 20) : [];
-    const waiting = latest && ['available', 'later', 'permission', 'downloading', 'verifying', 'installing'].includes(st);
+    const waiting = latest && ['available', 'later', 'permission', 'downloading', 'paused', 'verifying', 'ready', 'interrupted', 'installing'].includes(st);
     put(coming, waiting && notes.length ? [h('p.cp-upd-h', 'What\'s new in ' + latest), notesList(notes)] : null);
     const check = btn('Check for updates', () => { render({ state: 'checking' }); B.checkUpdate(); }, 'btn.sm');
+    const del = label => (B.deleteUpdate ? btn(label, () => B.deleteUpdate(), 'btn.sm') : null);
     // Install and Later are the same button, side by side: Later only folds the offer away until you tap Install
     if (st === 'available' || st === 'later' || st === 'permission') put(buttons, btn('Install update', () => B.installUpdate(), 'btn.sm.gold'), st === 'available' ? btn('Later', () => render({ ...d, state: 'later' }), 'btn.sm.gold') : null);
-    else if (st === 'checking' || st === 'downloading' || st === 'verifying' || st === 'installing') put(buttons);
+    else if (st === 'ready') put(buttons, btn('Install update', () => B.installUpdate(), 'btn.sm.gold'), del('Delete download'));
+    else if (st === 'interrupted') put(buttons, btn('Download again', () => B.retryUpdate(), 'btn.sm.gold'), del('Delete download'));
+    else if (st === 'downloading' || st === 'paused') put(buttons, del('Cancel download'));
+    else if (st === 'checking' || st === 'verifying' || st === 'installing') put(buttons);
     else put(buttons, check);
   };
   const box = h('div.cp-upd', ver, status, coming, buttons, mine);
@@ -740,6 +811,22 @@ export function updatePrompt() {
     if (!d?.latest) return;
     const latest = 'v' + String(d.latest).replace(/^v/i, '');
     const notes = Array.isArray(d.notes) ? d.notes.filter(x => typeof x === 'string' && x.trim()).slice(0, 20) : [];
+    // a download that finished (or was interrupted) while the app was away or asleep: install it or delete it
+    if (d.state === 'ready') {
+      const pick = await choose({ title: 'Update downloaded',
+        text: `FFBE Companion ${latest} has finished downloading and passed its fingerprint check. Your box, teams and saves are kept.` + (notes.length ? ' What\'s new:' : ''),
+        items: notes, buttons: [['del', 'Delete download'], ['no', 'Later'], ['yes', 'Install', true]] });
+      if (pick === 'yes') { fromPrompt = true; B.installUpdate(); }
+      if (pick === 'del') { B.deleteUpdate?.(); toast('Download deleted'); }
+      return;
+    }
+    if (d.state === 'interrupted') {
+      const pick = await choose({ title: 'Download interrupted', text: (d.message || 'The download was interrupted.') + ` Download FFBE Companion ${latest} again, or delete what was downloaded?`,
+        buttons: [['del', 'Delete download'], ['no', 'Later'], ['yes', 'Download again', true]] });
+      if (pick === 'yes') { fromPrompt = true; B.retryUpdate?.(); }
+      if (pick === 'del') { B.deleteUpdate?.(); toast('Download deleted'); }
+      return;
+    }
     const pick = await choose({ title: 'Update available',
       text: `FFBE Companion ${latest} is out (you have v${d.installed || '?'}). Your box, teams and saves are kept.` + (notes.length ? ' What\'s new:' : ''),
       items: notes, buttons: [['skip', 'Skip this version'], ['no', 'Later'], ['yes', 'Install', true]] });
@@ -752,7 +839,8 @@ export function updatePrompt() {
     else if (fromPrompt && st === 'permission') {
       fromPrompt = false;
       if (await ask({ title: 'One more step', text: 'Android needs your permission to install updates for FFBE Companion. Allow it on the screen that just opened, then come back here and tap Install update.', yes: 'Install update', no: 'Not now' })) { fromPrompt = true; B.installUpdate(); }
-    } else if (fromPrompt && st === 'error') { fromPrompt = false; toast(e.detail.message || 'The update failed.'); }
+    } else if (fromPrompt && st === 'interrupted') { fromPrompt = false; toast(e.detail.message || 'The download was interrupted.'); }
+    else if (fromPrompt && st === 'error') { fromPrompt = false; toast(e.detail.message || 'The update failed.'); }
     else if (fromPrompt && st === 'installing') fromPrompt = false;
   });
   show();
