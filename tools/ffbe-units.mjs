@@ -8,7 +8,10 @@
 // Run `node tools/ffbe-items.mjs fetch events build` first: this reuses its caches and the item index.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { skillLines } from './skill-text.mjs';
+import { feetReader } from './unit-feet.mjs';
 import { clean, parseSchedule } from './ffbe-items.mjs';
+import { fixYears } from './schedule-years.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', 'cache');
@@ -146,7 +149,7 @@ function parseUnitList(wt) {
     (out[name] ??= []).push({
       name, number: +c[0], iconId: id || null,
       roles: [...c[3].matchAll(/Icon-([^|\]]+?)\.png/gi)].map(m => m[1]),
-      chain: c[4] ? c[4].split(/<br\s*\/?>/i).map(clean).filter(Boolean) : [],
+      chain: c[4] ? c[4].split(/<br\s*\/?>/i).map(x => clean(x).replace(/&#(x27|39);/g, "'")).filter(Boolean) : [],
       acquisition: clean(c[7] || ''), limited: /yes/i.test(c[8] || ''), series: clean(c[10] || ''),
     });
   }
@@ -168,7 +171,7 @@ async function model() {
     for (const f of ['units', 'skills_ability', 'skills_magic', 'skills_passive', 'limitbursts', 'leader_skills', 'equipment', 'currency_exchange', 'enhancements', 'unit_latent_skills']) D[s][f] = await dm(s, f);
   }
   const W = await readJson(path.join(CACHE, 'wiki', 'units.json'));
-  const sched = (await readJson(path.join(CACHE, 'wiki', 'update-schedule.json')))['Update Schedule'];
+  const sched = fixYears((await readJson(path.join(CACHE, 'wiki', 'update-schedule.json')))['Update Schedule']).text;
   const byName = parseUnitList(W.unitList);
   // icon ids point at a rarity entry; map entry id -> unit id
   const unitOfEntry = {};
@@ -353,9 +356,12 @@ async function cmdBuild() {
   const outDir = path.join(DATA, 'units');
   await fs.mkdir(outDir, { recursive: true });
   for (const f of await fs.readdir(outDir)) if (/^\d+\.json$/.test(f)) await fs.rm(path.join(outDir, f));
-  const skillOf = (s, id) => D[s].skills_ability[id] || D[s].skills_passive[id] || D[s].skills_magic[id] || D.gl.skills_ability[id] || D.gl.skills_passive[id] || D.gl.skills_magic[id] || null;
-  // drop the datamine's untranslated placeholders ("Unknown passive effect type '1001': [...]")
-  const effects = sk => (Array.isArray(sk?.effects) ? sk.effects.flat().filter(x => typeof x === 'string' && !/^Unknown /i.test(x)) : []).map(e => e.replace(/\s*\(\d{5,}\)/g, '')).slice(0, 8);
+  // each record remembers which server's data it came from, so the abilities it names are looked up there too
+  const from = new Map();
+  const skillOf = (s, id) => { const r = D[s].skills_ability[id] || D[s].skills_passive[id] || D[s].skills_magic[id] || D.gl.skills_ability[id] || D.gl.skills_passive[id] || D.gl.skills_magic[id] || null; if (r && !from.has(r)) from.set(r, [s, !!(D[s].skills_passive[id] || D.gl.skills_passive[id])]); return r; };
+  // the effect lines, with the abilities a line only names written out (tools/skill-text.mjs)
+  const effects = sk => { const [s, passive] = from.get(sk) || ['gl', false]; return skillLines(sk, id => skillOf(s, id), { passive }); };
+  const feet = feetReader(ROOT);
   const rows = {};
   // skill enhancements (+1, +2) and latent skills, keyed by unit (their unit lists name rarity entries)
   const enhBy = new Map(), latentBy = new Map();
@@ -406,6 +412,20 @@ async function cmdBuild() {
     const base = [...U.values()].find(o => o.uid !== u.uid && o.name === u.name && o.uid.slice(0, 7) === u.uid.slice(0, 7) && o.banners.length && !shiftOf.has(o.uid));
     if (base) shiftOf.set(u.uid, base.uid);
   }
+  // A unit that was never on a banner (a reward: Jill Warrick) was missed by both, and stood in the lists twice. The game's
+  // own link settles it: base_id names the form a Brave Shift form belongs to (it agrees with every pair found above except
+  // the two units with two shift steps). Global-only units have no base_id: there, the sibling with the same first 7 digits
+  // that can be awakened ("nv_upgrade"), which a shift form never can
+  for (const u of U.values()) {
+    if (shiftOf.has(u.uid)) continue;
+    const recs = [D.jp.units[u.uid], D.gl.units[u.uid]].filter(Boolean), ents = r => Object.values(r?.entries || {});
+    const isShift = r => ents(r).length && ents(r).every(e => e.brave_shift) && !ents(r).some(e => e.nv_upgrade);
+    if (!recs.some(isShift)) continue;
+    const named = recs.map(r => r.base_id && unitOfEntry[r.base_id]).find(Boolean);
+    const base = (named && named !== u.uid && U.has(named) ? named : null)
+      || [...U.values()].find(o => o.uid !== u.uid && o.name === u.name && o.uid.slice(0, 7) === u.uid.slice(0, 7) && !shiftOf.has(o.uid) && [D.jp.units[o.uid], D.gl.units[o.uid]].some(r => ents(r).some(e => e.brave_shift && e.nv_upgrade)))?.uid;
+    if (base && ![...shiftOf.values()].includes(base)) shiftOf.set(u.uid, base);
+  }
   const fromWiki = { leader: 0, skills: 0, dates: 0 };
   for (const u of U.values()) {
     const v = u.raw, s = u.src;
@@ -448,7 +468,7 @@ async function cmdBuild() {
       anim: formAnim.has(`${eid}.webp`) ? `assets/units/anim/${eid}.webp` : null,
       stillFoot: ground[`forms/${eid}.png`]?.[0] ?? null, animFoot: ground[`anim/${eid}.webp`]?.[0] ?? null,
       idle: formIdle.has(`${eid}.webp`) ? `assets/units/idle/${eid}.webp` : null, idleFoot: ground[`idle/${eid}.webp`]?.[0] ?? null,
-      battle: formBattle.has(`${eid}.png`) ? `assets/units/battle/${eid}.png` : null, battleFoot: ground[`battle/${eid}.png`]?.[0] ?? null,
+      battle: formBattle.has(`${eid}.png`) ? `assets/units/battle/${eid}.png` : null, battleFoot: ground[`battle/${eid}.png`]?.[0] ?? null, ...feet(eid),
       stats: Object.keys(e.stats || {}).length ? Object.fromEntries(Object.entries(e.stats).map(([k, a]) => [k, Array.isArray(a) ? [a[0], a[1]] : [a, a]])) : null,
       pots: Object.keys(e.stats || {}).length ? Object.fromEntries(Object.entries(e.stats).map(([k, a]) => [k, Array.isArray(a) ? a[2] ?? 0 : 0])) : null,
       lbId: e.limitburst_id || null, leader: leaderOf(e.leader_skill_id), slots: e.ability_slots ?? null,

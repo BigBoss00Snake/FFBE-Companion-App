@@ -17,7 +17,7 @@ usage: python -I tools/ffbe-attack.py [ids file|-] [quality=50]      (from the p
 import csv, io, json, os, sys
 from PIL import Image, ImageChops
 
-INS = ['tools/cache/cdn/anim-gl', 'tools/cache/cdn/anim-jp']
+INS = ['tools/cache/cdn/anim-gl', 'tools/cache/cdn/anim-jp', 'tools/cache/cdn/anim-eo']  # anim-eo: units only Exvius Offline has (2026-12-11)
 SITE = 'site/games/ffbe'
 OUT = os.path.join(SITE, 'assets', 'units', 'atk')
 DATA = os.path.join(SITE, 'data', 'unit-atk.json')
@@ -121,6 +121,57 @@ class Form:
         return out, durs
 
 
+# Some attacks are drawn from a different anchor than the unit's idle and battle animations (Exvius Offline's Christmas
+# Thief Xon, and game forms such as Phantom Thief Xon), so the box offset put the whole attack up to 80 game px to the
+# side and the unit jumped off its stand (owner, 2026-12-11). An attack that starts with a leap or a lunge is fine: it
+# lands back on the figure. So only when BOTH the first and the last frame miss the figure (under 15%) at the box offset,
+# and both fit it well (60%+) within 14 px of each other (a unit may end a step ahead), is the first frame's fit used.
+def solid(im):
+    return im.getchannel('A').point(lambda v: 255 if v > 180 else 0)
+
+def cover(A, T, dx, dy):
+    c = Image.new('L', T.size, 0); c.paste(A, (dx, dy))
+    both = ImageChops.multiply(c, T).histogram()[255]
+    return both / max(1, min(A.histogram()[255], T.histogram()[255]))
+
+def best_fit(A, T):
+    best = (0, 0, 0)
+    for x in range(-A.width + 4, T.width - 4, 2):
+        for y in range(-A.height + 4, T.height - 4, 2):
+            s = cover(A, T, x, y)
+            if s > best[0]: best = (s, x, y)
+    for x in range(best[1] - 1, best[1] + 2):  # then to the pixel
+        for y in range(best[2] - 1, best[2] + 2):
+            s = cover(A, T, x, y)
+            if s > best[0]: best = (s, x, y)
+    return best
+
+def aligned(ends, T, dx, dy):
+    """(dx, dy), unless the attack starts and ends away from the figure there but fits it elsewhere."""
+    A, Z = ends
+    if T is None or dx is None or cover(A, T, dx, dy) >= 0.15 or cover(Z, T, dx, dy) >= 0.15:
+        return dx, dy
+    a, z = best_fit(A, T), best_fit(Z, T)
+    if a[0] >= 0.6 and z[0] >= 0.6 and abs(a[1] - z[1]) <= 14 and abs(a[2] - z[2]) <= 14:
+        return a[1], a[2]
+    return dx, dy
+
+
+def ends(path):
+    """The attack's first and last frames, solid pixels only."""
+    if not os.path.exists(path):
+        return None
+    im = Image.open(path); im.seek(0); A = solid(im.convert('RGBA'))
+    im.seek(getattr(im, 'n_frames', 1) - 1); return A, solid(im.convert('RGBA'))
+
+
+def first(path):
+    if not os.path.exists(path):
+        return None
+    im = Image.open(path); im.seek(0)
+    return solid(im.convert('RGBA'))
+
+
 def site_ids():
     have = set()
     for d in ('idle', 'anim'):
@@ -153,7 +204,10 @@ def one(fid):
             state = 'made'
         ms = sum(round(d * 1000 / 60) for *_, d in atk)  # the same rounding as the frame durations
         rel = lambda b: [ab[0] - b[0], ab[1] - b[1]] if b else [None, None]
-        return fid, [ms, *rel(ib), *rel(bb)], state
+        E = ends(dest)
+        fix = lambda o, T: list(aligned(E, T, *o)) if E is not None and o[0] is not None else o
+        units = os.path.join(SITE, 'assets', 'units')
+        return fid, [ms, *fix(rel(ib), first(os.path.join(units, 'idle', f'{fid}.webp'))), *fix(rel(bb), first(os.path.join(units, 'battle', f'{fid}.png')))], state
     except Exception as e:
         return fid, None, f'error {e}'
 

@@ -9,7 +9,10 @@
 // it reads their caches and outputs (item index, summon index, offline banner index).
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { clean } from './ffbe-items.mjs';
+import { esperTables } from './esper-board.mjs';
+import { skillLines } from './skill-text.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', 'cache');
@@ -125,7 +128,7 @@ const sectionOf = (wt, title) => {
 };
 // "How to obtain" as short readable lines, with the ''Kind'' headings kept as prefixes
 function obtainLines(wt) {
-  const sec = sectionOf(wt, 'How to obtain');
+  const sec = sectionOf(wt, 'How to obtain').replace(/<!--[\s\S]*?-->/g, '');
   const out = [];
   let head = null;
   for (const l of sec.split('\n')) {
@@ -156,8 +159,9 @@ function vcAbilities(wt) {
     const lines = poem.split('\n').map(x => x.trim()).filter(Boolean);
     const effects = [], reqs = [];
     for (const l of lines) {
-      const req = l.match(/\[Requirement:\s*([^\]]+)\]/i);
-      if (req) { reqs.push(clean(req[1])); continue; }
+      // the requirement may hold a wiki link: "[Requirement: [[:Category:Males|Male]]]"
+      const req = l.match(/\[Requirement:\s*((?:\[\[[^\]]*\]\]|[^\]])+)\]/i);
+      if (req) { reqs.push(clean(req[1].replace(/\[\[:?[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/\[\[:?(?:Category:)?([^\]]*)\]\]/g, '$1')).replace(/ Unit Category$/, ' units')); continue; }
       effects.push((reqs.length ? `[${reqs[reqs.length - 1]}] ` : '') + clean(l));
     }
     out.push({ level: +lv, name: clean(name || '').replace(/^\[VC\]\s*/, ''), effects: effects.filter(Boolean) });
@@ -233,6 +237,48 @@ function eventSeries(t) {
   return s !== t ? s : null;
 }
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/[★]/g, '7').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+
+/* ---------- expeditions (Global): rank, cost, time, reward, bonuses ----------
+   Also its own step (node tools/ffbe-extras.mjs expeditions), so it can be rebuilt without the rest of the extras build,
+   which later steps (team, jptext, kit) rewrite. Every reward gets a picture (owner, 2026-12-10: "the pots icons are
+   still missing"): the item record for its id; a unit's icon for its id; else the item record with the same name
+   (the Adventurer recipe); else the wiki icon of that name already fetched for shop and reward rows (Burst Pot and
+   Tough Pot are UNIT rewards whose ids match no unit; NRG Restore 10 and Advance Token are key items with no record). */
+async function buildExpeditions(gl, itemIdx, unitIdx, dmUnits = {}) {
+  const itemNameKey = new Map();
+  for (const [k, r] of Object.entries(itemIdx.rows)) { const n = r[0].toLowerCase(); if (!itemNameKey.has(n) || r[1] === 'item') itemNameKey.set(n, k); }
+  const unitKeyOf = id => (unitIdx.rows[String(id)] ? String(id) : null);
+  // a reward that is another form of a listed unit (Burst Pot 905000103 is the 4★ form of Mini Burst Pot 905000102,
+  // Tough Pot 900000201 of Mini Tough Pot): its page is that unit's, opened on the form (owner: link every reward)
+  const formOf = new Map();
+  for (const [fam, u] of Object.entries(dmUnits)) for (const [eid, e] of Object.entries(u.entries || {})) if (unitIdx.rows[fam] && eid !== fam) formOf.set(eid, { unit: fam, form: e.rarity ? `${e.rarity}★` : null });
+  // the wiki icons already fetched for shop and reward rows (assets/icons/wiki/<name>.png)
+  const wikiIcons = new Set((await fs.readdir(path.join(GAME, 'assets', 'icons', 'wiki')).catch(() => [])).map(f => `assets/icons/wiki/${f}`));
+  const ex = Object.entries(gl || {}).map(([id, x]) => {
+    const rw = x.reward || {};
+    const fo = rw.type === 'UNIT' && !unitKeyOf(rw.id) ? formOf.get(String(rw.id)) : null;
+    const unit = rw.type === 'UNIT' ? unitKeyOf(rw.id) || fo?.unit || null : null;
+    const itemKey = ['ITEM', 'KEYITEM'].includes(rw.type) && itemIdx.rows[`i${rw.id}`] ? `i${rw.id}`
+      : !unit && rw.name ? itemNameKey.get(String(rw.name).toLowerCase()) || null : null;
+    const wiki = rw.name ? `assets/icons/wiki/${String(rw.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png` : null;
+    const icon = itemKey ? itemIdx.rows[itemKey][4] : fo && wiki && wikiIcons.has(wiki) ? wiki : unit ? unitIdx.rows[unit][7] || null : wiki && wikiIcons.has(wiki) ? wiki : null;
+    return {
+      id, name: x.name, rank: x.rank, difficulty: x.difficulty, cost: x.cost, hours: x.duration >= 3600 ? x.duration / 3600 : null, seconds: x.duration,
+      units: x.units, required: x.required ? clean(String(x.required)) : null, relics: x.relics || 0, next: x.next_id ? String(x.next_id) : null,
+      reward: { type: rw.type, name: rw.name, n: rw.amount || 1, item: itemKey, icon, unit, form: fo?.form || null },
+      unitBonus: x.unit_bonus ? { type: x.unit_bonus.type, value: x.unit_bonus.value, bonus: x.unit_bonus.bonus } : null,
+      itemBonus: (x.item_bonus || []).map(b => ({ name: b.name, n: b.amount, bonus: b.bonus, item: itemIdx.rows[`i${b.id}`] ? `i${b.id}` : null, icon: itemIdx.rows[`i${b.id}`]?.[4] || null })),
+      statBonus: Object.entries(x.stat_bonus || {}).filter(([, v]) => v).map(([k]) => k),
+    };
+  });
+  await writeJson(path.join(DATA, 'expeditions.json'), { built: '2026-12-01', list: ex });
+  log('expeditions', ex.length, '· rewards without a picture', ex.filter(x => !x.reward.icon).length, '· without a page', ex.filter(x => !x.reward.item && !x.reward.unit).map(x => x.reward.name).join(', ') || 'none');
+}
+async function cmdExpeditions() {
+  const gl = await readJson(path.join(CACHE, 'datamine', 'gl', 'expeditions.json')).catch(() => ({}));
+  const dmUnits = await readJson(path.join(CACHE, 'datamine', 'gl', 'units.json')).catch(() => ({}));
+  await buildExpeditions(gl, await readJson(path.join(DATA, 'items.json')), await readJson(path.join(DATA, 'units.json')).catch(() => ({ rows: {} })), dmUnits);
+}
 
 /* ============================== build ============================== */
 async function cmdBuild() {
@@ -345,11 +391,22 @@ async function cmdBuild() {
     listRows[clean(c[1]).toLowerCase()] = { location: clean(c[2] || ''), role: clean(c[4] || ''), primary: clean(c[5] || ''), growth: clean(c[6] || '') };
   }
   const esDir = path.join(DATA, 'espers');
+  const esRows = {};
+  // boards, level caps and stats from the game's own tables (tools/esper-board.mjs); the datamines where those are not fetched
+  const passive = id => !!(D.gl.skills_passive[id] || D.jp.skills_passive[id]);
+  // Global has no skill for the nodes only Japan got (Garuda 3★, Bismarck): Japan's, named by Exvius Offline's English text,
+  // else by this companion's own translation with the Japanese behind it (as in ffbe-jptext.mjs)
+  const ownNames = JSON.parse(await fs.readFile(path.join(ROOT, 'tools', 'jp-en-unofficial.json'), 'utf8'));
+  const eoNames = new Map((await fs.readFile(path.join(CACHE, 'offline', 'text', 'F_TEXT_ABILITY_NAME.ndjson'), 'utf8').catch(() => '')).split('\n').filter(l => l.trim()).map(l => { const r = JSON.parse(l); return [r.key, r.v?.[0]]; }));
+  const english = (id, jp) => { if (!CJK.test(jp)) return jp; const en = eoNames.get(`MST_ABILITY_NAME_${id}`); return en && !CJK.test(en) ? en : ownNames[jp] ? `${ownNames[jp]} (${jp})` : jp; };
+  const esperName = t => t.replace(/Esper #(\d+)/g, (m, n) => { const x = D.gl.summons[n]?.names?.[0] || D.jp.summons[n]?.names?.[0]; return jpEnglish[x] || x || m; });
+  const jpEnglish = { 'ビスマルク': 'Bismarck' };
+  const tables = esperTables(ROOT, id => { const r = skillOf('gl', id) || skillOf('jp', id); return r && { name: english(id, r.name), icon: r.icon, mp: r.cost?.MP || null, passive: passive(id), effects: skillLines(r, x => skillOf('gl', x) || skillOf('jp', x), { passive: passive(id) }).map(esperName) }; });
+  const ids = [...new Set([...Object.keys(D.gl.summons), ...Object.keys(D.jp.summons)])];
+  // the old files go only once everything above has loaded: a build that stops early leaves them alone
   await fs.rm(esDir, { recursive: true, force: true });
   await fs.mkdir(esDir, { recursive: true });
-  const esRows = {};
-  const ids = [...new Set([...Object.keys(D.gl.summons), ...Object.keys(D.jp.summons)])];
-  const jpEnglish = { 'ビスマルク': 'Bismarck' };
+  const guides = JSON.parse(await fs.readFile(path.join(ROOT, 'tools', 'esper-guides.json'), 'utf8')); // how to get each one, step by step
   for (const id of ids) {
     const s = D.gl.summons[id] ? 'gl' : 'jp';
     const e = D[s].summons[id];
@@ -359,22 +416,29 @@ async function cmdBuild() {
     const ib = w ? infobox(w.wt, 'Esper Infobox') : {};
     const lr = listRows[name.toLowerCase()] || {};
     const sl = slug(name);
-    const ranks = (e.entries || []).map((r, i) => {
-      const skId = Object.keys(e.skill || {}).sort()[i];
-      const sk = skId ? e.skill[skId] : null;
+    // the ranks, from the server that has more of them (Global closed with Garuda at 1★; Japan has all three), in Global's words
+    const src = (D.jp.summons[id]?.entries?.length || 0) > (e.entries?.length || 0) ? D.jp.summons[id] : e;
+    const words = k => { const list = Object.keys(e.skill || {}).sort().map(x => [].concat(e.skill[x].strings?.[k] || [])[0]); return i => list[i] || list.at(-1) || null; }, evoName = words('name'), evoDesc = words('desc');
+    const ranks = (src.entries || []).map((r, i) => {
+      const skId = Object.keys(src.skill || {}).sort()[i];
+      const sk = skId ? src.skill[skId] : null, own = tables.rank(id, i + 1);
       return {
         rank: i + 1,
-        stats: Object.fromEntries(STATS.map(k => [k, r.stats?.[k] || [0, 0]])),
-        sp: (r.cp_pattern || []).reduce((a, b) => a + b, 0),
-        levels: (r.cp_pattern || []).length,
+        stats: own?.stats || Object.fromEntries(STATS.map(k => [k, r.stats?.[k] || [0, 0]])),
+        sp: own?.sp ?? (r.cp_pattern || []).reduce((a, b) => a + b, 0),
+        levels: own?.levels || (r.cp_pattern || []).length,
+        ...(own?.curve ? { curve: own.curve } : {}),
+        face: existsSync(path.join(ROOT, 'site', 'games', 'ffbe', 'assets', 'espers', `face-${id}-${i + 1}.webp`)) ? `assets/espers/face-${id}-${i + 1}.webp` : null,
         resist: { element: Object.fromEntries(ELEMENTS.map((k, j) => [k, r.element_resist?.[j] || 0]).filter(x => x[1])), status: Object.fromEntries(AILMENTS.map((k, j) => [k, r.status_resist?.[j] || 0]).filter(x => x[1])) },
-        evocation: sk ? { name: sk.strings?.name?.[0] || null, desc: sk.strings?.desc?.[0] || null, effects: (sk.effects || []).flat().filter(x => typeof x === 'string' && !/^Unknown /i.test(x)), hits: sk.attack_count?.[0] ?? null } : null,
+        evocation: sk ? { name: evoName(i), desc: evoDesc(i), effects: (sk.effects || []).flat().filter(x => typeof x === 'string' && !/^Unknown /i.test(x)), hits: sk.attack_count?.[0] ?? null } : null,
         art: art[`espers/art-${sl}-${i + 1}`] || null,
       };
     });
     // the board: every node with its position, cost and what it gives
     let sumSp = 0;
-    const board = Object.entries(D[s].summons_boards[id] || D.gl.summons_boards[id] || {}).map(([nid, n]) => {
+    const own = tables.board(id);
+    if (own) sumSp = own.reduce((a, n) => a + n.cost, 0);
+    const board = own || Object.entries(D[s].summons_boards[id] || D.gl.summons_boards[id] || {}).map(([nid, n]) => {
       let label = null, kind = 'root', ref = null;
       if (n.reward) {
         const [t, v] = n.reward;
@@ -396,23 +460,26 @@ async function cmdBuild() {
       const m = n.label && n.kind === 'stat' && n.label.match(/^(\w+) \+(\d+)/); if (m) totals.stats[m[1]] = (totals.stats[m[1]] || 0) + +m[2];
       const r = n.kind === 'resist' && n.label.match(/^(\w+) resist \+(\d+)/); if (r) totals.resist[r[1]] = (totals.resist[r[1]] || 0) + +r[2];
     }
-    const thumb = art[`espers/thumb-${sl}`] || null;
+    const thumb = ranks[0]?.face || art[`espers/thumb-${sl}`] || null; // the wiki's thumb for Bismarck is Kokuryu's picture
     const learn = board.filter(n => ['ability', 'magic', 'passive'].includes(n.kind));
-    esRows[id] = [name, s === 'gl' ? 'GL' : 'JP', thumb, ranks.length, Object.keys(e.color || {})[0] || '', lr.role || clean(ib.role || ''), lr.location || clean(ib.dungeon || ''), learn.length, ranks[ranks.length - 1]?.art || null];
+    esRows[id] = [name, s === 'gl' ? 'GL' : 'JP', thumb, ranks.length, Object.keys(e.color || {})[0] || '', lr.role || clean(ib.role || ''), lr.location || clean(ib.dungeon || ''), learn.length, ranks[ranks.length - 1]?.art || null, own ? ranks.map(r => own.filter(n => n.kind !== 'root' && n.star === r.rank).map(n => n.bit).join(',')).join('|') : null];
     await writeJson(path.join(esDir, `${id}.json`), {
       id, name, nameJp: D.jp.summons[id]?.names?.[0] && D.jp.summons[id].names[0] !== name ? D.jp.summons[id].names[0] : null, server: s === 'gl' ? 'GL' : 'JP',
       thumb, magicite: e.color || {}, role: lr.role || clean(ib.role || '') || null, primary: lr.primary || clean(ib.stats || '') || null, growth: lr.growth || null,
       location: lr.location || clean(ib.dungeon || '') || null, ranks, board, boardSp: sumSp, totals,
       lore: w ? clean((w.wt.split(/\n==/)[0].split('}}').pop() || '').split('\n').filter(l => l.trim() && !/^\{\{|^__/.test(l)).join(' ')).slice(0, 900) : null,
-      how: w ? obtainLines(w.wt) : [],
+      guide: guides[id] || null,
+      how: !guides[id] && w ? obtainLines(w.wt) : [],
       sources: [
+        ...(own ? [{ label: 'Exvius Offline (the game\'s own board, level and stat tables, and the board\'s art)', url: 'https://github.com/Elvlin/exvius-offline' }] : []),
         { label: s === 'gl' ? 'aEnigmatic/ffbe (Global datamine, MIT): summons.json, summons_boards.json' : 'aEnigmatic/ffbe-jp (Japan datamine, MIT)', url: s === 'gl' ? 'https://github.com/aEnigmatic/ffbe' : 'https://github.com/aEnigmatic/ffbe-jp' },
         ...(w ? [{ label: `FFBE Wiki: ${w.title}`, url: `https://exvius.fandom.com/wiki/${encodeURIComponent(w.title.replace(/ /g, '_'))}`, read: '2026-12-01' }] : []),
       ],
     });
     void stat3;
   }
-  await writeJson(path.join(DATA, 'espers.json'), { fields: ['name', 'server', 'thumb', 'ranks', 'magicite', 'role', 'location', 'learns', 'art'], rows: esRows });
+  await writeJson(path.join(DATA, 'espers.json'), { fields: ['name', 'server', 'thumb', 'ranks', 'magicite', 'role', 'location', 'learns', 'art', 'bits'], rows: esRows });
+  tables.done();
   log('espers', ids.length, '· with art', Object.values(esRows).filter(r => r[2]).length);
 
   /* ---------- event series art: a sibling event's banner, else the wiki's series banner ---------- */
@@ -453,22 +520,7 @@ async function cmdBuild() {
   await writeJson(path.join(DATA, 'event-art.json'), evArt);
   log('event series art', Object.keys(evArt).length);
 
-  /* ---------- expeditions (Global): rank, cost, time, reward, bonuses ---------- */
-  const unitKeyOf = id => (unitIdx.rows[String(id)] ? String(id) : null);
-  const ex = Object.entries(D.gl.expeditions || {}).map(([id, x]) => {
-    const rw = x.reward || {};
-    const itemKey = ['ITEM', 'KEYITEM'].includes(rw.type) && itemIdx.rows[`i${rw.id}`] ? `i${rw.id}` : null;
-    return {
-      id, name: x.name, rank: x.rank, difficulty: x.difficulty, cost: x.cost, hours: x.duration >= 3600 ? x.duration / 3600 : null, seconds: x.duration,
-      units: x.units, required: x.required ? clean(String(x.required)) : null, relics: x.relics || 0, next: x.next_id ? String(x.next_id) : null,
-      reward: { type: rw.type, name: rw.name, n: rw.amount || 1, item: itemKey, icon: itemKey ? itemIdx.rows[itemKey][4] : null, unit: rw.type === 'UNIT' ? unitKeyOf(rw.id) : null },
-      unitBonus: x.unit_bonus ? { type: x.unit_bonus.type, value: x.unit_bonus.value, bonus: x.unit_bonus.bonus } : null,
-      itemBonus: (x.item_bonus || []).map(b => ({ name: b.name, n: b.amount, bonus: b.bonus, item: itemIdx.rows[`i${b.id}`] ? `i${b.id}` : null, icon: itemIdx.rows[`i${b.id}`]?.[4] || null })),
-      statBonus: Object.entries(x.stat_bonus || {}).filter(([, v]) => v).map(([k]) => k),
-    };
-  });
-  await writeJson(path.join(DATA, 'expeditions.json'), { built: '2026-12-01', list: ex });
-  log('expeditions', ex.length);
+  await buildExpeditions(D.gl.expeditions, itemIdx, unitIdx, D.gl.units);
 
   /* ---------- summon banner art: wiki Gacha-* images matched to banners ---------- */
   await summonArt(art, unitIdx);
@@ -578,7 +630,8 @@ async function summonArt(art, unitIdx) {
       // the same date, and a shared featured unit or the offline banner's name inside the official one
       // ("Inherited Sorceress Power Rinoa Featured Summon" -> "Inherited Sorceress Power Rinoa & Ultimecia (FFVIII) featured summon");
       // the plain "Featured Summon" banner is preferred over its step-up twin
-      const base = n => String(n).toLowerCase().replace(/s+(featured|seven-step|step-up|d+-step)[^]*$/, '').trim();
+      // (the backslashes in this pattern had been lost to a scripted edit, so it never trimmed anything; fixed 2026-12-10)
+      const base = n => String(n).toLowerCase().replace(/\s+(featured|seven-step|step-up|\d+-step)[\s\S]*$/, '').trim();
       const cands = Object.entries(eo.rows).filter(([, r]) => r[ef.indexOf('art')] && r[ef.indexOf('release')] === b.date
         && ((r[ef.indexOf('icons')] || '').split('|').some(i => i && bIcons.includes(i)) || (base(r[0]).length >= 8 && base(b.name).includes(base(r[0])))));
       const hit = cands.find(([, r]) => /featured summon/i.test(r[0])) || cands[0];
@@ -591,6 +644,6 @@ async function summonArt(art, unitIdx) {
 }
 
 const cmd = path.basename(process.argv[1] || '') === 'ffbe-extras.mjs' ? process.argv[2] : null;
-const run = { wiki: cmdWiki, art: cmdArt, build: cmdBuild }[cmd];
-if (cmd && !run) { console.error('usage: node tools/ffbe-extras.mjs wiki|art|build'); process.exit(1); }
+const run = { wiki: cmdWiki, art: cmdArt, build: cmdBuild, expeditions: cmdExpeditions }[cmd];
+if (cmd && !run) { console.error('usage: node tools/ffbe-extras.mjs wiki|art|build|expeditions'); process.exit(1); }
 if (run) run().catch(e => { console.error(e); process.exit(1); });

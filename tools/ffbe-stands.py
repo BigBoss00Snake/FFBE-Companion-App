@@ -5,11 +5,10 @@ Source: Exvius Offline's data packs (used with permission, see NOTICE.md). The a
   native/common_lang/sd/resources/Ver172_resources_common_tutorial.cpk  (data-006):
     image/ui/unit/unit_charastand.png + .plist   a TexturePacker atlas: rare1..rare7, rarenv, rarenvplus, raremc, common,
                                                  each as _large, _small, _small_active, _small_off
-    image/ui/unit/unit_partybg_unitonly.png      the party slot background, a 16 px strip repeated sideways
 Fetch it with the range reader described in tools/ffbe-cdn.md, then unpack it into tools/cache/offline/client/ui/.
 
 usage: python -I tools/ffbe-stands.py      (from the project folder)
-writes site/games/ffbe/assets/ui/stands/<rarity>_<size>.webp, site/games/ffbe/assets/ui/partybg.webp and
+writes site/games/ffbe/assets/ui/stands/<rarity>_<size>.webp and
 tools/cache/offline/client/ui/stands-preview.png (a labelled contact sheet)."""
 import os, plistlib, re
 from PIL import Image, ImageDraw
@@ -41,8 +40,6 @@ for name, f in frames.items():
     canvas.save(os.path.join(OUT, 'stands', f'{key}.webp'), lossless=True, method=6)
     cut[key] = canvas
 
-bg = Image.open(os.path.join(SRC, 'unit_partybg_unitonly.png')).convert('RGBA')
-bg.save(os.path.join(OUT, 'partybg.webp'), lossless=True)
 
 # a labelled preview, one row per rarity
 order = ['rare1', 'rare2', 'rare3', 'rare4', 'rare5', 'rare6', 'rare7', 'rarenv', 'rarenvplus', 'raremc', 'common']
@@ -57,4 +54,4 @@ for r, rar in enumerate(order):
         if im:
             sheet.alpha_composite(im, (110 + c * cw + (cw - im.width) // 2, r * ch + (ch - im.height) // 2))
 sheet.convert('RGB').save(os.path.join(SRC, 'stands-preview.png'))
-print('stands', len(cut), '· background', bg.size)
+print('stands', len(cut))

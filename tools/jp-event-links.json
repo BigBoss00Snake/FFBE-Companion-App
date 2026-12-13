@@ -1,0 +1,21 @@
+{
+  "_about": "Links from a Japan event page of ours (wiki /JP page) to the same event in Exvius Offline's archive, where the two translate the title differently. tools/ffbe-offline.mjs applies only \"approved\" (our event key -> offline area). \"proposed\" is the review list: same date, kind, battles and energy, and shared words; move a line to approved once it is checked.",
+  "approved": {
+    "the-golden-swordswoman--jp": "6412",
+    "the-liberated-sorceress-of-desire--jp": "4662",
+    "ultimate-technique-soul-steal--jp": "4481",
+    "giant-weapon-in-the-image-of-a-god--jp": "4471",
+    "the-beast-kings-obstruction--jp": "6215",
+    "the-giant-winged-dragon--jp": "6561"
+  },
+  "proposed": [
+    {
+      "key": "hollow-seeking-warriors--jp",
+      "ours": "Hollow-Seeking Warriors (2025-06-30, Recollection of Heroes Quest)",
+      "area": "4770",
+      "offline": "The True Hollow Keepers (2025-06-30, Series Event)",
+      "evidence": "same date; shared words: hollow",
+      "confidence": "medium"
+    }
+  ]
+}

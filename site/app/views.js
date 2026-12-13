@@ -1,6 +1,7 @@
 // views.js: page builders. They read labels, rarities, methods and rates from
 // game.json, so the same views serve any gacha game dropped into games/<id>/.
-import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, appVersion } from './core.js';
+import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, appVersion, banner, closeBeside } from './core.js';
+import { lookPicker } from './look.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
@@ -34,9 +35,17 @@ function rarityMark(id) {
 function fold(list, n, label) {
   if (list.length <= n) return list;
   const rest = list.slice(n).map(x => { x.hidden = true; return x; });
+  const more = `Show all ${list.length} ${label}`, less = `Show fewer ${label}`;
+  // one button toggles: Show all ↔ Show fewer. Folding back keeps the button where it was on screen, so the
+  // page doesn't jump to some other part of the list under the reader's finger.
   const btn = h('button.more-btn', { type: 'button', 'aria-expanded': 'false', onclick() {
-    rest.forEach(x => (x.hidden = false)); btn.remove();
-  } }, `Show all ${list.length} ${label}`);
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    const before = btn.getBoundingClientRect().top;
+    rest.forEach(x => (x.hidden = !open));
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? less : more;
+    if (!open) scrollBy({ top: btn.getBoundingClientRect().top - before, behavior: 'instant' });
+  } }, more);
   return [...list, btn];
 }
 
@@ -55,48 +64,60 @@ function hitTimeline(name, ch) {
 }
 
 /* ---------- odds calculator: used on unit and banner pages ---------- */
-function oddsCalc(p, who) {
-  const s = cfg().summon, cur = cfg().currency.premium;
-  const multi = s.multi;
-  let n = store.get('calc.pulls', multi.pulls);
+/* o.plan says what pulls cost (offline.js costPlan: tickets, coins, step-ups, free and limited summons); without it, the
+   original game's Lapis multis. A plan has: max (pulls it allows in all), jump (the big step of the buttons), uses (what
+   one purchase is called, for the table's column; null when it equals a pull), head (the cost column; null when free),
+   at(n) -> { n: purchases, cost (short, for the table), say (the sentence after the chance) }, stages (for a summon that
+   ends before half a chance: what each purchase brings instead of "pulls needed"), note. */
+function lapisPlan() {
+  const { multi, pityNote } = cfg().summon, cur = cfg().currency.premium;
+  return { max: Infinity, jump: multi.pulls, uses: multi.label + 's', head: cur.name, note: `${multi.note}${pityNote ? ' ' + pityNote : ''}`,
+    at(n) { const m = Math.ceil(n / multi.pulls); return { n: fmt.num(m), cost: fmt.num(m * multi.cost), say: [`As ${multi.label}s that is ${m} × ${fmt.num(multi.cost)} = `, h('b.num', fmt.num(m * multi.cost)), ` ${cur.name}.`] }; } };
+}
+function oddsCalc(p, who, o = {}) {
+  const s = cfg().summon, plan = o.plan || lapisPlan(), top = Math.min(400, plan.max);
+  let n = Math.min(store.get('calc.pulls', s.multi.pulls), top);
+  if (plan.once) n = top; // one purchase is all there is: its pulls come together
   const big = h('div.hero-num');
   const sub = h('p.calc-sub');
   const meterFill = h('div.meter-fill');
   const meter = h('div.meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, meterFill);
   const out = h('output.calc-n', { for: 'calc-range' });
-  const range = h('input#calc-range', { type: 'range', min: 1, max: 400, value: n, 'aria-label': 'Number of pulls' });
+  const range = h('input#calc-range', { type: 'range', min: 1, max: top, value: n, 'aria-label': 'Number of pulls' });
   const draw = () => {
     const c = odds.atLeastOne(p, n);
-    const multis = Math.ceil(n / multi.pulls);
     big.textContent = fmt.pct(c);
     out.textContent = `${n} ${s.pullNoun}${n === 1 ? '' : 's'}`;
     meterFill.style.width = `${c * 100}%`;
     meter.setAttribute('aria-valuenow', (c * 100).toFixed(1));
     meter.title = `${fmt.pct(c)} chance of at least one ${who} in ${n} pulls`;
     sub.replaceChildren(
-      'Chance of at least one ', h('b', who), ` in ${n} pulls. Expected copies: `, h('b.num', (n * p).toFixed(2)),
-      `. As ${multi.label}s that is ${multis} × ${fmt.num(multi.cost)} = `, h('b.num', fmt.num(multis * multi.cost)), ` ${cur.name}.`);
-    store.set('calc.pulls', n);
+      'Chance of at least one ', h('b', who), ` in ${n} pull${n === 1 ? '' : 's'}. Expected copies: `, h('b.num', (n * p).toFixed(2)), '. ', ...plan.at(n).say);
   };
-  range.addEventListener('input', () => { n = +range.value; draw(); });
-  const step = d => h('button.btn.sm', { type: 'button', onclick() { n = Math.min(400, Math.max(1, n + d)); range.value = n; draw(); } },
-    d > 0 ? `+${d}` : `${d}`);
+  const set = k => { n = Math.min(top, Math.max(1, k)); range.value = n; draw(); store.set('calc.pulls', n); };
+  range.addEventListener('input', () => set(+range.value));
+  const step = d => h('button.btn.sm', { type: 'button', onclick() { set(n + d); } }, d > 0 ? `+${d}` : `${d}`);
 
-  const goals = [0.25, 0.5, 0.75, 0.9, 0.95, 0.99];
-  const table = h('table.tbl.goals', h('caption.sr', `Pulls needed for ${who} at ${fmt.pct(p)} per pull`),
-    h('thead', h('tr', h('th', { scope: 'col' }, 'To reach'), h('th', { scope: 'col' }, 'Pulls'), h('th', { scope: 'col' }, multi.label + 's'), h('th', { scope: 'col' }, cur.name))),
-    h('tbody', goals.map(q => {
-      const pulls = odds.pullsFor(p, q), m = Math.ceil(pulls / multi.pulls);
-      return h('tr', h('th', { scope: 'row' }, fmt.pct(q, 0)), h('td', fmt.num(pulls)), h('td', m), h('td', fmt.num(m * multi.cost)));
-    })));
+  const th = t => h('th', { scope: 'col' }, t);
+  const line = (first, pulls, at, last) => h('tr', h('th', { scope: 'row' }, first), h('td', fmt.num(pulls)), plan.uses && !plan.stages ? h('td', at.n) : null, plan.head ? h('td', at.cost) : null, last ? h('td', last) : null);
+  const table = plan.stages
+    ? h('table.tbl.goals', h('caption.sr', `Chance of ${who} at ${fmt.pct(p)} per pull`),
+      h('thead', h('tr', th(plan.stageHead), th('Pulls'), plan.head ? th(plan.head) : null, th('Chance'))),
+      h('tbody', plan.stages.map(([label, k]) => line(label, k, plan.at(k), fmt.pct(odds.atLeastOne(p, k))))))
+    : h('table.tbl.goals', h('caption.sr', `Pulls needed for ${who} at ${fmt.pct(p)} per pull`),
+      h('thead', h('tr', th('To reach'), th('Pulls'), plan.uses ? th(plan.uses) : null, plan.head ? th(plan.head) : null)),
+      h('tbody', [0.25, 0.5, 0.75, 0.9, 0.95, 0.99].map(q => {
+        const pulls = p >= 1 ? 1 : odds.pullsFor(p, q);
+        return pulls > plan.max ? h('tr', h('th', { scope: 'row' }, fmt.pct(q, 0)), h('td.dim', { colspan: 1 + !!plan.uses + !!plan.head }, 'over its limit')) : line(fmt.pct(q, 0), pulls, plan.at(pulls));
+      })));
   draw();
   return h('div.calc',
-    h('div.calc-top',
+    h('div.calc-main', h('div.calc-top',
       h('div.calc-fig', big, h('span.calc-lab', 'chance in')),
-      h('div.calc-ctl', out, range, h('div.calc-steps', step(-multi.pulls), step(-1), step(1), step(multi.pulls)))),
-    meter, sub,
-    h('details.goals-wrap', { open: true }, h('summary', 'Pulls needed for each chance'), table),
-    h('p.fine', `Each pull is independent at ${fmt.pct(p)}. ${multi.note}${s.pityNote ? ' ' + s.pityNote : ''}`));
+      h('div.calc-ctl', out, top > 1 && !plan.once ? [range, h('div.calc-steps', step(-plan.jump), step(-1), step(1), step(plan.jump))] : null)),
+    meter, sub),
+    h('details.goals-wrap', { open: true }, h('summary', plan.stages ? 'Your chance as you go' : 'Pulls needed for each chance'), table),
+    h('p.fine', `Each pull is independent at ${fmt.pct(p)}. ${plan.note}`));
 }
 
 /* ---------- small cards ---------- */
@@ -112,6 +133,10 @@ function itemTile(it) {
     h('span.tile-name', it.name),
     h('span.tile-meta', it.category || it.type));
 }
+
+// a heading inside the Abilities panel: a tinted band with a coloured edge, unlike the panel's own heading (owner,
+// 2026-12-11: "Limit Burst and All abilities" looked like another Abilities heading). kind: lb (gold), leader (orange), all (blue)
+const kitH = (kind, title, n) => h('h3.kit-h', { 'data-k': kind }, h('span', title), n ?? null);
 
 function quick(label, value, extra) {
   return h('div.qa', h('span.qa-l', label), h('span.qa-v', value), extra ? h('span.qa-x', extra) : null);
@@ -129,13 +154,87 @@ function archiveNote() {
   return h('p.archive-slim', h('b', 'Archive. '), st.servers.map(s => `${s.name} closed ${fmt.date(s.ended, true)}`).join(' · '));
 }
 
+/* ---------- the side column of a page (stats, trust rewards ...) ---------- */
+// On wide screens it stays on screen while the page scrolls (owner, 2026-12-12). It is a window from its top to the bottom
+// of the screen with its own scroll:
+//   - scrolling the page brings its panels past as well, until the last one shows: with nothing but a hidden scroll of its
+//     own, everything under the first panel looked missing (the owner's Firefox draws no scrollbar)
+//   - the wheel over it moves only the column, never the page, and from then on the column stays where it was put (until
+//     the page is back at its top)
+//   - whatever of the window hangs below the screen (the page is at its top) is added as room at its end (--below)
+// A column that fits is left alone; one longer than the page beside it is simply part of the page.
+const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+const SIDE_WIDE = '(min-width: 900px)'; // the same width as .cols in app.css
+export function sideCol(...kids) {
+  const el = h('aside.col-side', ...kids);
+  let live = false, queued = false, lastY = 0, at = 0, mine = false, holdTill = 0;
+  const on = () => el.classList.contains('scrolls'), line = () => parseFloat(getComputedStyle(el).top) || 0;
+  const edge = () => {
+    const r = el.getBoundingClientRect(), below = Math.max(0, Math.round(r.bottom - innerHeight)), left = el.scrollHeight - el.clientHeight - el.scrollTop;
+    el.style.setProperty('--below', `${below}px`);
+    el.style.setProperty('--sb', `${el.offsetWidth - el.clientWidth}px`); // a scrollbar that takes room (Chrome) or none (Firefox): the panels keep one width
+    el.style.setProperty('--ft', el.scrollTop > 4 ? '18px' : '0px'); // a cut edge fades
+    el.style.setProperty('--fb', !below && left > 4 && r.bottom < innerHeight - 2 ? '28px' : '0px');
+  };
+  const move = () => {
+    queued = false;
+    const y = scrollY, dy = y - lastY; lastY = y;
+    if (!on()) return;
+    const stuck = el.getBoundingClientRect().top <= line() + 1;
+    if (!stuck) {
+      mine = false;
+      // scrolling back to the top of the page: the column starts from its first panel again
+      if (dy < 0 && el.scrollTop > 0 && performance.now() > holdTill) { at = 0; el.scrollTo({ top: 0, behavior: calm() }); }
+    }
+    if (dy && stuck && !mine && performance.now() > holdTill) { at = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, at + dy)); el.scrollTop = at; }
+    edge();
+  };
+  const onMove = () => {
+    if (!el.isConnected) { removeEventListener('scroll', onMove); removeEventListener('resize', size); live = false; return; }
+    if (!queued) { queued = true; requestAnimationFrame(move); }
+  };
+  function size() {
+    if (!el.isConnected || !el.firstElementChild) return;
+    if (!live) { live = true; lastY = scrollY; addEventListener('scroll', onMove, { passive: true }); addEventListener('resize', size); }
+    const wide = matchMedia(SIDE_WIDE).matches;
+    const own = el.lastElementChild.getBoundingClientRect().bottom - el.firstElementChild.getBoundingClientRect().top;
+    const flow = wide && (el.previousElementSibling?.offsetHeight || 0) < own;
+    el.classList.toggle('flow', flow);
+    el.classList.toggle('scrolls', wide && !flow && own > innerHeight - line());
+    if (on()) edge();
+  }
+  el.addEventListener('scroll', () => { if (Math.abs(el.scrollTop - at) > 2) at = el.scrollTop; onMove(); }, { passive: true });
+  el.addEventListener('wheel', e => {
+    if (!on() || e.ctrlKey || !e.deltaY) return;
+    mine = true;
+    // at its end the wheel stops here: overscroll-behavior alone lets Firefox hand it to the page
+    if (e.deltaY > 0 ? el.scrollTop >= el.scrollHeight - el.clientHeight - 1 : el.scrollTop <= 0) e.preventDefault();
+  }, { passive: false });
+  // a jump link to one of its panels: the page goes to where the column is fully on screen, the column to the panel. Done
+  // here, not by scrollIntoView: Firefox also scrolls the page by the panel's place inside the column
+  el.jumpTo = panel => {
+    if (!on()) return false;
+    mine = true; holdTill = performance.now() + 1500;
+    const gap = el.parentElement.getBoundingClientRect().top - line(); // above 0: the column has not reached its place yet
+    if (gap > 0) scrollTo({ top: scrollY + gap + 1, behavior: calm() });
+    el.scrollTo({ top: el.scrollTop + panel.getBoundingClientRect().top - el.getBoundingClientRect().top, behavior: calm() });
+    return true;
+  };
+  const ro = new ResizeObserver(size);
+  for (const k of el.children) ro.observe(k); // a panel that grows or folds, and the moment the page is attached
+  requestAnimationFrame(() => { if (el.previousElementSibling) ro.observe(el.previousElementSibling); });
+  return el;
+}
+
 /* ---------- sticky jump bar with scroll-spy ---------- */
 // A clicked link lights up at once and keeps the highlight while the page scrolls to it: sections at the
 // end of a page (Wiki, Sources) can never reach the scroll-spy band, so the spy alone would skip them.
 // Reaching the bottom of the page lights the last section that is on screen.
 function jumpBar(items) {
-  let lockUntil = 0;
+  let lockUntil = 0, cur = null;
   const mark = id => {
+    if (id === cur) return;
+    cur = id;
     links.forEach(l => (l.dataset.id === id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
     // centre the link inside the bar only: scrollIntoView would also scroll the page when the sticky bar
     // has slid up at the end of the page, pulling the reader away from the section they chose
@@ -145,34 +244,65 @@ function jumpBar(items) {
   const links = items.map(([id, label]) => h('a.jump', { href: `#${id}`, 'data-id': id, onclick(e) {
     e.preventDefault();
     mark(id); lockUntil = Date.now() + 1200;
-    document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const to = document.getElementById(id);
+    if (to?.closest('.col-side')?.jumpTo?.(to)) return;
+    to?.scrollIntoView({ behavior: calm(), block: 'start' });
   } }, label));
   const bar = edgeFade(h('nav.jumpbar.scroller', { 'aria-label': 'On this page' }, links));
+  // the sticky strip holds a small menu-window banner as wide as its buttons (owner, 2026-12-10); the buttons scroll
+  // inside the banner when a page has more than fit, so the banner's rim is never cut by the edge fade
+  const wrap = h('div.jumpwrap', h('div.jumpban', bar));
   let tries = 0;
   const start = () => {
     // the page is attached only after its data loads: wait for it before looking the sections up
     if (!bar.isConnected) { if (tries++ < 600) requestAnimationFrame(start); return; }
     const present = items.map(([id]) => document.getElementById(id)).filter(Boolean);
-    // "at the end": the lowest section's bottom edge is on screen (scrollHeight can overstate what scrolls)
-    const lowest = present.reduce((a, s) => (!a || s.getBoundingClientRect().top > a.getBoundingClientRect().top ? s : a), null);
-    const bottom = () => !!lowest && lowest.getBoundingClientRect().bottom <= innerHeight + 2;
+    // panels in a side column that scrolls by itself say nothing about where the page is
+    const onPage = () => present.filter(s => !s.closest('.col-side.scrolls'));
+    // "at the end": the lowest section's bottom edge is on screen (scrollHeight can overstate what scrolls). Measured
+    // only when asked (in the observer, after layout), not here: measuring as the page attaches forced a whole-page
+    // layout before the browser's own (the largest script cost on most pages, 2026-12-11)
+    const bottom = () => {
+      let low = null, top = -Infinity;
+      for (const s of onPage()) { const t = s.getBoundingClientRect().top; if (t > top) { top = t; low = s; } }
+      return !!low && low.getBoundingClientRect().bottom <= innerHeight + 2;
+    };
+    const band = new Set(); // the sections in the band now
     const io = new IntersectionObserver(es => {
-      if (Date.now() < lockUntil) return;
-      if (bottom()) return atBottom(); // at the end of the page the last section wins
-      for (const e of es) if (e.isIntersecting) mark(e.target.id);
+      for (const e of es) band[e.isIntersecting ? 'add' : 'delete'](e.target);
+      decide();
     }, { rootMargin: '-35% 0px -60% 0px' });
     present.forEach(s => io.observe(s));
+    // which section the reader is at: the first one until it slides under this bar (owner, 2026-12-12: with two panels side by
+    // side the second was on from the start), the lowest one at the end of the page, else the one in the band. Of two panels
+    // side by side the first, unless the other is on already (it was tapped).
+    const decide = () => {
+      if (Date.now() < lockUntil) return;
+      const first = onPage()[0];
+      if (first && scrollY <= 4) return mark(first.id);
+      if (bottom()) return atBottom();
+      if (first && first.getBoundingClientRect().top >= wrap.getBoundingClientRect().bottom - 4) return mark(first.id);
+      // beside the main column, the side column's panels pass the same band: the main column says where the page is
+      const here = present.filter(s => band.has(s)), main = here.filter(s => !s.closest('.col-side')), at = main.length ? main : here;
+      if (at.length && !at.some(s => s.id === cur)) mark(at[0].id);
+    };
     function atBottom() {
-      if (!bar.isConnected) { removeEventListener('scroll', atBottom); return; }
-      if (Date.now() < lockUntil || !bottom()) return;
       // the lowest section on the page (page order, not jump-bar order) that is on screen
-      const seen = present.filter(s => s.getBoundingClientRect().top < innerHeight).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-      if (seen.length) mark(seen[seen.length - 1].id);
+      let low = null, top = -Infinity;
+      for (const s of onPage()) { const t = s.getBoundingClientRect().top; if (t < innerHeight && t >= top) { top = t; low = s; } } // ties: the later one, as before
+      // of two side by side at the end, the one that is on already stays
+      if (low && !(cur && cur !== low.id && onPage().some(s => s.id === cur && Math.abs(s.getBoundingClientRect().top - top) < 2))) mark(low.id);
     }
-    addEventListener('scroll', atBottom, { passive: true });
+    // scroll events come many times a frame: check at most once per frame
+    let queued = false;
+    const onScroll = () => {
+      if (!bar.isConnected) { removeEventListener('scroll', onScroll); return; }
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; decide(); }); }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
   };
   requestAnimationFrame(start);
-  return bar;
+  return wrap;
 }
 
 function favButton(kind, id, name) {
@@ -204,7 +334,7 @@ export async function homeView() {
   const recent = store.get('recent', []);
   // the few items shown here are read from their own small files, not the 11,684-item index
   const want = [...(cfg().featured?.items || []), ...(favs.length ? favs : recent).filter(k => k.startsWith('item:')).map(k => k.slice(5))];
-  const [{ listed: units }, found] = await Promise.all([unitIndex(), Promise.all([...new Set(want)].map(k => load(`data/items/${k}.json`).then(d => d && { ...d, id: k })))]); // each unit once (Brave Shift forms are on their unit's page)
+  const [{ listed: units, byId: unitById }, found] = await Promise.all([unitIndex(), Promise.all([...new Set(want)].map(k => load(`data/items/${k}.json`).then(d => d && { ...d, id: k })))]); // each unit once (Brave Shift forms are on their unit's page)
   const byKey = new Map(found.filter(Boolean).map(d => [d.id, d]));
   const off = O.isOffline();
   const featured = (cfg().featured?.items || []).map(k => byKey.get(k)).filter(Boolean);
@@ -232,7 +362,7 @@ export async function homeView() {
     h('h2.sh', h('span.gem', { 'aria-hidden': 'true' }), h('span.sh-t', favs.length ? 'Your favourites' : 'Recently viewed')),
     h('div.start-row', (favs.length ? favs : recent).map(k => {
       const [kind, id] = k.split(':');
-      const u = kind === 'unit' ? units.find(x => x.id === id) : null;
+      const u = kind === 'unit' ? unitById.get(id) : null;
       const it = kind === 'item' ? byKey.get(id) : null;
       return u ? unitTile(u) : it ? itemTile(it) : null;
     }))) : null;
@@ -296,148 +426,6 @@ export async function searchView(q) {
 /* =========================================================
    Unit page
    ========================================================= */
-export async function unitView(id) {
-  const [u, banners, events, itemIdx, gen] = await Promise.all([load(`data/curated-units/${id}.json`), load('data/banners.json'), load('data/events.json'), load('data/items.json'), load(`data/units/${id}.json`)]);
-  if (!u) return notFound('unit');
-  remember(`unit:${id}`);
-  const items = itemIdx ? itemIdx.rows : {};
-  const s = cfg().summon;
-  const mainGet = u.howToGet.find(g => g.method === 'summon' && g.banner);
-  const banner = mainGet && banners?.[mainGet.banner];
-  const p = (mainGet?.rate || 0) / 100;
-  const pMulti = odds.atLeastOne(p, s.multi.pulls);
-
-  /* hero */
-  const hero = h('header.hero', { style: { '--el': `var(--el-${u.element})` } },
-    h('div.hero-stage', h('div.hero-glow', { 'aria-hidden': 'true' }),
-      animatedSprite(gen?.anim, img(u.sprite, `${u.name} sprite`, { cls: 'sprite', w: u.spriteSize[0], h: u.spriteSize[1], eager: true, priority: 'high' }), u.name,
-        { idle: gen?.forms?.at(-1)?.idle, battle: gen?.forms?.at(-1)?.battle })),
-    h('div.hero-info',
-      h('p.eyebrow', `Unit #${u.number[0]} · ${u.origin}`),
-      h('h1.name', u.name),
-      h('p.title', u.title),
-      h('div.chips.static',
-        h('span.chip.on', rarityMark(u.rarity), h('span.arrow', { 'aria-hidden': 'true' }, '→'), rarityMark(u.maxRarity)),
-        h('span.chip.on', img(u.roleIcon, '', { w: 24, h: 18 }), u.role),
-        h('span.chip.on.els', { title: 'Elements she can imbue and imperil' }, u.elements.map(e => img(element(e).icon, element(e).label, { w: 20, h: 20 }))),
-        h('span.chip.on', `${u.gender} · ${u.race}`)),
-      h('p.summary', u.summary),
-      boxButton('unit', { id, name: u.name, icon: u.icon || null, rarity: u.rarity, maxRarity: u.maxRarity })),
-    h('figure.vc', img(u.art.src, u.art.caption, { w: u.art.w, h: u.art.h }), h('figcaption', u.art.caption)),
-    favButton('unit', id, u.name));
-
-  /* quick answers: the questions this site exists for */
-  const answers = banner ? h('div.answers', { role: 'list' },
-    quick('Banner', h('a', { href: `#/banner/${mainGet.banner}` }, banner.name), banner.nameInferred ? 'name not recorded in game data' : null),
-    quick('Opened', fmt.date(banner.opened), banner.server),
-    quick('Rate per pull', h('b.big', fmt.pct(p)), 'featured NV'),
-    quick(`One ${s.multi.label}`, h('b.big', `≈${fmt.pct(pMulti)}`), `${fmt.num(s.multi.cost)} ${cfg().currency.premium.name}`),
-    quick('Time-limited', u.limited ? 'Yes' : 'No', u.limited ? 'gone after the banner' : 'stayed in the summon pool')) : null;
-
-  /* how to get */
-  const getRows = u.howToGet.map(g => {
-    const b = g.banner && banners?.[g.banner];
-    const ev = g.event && events?.[g.event];
-    return h('li.get', h('div.get-head', mtag(g.method), g.inferred ? inferred() : null),
-      b ? h('a.get-art', { href: `#/banner/${g.banner}` }, img(b.art, `${b.name} art`, { w: 640, h: 240 })) : null,
-      h('div.get-body',
-        b ? h('a.get-t', { href: `#/banner/${g.banner}` }, b.name) : null,
-        b ? h('p.get-m', `${b.server} · opened ${fmt.date(b.opened)} · ${b.closes ? 'closed ' + fmt.date(b.closes) : 'end date not recorded'}`) : null,
-        h('p.get-x', g.text),
-        g.rate ? h('div.pills', pill(`${fmt.pct(g.rate / 100)} per pull`, 'gold'), pill(`≈${fmt.pct(odds.atLeastOne(g.rate / 100, 10))} in 10 pulls`, 'steel'),
-          pill(`≈${fmt.pct(odds.atLeastOne(g.rate / 100, s.multi.pulls))} per ${s.multi.label}`, 'steel')) : null,
-        ev ? h('p.get-m', h('a', { href: `#/event/${g.event}` }, ev.name)) : null,
-        g.basis ? h('p.basis', g.basis) : null));
-  });
-  const enemyRows = (u.enemy || []).map(e => {
-    const ev = e.event && events?.[e.event];
-    return h('li.get', h('div.get-head', mtag('enemy')),
-      ev?.art ? h('span.get-art', img(ev.art, '', { w: 640, h: 240 })) : null,
-      h('div.get-body', h('span.get-t', e.name), h('p.get-m', e.where),
-        e.hp ? h('div.pills', pill(`Lv ${e.level}`, 'steel'), pill(`${fmt.num(e.hp)} HP`, 'red')) : null,
-        h('p.basis', e.note)));
-  });
-  const howTo = section('get', 'How to get', 'nv',
-    u.provenance ? stamp(u.provenance.text, u.provenance.read) : null,
-    u.howToGetIntro ? why(u.howToGetIntro) : null,
-    h('ul.gets', getRows),
-    h('h3.sub', 'Fights as an enemy'),
-    why('Where she appears as a boss. These fights never give the unit.'),
-    h('ul.gets', enemyRows));
-
-  /* odds */
-  const oddsSec = p ? section('odds', 'Summon odds', 'gold',
-    why(`At ${fmt.pct(p)} per pull on her banner, here is how likely you were to get her. Drag to try other pull counts.`),
-    oddsCalc(p, u.name)) : null;
-
-  /* awakening */
-  const tot = {};
-  let gil = 0;
-  u.awakening.forEach(a => { gil += a.gil; a.needs.forEach(n => { const k = n.item || n.name; tot[k] = (tot[k] || 0) + n.n; }); });
-  const need = n => {
-    const it = n.item && items[n.item];
-    const icon = it ? it[4] || n.icon : n.icon;
-    const label = it ? it[0] : n.name;
-    const inner = [icon ? img(icon, '', { w: 32, h: 32 }) : h('span.mat-ph', { 'aria-hidden': 'true' }), h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', label)];
-    return it ? h('a.mat.link', { href: `#/item/${n.item}` }, inner) : h('span.mat', inner);
-  };
-  const awaken = section('awaken', 'Awakening', 'cyan',
-    why(u.awakeningNote),
-    h('ol.steps', u.awakening.map(a => h('li.step',
-      h('div.step-to', rarityMark(a.to.startsWith('EX') ? 'NV' : a.to), h('span', a.to)),
-      h('div.mats', a.needs.map(need), h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(a.gil)), h('span.mat-t', cfg().currency.soft.name))),
-      h('p.step-g', rich(a.gives))))),
-    h('p.total', h('b', 'Everything, NV+ and EX3: '),
-      Object.entries(tot).map(([k, v], i) => [i ? ', ' : '', h('b.num', fmt.num(v)), ` ${items[k] ? items[k][0] : k}`]), ', ', h('b.num', fmt.num(gil)), ` ${cfg().currency.soft.name}.`));
-
-  /* kit */
-  const ab = u.abilities.map(a => h('li.ab',
-    img(a.icon, '', { w: 36, h: 36, cls: 'ab-ic' }),
-    h('div.ab-body',
-      h('p.ab-h', h('span.ab-n', a.name), h('span.pill', { 'data-tone': a.kind === 'Passive' ? 'green' : a.kind === 'Magic' ? 'violet' : 'blue' }, a.kind),
-        a.tag ? h('span.pill', { 'data-tone': 'steel' }, a.tag) : null, a.mp ? h('span.dim', ` ${a.mp} MP`) : null),
-      a.needs ? h('p.ab-need', `Needs: ${a.needs}`) : null,
-      h('p.ab-t', rich(a.text)),
-      a.chain ? hitTimeline(a.chain, u.chains[a.chain]) : null)));
-  const kit = section('kit', 'Kit', 'violet',
-    why('Her roles first, with the skill each comes from. Numbers are at max level.'),
-    h('ul.roles', u.roles.map(r => h('li.role', h('b.num', r.value), ' ', r.label, h('span.role-src', r.from)))),
-    h('div.lb', img(u.limitBurst.icon, '', { w: 30, h: 29 }),
-      h('div', h('p.ab-h', h('span.ab-n', u.limitBurst.name), h('span.pill', { 'data-tone': 'gold' }, 'Limit Burst'), h('span.dim', ` ${u.limitBurst.cost} LB`)),
-        h('ul.lb-l', u.limitBurst.levels.map(l => h('li', h('b', l.at), ' ', rich(l.text), l.chain ? hitTimeline(l.chain, u.chains[l.chain]) : null))))),
-    h('div.lb', img(u.leader.icon, '', { w: 36, h: 36 }),
-      h('div', h('p.ab-h', h('span.ab-n', u.leader.name), h('span.pill', { 'data-tone': 'nv' }, 'Leader skill')), h('p.ab-t', rich(u.leader.text)))),
-    h('h3.sub', 'Key abilities'),
-    h('ul.abs', fold(ab, 6, 'abilities')));
-
-  const story = section('story', 'Story', 'steel',
-    h('p.lore', u.story.lore),
-    u.story.quotes.map(q => h('blockquote.quote', h('span.q-l', q.label), h('p', q.text))));
-
-  /* sidebar: stats, resist, gear */
-  const stats = statsBlock(u);
-  const resist = section('resist', 'Resistances', 'steel',
-    why('Base values. Passives and gear can raise them.'),
-    h('div.res', [...cfg().elements, ...cfg().ailments].map(e => {
-      const v = u.stats.resist[e.id] || 0;
-      return h('div.res-c', { class: v ? '' : 'zero', title: `${e.label} ${v ? '+' + v : '0'}%` }, img(e.icon, e.label, { w: 24, h: 24 }), h('span', v ? `+${v}` : '–'));
-    })));
-  const gear = section('gear', 'Gear', 'green',
-    h('div.eq', h('span.eq-l', 'Weapons'), u.gear.weapons.map(g => img(g.icon, g.label, { w: 26, h: 26 })),
-      h('span.eq-l', 'Armour'), u.gear.armor.map(g => img(g.icon, g.label, { w: 26, h: 26 }))),
-    h('p.dim', `Ability slots: ${Object.entries(u.gear.slots).map(([k, v]) => `${v} at ${k}`).join(', ')}.`),
-    h('div.eq', u.gear.affinity.map(a => h('span.chip.on', img(a.icon, '', { w: 20, h: 20 }), a.label))),
-    h('ul.ex', u.gear.exclusive.map(x => h('li.excard', x.icon ? img(x.icon, '', { w: 48, h: 48 }) : h('span.mat-ph.lg', { 'aria-hidden': 'true' }),
-      h('div', h('p.ab-n', x.name), h('p.dim', x.kind), h('p.ab-t', rich(x.text)))))));
-
-  const nav = [['get', 'How to get'], ['odds', 'Odds'], ['awaken', 'Awaken'], ['kit', 'Kit'], ['stats', 'Stats'], ['resist', 'Resist'], ['gear', 'Gear'], ['story', 'Story'], ['sources', 'Sources']];
-  return h('div.page.entity', { style: { '--el': `var(--el-${u.element})` } },
-    archiveNote(), hero, answers, jumpBar(nav),
-    h('div.cols',
-      h('div.col-main', howTo, oddsSec, awaken, kit),
-      h('aside.col-side', stats, resist, gear)),
-    h('div.cols-end', story, sourcesBlock(u.sources)));
-}
 
 function statsBlock(u) {
   const st = cfg().stats;
@@ -470,53 +458,6 @@ function statsBlock(u) {
 /* =========================================================
    Banner page
    ========================================================= */
-export async function bannerView(id) {
-  const [bi, ui] = await Promise.all([load('data/banners.json'), load('data/units.json')]);
-  const b = bi?.[id];
-  if (!b) return notFound('banner');
-  const units = rows(ui);
-  const model = cfg().summon.rateModel;
-  const rates = bannerRates(b, model);
-  const unitOf = f => (f.unit ? units.find(x => x.id === f.unit) : null);
-  const nv = rates.find(r => r.featured.length);
-  const first = b.featured.find(f => unitOf(f)) || b.featured[0];
-
-  return h('div.page.entity',
-    archiveNote(),
-    h('header.bhero', img(b.art, b.artNote, { w: 640, h: 240, eager: true, priority: 'high' }),
-      h('div.bhero-info',
-        h('p.eyebrow', `${b.server} · ${b.type}`),
-        h('h1.name.sm', b.name), b.nameInferred ? h('p.basis', inferred(), ' ', b.nameNote) : null,
-        h('p.dim', `Opened ${fmt.date(b.opened)} · ${b.closes ? 'closed ' + fmt.date(b.closes) : b.closesNote}`),
-        h('p.fine', b.artNote))),
-    section('featured', 'Featured units', 'nv',
-      h('ul.feat', b.featured.map(f => {
-        const u = unitOf(f);
-        const r = rates.find(x => x.rarity === f.rarity);
-        const body = [img(u ? u.sprite : f.sprite, '', { cls: 'sprite sm', w: 87, h: 88 }), h('span.feat-n', u ? u.name : f.name),
-          h('span.feat-m', rarityMark(f.rarity), ' ', u ? u.role : f.role), pill(`${fmt.pct(r.per)} per pull`, 'gold'),
-          u ? null : h('span.dim.small', 'Not in this test dataset')];
-        return h('li', u ? h('a.featcard', { href: `#/unit/${u.id}` }, body) : h('div.featcard', body));
-      }))),
-    section('rates', 'Rate table', 'gold',
-      why(model.note),
-      h('div.tbl-wrap', h('table.tbl.rates', h('caption.sr', 'Rates by crystal'),
-        h('thead', h('tr', h('th', { scope: 'col' }, 'Crystal'), h('th', { scope: 'col' }, 'Each featured unit'), h('th', { scope: 'col' }, 'Off-banner'), h('th', { scope: 'col' }, 'Total'))),
-        h('tbody', rates.map(r => h('tr',
-          h('th', { scope: 'row' }, rarityMark(r.rarity), ' ', rarity(r.rarity).crystal),
-          ...(!b.ratesKnown || b.ratesKnown.includes(r.rarity)
-            ? [h('td', r.featured.length ? `${fmt.pct(r.per)} × ${r.featured.length}` : 'none'), h('td', fmt.pct(r.offBanner))]
-            : [h('td.dim', 'not recorded'), h('td.dim', `≤ ${fmt.pct(r.total)}`)]),
-          h('td.best', fmt.pct(r.total))))))),
-      h('p.fine', `Rate model in force since ${fmt.date(model.since)}. Source: `, h('a', { href: model.source.url, target: '_blank', rel: 'noopener' }, model.source.label),
-        '.', b.ratesNote ? ` ${b.ratesNote}` : '')),
-    nv ? section('odds', `Odds for ${unitOf(first)?.name || first.name}`, 'gold', oddsCalc(nv.per, unitOf(first)?.name || first.name)) : null,
-    section('evidence', 'Why we think this was the banner', 'cyan',
-      h('ul.ev', b.evidence.map(e => h('li', e)))),
-    section('sameday', 'Also opened that day', 'steel',
-      h('ul.ev', b.sameDay.map(s => h('li', s.event ? h('a', { href: `#/event/${s.event}` }, s.label) : s.label)))),
-    sourcesBlock(b.sources));
-}
 
 /* =========================================================
    Item page
@@ -659,6 +600,7 @@ function filterSheet(sectionsIn, st, onChange, total, o = {}) {
       h('div.fs-head', h('h2.fs-title#fs-title', 'Filters'), h('button.fs-close', { type: 'button', 'aria-label': 'Close filters', onclick() { dlg.close(); } }, '×')),
       bodyEl, foot);
     dlg.addEventListener('close', () => { dlg.remove(); dlg = null; button.focus(); });
+    closeBeside(dlg); // (owner, 2026-12-12)
     document.body.append(dlg);
     drawSheet();
     dlg.showModal();
@@ -671,7 +613,7 @@ function filterSheet(sectionsIn, st, onChange, total, o = {}) {
    A label plate saying what kind of source it is (Summon, Shop, Event, Reward…) with server or limit pills, the picture
    (a banner; else a plate with the currency, unit or item icon and a name), the name linking to its page, one line of
    details, the numbers as pills, and an optional note. Cards sit in .gets lists, grouped under small headings. */
-function getCard({ tag, tone = 'steel', badges = [], href, art, title, meta, pills = [], note, extra }) {
+function getCard({ tag, tone = 'steel', badges = [], href, art, title, meta, pills = [], note, extra, side }) {
   return h('li.get',
     h('div.get-head', h('span.mtag', { 'data-tone': tone }, h('span', tag)), ...badges.filter(Boolean)),
     art ? (href ? h('a.get-art', { href, 'aria-hidden': 'true', tabindex: '-1' }, art) : h('div.get-art', art)) : null,
@@ -680,14 +622,45 @@ function getCard({ tag, tone = 'steel', badges = [], href, art, title, meta, pil
       meta ? h('p.get-m', meta) : null,
       pills.filter(Boolean).length ? h('div.pills', pills.filter(Boolean)) : null,
       note ? h('p.basis', note) : null,
-      extra || null));
+      extra || null),
+    // an action beside the text ("How to earn"): its own column on wide item pages, under the text elsewhere
+    side ? h('div.get-side', side) : null);
 }
 // the picture when there is no banner: an icon and a name on the card's plate
-const plateArt = (icon, label) => h('span.ban.ban-ph.curplate', icon || null, h('span.bp-s', label));
+const plateArt = (icon, label) => h('span.ban.ban-ph.curplate', icon || null, h('span.bp-s', { title: label }, label));
+// two sections side by side (How to get beside What it is for, owner 2026-12-11) only when their natural widths fit the
+// row, allowing them to give up 12% between them; otherwise one under the other. CSS can't compare two boxes' natural
+// widths, so this measures them whenever the pair changes size (fonts loading, a resize), in the next frame: a shared
+// ResizeObserver, no work on scroll. Each check measures from the unpaired state, so the answer is stable.
+const PAIRABLE = '.sec:has(> .htg-cards):not(:has(> :not(.sh, .why, .htg-cards)))';
+let pairObs;
+function fitPair(el) {
+  const w = el.clientWidth;
+  if (!w || !el.isConnected) return;
+  const secs = [...el.children];
+  el.classList.remove('paired');
+  if (secs.length < 2 || !matchMedia('(min-width: 760px)').matches || !secs.every(s => s.matches(PAIRABLE))) return;
+  const natural = secs.map(s => {
+    const was = [s.style.width, s.style.maxWidth];
+    s.style.maxWidth = 'none'; s.style.width = 'max-content';
+    const x = s.getBoundingClientRect().width;
+    [s.style.width, s.style.maxWidth] = was;
+    return x;
+  });
+  el.classList.toggle('paired', natural.reduce((a, b) => a + b, 12) <= w * 1.12);
+}
+function secPair(...secs) {
+  const el = h('div.sec-pair', secs);
+  (pairObs ??= new ResizeObserver(es => es.forEach(e => {
+    const t = e.target;
+    if (!t.dataset.queued) { t.dataset.queued = 1; requestAnimationFrame(() => { delete t.dataset.queued; fitPair(t); }); }
+  }))).observe(el);
+  return el;
+}
 // a group of cards under a small heading (the first group of a section may have none)
 function getGroup(title, cards, n = 6, noun = 'more') {
   const list = (cards || []).filter(Boolean);
-  return list.length ? h('div.htg-grp', title ? h('h3.sub.htg-h', title) : null, h('ul.gets', fold(list, n, noun))) : null;
+  return list.length ? h('div.htg-grp.htg-cards', title ? h('h3.sub.htg-h', title) : null, h('ul.gets', fold(list, n, noun))) : null;
 }
 
-export { section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterSheet, getCard, plateArt, getGroup };
+export { kitH, section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterSheet, getCard, plateArt, getGroup, secPair };

@@ -33,6 +33,13 @@ async function cmdBuild() {
     for (const f of u.forms || []) if (!units[f.id]) { units[f.id] = [uid, f.label]; forms++; }
     if (!units[uid]) units[uid] = [uid, u.rarity];
   }
+  // the units only Exvius Offline has (tools/eo-units.mjs): both sides of one are copies of the unit itself
+  const eoDir = path.join(DATA, 'offline', 'units'), eoUps = [];
+  for (const f of await fs.readdir(eoDir).catch(() => [])) {
+    const u = await readJson(path.join(eoDir, f)), uid = u.shiftOf || u.id;
+    for (const x of u.forms) { units[x.id] = [uid, x.label]; forms++; }
+    if (!u.shiftOf) for (const e of u.enhancements) for (const st of e.steps) eoUps.push([st.id, e.skill, st.plus]);
+  }
   // Ids a save can hold that the datamines never had (2026-12-07):
   //  - NV+ forms Exvius Offline adds: a unit id is family (7 digits) + variant + rarity, and variant 2 with rarity 7
   //    is the NV+ awakening (Eithne 401016507 -> 401016527). So <family>27 is the NV+ of the NV unit <family>07.
@@ -78,14 +85,21 @@ async function cmdBuild() {
   //    3HriTp6B id · G4L0YIB2 English name · woghJa61 the id it awakens from (itself for an NV) · I3SKJ4q0 "1" for a
   //    Brave Shift form. So 891000008 KOG NV, 891000009 KOG Brave Shift NV, 891000010 KOG NV+ (awakens from 008),
   //    891000011 Brave Shift NV+. An earlier guess (id + 1 = NV+) was wrong for units with a Brave Shift.
-  const mstText = await fs.readFile(path.join(CACHE, 'offline', 'packs', 'F_UNIT_MST-r39.ndjson'), 'utf8').catch(() => null);
+  const mstText = await fs.readFile(path.join(CACHE, 'offline', 'packs', JSON.parse(await fs.readFile(path.join(CACHE, '..', 'exvius-offline.json'), 'utf8')).unitTable), 'utf8').catch(() => null);
   if (mstText) {
     const rows = mstText.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-    const off = new Map(rows.filter(r => /^89\d{7}$/.test(r['3HriTp6B'])).map(r => [r['3HriTp6B'], { name: r.G4L0YIB2, from: r.woghJa61, shift: r.I3SKJ4q0 === '1' }]));
+    // its own numbering: 891/892… (late Japan NV units) and, since v0.2.6, 810/820… (the newest Japan units it renumbered);
+    // ids that are already ours or already mapped are left as they are
+    const off = new Map(rows.filter(r => /^(89|81|82)\d{7}$/.test(r['3HriTp6B']) && !idx.rows[r['3HriTp6B']] && !(units[r['3HriTp6B']] && !/^89/.test(r['3HriTp6B'])))
+      .map(r => [r['3HriTp6B'], { name: r.G4L0YIB2, from: r.woghJa61, shift: r.I3SKJ4q0 === '1', rarity: +r['9fW0TePj'] || null }]));
     const nameCol = 0;
     const shiftOfIdx = idx.shiftOf || {};
     // our units with that English name, the Brave Shift side or not, as the table says
-    const byNameShift = (name, shift) => Object.entries(idx.rows).filter(([uid, r]) => r[nameCol] === name && !!shiftOfIdx[uid] === shift).map(([uid]) => uid);
+    const plain = n => String(n).toLowerCase().replace(/\s*\([^)]*\)\s*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const byNameShift = (name, shift) => {
+      const exact = Object.entries(idx.rows).filter(([uid, r]) => r[nameCol] === name && !!shiftOfIdx[uid] === shift).map(([uid]) => uid);
+      return exact.length ? exact : Object.entries(idx.rows).filter(([uid, r]) => plain(r[nameCol]) === plain(name) && !!shiftOfIdx[uid] === shift).map(([uid]) => uid);
+    };
     let named = 0;
     for (const [id, x] of off) {
       const nvId = x.from && off.has(x.from) ? x.from : id;
@@ -100,7 +114,9 @@ async function cmdBuild() {
         else if (c.length > 1) uid = c.find(u => /07$/.test(u)) || c[0];
       }
       if (!uid) continue;
-      units[id] = [uid, plus ? 'NV+' : 'NV']; named++;
+      // 89… are NV units; an 81/82… row says its rarity (7 = NV)
+      const label = /^89/.test(id) || x.rarity === 7 ? (plus ? 'NV+' : 'NV') : x.rarity ? `${x.rarity}★` : 'NV';
+      units[id] = [uid, label]; named++;
     }
     log('save-map: Exvius Offline unit table', off.size, 'own ids,', named, 'matched to units here');
   }
@@ -119,6 +135,7 @@ async function cmdBuild() {
   }
   const step = (id, seen = 0) => (oldOf.has(id) && seen < 10 ? 1 + step(oldOf.get(id), seen + 1) : 0);
   for (const [n, name] of nameOf) up[n] = [name, step(n)];
+  for (const [n, name, plus] of eoUps) up[n] = [name, plus];
   await fs.writeFile(path.join(DATA, 'save-map.json'), JSON.stringify({ units, up }));
   log('save-map: upgrades named', Object.keys(up).length);
   log('save-map: forms', forms, '· units', Object.keys(idx.rows).length, '· aliases (NV+ and Japan ids)', aliases);

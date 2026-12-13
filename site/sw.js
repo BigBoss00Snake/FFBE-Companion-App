@@ -2,9 +2,9 @@
 // Code, pages and data: network first, so an update shows on the next load; the last copy is used offline.
 // Art and fonts: cache first (their file names change when the picture does). Nothing is precached beyond
 // the engine, so the cache holds only what this device has opened.
-const VERSION = 'b12';
+const VERSION = 'b13';
 const CODE = `companion-code-${VERSION}`, ART = `companion-art-${VERSION}`;
-const ENGINE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'app/app.css', 'app/box.js', 'app/boxunit.js', 'app/core.js', 'app/espers.js', 'app/events.js', 'app/expeditions.js', 'app/items.js', 'app/main.js', 'app/offline.js', 'app/save.js', 'app/search-index.js', 'app/team.js', 'app/units.js', 'app/views.js', 'app/visioncards.js',
+const ENGINE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'app/app.css', 'app/box.js', 'app/boxunit.js', 'app/copies.js', 'app/core.js', 'app/esperboard.js', 'app/espers.js', 'app/events.js', 'app/expeditions.js', 'app/items.js', 'app/look.js', 'app/main.js', 'app/offline.js', 'app/release.js', 'app/save.js', 'app/search-index.js', 'app/stats.js', 'app/team.js', 'app/teamscore.js', 'app/template.js', 'app/units.js', 'app/views.js', 'app/visioncards.js',
   'games/index.json'];
 
 self.addEventListener('install', e => {

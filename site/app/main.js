@@ -1,5 +1,5 @@
 // main.js: boots the chosen game, builds the shell (header, nav) and routes hash URLs.
-import { G, bootGame, h, img, asset, appVersion, versionLabel, fmt } from './core.js';
+import { G, bootGame, h, img, asset, appVersion, versionLabel, fmt, artBoxes } from './core.js';
 import * as V from './views.js';
 import * as I from './items.js';
 import * as EV from './events.js';
@@ -11,14 +11,17 @@ import * as BX from './box.js';
 import * as EX from './expeditions.js';
 import * as TM from './team.js';
 import * as SV from './save.js';
+import { applyLook } from './look.js';
 
 const routes = {
   '': V.homeView, home: V.homeView,
-  units: U.unitsView, unit: U.unitView,
-  items: I.itemsView, item: I.itemView,
+  units: U.unitsView, // (the ?form= / ?ex= / ?shift= options reach the unit page: links from Expeditions and My Box open an exact form, and a
+  // reload keeps the form the switch wrote into the address; until 2026-12-10 this route dropped them)
+  unit: (id, q) => U.unitView(id, q), // every unit, the ones only Exvius Offline has (eo-<id>) included: one template
+  items: I.itemsView, item: id => (String(id).startsWith('eo-') ? O.eoItemView(id.slice(3)) : I.itemView(id)), // eo-: an item only Exvius Offline has
   banners: () => (O.isOffline() ? O.bannersView() : U.bannersView()),
   banner: id => (id.startsWith('eo-') ? O.bannerView(id.slice(3)) : U.bannerView(id)),
-  events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: id => (id.startsWith('eo-') ? O.eoEventView(id.slice(3)) : EV.eventView(id)), shops: EV.shopsView, shop: EV.shopView, about: V.aboutView,
+  events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: id => (id.startsWith('eo-') ? O.eoEventView(id.slice(3)) : EV.eventView(id)), shops: EV.shopsView, shop: id => (String(id).startsWith('eo-') ? O.eoShopView(id.slice(3)) : EV.shopView(id)), about: V.aboutView,
   visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, account: SV.campaignView, campaign: SV.campaignView, // Campaign was renamed Account; old links still work
 };
 // which nav tab lights up for each route
@@ -59,6 +62,7 @@ let lastHash = null;
   };
 }
 
+const ART_PAGES = new Set(['events', 'event', 'shops', 'shop', 'banners', 'banner', 'unit', 'item', 'vc', 'team']);
 async function route() {
   const nav = ++NAV;
   const here = location.hash || '#/';
@@ -74,6 +78,8 @@ async function route() {
   const id = decodeURIComponent(rest.join('/'));
   const params = new URLSearchParams(qs || '');
   main.setAttribute('aria-busy', 'true');
+  // pages that show banners wait for the table that lines them up (asked for at the start), so no banner moves after it is drawn
+  if (ART_PAGES.has(name)) await artBoxes();
   let node;
   try {
     if (name === 'search') node = await V.searchView(params.get('q') || '');
@@ -151,7 +157,10 @@ function shell() {
   const moreBtn = h('button.nav-more', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'more-sheet', onclick() { const o = sheet.hidden; sheet.hidden = !o; moreBtn.setAttribute('aria-expanded', String(o)); } }, glyph('more'), h('span', 'More'));
   const sheet = h('div.more-sheet#more-sheet', { hidden: true, onclick(e) { if (e.target.closest('a') || e.target === sheet) { sheet.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); } } },
     h('div.ms-in', c.nav.filter(n => !n.phone).map(n => h('a', { href: `#/${n.route}`, 'data-route': n.route, 'data-only': n.only || null }, n.icon ? img(n.icon, '', { w: 32, h: 32 }) : glyph(n.route), h('span', n.label)))));
-  const nav = h('nav.nav', { 'aria-label': 'Main' }, c.nav.map(tab), moreBtn);
+  // the tabs sit in an inner box (.nav-in) that carries the layout, so a theme can frame them all as one panel
+  const nav = h('nav.nav', { 'aria-label': 'Main' }, h('div.nav-in', c.nav.map(tab), moreBtn));
+  // the wheel over the menu scrolls the menu only, never the page behind it, also when the whole menu fits (owner, 2026-12-12)
+  nav.addEventListener('wheel', e => { if (!e.ctrlKey && nav.scrollHeight <= nav.clientHeight) e.preventDefault(); }, { passive: false });
 
   main = h('main#main', { tabindex: '-1' });
   // which version this is, on every page (reported 2026-12-08: readers couldn't tell the website from an older
@@ -161,6 +170,7 @@ function shell() {
     h('span', h('b', `${c.short} Companion ${versionLabel(v)}`), window.AndroidBridge ? ' · Android app' : ' · website'),
     c.dataAsOf ? h('span', ` · data as of ${fmt.date(c.dataAsOf)}`) : null,
     h('span', ' · ', h('a', { href: '#/about' }, 'About')),
+    c.look ? h('span', ' · ', h('a', { href: '#/account?tab=custom' }, 'Customization')) : null,
   ].filter(Boolean)));
   const top = h('button.totop', { type: 'button', 'aria-label': 'Back to top', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) }, glyph('up'));
 
@@ -185,6 +195,7 @@ function shell() {
 async function start() {
   await bootGame();
   SV.migrateSplit(); // saves imported before the Official / Offline split move to the Offline side
+  applyLook(); // the reader's backgrounds, before the theme paints the default ones
   // theme tokens + fonts are per game
   const link = h('link', { rel: 'stylesheet', href: asset(G.cfg.theme) });
   const ready = new Promise(r => { link.onload = link.onerror = r; });
@@ -193,6 +204,7 @@ async function start() {
   document.documentElement.dataset.game = G.id;
   try { localStorage.removeItem(`${G.id}:bg`); } catch { /* the background preview's choice (2026-12-08), no longer used */ }
   shell();
+  artBoxes();
   addEventListener('hashchange', route);
   route();
   // once after an update, a pop-up with this version's changes; then (Android app) "Update available" if one is waiting

@@ -1,0 +1,186 @@
+{
+ "10001": "FFI",
+ "10002": "FFII",
+ "10003": "FFIII",
+ "10004": "FFIV",
+ "10005": "FFV",
+ "10006": "FFVI",
+ "10007": "FFVII",
+ "10008": "FFVIII",
+ "10009": "FFIX",
+ "10010": "FFX",
+ "10011": "FFXI",
+ "10012": "FFXII",
+ "10013": "FFXIII",
+ "10014": "FFXIV",
+ "10015": "FFXV",
+ "10016": "FFXVI",
+ "11001": "FFBE",
+ "11002": [
+  "FFT",
+  "Final Fantasy Tactics"
+ ],
+ "11003": [
+  "FF Type-0",
+  "Type 0"
+ ],
+ "11004": "FFX-2",
+ "11006": "FFXIII-2",
+ "11007": [
+  "LRFFXIII",
+  "Lightning Returns"
+ ],
+ "11008": [
+  "FFTA2",
+  "Final Fantasy Tactics A2"
+ ],
+ "11009": [
+  "FFVII AC",
+  "Advent Children"
+ ],
+ "11010": [
+  "WOTV FFBE",
+  "War of the Visions"
+ ],
+ "11011": [
+  "FF Record Keeper",
+  "FFRK"
+ ],
+ "11012": [
+  "CCFFVIIR",
+  "Crisis Core Reunion"
+ ],
+ "20001": "Terra Battle",
+ "20002": "Imperial SaGa",
+ "20003": "Brave Frontier",
+ "20004": "Crystal Defenders",
+ "20005": [
+  "Secret of Mana",
+  "Mana SoM"
+ ],
+ "20006": [
+  "Dragon Quest",
+  "DQ DQMSL Monsters Super Light"
+ ],
+ "20007": [
+  "Monster Hunter Explore",
+  "MHXR"
+ ],
+ "20008": "Romancing SaGa 3",
+ "20009": "Ariana Grande",
+ "20010": "NieR:Automata",
+ "20011": [
+  "FINAL FANTASY ADVENTURE",
+  "Mana"
+ ],
+ "20012": [
+  "Seiken Densetsu 3",
+  "Trials of Mana ToM"
+ ],
+ "20013": "Bravely Default",
+ "20014": "Bravely Default: Fairy Effect",
+ "20015": "Bravely Second",
+ "20016": [
+  "SO1",
+  "Star Ocean"
+ ],
+ "20017": [
+  "SO2",
+  "Star Ocean Second Story"
+ ],
+ "20018": [
+  "SO3",
+  "Star Ocean Till the End of Time"
+ ],
+ "20019": [
+  "SO4",
+  "Star Ocean"
+ ],
+ "20020": [
+  "SO5",
+  "Star Ocean"
+ ],
+ "20021": [
+  "King's Knight",
+  "Wrath of the Dark Dragon"
+ ],
+ "20022": [
+  "VALKYRIE PROFILE -LENNETH-",
+  "VP"
+ ],
+ "20023": [
+  "Lara Croft and the Temple of Osiris",
+  "Tomb Raider"
+ ],
+ "20024": "Xenogears",
+ "20025": "Octopath Traveler",
+ "20026": "Riko Doki!",
+ "20027": [
+  "World of Final Fantasy",
+  "WOFF"
+ ],
+ "20028": [
+  "Kingdom Hearts",
+  "KH"
+ ],
+ "20029": [
+  "DRAGON QUEST XI S",
+  "DQ11 DQXI"
+ ],
+ "20030": "SINoALICE",
+ "20031": "Katy Perry",
+ "20032": [
+  "Fullmetal Alchemist: Brotherhood",
+  "FMAB FMA Full Metal Alchemist"
+ ],
+ "20033": [
+  "Kingdom Hearts III",
+  "KH3 KHIII"
+ ],
+ "20034": [
+  "Kingdom Hearts Dark Road",
+  "KHDR"
+ ],
+ "20035": [
+  "Legend of Mana",
+  "LoM"
+ ],
+ "20036": "Actraiser Renaissance",
+ "20037": [
+  "DRAGON QUEST The Adventure of Dai",
+  "DQ"
+ ],
+ "20038": "Chrono Cross",
+ "20039": [
+  "Dragon Quest: Emblem of Roto",
+  "DQ"
+ ],
+ "20042": "Parasite Eve",
+ "20043": "Romancing SaGa",
+ "20044": "Romancing SaGa 2",
+ "20045": "SaGa Frontier",
+ "20046": "SaGa Frontier 2",
+ "20048": [
+  "Star Ocean: The Second Story R",
+  "SO2R"
+ ],
+ "20049": "Visions of Mana",
+ "20050": "Nangoku Shonen Papuwa-kun",
+ "20051": "Magical Circle Guru Guru",
+ "90001": "Ariana Grande",
+ "90002": "King's Knight",
+ "90003": [
+  "Lara Croft and the Temple of Osiris",
+  "Tomb Raider"
+ ],
+ "90004": "Just Cause 3",
+ "90005": "Deus Ex: Mankind Divided",
+ "90006": "Katy Perry",
+ "90008": [
+  "Tomb Raider",
+  "Lara Croft"
+ ],
+ "90009": "Addison Rae",
+ "90010": "Parasite Eve",
+ "_about": "The game a unit comes from, by the game data's game_id (tools/ffbe-kit.mjs). The datamines name only some of them; the others from the wiki's unit pages. words: what else players call it, for the search and the Units filter box (FF numbers such as FF16 are added by themselves)."
+}

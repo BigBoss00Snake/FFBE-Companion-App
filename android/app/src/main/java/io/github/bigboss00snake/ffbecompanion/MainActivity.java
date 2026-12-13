@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.provider.MediaStore;
@@ -51,6 +52,9 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         web = new WebView(this);
         web.setBackgroundColor(0xFF070B1C);
+        // no stretch / glow when a drag goes past the top or bottom of a page: it pulled the whole page (header
+        // included) away from the edge (owner, 2026-12-10); the page's CSS sets overscroll-behavior: none as well
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         // Android 15 draws apps edge to edge (behind the status bar and the gesture bar): keep the page clear of
         // them by padding the container with the system bar and camera cut-out insets
         FrameLayout root = new FrameLayout(this);

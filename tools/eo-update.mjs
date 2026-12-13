@@ -1,0 +1,186 @@
+// eo-update.mjs: keep the Exvius Offline side of the site on the fan project's newest release
+// (github.com/Elvlin/exvius-offline). The pinned release lives in tools/exvius-offline.json.
+//
+//   node tools/eo-update.mjs check        is there a newer release than the pinned one? (exit code 10 when there is;
+//                                         in GitHub Actions it also writes newer/tag/date to $GITHUB_OUTPUT and the
+//                                         release notes to eo-release.md, for .github/workflows/eo-check.yml)
+//   node tools/eo-update.mjs art          fetch only the banner pictures the site still lacks, for the pinned release
+//   node tools/eo-update.mjs pull [tag]   move the pin to the newest release (or <tag>) and fetch everything the
+//                                         build reads: the repository files at the new commit, the summon pools and
+//                                         repository banner art, the data-pack index, the newest unit and text tables
+//                                         from the packs, and the summon / event banner pictures the site lacks
+//                                         (converted to WebP). Then run the build chain (see README).
+//
+// Needs node 22, python3 (tools/remote-zip.py reads members of the multi-GB release packs by HTTP range requests,
+// never downloading a whole pack) and cwebp. In Docker:
+//   docker run --rm -v "%CD%:/work" -w /work node:22-alpine sh -c "apk add --no-cache python3 libwebp-tools >/dev/null && node tools/eo-update.mjs pull"
+// Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author (Elvlin).
+import fs from 'node:fs/promises';
+import { existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const PIN_FILE = path.join(ROOT, 'tools', 'exvius-offline.json');
+const OFF = path.join(ROOT, 'tools', 'cache', 'offline');
+const ASSETS = path.join(ROOT, 'site', 'games', 'ffbe', 'assets', 'offline');
+const UA = 'ffbe-companion-data-build/1.0 (fan reference site; low request rate)';
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const readJson = async p => JSON.parse(await fs.readFile(p, 'utf8'));
+
+async function get(url, { json = false, tries = 4, ok404 = false } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      // GitHub Actions passes its token, so the shared runner addresses don't hit the anonymous API limit
+      const auth = process.env.GITHUB_TOKEN && url.startsWith('https://api.github.com/') ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
+      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: json ? 'application/vnd.github+json' : '*/*', ...auth } });
+      if (ok404 && r.status === 404) return null;
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return json ? await r.json() : Buffer.from(await r.arrayBuffer());
+    } catch (e) {
+      if (i >= tries) throw new Error(`${url}: ${e.message}`);
+      await sleep(1500 * i);
+    }
+  }
+}
+const run = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, stdio: 'inherit' });
+
+async function latestRelease(repo, tag) {
+  const rel = await get(`https://api.github.com/repos/${repo}/releases/${tag ? `tags/${tag}` : 'latest'}`, { json: true });
+  const c = await get(`https://api.github.com/repos/${repo}/commits/${rel.tag_name}`, { json: true });
+  return { tag: rel.tag_name, commit: c.sha, date: c.commit.committer.date.slice(0, 10), notes: rel.body || '' };
+}
+
+async function cmdCheck() {
+  const pin = await readJson(PIN_FILE);
+  const rel = await latestRelease(pin.repo);
+  const newer = rel.commit !== pin.commit;
+  if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `newer=${newer}\ntag=${rel.tag}\ndate=${rel.date}\npinned=${pin.version}\n`);
+  if (!newer) { log(`up to date: ${pin.version} (${pin.commit.slice(0, 7)})`); return; }
+  if (process.env.GITHUB_ACTIONS) await fs.writeFile(path.join(ROOT, 'eo-release.md'), [
+    `[Exvius Offline ${rel.tag}](https://github.com/${pin.repo}/releases/tag/${rel.tag}) was released on ${rel.date}. This site is built from ${pin.version} (${pin.date}).`,
+    '', '**To update** (on the PC with the project folder, after a backup of `site/games/ffbe/data` and `assets/offline`):', '',
+    '```', 'node tools/build.mjs new', 'node tools/check.mjs pages', 'node tools/check.mjs accept', '```',
+    '', 'The first fetches the release, builds everything and lists what is new and what it lacks; the second opens the new pages; the third marks them as known (README, Adding new content).',
+    '', '<details><summary>Release notes</summary>', '', rel.notes.slice(0, 60000), '', '</details>'].join('\n'));
+  log(`newer release: ${rel.tag} (${rel.commit.slice(0, 7)}, ${rel.date}); pinned ${pin.version} (${pin.commit.slice(0, 7)}, ${pin.date})`);
+  console.log(rel.notes.split('\n').slice(0, 40).join('\n'));
+  process.exitCode = 10;
+}
+
+async function cmdPull(tag) {
+  const pin = await readJson(PIN_FILE);
+  const rel = await latestRelease(pin.repo, tag);
+  const oldDir = path.join(OFF, pin.commit.slice(0, 12));
+  const newDir = path.join(OFF, rel.commit.slice(0, 12));
+  const raw = f => `https://raw.githubusercontent.com/${pin.repo}/${rel.commit}/${f}`;
+  log(`moving ${pin.version} → ${rel.tag} (${rel.commit.slice(0, 7)}, ${rel.date})`);
+  await fs.mkdir(newDir, { recursive: true });
+
+  // 1. every repository file the tools read: the same set the pinned cache holds (pools come in step 3)
+  const names = existsSync(oldDir) ? readdirSync(oldDir).filter(n => !n.startsWith('source__server__summon__full__') && !/^release__notes-/.test(n)) : [];
+  const files = [...new Set([...names.map(n => n.replace(/__/g, '/')), 'data/latest.json', `release/notes-${rel.tag}.md`])];
+  let got = 0, gone = [];
+  for (const f of files) {
+    const out = path.join(newDir, f.replace(/\//g, '__'));
+    if (existsSync(out)) continue;
+    const buf = await get(raw(f), { ok404: true });
+    if (!buf) { gone.push(f); continue; }
+    await fs.writeFile(out, buf); got++;
+    await sleep(40);
+  }
+  log(`repository files: ${got} fetched${gone.length ? `, ${gone.length} no longer in the repository: ${gone.join(', ')}` : ''}`);
+
+  // 2. the new pin (the build tools read it from here on)
+  const latest = await readJson(path.join(newDir, 'data__latest.json'));
+  const next = { ...pin, commit: rel.commit, version: rel.tag, date: rel.date, dataRevision: latest.revision, unitTable: `F_UNIT_MST-r${latest.revision}.ndjson` };
+  await fs.writeFile(PIN_FILE, JSON.stringify(next, null, 2) + '\n');
+  log(`pin: ${next.version}, data revision ${next.dataRevision}`);
+
+  // 3. summon pools and the banner art the repository ships
+  run('node', ['tools/ffbe-offline.mjs', 'fetch']);
+
+  // 4. the data packs: their index, then the newest copy of each table the tools read (later packs override earlier)
+  const packsIndex = path.join(OFF, 'packs-index.json');
+  run('python3', ['-I', 'tools/remote-zip.py', 'list', path.join(newDir, 'data__latest.json'), packsIndex]);
+  const packs = Object.values(await readJson(packsIndex));
+  const newest = member => { let hit = null; for (const p of packs) if (p.entries.some(e => e.name === member)) hit = p; return hit; };
+  const tables = readdirSync(path.join(OFF, 'text')).filter(n => n.endsWith('.ndjson'));
+  const sources = { ...(pin.tables || {}) };
+  for (const t of tables) {
+    const member = [`static/text_decoded/${t}`, `static/mst_decoded/${t}`].find(m => newest(m));
+    if (!member) { log(`table ${t}: in no pack, kept`); continue; }
+    const p = newest(member);
+    if (sources[t] === p.url && existsSync(path.join(OFF, 'text', t))) continue;
+    run('python3', ['-I', 'tools/remote-zip.py', 'get', p.url, member, path.join(OFF, 'text', t)]);
+    sources[t] = p.url;
+  }
+  // Limit Burst levels, ability upgrades, EX steps and chain families, for the units only the offline app has (tools/eo-units.mjs)
+  for (const t of ['F_LIMITBURST_LV_MST.ndjson', 'F_SUBLIMATION_RECIPE_MST.ndjson', 'F_NV_EX_CLASS_UP_MST.ndjson', 'F_CHAIN_FAMILY_DETAIL_MST.ndjson',
+    'F_BEAST_BOARD_PIECE_MST.ndjson', 'F_BEAST_STATUS_MST.ndjson', 'F_BEAST_GROW_MST.ndjson', 'F_BEAST_CP_MST.ndjson' /* espers: tools/esper-board.mjs */]) {
+    const p = newest(`static/mst_decoded/${t}`), out = path.join(OFF, 'packs', t);
+    if (p && (sources[t] !== p.url || !existsSync(out))) { run('python3', ['-I', 'tools/remote-zip.py', 'get', p.url, `static/mst_decoded/${t}`, out]); sources[t] = p.url; }
+  }
+  const unitPack = newest('static/mst_decoded/F_UNIT_MST.ndjson');
+  const unitOut = path.join(OFF, 'packs', next.unitTable);
+  if (unitPack && !existsSync(unitOut)) run('python3', ['-I', 'tools/remote-zip.py', 'get', unitPack.url, 'static/mst_decoded/F_UNIT_MST.ndjson', unitOut]);
+  next.tables = sources;
+  next.unitTablePack = unitPack?.url || null;
+  await fs.writeFile(PIN_FILE, JSON.stringify(next, null, 2) + '\n');
+
+  await fetchArt(next, newDir, packs, packsIndex);
+  log('done. Now: node tools/build.mjs (node tools/build.mjs new does both).');
+}
+
+// banner pictures the site lacks: summon art not shipped in the repository, and the Vortex banner of every event with no
+// page of ours. Each event's file is the one the offline app's own archive names (event_<area>.png, jp_event_<area>_en.png,
+// spd_<date>_bn_list_*.png ...), looked up by file name across all packs.
+async function fetchArt(pin, dir, packs, packsIndex) {
+  const byBase = new Map();
+  for (const p of packs) for (const e of p.entries) { const b = e.name.split('/').pop().toLowerCase(); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(e.name); }
+  const pick = (base, prefer) => { const c = byBase.get(String(base).toLowerCase()) || []; return c.find(n => n.includes(prefer)) || c[0] || null; };
+  const index = await readJson(path.join(dir, 'source__server__summon__index.json'));
+  const archive = await readJson(path.join(dir, 'source__server__event_archive.json'));
+  const repoArt = new Set(readdirSync(ASSETS));
+  const haveS = new Set(existsSync(path.join(ASSETS, 'summons')) ? readdirSync(path.join(ASSETS, 'summons')) : []);
+  const haveE = new Set(existsSync(path.join(ASSETS, 'events')) ? readdirSync(path.join(ASSETS, 'events')) : []);
+  const wantS = [...new Set(index.banners.map(b => b.art?.banner).filter(a => a && !repoArt.has(a) && !repoArt.has(a.replace(/\.(png|jpe?g)$/i, '.webp')) && !haveS.has(a.replace(/\.(png|jpe?g)$/i, '.webp'))))]
+    .map(a => pick(a, 'static_banner/gacha/main')).filter(Boolean);
+  // only events with no page of ours use this art (same matching as ffbe-offline.mjs build); the rest show the wiki banner
+  const evKeys = new Set(Object.keys((await readJson(path.join(ROOT, 'site', 'games', 'ffbe', 'data', 'events-index.json'))).rows));
+  const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 90);
+  const ownPage = e => { const s = slug(e.name || e.banner_title || ''); return evKeys.has(s) || evKeys.has(`${s}--jp`); };
+  // [member in the packs, the name the site stores it under]: events are stored as event_<area>.webp whatever the source is called
+  const wantE = (archive.events || []).filter(e => !ownPage(e) && e.area != null && !haveE.has(`event_${e.area}.webp`))
+    .map(e => [pick(e.filename || `event_${e.area}.png`, 'native/en/sd/area') || pick(`event_${e.area}.png`, 'native/en/sd/area'), `event_${e.area}.webp`]).filter(x => x[0]);
+  const wantS2 = wantS.map(m => [m, m.split('/').pop().replace(/\.(png|jpe?g)$/i, '.webp')]);
+  for (const [kind, pairs, sub] of [['summon', wantS2, 'summons'], ['event', wantE, 'events']]) {
+    const want = [...new Set(pairs.map(p => p[0]))];
+    if (!pairs.length) { log(`${kind} banners: none missing`); continue; }
+    const list = path.join(OFF, `${kind}-banners.txt`), tmp = path.join(OFF, `${kind}-banners`);
+    await fs.writeFile(list, want.join('\n') + '\n');
+    run('python3', ['-I', 'tools/remote-zip.py', 'getmany', packsIndex, list, tmp]);
+    let n = 0;
+    await fs.mkdir(path.join(ASSETS, sub), { recursive: true });
+    for (const [m, name] of pairs) {
+      const src = path.join(tmp, m.split('/').pop()), out = path.join(ASSETS, sub, name);
+      if (!existsSync(src) || existsSync(out)) continue;
+      execFileSync('cwebp', ['-quiet', '-q', '82', src, '-o', out]); n++;
+    }
+    log(`${kind} banners: ${n} new of ${pairs.length} missing`);
+  }
+}
+
+async function cmdArt() {
+  const pin = await readJson(PIN_FILE);
+  const dir = path.join(OFF, pin.commit.slice(0, 12)), packsIndex = path.join(OFF, 'packs-index.json');
+  await fetchArt(pin, dir, Object.values(await readJson(packsIndex)), packsIndex);
+  log('done. Now run: node tools/ffbe-offline.mjs build (then extras, and the search index).');
+}
+
+const [cmd, arg] = process.argv.slice(2);
+if (cmd === 'check') await cmdCheck();
+else if (cmd === 'pull') await cmdPull(arg);
+else if (cmd === 'art') await cmdArt();
+else { console.error('usage: node tools/eo-update.mjs check | pull [tag] | art'); process.exit(1); }

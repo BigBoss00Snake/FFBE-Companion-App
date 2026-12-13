@@ -357,7 +357,8 @@ final class UpdateChecker {
         try { return new JSONArray(prefs.getString("notes", "[]")); } catch (Exception e) { return new JSONArray(); }
     }
 
-    /** The bullet points under the release notes' "What's new" heading, as plain text (at most 20, 300 characters each). */
+    /** The bullet points under the release notes' "What's new" heading, as plain text (at most 100, 3000 characters each:
+     *  the app shows them on their own What's new page, so all of them can be read). */
     static JSONArray notes(String body) {
         JSONArray out = new JSONArray();
         boolean in = false;
@@ -367,8 +368,8 @@ final class UpdateChecker {
             if (!in || !(line.startsWith("- ") || line.startsWith("* "))) continue;
             String t = line.substring(2).replaceAll("\\*\\*|__|`", "").replaceAll("\\[([^\\]]*)\\]\\([^)]*\\)", "$1").trim();
             if (t.isEmpty()) continue;
-            out.put(t.length() > 300 ? t.substring(0, 300) + "…" : t);
-            if (out.length() >= 20) break;
+            out.put(t.length() > 3000 ? t.substring(0, 3000) + "…" : t);
+            if (out.length() >= 100) break;
         }
         return out;
     }

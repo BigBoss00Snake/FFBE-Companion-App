@@ -10,6 +10,7 @@
 // Run it in Docker (see README): everything it downloads is cached under tools/cache/,
 // so re-running "build" after a code change needs no network.
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -272,11 +273,20 @@ async function cmdEvents() {
 async function cmdBanners() {
   const gl = await readJson(path.join(CACHE, 'wiki', 'events.json'));
   const jp = await readJson(path.join(CACHE, 'wiki', 'events-jp.json')).catch(() => ({}));
-  const want = new Map(); // file title -> event key
+  // file title -> every event key whose page shows it. One file can serve several events ("Mean Ghouls" and "Mean Ghouls
+  // (Update)", 32 Dark Visions rounds); keeping only the last one left the first event without its banner (2026-12-10).
+  const users = new Map();
   for (const [title, wt] of [...Object.entries(gl), ...Object.entries(jp)]) {
     const m = wt.match(/\[\[File:(Banner-[^|\]\n]+?\.(?:png|jpg|gif|webp))/i);
-    if (m) want.set(`File:${m[1]}`, eventKey(title));
+    if (m) { const t = `File:${m[1]}`; if (!users.has(t)) users.set(t, []); users.get(t).push(eventKey(title)); }
   }
+  // the generic "Event" placeholder banner is no event's own art
+  users.delete('File:Banner-Event.png');
+  const map0 = await readJson(path.join(CACHE, 'banners.json')).catch(() => ({}));
+  // a file already downloaded for one of its events is given to the others without downloading it again
+  for (const keys of users.values()) { const have = keys.map(k => map0[k]).find(Boolean); if (have) for (const k of keys) map0[k] ??= have; }
+  await writeJson(path.join(CACHE, 'banners.json'), map0);
+  const want = new Map([...users].filter(([, keys]) => keys.some(k => !map0[k])).map(([t, keys]) => [t, keys[0]]));
   const titles = [...want.keys()];
   const url = {};
   for (let i = 0; i < titles.length; i += 50) {
@@ -309,6 +319,7 @@ async function cmdBanners() {
     }
   };
   await Promise.all(Array.from({ length: 4 }, worker));
+  for (const keys of users.values()) { const have = keys.map(k => map[k]).find(Boolean); if (have) for (const k of keys) map[k] ??= have; }
   await writeJson(path.join(CACHE, 'banners.json'), map);
   log('banners done', done, 'failed', failed);
 }
@@ -374,8 +385,14 @@ function parseEventItems(wt, nameToKey) {
     if (rows.length < 300) rows.push({ key, n: n || 1, ctx: ctx || null, pct: pct ?? null, price: price ? { name: price.name, key: nameToKey.get(price.name.toLowerCase()) || null, n: price.n } : null });
   };
   let missions = {};
+  // materia: the wiki writes {{Ability|Seaweed Slayer|79}}, where the number is the icon, not a count. Without this,
+  // a materia shop row read the currency in its price cell as the goods (owner, 2026-12-10: "Land Swarming with
+  // Omega Spawn Certificate ×21,000" with the materia only in the small print), and materia point / quest rewards were
+  // missing. Only names that are materia count, so a unit ability named in a table is not taken for an item.
+  const materiaRefs = s => [...s.matchAll(/\{\{Ability\|([^}|]+)[^}]*\}\}/gi)].map(m => m[1].trim().replace(/\s*\((?:ability|materia)\)$/i, '')) // "Spirit (Ability)" is the materia Spirit
+    .filter(n => nameToKey.get(n.toLowerCase())?.startsWith('m')).map(n => [n, 1]);
   const refs = s => {
-    const out = [];
+    const out = [...materiaRefs(s)];
     for (const m of s.matchAll(/\{\{(?:Item|Currency)\|([^}|]+)(?:\|(\d[\d,]*))?[^}]*\}\}/gi)) out.push([m[1], m[2]]);
     for (const m of s.matchAll(/\[\[([^\]|#:]+)(?:\|[^\]]*)?\]\]\s*(?:\((?:x|×)?\s?(\d[\d,]*)\)|[x×]\s?(\d[\d,]*))?/gi)) out.push([m[1], m[2] || m[3]]);
     return out.map(([a, b]) => [a, b ? +String(b).replace(/,/g, '') : 1]);
@@ -402,16 +419,26 @@ function parseEventItems(wt, nameToKey) {
       continue;
     }
     const { head, rows } = tableRows(part);
+    // the columns this table prices in ("A Destined Duty Certificate" in column 2): a row whose only readable item is
+    // that currency, in that column, is a shop line whose goods we can't read (a WOTV bundle, an item from another
+    // game), not a reward of the currency, so it is left out rather than listed as the currency
+    const priceCols = new Set();
+    for (const cells of rows) {
+      if (!cells.some(c => itemRefs(c).length || materiaRefs(c).length)) continue;
+      cells.forEach((c, i) => priceRefs(c).forEach(([name]) => priceCols.add(`${name}@${i}`)));
+    }
     for (const cells of rows) {
       const pctIdx = cells.findIndex(c => /^\s*\d+(?:\.\d+)?\s*%\s*$/.test(clean(c)));
       const pct = pctIdx >= 0 ? parseFloat(clean(cells[pctIdx])) : null;
       const items = [], prices = [];
       cells.forEach((c, i) => {
         itemRefs(c).forEach(r => items.push([...r, i]));
+        materiaRefs(c).forEach(r => items.push([...r, i]));
         priceRefs(c).forEach(r => prices.push([...r, i]));
       });
       // a row with goods AND a currency is a shop line (the currency is the price);
       // a row with only a currency is a reward of that currency
+      if (!items.length && prices.length && /exchange|shop|trade|moogle|purchase|king mog|recommend/i.test(chain) && priceCols.has(`${prices[0][0]}@${prices[0][2]}`)) continue; // shop tables only: a battle or story table can give an item + currency together
       const goods = items.length ? items : prices.filter(p => p[0] !== 'Lapis' && p[0] !== 'Gil');
       if (!goods.length) continue;
       const price = items.length && prices.length ? { name: prices[0][0], n: prices[0][1] } : null;
@@ -493,10 +520,58 @@ async function cmdBuild() {
       byRaw.jp[kind][id] = key;
     }
   }
+  // Japan-only items with only a Japanese name take the English name the Exvius Offline app shows for the same id
+  // (its text tables in tools/cache/offline/text, fetched by tools/eo-update.mjs); the original stays as jpName so a
+  // rough translation can be spotted (owner, 2026-12-10: "still Japanese with no English")
+  const eoText = n => { const m = new Map(); try { for (const l of readFileSync(path.join(CACHE, 'offline', 'text', `${n}.ndjson`), 'utf8').split('\n')) { if (!l.trim()) continue; const r = JSON.parse(l); const id = r.key.slice(r.key.lastIndexOf('_') + 1); if (!m.has(id)) m.set(id, r.v?.[0]); } } catch { /* no tables: names stay */ } return m; };
+  const eoNames = { item: eoText('F_TEXT_ITEM_NAME'), equip: eoText('F_TEXT_ITEM_EQUIP_NAME'), materia: eoText('F_TEXT_MATERIA_NAME') };
+  let named = 0;
+  for (const e of E.values()) {
+    if (!CJK.test(e.name)) continue;
+    const en = eoNames[e.kind]?.get(String(e.id));
+    if (en && !CJK.test(en)) { e.jpName = e.name; e.name = en.trim(); named++; }
+  }
+  log('Japan-only names in English from Exvius Offline', named);
+  // and where no source has English: this companion's own translation, shown with the Japanese in brackets
+  // (tools/jp-en-unofficial.json; e.g. Japan-only shop currencies such as 「王都決戦」のメモリーフラグメント)
+  const own = (() => { try { return JSON.parse(readFileSync(path.join(ROOT, 'tools', 'jp-en-unofficial.json'), 'utf8')); } catch { return {}; } })();
+  // A name is read as [昇青石【] base [(series)] [+N] [】]: the base from our own translations, else built from translated
+  // pieces (tools/jp-en-phrases.json: "… NV確定召喚チケット2024/7" -> "… Guaranteed NV Summon Ticket 2024/7") when no
+  // Japanese is left, else a unit's fragment or Master Crown from the unit's English name (owner, 2026-12-10)
+  const phrases = (() => { try { const p = JSON.parse(readFileSync(path.join(ROOT, 'tools', 'jp-en-phrases.json'), 'utf8')); delete p._note; return p; } catch { return {}; } })();
+  const pieces = { ...Object.fromEntries(Object.entries(own).filter(([k]) => k.length >= 3)), ...phrases };
+  const pieceRe = new RegExp(Object.keys(pieces).sort((x, y) => y.length - x.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  const SERIES = { 'FFBE 幻影戦争': 'FFBE War of the Visions' };
+  const unitEn = new Map(); // a unit's Japanese name -> its English name (the Japanese datamine and our unit list share ids)
+  try {
+    const ju = JSON.parse(readFileSync(path.join(CACHE, 'datamine', 'jp', 'units.json'), 'utf8'));
+    const ui = JSON.parse(readFileSync(path.join(DATA, 'units.json'), 'utf8'));
+    for (const u of Object.values(ju)) for (const eid of Object.keys(u.entries || {})) { const n = ui.rows?.[eid]?.[0]; if (u.name && n && !CJK.test(n)) { unitEn.set(u.name.trim(), n); break; } }
+  } catch { /* no unit list yet: fragments keep their name */ }
+  const baseEn = b => {
+    if (own[b]) return own[b];
+    const u = b.match(/^(.+?)の(欠片|マスタークラウン)$/); const ue = u && unitEn.get(u[1].trim());
+    if (ue) return u[2] === '欠片' ? `${ue} Fragment` : `${ue}'s Master Crown`;
+    const t = b.replace(pieceRe, m => pieces[m]).replace(/【([A-Za-z0-9 .]+)】/g, '[$1]').replace(/([A-Za-z★])(\d{4}\/)/g, '$1 $2').replace(/\s+/g, ' ').trim();
+    return CJK.test(t) ? null : t;
+  };
+  const ownItem = name => {
+    if (own[name]) return own[name];
+    let m = name.match(/^(.*?)(\+\d+)?$/); let b = m[1].trim(); const plus = m[2] || '';
+    const wrap = b.match(/^昇青石【(.*)】$/); if (wrap) b = wrap[1].trim();
+    const sm = b.match(/^(.*?)[(（]([^()（）]+)[)）]$/); let ser = null;
+    if (sm && (SERIES[sm[2]] || !CJK.test(sm[2]))) { b = sm[1].trim(); ser = SERIES[sm[2]] || sm[2]; }
+    const e = baseEn(b); if (!e) return null;
+    return `${wrap ? 'Ascension Bluestone: ' : ''}${e}${ser ? ` (${ser})` : ''}${plus}`;
+  };
+  let ownN = 0;
+  for (const e of E.values()) if (CJK.test(e.name)) { const t = ownItem(e.name.trim()); if (t) { e.jpName = e.name; e.name = `${t} (${e.name})`; ownN++; } }
+  log('Japan-only names from our own translations', ownN);
   const nameToKey = new Map();
   for (const e of E.values()) {
     const n = e.name.toLowerCase();
-    if (!nameToKey.has(n) || e.kind === 'item') nameToKey.set(n, e.key); // items win name clashes
+    // items win name clashes; a translated name never takes a name over (the wiki writes the original names)
+    if (!nameToKey.has(n) || (e.kind === 'item' && !e.jpName)) nameToKey.set(n, e.key);
   }
   log('entities', E.size);
 
@@ -510,6 +585,13 @@ async function cmdBuild() {
   const unitName = (s, id) => D[s].units[id]?.name || D.gl.units[id]?.name || `Unit ${id}`;
 
   /* ---------- 2. exchange shops ---------- */
+  // wiki icons of key items with no item record (summon tickets, NRG restores), fetched by `ffbe-team.mjs icons`
+  const keyIcons = await readJson(path.join(CACHE, 'wiki', 'reward-icons.json')).catch(() => ({}));
+  // Japan-only names of the same tickets and restores take the English item's picture (the icon is the same in-game)
+  const JP_KEY = { 'レア召喚チケット': 'Rare Summon Ticket (3★/4★/5★/NV)', 'セレクト召喚チケット': '5★ Select Summon Ticket',
+    '★4・★5・NV召喚チケット': 'Guaranteed Ticket (4★/5★/NV)', '★5 EX召喚チケット': 'EX Ticket (5★)', '★4・★5 EX召喚チケット': 'EX Ticket (4★/5★)',
+    'EX召喚チケット': 'EX Ticket (3★/4★/5★)', '★5確率10%召喚チケット': '10% Summon Ticket (5★/NV)', '体力回復薬50': 'NRG Restore 50', '体力回復薬10': 'NRG Restore 10' };
+  for (const [jp, en] of Object.entries(JP_KEY)) if (!keyIcons[jp] && keyIcons[en]) keyIcons[jp] = keyIcons[en];
   for (const s of ['gl', 'jp']) {
     for (const [shopKey, entries] of Object.entries(D[s].currency_exchange)) {
       if (s === 'jp' && D.gl.currency_exchange[shopKey]) continue; // Global copy wins
@@ -517,12 +599,13 @@ async function cmdBuild() {
       if (!cur) {
         // a currency with no item record: give it its own page
         cur = KIND_PREFIX.currency + (s === 'jp' ? 'j' : '') + Buffer.from(shopKey).toString('base64url').slice(0, 40);
-        if (!E.has(cur)) E.set(cur, { key: cur, id: shopKey, kind: 'currency', name: shopKey, server: s === 'gl' && !CJK.test(shopKey) ? 'GL' : 'JP', raw: {} });
+        if (!E.has(cur)) E.set(cur, { key: cur, id: shopKey, kind: 'currency', name: own[shopKey] ? `${own[shopKey]} (${shopKey})` : shopKey, jpName: own[shopKey] ? shopKey : undefined, server: s === 'gl' && !CJK.test(shopKey) ? 'GL' : 'JP', raw: {} });
       }
       const ce = E.get(cur);
       ce.isCurrency = true;
       for (const x of entries) {
-        const rk = keyOf(s, x.reward_type, x.reward_id);
+        // key items (summon tickets, NRG restores, vouchers) have no id table here: match them to their item by name
+        const rk = keyOf(s, x.reward_type, x.reward_id) || (x.reward_type === 'KEYITEM' && x.name ? nameToKey.get(x.name.trim().toLowerCase()) || null : null);
         let name = x.name;
         if (!name) {
           if (rk) name = E.get(rk)?.name;
@@ -532,13 +615,43 @@ async function cmdBuild() {
           else if (x.reward_type === 'LAPIS') name = 'Lapis';
         }
         name = name || `${x.reward_type} ${x.reward_id}`;
-        D_(cur).exchangesFor.push({ type: x.reward_type, key: rk || null, name, price: x.price, amount: x.amount, server: s.toUpperCase() });
+        // a recipe has no item page of its own: keep the item it crafts ("Valiant II+1" makes equipment 313012600, which
+        // the game also names "Valiant II", so a name lookup can't find it), so the shop shows that item's icon and
+        // links to it. Units and vision cards keep their id ("Trust Moogle (10% ALL)" is unit 904000105).
+        const extra = {};
+        if (x.reward_type === 'RECIPE') {
+          const made = String((D[s].recipes[x.reward_id] || D.gl.recipes[x.reward_id])?.item || '').split(':');
+          const ck = keyOf(s, { 20: 'ITEM', 21: 'EQUIP', 22: 'MATERIA' }[made[0]], made[1]) || keyOf('gl', { 20: 'ITEM', 21: 'EQUIP', 22: 'MATERIA' }[made[0]], made[1]);
+          if (ck) extra.crafts = ck;
+        } else if (x.reward_type === 'UNIT' || x.reward_type === 'VISIONCARD') { extra.id = String(x.reward_id); if (keyIcons[name]) extra.icon = keyIcons[name]; }
+        else if (x.reward_type === 'KEYITEM' && !rk && keyIcons[name]) extra.icon = keyIcons[name]; // its wiki icon (ffbe-team.mjs icons)
+        D_(cur).exchangesFor.push({ type: x.reward_type, key: rk || null, name, price: x.price, amount: x.amount, server: s.toUpperCase(), ...extra });
         if (rk) D_(rk).exchange.push({ shop: cur, shopName: ce.name, price: x.price, amount: x.amount, server: s.toUpperCase() });
       }
     }
   }
 
   /* ---------- 3. quests (clear + mission rewards) ---------- */
+  // Japan-only quests are named in Japanese in the datamine: the offline app's English for the same ids (world, area,
+  // dungeon, mission and challenge names), where it has them
+  const tWorld = eoText('F_TEXT_WORLD_NAME'), tArea = eoText('F_TEXT_AREA_NAME'), tDung = eoText('F_TEXT_DUNGEON_NAME'), tMis = eoText('F_TEXT_MISSION'), tCh = eoText('F_TEXT_CHALLENGE_NAME');
+  const chOff = new Map();
+  try { for (const l of readFileSync(path.join(CACHE, 'offline', 'text', 'F_CHALLENGE_MST.ndjson'), 'utf8').split('\n')) { if (!l.trim()) continue; const r = JSON.parse(l); if (!chOff.has(r.qo3PECw6)) chOff.set(r.qo3PECw6, []); chOff.get(r.qo3PECw6).push(r.V36ygRYs); } } catch { /* none */ }
+  const eng = (jp, en) => (jp && CJK.test(jp) && en && !CJK.test(en) ? en : jp);
+  // the offline app's event archive names every Vortex event in English by its area id (= the datamine's subregion id),
+  // including the areas its area-name table lacks ("召喚士の進む道" = A Summoner's Path)
+  const archiveName = (() => { try { const pin = JSON.parse(readFileSync(path.join(ROOT, 'tools', 'exvius-offline.json'), 'utf8')); return new Map(JSON.parse(readFileSync(path.join(CACHE, 'offline', pin.commit.slice(0, 12), 'source__server__event_archive.json'), 'utf8')).events.map(e => [String(e.area), e.name])); } catch { return new Map(); } })();
+  const areaEn = id => tArea.get(String(id)) || archiveName.get(String(id));
+  // challenge wording repeats ("クエストをクリア" = "Complete the quest"): learn each Japanese phrase's English from every
+  // mission where both are known, and use it where a mission has no English of its own
+  const phrase = new Map();
+  for (const sv of ['gl', 'jp']) for (const [mid, m] of Object.entries(D[sv].missions)) (m.challenges || []).forEach((c, i) => {
+    if (!c?.string || !CJK.test(c.string)) return;
+    const e = tCh.get(String(chOff.get(String(mid))?.[i] || ''));
+    if (!e || CJK.test(e)) return;
+    const counts = phrase.get(c.string) || new Map(); counts.set(e, (counts.get(e) || 0) + 1); phrase.set(c.string, counts);
+  });
+  const phraseEn = jp => { const c = phrase.get(jp); return c ? [...c].sort((a, b) => b[1] - a[1])[0][0] : null; };
   for (const s of ['gl', 'jp']) {
     const W = D[s].worlds, DG = D[s].dungeons;
     const place = did => {
@@ -547,7 +660,11 @@ async function cmdBuild() {
       const w = W[d.world_id];
       const reg = w?.regions?.[d.region_id];
       const sub = reg?.subregions?.[d.subregion_id];
-      return [reg?.names?.[0], sub?.names?.[0] !== reg?.names?.[0] ? sub?.names?.[0] : null, d.names?.[0]].filter(Boolean).join(' › ');
+      const rn = eng(reg?.names?.[0], tArea.get(String(d.region_id)) || tWorld.get(String(d.world_id)));
+      const sn = eng(sub?.names?.[0], areaEn(d.subregion_id));
+      // a dungeon named like its area takes the area's English name
+      const dn = eng(d.names?.[0], tDung.get(String(did)) || (d.names?.[0] === sub?.names?.[0] ? areaEn(d.subregion_id) : null));
+      return [rn, sub?.names?.[0] !== reg?.names?.[0] ? sn : null, dn].filter(Boolean).filter((x, i, a) => x !== a[i - 1]).join(' › ');
     };
     for (const [mid, m] of Object.entries(D[s].missions)) {
       if (s === 'jp' && D.gl.missions[mid]) continue;
@@ -557,10 +674,14 @@ async function cmdBuild() {
         if (!k) return;
         const d = D_(k);
         d.missionTotal++;
-        d.missions.push({ quest: m.name, where: place(m.dungeon_id), how, n: rw[2], cost: m.cost ? `${m.cost} ${m.cost_type === 'NRG' ? 'energy' : m.cost_type}` : null, server: s === 'jp' || CJK.test(m.name || '') ? 'JP' : 'GL' });
+        // a quest named after its area plus a level ("恐怖の不浄王Lv1") takes the area's English name ("… Lv 1")
+        const questEn = () => { const dd = DG[m.dungeon_id], sub = dd && W[dd.world_id]?.regions?.[dd.region_id]?.subregions?.[dd.subregion_id]?.names?.[0];
+          const area = sub && areaEn(dd.subregion_id); if (!area || CJK.test(area) || !String(m.name).startsWith(sub)) return null;
+          const rest = String(m.name).slice(sub.length).trim().replace(/^Lv\.?\s*/i, 'Lv '); return CJK.test(rest) ? null : `${area}${rest ? ` ${rest}` : ''}`; };
+        d.missions.push({ quest: eng(m.name, tMis.get(String(mid)) || questEn()), where: place(m.dungeon_id), how, n: rw[2], cost: m.cost ? `${m.cost} ${m.cost_type === 'NRG' ? 'energy' : m.cost_type}` : null, server: s === 'jp' || CJK.test(m.name || '') ? 'JP' : 'GL' });
       };
       (m.rewards || []).forEach(rw => add(rw, 'Clear reward'));
-      (m.challenges || []).forEach(c => add(c.reward, `Mission: ${c.string}`));
+      (m.challenges || []).forEach((c, i) => add(c.reward, `Mission: ${eng(c.string, tCh.get(String(chOff.get(String(mid))?.[i] || '')) || phraseEn(c.string))}`));
     }
   }
 
@@ -613,6 +734,9 @@ async function cmdBuild() {
     if (!wt) continue;
     const groups = parseDataModule(wt) || parseObtain(wt);
     if (groups && groups.length) { D_(e.key).wiki = groups; wikiHits++; }
+    // "== Usage ==": what a ticket is for ("Can be exchanged for a guaranteed 3★ or above rare summon")
+    const us = wt.match(/==\s*Usage\s*==([\s\S]*?)(?=\n==[^=]|\[\[Category:|$)/i);
+    if (us) { const lines = us[1].split('\n').map(l => clean(l.replace(/^[:*\s]+/, ''))).filter(t => t && !/^none\.?$/i.test(t)); if (lines.length) D_(e.key).usage = lines.slice(0, 6); }
     const icon = wt.match(/\[\[File:(Icon-[^|\]\n]+?\.(?:png|jpg|gif|webp))/i);
     if (icon) e.wikiIcon = icon[1];
     const desc = wt.match(/\n\|desc\s*=\s*([^\n]{20,})/) || wt.match(/<\/div>\s*\n+([^\n{|=[<][^\n]{20,})/);
@@ -770,7 +894,7 @@ async function cmdBuild() {
     const s = v.strings || {};
     const desc = (s.desc_long && s.desc_long[0]) || (s.desc_short && s.desc_short[0]) || e.wikiDesc || null;
     const out = {
-      key: e.key, id: e.id, kind: e.kind, name: e.name, server: e.server, category, type, icon, desc,
+      key: e.key, id: e.id, kind: e.kind, name: e.name, jpName: e.jpName || undefined, server: e.server, category, type, icon, desc,
       nameJp: e.jpRaw && e.jpRaw.name !== e.name ? e.jpRaw.name : null,
       // "Unknown skill (0)" is the datamine's placeholder for an empty slot: not an effect
       effects: Array.isArray(v.effects) ? v.effects.flat().filter(x => typeof x === 'string' && !/^Unknown skill/i.test(x)) : null,
@@ -789,6 +913,7 @@ async function cmdBuild() {
         events: (d.events || []).sort((a, b) => (b.start || '').localeCompare(a.start || '')).slice(0, 120), eventTotal: (d.events || []).length,
         shopEvent: shopEvent[e.key] || null,
       },
+      usage: d.usage || undefined,
       use: { exchangesFor: d.exchangesFor.map(x => ({ ...x, server: x.server === 'JP' || CJK.test(x.name) ? 'JP' : 'GL' })), craftInto: d.craftInto.slice(0, 150), craftTotal: d.craftInto.length, awaken: d.awaken, awakenTotal: d.awakenTotal },
       curated: curated[e.key] || null,
       sources: [
@@ -802,7 +927,6 @@ async function cmdBuild() {
   log(`granted skills: ${grantStats.skills} on ${grantStats.items} items, ${grantStats.wiki} worded from the wiki, ${grantStats.empty} with no text anywhere`);
   await writeJson(path.join(DATA, 'items.json'), {
     fields: ['name', 'kind', 'category', 'type', 'icon', 'server', 'rarity', 'flags'],
-    built: new Date().toISOString().slice(0, 10),
     rows,
   });
   // event pages list what each event gave, from the hand-written overlays

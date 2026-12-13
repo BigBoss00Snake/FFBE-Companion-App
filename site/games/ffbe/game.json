@@ -22,6 +22,38 @@
     ],
     "source": "Gematsu, Aug 2024 and Aug 2025 end-of-service reports"
   },
+  "unitAliases": {
+    "_about": "Wiki shorthand for units in event clear-team tables -> unit id, where the name alone does not match (the page also ignores spaces, underscores, accents, apostrophes and a trailing /JP or /fr).",
+    "Gilgamesh": "205000805",
+    "Lenna": "205000203",
+    "Soliel": "100005304",
+    "Golem (Unit)": "306000503",
+    "WoL": "201000104",
+    "Wol": "201000104",
+    "Dark Veritas": "100007705",
+    "Tim": "100008703",
+    "Zeno": "401007605",
+    "Gladio": "215000205",
+    "Chu": "331000603",
+    "Raegan": "100010005"
+  },
+  "sourceIcons": {
+    "_about": "A picture for a How to get card that has no event banner or item icon of its own, by the kind of source (tools/ffbe-chrome.py cuts the game art).",
+    "Treasure chest": "assets/img/kind-chest.webp",
+    "Exploration": "assets/img/kind-explore.webp",
+    "Login reward": "assets/img/kind-login.webp",
+    "Login streak": "assets/img/kind-login.webp",
+    "Shop": "assets/icons/i106200100.webp",
+    "Trust Coin shop": "assets/icons/i106200100.webp"
+  },
+  "recipeIcons": {
+    "_about": "The game's recipe-book icons (cdn dump: recipe_item / weapon / armor / accessary / skill), shown beside a recipe that has no book record of its own, by the kind of thing it crafts.",
+    "item": "assets/icons/cdn-recipe_item.png",
+    "weapon": "assets/icons/cdn-recipe_weapon.png",
+    "armor": "assets/icons/cdn-recipe_armor.png",
+    "accessory": "assets/icons/cdn-recipe_accessary.png",
+    "materia": "assets/icons/cdn-recipe_skill.png"
+  },
   "currency": {
     "premium": {
       "name": "Lapis",
@@ -323,10 +355,47 @@
     },
     "jpNote": "The wiki only recorded Global rates. Japan banners show the Global rates for the same date as a guide; Japan’s own rates may have differed."
   },
+  "look": {
+    "_about": "Backgrounds a reader can choose (app/look.js; pictures by tools/ffbe-backgrounds.py, small ones assets/bg/t-<id>.webp). y: which height shows behind a party; band: behind the header and the bottom bar; x: in the side bar; bar: the bottom bar, where it differs from band (percent). shade 0 to 1: how much more a bright picture is darkened; edge: the same for the start of the header, behind the logo's text. Text on every picture must keep a contrast of 4.5.",
+    "defaults": {
+      "page": "stars",
+      "top": "cosmos",
+      "nav": "cosmos",
+      "party": "crystals",
+      "unit": "plain"
+    },
+    "example": [
+      "100000102",
+      "100000202",
+      "209000203",
+      "335000105",
+      "100005905"
+    ],
+    "pictures": [
+      { "id": "stars", "label": "Starry sky", "kind": "menu", "img": "assets/img/bg-stars.webp", "y": 50, "band": 50, "x": 50 },
+      { "id": "cosmos", "label": "Summon cosmos", "kind": "menu", "img": "assets/ui/hdr-cosmos.webp", "y": 32, "band": 32, "bar": 70, "x": 30 },
+      { "id": "hall", "label": "Crystal hall", "kind": "menu", "img": "assets/bg/hall.webp", "y": 42, "band": 40, "x": 26 },
+      { "id": "starburst", "label": "Starburst", "kind": "menu", "img": "assets/bg/starburst.webp", "y": 38, "band": 36, "x": 50 },
+      { "id": "carpet", "label": "Royal hall", "kind": "menu", "img": "assets/bg/carpet.webp", "y": 40, "band": 36, "x": 72 },
+      { "id": "library", "label": "Old library", "kind": "menu", "img": "assets/bg/library.webp", "y": 42, "band": 30, "x": 50 },
+      { "id": "violet", "label": "Violet", "kind": "menu", "img": "assets/bg/violet.webp" },
+      { "id": "teal", "label": "Teal", "kind": "menu", "img": "assets/bg/teal.webp" },
+      { "id": "crimson", "label": "Crimson", "kind": "menu", "img": "assets/bg/crimson.webp", "shade": 0.15 },
+      { "id": "crystals", "label": "Cosmic crystals", "kind": "scene", "img": "assets/bg/crystals.webp", "y": 40, "band": 24, "x": 40, "shade": 0.28, "edge": 0.5 },
+      { "id": "moonlit", "label": "Moonlit hall", "kind": "scene", "img": "assets/bg/moonlit.webp", "y": 40, "band": 36, "x": 80, "shade": 0.12 },
+      { "id": "forest", "label": "Enchanted forest", "kind": "scene", "img": "assets/bg/forest.webp", "y": 34, "band": 30, "x": 50, "shade": 0.22, "edge": 0.2 },
+      { "id": "glass", "label": "Stained glass", "kind": "scene", "img": "assets/bg/glass.webp", "y": 36, "band": 34, "x": 50, "shade": 0.28 },
+      { "id": "airship", "label": "Airship at sunset", "kind": "scene", "img": "assets/bg/airship.webp", "y": 36, "band": 26, "x": 62, "shade": 0.36, "edge": 0.5 },
+      { "id": "aurora", "label": "Aurora cavern", "kind": "scene", "img": "assets/bg/aurora.webp", "y": 40, "band": 42, "x": 50 },
+      { "id": "plains", "label": "Green plains", "kind": "scene", "img": "assets/bg/plains.webp", "y": 36, "band": 20, "x": 40, "shade": 0.3 },
+      { "id": "falls", "label": "Crystal falls", "kind": "scene", "img": "assets/bg/falls.webp", "y": 40, "band": 30, "x": 66, "shade": 0.36, "edge": 0.65 }
+    ]
+  },
   "nav": [
     {
       "route": "home",
       "label": "Home",
+      "icon": "assets/img/nav-home.svg",
       "phone": true
     },
     {
@@ -372,7 +441,7 @@
     {
       "route": "expeditions",
       "label": "Expeditions",
-      "icon": "assets/img/nav-expeditions-2.webp"
+      "icon": "assets/img/nav-expeditions-3.webp"
     },
     {
       "route": "box",
@@ -388,7 +457,8 @@
     },
     {
       "route": "about",
-      "label": "About"
+      "label": "About",
+      "icon": "assets/img/nav-about.webp"
     }
   ],
   "sources": [
@@ -455,7 +525,7 @@
     "slots": 5,
     "friend": {
       "label": "Friend",
-      "say": "A unit borrowed from a friend: any unit in the game."
+      "say": "A unit borrowed from a friend: any unit in the game. The best match for your party and this fight comes first."
     },
     "levels": [
       "None",
@@ -518,7 +588,7 @@
         "type": "Tank",
         "core": true,
         "icon": "assets/icons/cdn-ability_92.png",
-        "why": "A cover or provoke tank takes single-target physical hits meant for the rest of the party.",
+        "why": "Takes physical hits meant for the rest of the party. A cover for all allies also takes party-wide hits; a provoke tank only draws the single ones.",
         "gap": "No physical cover: single-target hits land on whoever the enemy picks."
       },
       {
@@ -526,7 +596,7 @@
         "label": "Magic cover",
         "type": "Tank",
         "icon": "assets/icons/cdn-ability_43.png",
-        "why": "Takes single-target magic hits for the party.",
+        "why": "Takes magic hits for the party. A cover for all allies also takes party-wide magic, unless the attack ignores cover.",
         "gap": "No magic cover."
       },
       {
@@ -535,7 +605,7 @@
         "type": "Mitigator",
         "core": true,
         "icon": "assets/icons/cdn-ability_98.png",
-        "why": "Cuts the damage every ally takes, including party-wide hits that cover cannot take.",
+        "why": "Cuts the damage every ally takes, also from party-wide hits that ignore cover.",
         "gap": "No party mitigation: party-wide hits land in full."
       },
       {
@@ -620,6 +690,14 @@
         "icon": "assets/icons/cdn-item_1003.png",
         "why": "Restores the party's MP for long fights.",
         "gap": "No MP restore."
+      },
+      {
+        "id": "dispel",
+        "label": "Dispel",
+        "type": "Breaker",
+        "icon": "assets/icons/cdn-ability_105.png",
+        "why": "Removes the buffs a boss gives itself, such as a DEF and SPR boost that makes every hit tiny.",
+        "gap": "Nobody removes enemy buffs."
       }
     ],
     "goals": [
@@ -837,11 +915,12 @@
       }
     ],
     "method": [
+      "Party 1 to 10 are yours to build in. One is always selected: everything you add, pick or load goes into it, and stays unsaved until you press Save. With an imported save they start as your parties in the game; saving changes them in this app only.",
       "Roles are read from each unit's own skill and limit burst text (the effect lines on its unit page), at the form your copy is held at. Enhancements count at their last step.",
       "Levels: Light, Solid, Strong. For example mitigation of 30% or more is Solid and 50% or more Strong; party ATK/MAG buffs of 100% are Solid and 200% Strong; breaks of 55% are Solid and 75% Strong; a full physical cover is Strong.",
       "Damage power (0–100) blends the strongest damage skill times casts a turn (45%), when the unit came out (40%: power crept up over the years) and whether the wiki lists damage as its job (15 points). Chain boosts, gear and espers are not counted, so it is a rough guide, not a ranking.",
       "An event's needs come from its wiki page: the boss infobox (race, element and status resistances, break notes, HP) and the boss's listed attacks (physical or magic, single or party-wide, ailments, dispels, instant KO). Events without listed attacks get a general set of needs.",
-      "Auto-pick tries every unit in your box for each slot, keeps the best, then swaps slots until no single swap helps. It never puts two units with the same name in one party. The friend slot is filled from every unit in the game."
+      "Auto-pick tries every unit in your box for each slot, keeps the best, then swaps slots until no single swap helps. It never puts two units with the same name in one party. The friend is chosen from every unit in the game, and again whenever the party, the event or the goal changes, unless you picked one yourself. First what the party still lacks for the fight; then, among the units that fill it equally well, the one that hits hardest here with your party: against this boss's weaknesses, chaining with one of your hitters, with an element your party weakens the enemy to (or the other way round), and with your leader's boost."
     ]
   },
   "box": {

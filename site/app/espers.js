@@ -1,10 +1,10 @@
 // espers.js: every esper with its art per rank, stats, evocation, full skill board and where to fight it.
 // Data: data/espers.json + data/espers/<id>.json (built by tools/ffbe-extras.mjs).
-import { G, load, rows, h, img, rich, fmt, store, STATS } from './core.js';
-import { section, why, pill, quick, jumpBar, sourcesBlock, archiveNote, notFound, remember, getCard, plateArt, getGroup } from './views.js';
+import { G, load, rows, h, img, rich, fmt, store, STATS, swapStage, lightUp } from './core.js';
+import { esperBoard, savedEsper, nodesOn, boardGives, esperStat, esperBoost } from './esperboard.js';
+import { section, why, pill, quick, jumpBar, sourcesBlock, archiveNote, notFound, remember, getCard, plateArt, getGroup, sideCol } from './views.js';
 
 const cfg = () => G.cfg;
-const KIND = { stat: ['Stat', 'cyan'], ability: ['Ability', 'gold'], magic: ['Magic', 'violet'], passive: ['Passive', 'green'], resist: ['Resist', 'red'], other: ['Other', 'steel'], root: ['Start', 'steel'] };
 const stars = n => '★'.repeat(n);
 const magicitePill = m => { const c = Object.keys(m || {})[0]; return c ? pill(`${c} magicite ×${m[c]}`, ({ Blue: 'blue', Red: 'red', Green: 'green', Yellow: 'gold', Orange: 'gold', Purple: 'violet', White: 'steel', Black: 'steel' })[c] || 'steel') : null; };
 
@@ -25,38 +25,93 @@ export async function espersView() {
     h('p.fine', 'Stats, boards and evocations from the aEnigmatic datamines; art, locations and roles from the FFBE Wiki.'));
 }
 
+// The way to an esper, step by step (tools/esper-guides.json), each map under the step that needs it
+function guideOf(d) {
+  const map = m => {
+    const pic = img(m.img, m.note, {});
+    const b = h('button.gd-map', { type: 'button', 'aria-expanded': 'false', title: 'Tap to enlarge', onclick() { const big = b.classList.toggle('big'); b.setAttribute('aria-expanded', String(big)); } }, pic);
+    return h('figure.gd-fig', b, h('figcaption', m.note));
+  };
+  const unlock = d.guide.steps.length > 1;
+  // closed at first, so the board and the stats are near (owner, 2026-12-12)
+  const fold = (title, sub, ...kids) => h('details.gd-box', h('summary', h('span.gd-t', title), h('span.gd-s', sub), h('span.gd-c', { 'aria-hidden': 'true' }, '▾')), h('div.gd-in', kids));
+  return [
+    fold(unlock ? `How to unlock ${d.location}` : `How to get ${d.name}`, unlock ? `${d.guide.steps.length} steps${d.guide.steps.some(s => s.map) ? ', with maps' : ''}` : 'Opens with the story',
+      h(unlock ? 'ol.gd' : 'ul.gd.one', d.guide.steps.map(s => h('li', h('p', s.t), s.map ? map(s.map) : null))),
+      h('h3.sub.htg-h', `Win ${d.name}`), h('p.gd-win', d.guide.win, ` ${d.name} joins you at 1★.`)),
+    fold(`How to raise ${d.name}'s stars`, '2★ at level 30, 3★ at level 40',
+      h('ul.gd-up', d.guide.up.map(([lv, trial, where, note], i) => h('li',
+        h('b.gd-star', stars(i + 2)),
+        h('div', h('p', `Raise ${d.name} to level ${lv}, the most it can have at ${i + 1}★. A new fight, `, h('b', trial), `, appears in ${where}.`),
+          note ? h('p.dim.small', note) : null,
+          h('p', `Win it, and ${d.name} becomes ${i + 2}★.`)))))),
+    h('p.fine.gd-src', 'Steps and maps from the FFBE Wiki (CC BY-SA), reworded. On the maps, the small yellow figures are townspeople and the signs are shops.')];
+}
+
 /* =========================================================
    Esper page
    ========================================================= */
 export async function esperView(id) {
   const d = await load(`data/espers/${id}.json`);
   if (!d) return notFound('esper');
+  if (!d.ranks.length) return h('div.page', h('h1.page-title', d.name), h('p.dim', 'Its ranks and stats are not in the data yet.'), h('p', h('a.btn', { href: '#/espers' }, 'All espers')));
   remember(`esper:${id}`);
   let rank = Math.min(store.get('esper.rank', d.ranks.length), d.ranks.length) || d.ranks.length;
   const R = () => d.ranks[rank - 1];
 
   /* hero with a rank switch: art, stats and evocation follow it */
-  const art = h('div.es-stage');
+  const art = h('div.es-stage', h('div.hero-glow', { 'aria-hidden': 'true' })), setArt = swapStage(art);
   const rankChips = h('div.chips.static', { role: 'group', 'aria-label': 'Rank' });
   const statList = h('ul.meters'), evo = h('div'), resist = h('div.res');
   const maxOf = Object.fromEntries(STATS.map(k => [k, Math.max(...d.ranks.map(r => r.stats[k][1]))]));
   const drawRank = () => {
     const r = R();
-    art.replaceChildren(h('div.hero-glow', { 'aria-hidden': 'true' }), r.art ? img(r.art, `${d.name} at ${stars(rank)}`, { w: 360, h: 360, cls: 'es-hero', eager: true }) : d.thumb ? img(d.thumb, '', { w: 164, h: 164 }) : null);
-    rankChips.replaceChildren(...d.ranks.map(x => h('button.chip', { type: 'button', 'aria-pressed': String(x.rank === rank), onclick() { rank = x.rank; store.set('esper.rank', rank); drawRank(); } }, stars(x.rank))));
-    statList.replaceChildren(...STATS.map(k => h('li.mrow', { title: `${k}: ${fmt.num(r.stats[k][0])} at level 1, ${fmt.num(r.stats[k][1])} at max` },
-      h('span.m-k', k), h('span.m-bar', h('span.m-fill', { style: { width: `${(r.stats[k][1] / maxOf[k]) * 100}%` } })), h('span.m-v', fmt.num(r.stats[k][1]), h('small', ` from ${fmt.num(r.stats[k][0])}`)))));
+    rankChips.replaceChildren(...d.ranks.map(x => h('button.chip', { type: 'button', 'aria-pressed': String(x.rank === rank), onclick() { setRank(x.rank); } }, stars(x.rank))));
     evo.replaceChildren(r.evocation ? h('div.lb', h('span.gem', { 'aria-hidden': 'true' }), h('div',
       h('p.ab-h', h('span.ab-n', r.evocation.name || 'Evocation'), pill(stars(rank), 'gold'), r.evocation.hits ? h('span.dim', ` ${r.evocation.hits} hit${r.evocation.hits > 1 ? 's' : ''}`) : null),
       r.evocation.desc ? h('p.dim', r.evocation.desc) : null,
       h('ul.effects', r.evocation.effects.map(e => h('li', rich(e)))))) : h('p.dim', 'No evocation recorded for this rank.'));
-    const els = [...cfg().elements, ...cfg().ailments];
-    resist.replaceChildren(...els.map(e => {
-      const v = r.resist.element[e.id] ?? r.resist.status[e.id] ?? 0;
-      return h('div.res-c', { class: v ? (v < 0 ? 'neg' : '') : 'zero', title: `${e.label} ${v > 0 ? '+' : ''}${v}%` }, img(e.icon, e.label, { w: 24, h: 24 }), h('span', v ? `${v > 0 ? '+' : ''}${v}` : '–'));
-    }));
   };
-  drawRank();
+  // stats and resistances with what the board adds: they follow every node learned or taken off (esperBoard's onLearn)
+  const full = boardGives(nodesOn(d, true)).stats, barMax = Object.fromEntries(STATS.map(k => [k, maxOf[k] + (full[k] || 0)]));
+  const meter = Object.fromEntries(STATS.map(k => { // built once, so the bars move instead of being drawn anew
+    const base = h('span.m-fill'), add = h('span.m-fill.m-add'), v = h('span.m-v'), el = h('li.mrow', h('span.m-k', k), h('span.m-bar.m-two', base, add), v);
+    return [k, { base, add, v, el }];
+  }));
+  statList.append(...STATS.map(k => meter[k].el));
+  const statNow = h('p.es-now', { role: 'status' }), statMore = h('div');
+  const signed = v => `${v > 0 ? '+' : ''}${v}`;
+  const drawLearned = ({ mode, nodes, gives, count, level }) => {
+    const r = R();
+    statNow.replaceChildren(h('b', `${stars(rank)} Lv ${level}`), ` · ${count ? `${count} node${count > 1 ? 's' : ''} ${mode === 'plan' ? 'in your plan' : 'learned in your save'}` : mode === 'plan' ? 'no nodes in your plan' : 'no nodes learned'}`);
+    for (const k of STATS) {
+      const own = esperStat(r, k, level), plus = gives.stats[k] || 0, m = meter[k];
+      m.base.style.width = `${(own / barMax[k]) * 100}%`; m.add.style.width = `${(plus / barMax[k]) * 100}%`;
+      m.v.replaceChildren(fmt.num(own + plus), plus ? h('small.up', ` +${fmt.num(plus)} board`) : h('small', ` from ${fmt.num(r.stats[k][0])}`));
+      m.el.title = `${k}: ${fmt.num(r.stats[k][0])} at level 1, ${fmt.num(own)} at level ${level}${plus ? `, +${fmt.num(plus)} from the board` : ''}`;
+    }
+    const els = [...cfg().elements, ...cfg().ailments], raised = Object.fromEntries(Object.entries(gives.resist).map(([el, v]) => [el.toLowerCase(), v])); // 'Ice' on the board, 'ice' here
+    resist.replaceChildren(...els.map(e => {
+      const own = r.resist.element[e.id] ?? r.resist.status[e.id] ?? 0, plus = raised[e.id] || 0, v = own + plus;
+      return h('div.res-c', { class: [v ? (v < 0 ? 'neg' : '') : 'zero', plus ? 'up' : ''].filter(Boolean).join(' ') || null, title: `${e.label} ${signed(v)}%${plus ? ` (${signed(own)}% its own, +${plus}% from the board)` : ''}` }, img(e.icon, e.label, { w: 24, h: 24 }), h('span', v ? signed(v) : '–'));
+    }));
+    // the passives learned: they work for the unit that has the esper. The same line twice is one line with ×2
+    const lines = new Map();
+    for (const n of nodes) if (n.kind === 'passive') for (const t of n.skill?.effects || []) if (!esperBoost(t)) lines.set(t, (lines.get(t) || 0) + 1);
+    const open = statMore.querySelector('details')?.open;
+    statMore.replaceChildren(...[
+      gives.boost ? h('div.pills', pill(`A unit gets +${gives.boost}% stats from its esper`, 'gold')) : null,
+      lines.size ? h('details.tbl-wrap', { open: open || null }, h('summary', `Passives learned (${lines.size})`), h('ul.effects', [...lines].map(([t, n]) => h('li', rich(t), n > 1 ? h('b', ` ×${n}`) : null)))) : null].filter(Boolean));
+  };
+  // one star rank for the whole page: the art, stats, evocation and the skill board
+  let board = null;
+  const artOf = () => { const r = R(); return r.art ? img(r.art, `${d.name} at ${stars(rank)}`, { w: 360, h: 360, cls: 'es-hero', eager: true }) : d.thumb ? img(d.thumb, '', { w: 164, h: 164, eager: true }) : h('span'); };
+  const setRank = n => { rank = n; store.set('esper.rank', n); setArt(R().art || d.thumb || '-', artOf, () => { drawRank(); board?.setRank(n); }); };
+  lightUp(rankChips);
+  // an esper of your save opens at the star rank you have it at
+  const mine = savedEsper(id); if (mine?.rank) rank = Math.min(d.ranks.length, mine.rank);
+  setArt(R().art || d.thumb || '-', artOf, drawRank);
+  board = esperBoard(d, { rank, onRank: setRank, onLearn: drawLearned });
 
   const top = d.ranks[d.ranks.length - 1];
   const hero = h('header.hero.es-hero-w', { style: { '--el': 'var(--el-light)' } },
@@ -71,68 +126,33 @@ export async function esperView(id) {
 
   const learn = d.board.filter(n => ['ability', 'magic', 'passive'].includes(n.kind));
   const answers = h('div.answers', { role: 'list' },
-    quick('Where to fight it', d.location || 'Not recorded', d.how[0] || null),
+    quick('Where to fight it', d.location || 'Not recorded', d.guide ? `${d.guide.steps.length > 1 ? `Unlock it in ${d.guide.steps.length} steps` : 'Opens with the story'}: see How to get` : d.how[0] || null),
     quick('Ranks', h('b.big', stars(d.ranks.length)), `${top.levels} levels at the top rank`),
     quick('SP from levels', h('b.big', fmt.num(d.ranks.reduce((n, r) => n + r.sp, 0))), `board costs ${fmt.num(d.boardSp)} SP in all`),
     quick('Skills on the board', h('b.big', String(learn.length)), `${learn.filter(n => n.kind === 'magic').length} spells`));
 
   const statsSec = section('stats', 'Stats', 'steel',
-    why('Bars compare this rank\'s max-level stats with the best rank. A unit gets a share of its esper\'s stats, plus every board node it unlocks.'),
-    statList,
+    why('The esper\'s own stats with the nodes learned on its board. A unit gets 1% of them.'),
+    statNow, statList, statMore,
     h('details.tbl-wrap', h('summary', 'Every rank as a table'), h('table.tbl', h('caption.sr', 'Stats by rank'),
       h('thead', h('tr', h('th', { scope: 'col' }, 'Stat'), d.ranks.map(r => h('th', { scope: 'col' }, `${stars(r.rank)} max`)))),
       h('tbody', STATS.map(k => h('tr', h('th', { scope: 'row' }, k), d.ranks.map(r => h('td', { class: r.stats[k][1] === maxOf[k] ? 'best' : '' }, fmt.num(r.stats[k][1])))))))));
   const evoSec = section('evocation', 'Evocation', 'gold', why('The attack when the esper is summoned in battle, at the rank picked above.'), evo);
-  const resSec = section('resist', 'Resistances', 'steel', why('The esper\'s own resistances at this rank.'), resist);
+  const resSec = section('resist', 'Resistances', 'steel', why('At this rank, with the nodes learned on its board.'), resist);
 
-  /* the skill board: hex grid from the game data, coloured by what each node gives */
   const boardSec = section('board', 'Skill board', 'violet',
-    why('Every node of the board as the game lays it out, starting from the centre. Hover or tap a node for what it gives and its SP cost; the list below has the skills with their effects.'),
-    boardSvg(d.board),
-    h('div.legend', Object.entries(KIND).filter(([k]) => k !== 'root' && d.board.some(n => n.kind === k)).map(([k, [label, tone]]) => h('span.lg', h('i', { 'data-tone': tone }), `${label} ${d.board.filter(n => n.kind === k).length}`))),
-    h('div.estot', h('span.fg-l', 'Board totals'), Object.entries(d.totals.stats).map(([k, v]) => pill(`${k} +${fmt.num(v)}`, 'cyan')), Object.entries(d.totals.resist).map(([k, v]) => pill(`${k} +${v}%`, 'red'))),
-    h('h3.sub', `Skills on the board (${learn.length})`),
-    h('ul.abs', learn.sort((a, b) => a.cost - b.cost).map(n => h('li.ab.noicon', h('div.ab-body',
-      h('p.ab-h', h('span.ab-n', n.label), pill(KIND[n.kind][0], KIND[n.kind][1]), h('span.dim', ` ${n.cost} SP`), n.skill?.mp ? h('span.dim', ` · ${n.skill.mp} MP`) : null),
-      n.skill?.effects?.length ? h('ul.effects', n.skill.effects.map(e => h('li', rich(e)))) : null)))));
+    why('The board as the game has it at each star rank. Plan what to learn, or look at what your own esper has learned in your save.'), board.el);
 
   // How to get, as on the other pages: where you fight it (a card with its picture), then the wiki's notes
   const howSec = section('get', 'How to get', 'nv',
-    why('Espers join by beating them in their own dungeon; their trials there raise their rank.'),
+    why('Espers join you when you beat them in their own dungeon. Most dungeons have to be unlocked first; the steps below say how.'),
     d.location ? getGroup(null, [getCard({ tag: 'Dungeon', tone: 'nv', title: d.location, art: plateArt(d.thumb ? img(d.thumb, '', { w: 64, h: 64, cls: 'ic' }) : null, d.location),
       meta: `Beat ${d.name} here to get it`, badges: [d.server ? pill(d.server === 'JP' ? 'Japan' : 'Global', d.server === 'JP' ? 'red' : 'blue') : null] })]) : null,
-    d.how.length ? h('div.htg-grp', h('h3.sub.htg-h', 'Wiki notes'), h('ul.wl', d.how.map(l => h('li', l)))) : h('p.dim', 'The wiki has no "How to obtain" notes for this esper.'));
+    d.guide ? guideOf(d) : d.how.length ? h('div.htg-grp', h('h3.sub.htg-h', 'Wiki notes'), h('ul.wl', d.how.map(l => h('li', l)))) : h('p.dim', 'The wiki has no "How to obtain" notes for this esper.'));
 
   const nav = [['get', 'How to get'], ['board', 'Board'], ['evocation', 'Evocation'], ['stats', 'Stats'], ['resist', 'Resist'], ['sources', 'Sources']];
   return h('div.page.entity',
     archiveNote(), hero, answers, jumpBar(nav),
-    h('div.cols', h('div.col-main', howSec, boardSec), h('aside.col-side', statsSec, evoSec, resSec)),
+    h('div.cols', h('div.col-main', howSec, boardSec), sideCol(evoSec, statsSec, resSec)),
     h('div.cols-end', sourcesBlock(d.sources, 'Stats, ranks, evocations and the board come from the game data; art, location and notes from the wiki.')));
-}
-
-function boardSvg(nodes) {
-  const NS = 'http://www.w3.org/2000/svg';
-  const S = 16; // hex radius in svg units
-  // the game's board coords are axial with the second axis flipped: q = x, r = -y
-  const pos = n => { const q = n.x, r = -n.y; return [S * Math.sqrt(3) * (q + r / 2), S * 1.5 * r]; };
-  const P = new Map(nodes.map(n => [n.id, pos(n)]));
-  const xs = [...P.values()].map(p => p[0]), ys = [...P.values()].map(p => p[1]);
-  const pad = S * 1.4;
-  const vb = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + pad * 2, Math.max(...ys) - Math.min(...ys) + pad * 2];
-  const el = (tag, attrs, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; };
-  const svg = el('svg', { viewBox: vb.join(' '), class: 'board', role: 'img', 'aria-label': `Skill board with ${nodes.length} nodes` });
-  for (const n of nodes) if (n.parent && P.has(n.parent)) { const [x1, y1] = P.get(n.parent), [x2, y2] = P.get(n.id); svg.append(el('line', { x1, y1, x2, y2, class: 'bl' })); }
-  const hex = (cx, cy, r) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 180 * (60 * i - 30); return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
-  for (const n of nodes) {
-    const [x, y] = P.get(n.id);
-    const tone = KIND[n.kind]?.[1] || 'steel';
-    const t = document.createElementNS(NS, 'title');
-    t.textContent = n.kind === 'root' ? 'Start' : `${n.label} · ${n.cost} SP`;
-    const g = el('g', { class: `bn k-${n.kind}`, 'data-tone': tone, tabindex: '0' }, t,
-      el('polygon', { points: hex(x, y, n.kind === 'root' ? S * .95 : S * .82) }));
-    if (n.kind === 'stat') g.append(el('text', { x, y: y + 3.5, 'text-anchor': 'middle' }, n.label.split(' ')[0]));
-    else if (n.kind !== 'root') g.append(el('circle', { cx: x, cy: y, r: S * .26 }));
-    svg.append(g);
-  }
-  return h('div.board-wrap', svg);
 }

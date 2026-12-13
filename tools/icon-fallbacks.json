@@ -1,0 +1,32 @@
+{
+  "_about": "Items whose own icon exists nowhere (the offline app drew new ones that no dump has), mapped to the game's icon for the same kind of item: base name (without a bracketed edition such as \"(June 2025)\") -> icon file in tools/cache/cdn/x-gl or x-jp. Read by tools/icon-resolver.mjs. The SPECIAL tickets are the offline app's names for the game's monthly SP Summon Tickets, so each family takes that family's icon.",
+  "SPECIAL Summon Ticket": "item_1050091.png",
+  "SPECIAL 4-Star or Higher Summon Ticket": "item_1050092.png",
+  "SPECIAL 5-Star or Higher Summon Ticket": "item_1050093.png",
+  "NV SPECIAL Summon Ticket": "item_1050147.png",
+  "DARK VISIONS SPECIAL Summon Ticket": "item_1050449.png",
+  "DARK VISIONS NV SPECIAL Summon Ticket": "item_1050450.png",
+  "World of Visions SPECIAL Summon Ticket": "item_1050470.png",
+  "World of Visions NV SPECIAL Summon Ticket": "item_1050471.png",
+  "FFBE Grand Finale Summon Ticket": "item_1050140.png",
+  "Medium Present": "item_9219.png",
+  "_suffix": {
+    "_about": "Name endings whose items the offline app gave a new icon no dump has: the game icon of that kind (the offline app itself reuses item_1050414.png for its new raid coins, e.g. Glasya Labolas Raid Coin). A value starting with assets/ is one of the site's own icons, used as it is.",
+    "Raid Coin": "item_1050414.png",
+    "Event Summon Ticket": "item_1050074.png",
+    "NV Guaranteed Summon Ticket": "assets/icons/i106222600.webp",
+    "Guaranteed NV Summon Ticket": "assets/icons/i106222600.webp",
+    "5-Star or Higher Summon Ticket": "item_1050093.png",
+    "Present": "item_9219.png",
+    "Enhancite": "item_1040372.png",
+    "NV Fragment Exchange Ticket": "item_1050172.png",
+    "Special Exchange Ticket": "item_1050163.png",
+    "Summon Coin": "assets/icons/cdn-global_item_10258.png",
+    "Certificate": "assets/icons/cdn-item_1050404.png",
+    "Summon Ticket": "item_9102.png"
+  },
+  "_prefix": {
+    "_about": "Name beginnings, the same way (\"Enhancement Bluestone [Stardust Sword]\": every bluestone and enhancite shares one icon in the game).",
+    "Enhancement Bluestone": "item_1040372.png"
+  }
+}

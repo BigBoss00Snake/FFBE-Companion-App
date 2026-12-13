@@ -1,0 +1,39 @@
+# Daily check for a new Exvius Offline release (github.com/Elvlin/exvius-offline).
+# Compares the newest release with the one this site is built from (tools/exvius-offline.json). When there is a newer
+# one, it opens an issue "Exvius Offline vX.Y.Z is out" with the update steps and the release notes, so GitHub emails
+# you. One issue per release: a version that already has an issue (open or closed) is not reported again.
+# It only checks and reports; the update itself runs on the PC (tools/eo-update.mjs pull), and nothing is published.
+name: Check for a new Exvius Offline release
+on:
+  schedule:
+    - cron: '17 7 * * *'   # every day at 07:17 UTC
+  workflow_dispatch:       # Actions > Check for a new Exvius Offline release > Run workflow
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: eo
+        name: Compare with the pinned release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/eo-update.mjs check || [ $? -eq 10 ]
+      - name: Open an issue for the new release
+        if: steps.eo.outputs.newer == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: Exvius Offline ${{ steps.eo.outputs.tag }} is out
+        run: |
+          if gh issue list --state all --search "\"$TITLE\" in:title" --json title --jq '.[].title' | grep -Fxq "$TITLE"; then
+            echo "Already reported: $TITLE"
+          else
+            gh issue create --title "$TITLE" --body-file eo-release.md
+          fi

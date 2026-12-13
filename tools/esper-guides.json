@@ -1,0 +1,616 @@
+{
+ "1": {
+  "steps": [
+   {
+    "t": "Play the story. Siren's Tower opens by itself on the way, so there is nothing to unlock."
+   }
+  ],
+  "win": "Clear Siren's Tower and beat Siren at the end.",
+  "up": [
+   [
+    30,
+    "Bewitcher's Trial",
+    "Siren's Tower"
+   ],
+   [
+    40,
+    "New Trial of the Bewitcher",
+    "Siren's Tower"
+   ]
+  ]
+ },
+ "2": {
+  "steps": [
+   {
+    "t": "Go to Port City Lodin. (The town opens after you clear Fulan Pass.)"
+   },
+   {
+    "t": "In Lodin, talk to two people, in this order: person 1 in the middle of town, then person 2 on the far west side. A new town, Ordol Port, is now on your world map.",
+    "map": {
+     "img": "assets/guides/lodin.webp",
+     "note": "Port City Lodin. Talk to 1 first, then 2."
+    }
+   },
+   {
+    "t": "Go to Ordol Port and find the item shop (the potion sign). Talk to the boy standing just below the shopkeeper.",
+    "map": {
+     "img": "assets/guides/ordol-port.webp",
+     "note": "Ordol Port, the corner with the item shop (the potion sign). The boy is right below the shopkeeper, the exit right beside the shop."
+    }
+   },
+   {
+    "t": "Leave town by the exit at the top right, beside the shop (see the map above). Inferno Hollow is now on your world map."
+   }
+  ],
+  "win": "Clear Inferno Hollow and beat Ifrit at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Fire Beast",
+    "Inferno Hollow"
+   ],
+   [
+    40,
+    "New Trial of the Fire Beast",
+    "Inferno Hollow"
+   ]
+  ]
+ },
+ "3": {
+  "steps": [
+   {
+    "t": "Open the exploration of Wolfsfang Peak."
+   },
+   {
+    "t": "Go to the west side and beat the boss there, the Frost Dragon. A message says that something collapsed in the distance: a tree has fallen in the east and opened a new path."
+   },
+   {
+    "t": "Go to the east side, cross the fallen tree, and leave by the exit marked Lanzelt Mountains. The dungeon is now on your world map.",
+    "map": {
+     "img": "assets/guides/wolfsfang.webp",
+     "note": "Wolfsfang Peak, upper part. Frost Dragon on the left, the way out to Lanzelt Mountains on the right. The same letters (A, B) are connected; red numbers are treasure chests."
+    }
+   }
+  ],
+  "win": "Clear Lanzelt Mountains and beat Shiva at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Ice Demon",
+    "Lanzelt Mountains"
+   ],
+   [
+    40,
+    "New Trial of the Ice Demon",
+    "Lanzelt Mountains"
+   ]
+  ]
+ },
+ "4": {
+  "steps": [
+   {
+    "t": "Clear the Water Shrine dungeon. (You don't need to do its exploration.)"
+   },
+   {
+    "t": "Go to the Town of Amore and talk to the man in front of the house in the middle of town (\"Talk\" on the map)."
+   },
+   {
+    "t": "Go to the cave at the north end of town. A scene plays, followed by a battle (\"Battle\" on the map)."
+   },
+   {
+    "t": "Go into the cave and walk straight ahead until you meet Carbuncle (\"Carbuncle\" on the map).",
+    "map": {
+     "img": "assets/guides/amore.webp",
+     "note": "Town of Amore. Order: Talk, Battle, Carbuncle, then back to Talk."
+    }
+   },
+   {
+    "t": "Go back and talk to the same man again."
+   },
+   {
+    "t": "Leave town. Carbuncle Grove is now on your world map."
+   }
+  ],
+  "win": "Clear Carbuncle Grove and beat Carbuncle at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Ruby",
+    "Carbuncle Grove"
+   ],
+   [
+    40,
+    "New Trial of the Ruby",
+    "Carbuncle Grove"
+   ]
+  ]
+ },
+ "5": {
+  "steps": [
+   {
+    "t": "Go to Industrial City Dilmagia and talk to two people, in this order: person 1 by the exit at the north end, then person 2 in the other part of the city (the lower map).",
+    "map": {
+     "img": "assets/guides/dilmagia.webp",
+     "note": "Industrial City Dilmagia. Talk to 1 first, then 2."
+    }
+   },
+   {
+    "t": "Go back to the world map. Wicked Peaks is now there."
+   }
+  ],
+  "win": "Clear Wicked Peaks and beat Diabolos at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Demon",
+    "Wicked Peaks"
+   ],
+   [
+    40,
+    "New Trial of the Demon",
+    "Wicked Peaks"
+   ]
+  ]
+ },
+ "6": {
+  "steps": [
+   {
+    "t": "Open the exploration of Zadehl Westersands."
+   },
+   {
+    "t": "Talk to the boy lying on the ground (1 on the map). He needs water."
+   },
+   {
+    "t": "Get the water at 2, then go back and give it to the boy.",
+    "map": {
+     "img": "assets/guides/westersands.webp",
+     "note": "Zadehl Westersands. 1 is the boy, 2 is the water."
+    }
+   },
+   {
+    "t": "Finish the exploration. Zadehl Southersands is now on your world map."
+   }
+  ],
+  "win": "Clear Zadehl Southersands and beat Golem at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Guardian",
+    "Zadehl Southersands"
+   ],
+   [
+    40,
+    "New Trial of the Guardian",
+    "Zadehl Southersands"
+   ]
+  ]
+ },
+ "7": {
+  "steps": [
+   {
+    "t": "Go to Felicitas Town and talk to the three people on the map, in order: 1, 2, 3.",
+    "map": {
+     "img": "assets/guides/felicitas.webp",
+     "note": "Felicitas Town. Talk to 1, then 2, then 3. The potion sign is the item shop."
+    }
+   },
+   {
+    "t": "This opens the quest Thunder Enlightening. Take it from the old man."
+   },
+   {
+    "t": "He asks for a Turbo Ether. Give him one; the town's item shop sells them."
+   },
+   {
+    "t": "The quest is done, and Thunder Summit is now on your world map."
+   }
+  ],
+  "win": "Clear Thunder Summit and beat Ramuh at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Sage",
+    "Thunder Summit"
+   ],
+   [
+    40,
+    "New Trial of the Sage",
+    "Thunder Summit"
+   ]
+  ]
+ },
+ "8": {
+  "steps": [
+   {
+    "t": "Clear Magi Training Grounds. This opens Mysidia Tower: go there and watch the scene."
+   },
+   {
+    "t": "Open the exploration of Mysidia Underground and talk to the person at the X. This opens the town Sorcerer's Hideaway.",
+    "map": {
+     "img": "assets/guides/mysidia.webp",
+     "note": "Mysidia Underground. The person is at the X; green paths are hidden ones."
+    }
+   },
+   {
+    "t": "Clear Fina's Psyche Canyon. This opens Mysidia Tower Top: go there and watch the scene."
+   },
+   {
+    "t": "Go to Sorcerer's Hideaway and talk to the person at the X. Cave of the Titan is now on your world map.",
+    "map": {
+     "img": "assets/guides/hideaway.webp",
+     "note": "Sorcerer's Hideaway. The person is at the X, at the top right."
+    }
+   }
+  ],
+  "win": "Clear Cave of the Titan and beat Titan at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Giant",
+    "Cave of the Titan"
+   ],
+   [
+    40,
+    "New Trial of the Giant",
+    "Cave of the Titan"
+   ]
+  ]
+ },
+ "9": {
+  "steps": [
+   {
+    "t": "Clear the exploration of Clouds of Lasting Light."
+   },
+   {
+    "t": "Go to the City of Illusion and talk to the ghost in front of the crystal."
+   },
+   {
+    "t": "Go back to the exploration of Clouds of Lasting Light. When you have beaten the boss, choose \"Continue\" and walk to the exit yourself instead of leaving from the menu. Sylph's Cavern is now on your world map."
+   }
+  ],
+  "win": "Clear Sylph's Cavern and beat Tetra Sylphid at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Wind Sprite",
+    "Sylph's Cavern"
+   ],
+   [
+    40,
+    "New Trial of the Wind Sprite",
+    "Sylph's Cavern"
+   ]
+  ]
+ },
+ "10": {
+  "steps": [
+   {
+    "t": "Go to Downtown Zoldaad and talk to the person at the X, in the room to the right near the north end of the main street.",
+    "map": {
+     "img": "assets/guides/zoldaad.webp",
+     "note": "Downtown Zoldaad, north half. The person is at the X."
+    }
+   },
+   {
+    "t": "Go back to the world map. Eroded Castle is now there."
+   }
+  ],
+  "win": "Clear Eroded Castle and beat Odin at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Blade",
+    "Eroded Castle"
+   ],
+   [
+    40,
+    "New Trial of the Blade",
+    "Eroded Castle"
+   ]
+  ]
+ },
+ "11": {
+  "steps": [
+   {
+    "t": "Go to Duggle Village and talk to the person at the X.",
+    "map": {
+     "img": "assets/guides/duggle.webp",
+     "note": "Duggle Village. The person is at the X; the potion sign is the item shop."
+    }
+   },
+   {
+    "t": "Go to Underworld Gaberada and talk to the person at the X.",
+    "map": {
+     "img": "assets/guides/gaberada.webp",
+     "note": "Underworld Gaberada. The person is at the X, in the lower part."
+    }
+   },
+   {
+    "t": "Go back to the world map. Lordless Castle Interior is now there."
+   }
+  ],
+  "win": "Clear Lordless Castle Interior and beat Lakshmi at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Goddess",
+    "Lordless Castle Interior"
+   ],
+   [
+    40,
+    "New Trial of the Goddess",
+    "Lordless Castle Interior"
+   ]
+  ]
+ },
+ "12": {
+  "steps": [
+   {
+    "t": "Go to Nature Capital Naturia and talk to the person at the X.",
+    "map": {
+     "img": "assets/guides/naturia.webp",
+     "note": "Nature Capital Naturia. The person is at the X, in the lower right."
+    }
+   },
+   {
+    "t": "Go back to the world map. Ruins of the Water God is now there."
+   }
+  ],
+  "win": "Clear Ruins of the Water God and beat Leviathan at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Water God",
+    "Ruins of the Water God"
+   ],
+   [
+    40,
+    "New Trial of the Water God",
+    "Ruins of the Water God"
+   ]
+  ]
+ },
+ "13": {
+  "steps": [
+   {
+    "t": "Go to City of Trials Dendalio and talk to the person at the X.",
+    "map": {
+     "img": "assets/guides/dendalio.webp",
+     "note": "City of Trials Dendalio. The person is at the X."
+    }
+   },
+   {
+    "t": "Go back to the world map. Sacred Valley is now there."
+   }
+  ],
+  "win": "Clear Sacred Valley and beat Alexander at the end.",
+  "up": [
+   [
+    30,
+    "Trial at the Sacred Castle",
+    "Sacred Valley"
+   ],
+   [
+    40,
+    "New Trial at the Sacred Castle",
+    "Sacred Valley"
+   ]
+  ]
+ },
+ "14": {
+  "steps": [
+   {
+    "t": "Go to Kappa Village and walk straight north from the entrance. Talk to the Kappa with the [!] over its head."
+   },
+   {
+    "t": "Go back to the world map. Cave of Rebirth is now there."
+   }
+  ],
+  "win": "Clear Cave of Rebirth and beat Phoenix at the end.",
+  "up": [
+   [
+    30,
+    "Trial of Rebirth",
+    "Cave of Rebirth"
+   ],
+   [
+    40,
+    "New Trial of Rebirth",
+    "Cave of Rebirth"
+   ]
+  ]
+ },
+ "15": {
+  "steps": [
+   {
+    "t": "Finish the whole Season 1 story. It ends with Wandering Lands."
+   },
+   {
+    "t": "Go to Downtown Zoldaad and walk north up the main street to the very end, into the castle's courtyard. Talk to Evan there. The region Realm of the Dragon King is now on your world map.",
+    "map": {
+     "img": "assets/guides/zoldaad-evan.webp",
+     "note": "Downtown Zoldaad. Evan is at the top, at the end of the main street. Red numbers are treasure chests."
+    }
+   },
+   {
+    "t": "In the Realm of the Dragon King, go to Edge of the Realm first: it opens the first exploration, Peaceful Stream."
+   },
+   {
+    "t": "The explorations form a ring. Peaceful Stream is at the top and Eternal Summit, where Bahamut waits, at the bottom; you can go round either way. To open the next one, walk into it and set up a Tent at its campsite: the run ends there and that exploration is open from then on. Peaceful Stream has no campsite, so don't use a Tent in it."
+   }
+  ],
+  "win": "Reach Eternal Summit and beat Bahamut.",
+  "up": [
+   [
+    30,
+    "Trial of the Dragon King",
+    "Realm of the Dragon King",
+    "Rat Tails are not needed for it."
+   ],
+   [
+    40,
+    "New Trial of the Dragon King",
+    "Realm of the Dragon King"
+   ]
+  ]
+ },
+ "16": {
+  "steps": [
+   {
+    "t": "Clear Inside Labor Camp."
+   },
+   {
+    "t": "Go to Dragon's Village and take the quest A Future Dragoon from the boy. He needs materials: find them at the X in the exploration of Vesta Ruins, and bring them back.",
+    "map": {
+     "img": "assets/guides/vesta.webp",
+     "note": "Vesta Ruins. The materials are at the X, at the lower right."
+    }
+   },
+   {
+    "t": "The quest opens a secret passage to Duke's mansion, in the same village. Go in and talk to Olif, at the X.",
+    "map": {
+     "img": "assets/guides/dragons-village.webp",
+     "note": "Dragon's Village. Olif is at the X, in Duke's mansion; the green path is the secret passage."
+    }
+   },
+   {
+    "t": "Go back to the world map. Howling Mountains is now there."
+   }
+  ],
+  "win": "Clear Howling Mountains and beat Fenrir at the end.",
+  "up": [
+   [
+    30,
+    "Wolfsfang Trial",
+    "Howling Mountains"
+   ],
+   [
+    40,
+    "New Wolfsfang Trial",
+    "Howling Mountains"
+   ]
+  ]
+ },
+ "17": {
+  "steps": [
+   {
+    "t": "Go to Town of Desolation Visectrum and talk to the person in the red circle, in the upper right room of the residential level.",
+    "map": {
+     "img": "assets/guides/visectrum.webp",
+     "note": "Town of Desolation Visectrum, residential level. The person is in the red circle."
+    }
+   },
+   {
+    "t": "Go back to the world map. Pit of Chains is now there."
+   }
+  ],
+  "win": "Clear Pit of Chains and beat Anima at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Vengeful",
+    "Pit of Chains"
+   ],
+   [
+    40,
+    "New Trial of the Vengeful",
+    "Pit of Chains"
+   ]
+  ]
+ },
+ "18": {
+  "steps": [
+   {
+    "t": "You need player rank 108 or higher."
+   },
+   {
+    "t": "Go to Militant Town of Moraque and take the quest Asura's Challenge from the person at the yellow 1. Talk to them again to fight the Asura clan: 8 battles in a row.",
+    "map": {
+     "img": "assets/guides/moraque.webp",
+     "note": "Militant Town of Moraque. The yellow 1, north of the inn, gives the quest. Red numbers are treasure chests."
+    }
+   },
+   {
+    "t": "Open the exploration of Pearl Cavern. It now has a second exit: follow the path at the lower right to The Six Realms. The region is now on your world map.",
+    "map": {
+     "img": "assets/guides/pearl.webp",
+     "note": "Pearl Cavern. The new exit is at the lower right, marked The Six Realms."
+    }
+   },
+   {
+    "t": "Start with The Deva Realm, at the top. The realms form a ring around Asura's Palace. Beat a realm's boss and leave by the blue portal to open more of them. (Red portals take you back to the start.)"
+   }
+  ],
+  "win": "Reach Asura's Palace, in the middle, and beat Asura.",
+  "up": [
+   [
+    30,
+    "Trial of Asura",
+    "The Six Realms"
+   ],
+   [
+    40,
+    "New Trial of Asura",
+    "The Six Realms"
+   ]
+  ]
+ },
+ "19": {
+  "steps": [
+   {
+    "t": "Go to the Town of Sian and talk to the person in the red circle, across the street from the item shop.",
+    "map": {
+     "img": "assets/guides/sian.webp",
+     "note": "Town of Sian. The person is in the red circle; the potion sign is the item shop."
+    }
+   },
+   {
+    "t": "Go back to the world map. Raven Falls Basin is now there."
+   }
+  ],
+  "win": "Clear Raven Falls Basin and beat Kokuryu at the end.",
+  "up": [
+   [
+    30,
+    "Trial of the Shadow Dragon",
+    "Raven Falls Basin"
+   ],
+   [
+    40,
+    "New Trial of the Shadow Dragon",
+    "Raven Falls Basin"
+   ]
+  ]
+ },
+ "20": {
+  "steps": [
+   {
+    "t": "Clear Season 4, Chapter 1 of the story."
+   },
+   {
+    "t": "Go to the Special Forces Training Grounds and take the quest Caledfwlch Special Investigation 1 from the Chancellor's Envoy. The Sealed Tower is now on your world map."
+   },
+   {
+    "t": "Clear The Sealed Tower, Level 2."
+   },
+   {
+    "t": "Go back to the Chancellor's Envoy to finish the quest, then talk to him once more. The Raptor's Skydais is now on your world map."
+   }
+  ],
+  "win": "Clear The Raptor's Skydais and beat Garuda.",
+  "up": [
+   [
+    30,
+    "Trial of the Stormclad Avian",
+    "The Raptor's Skydais",
+    "Japan only. Clear The Sealed Tower, Level 4, and talk to the Chancellor's Envoy first."
+   ],
+   [
+    40,
+    "New Trial of the Stormclad Avian",
+    "The Raptor's Skydais",
+    "Japan only. Clear The Sealed Tower, Level 6, and talk to the Chancellor's Envoy first."
+   ]
+  ]
+ },
+ "_about": "How to get each esper, step by step (owner, 2026-12-12: the wiki's text was hard to follow and its maps were missing). Written from the FFBE Wiki's esper, dungeon, town and quest pages (CC BY-SA), read 2026-12-12; maps by tools/ffbe-guide-maps.py. steps: what to do, in order, each with the map it needs; win: the fight that gives the esper; up: the trials for 2★ and 3★ (level, trial, where, and what else it takes)."
+}

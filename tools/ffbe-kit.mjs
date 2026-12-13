@@ -9,6 +9,10 @@
 //                              top-level 'kitTags' list: "group|value", e.g. "magic|Blue Magic" (the game's own wording: a magic type with a level), "trait|Dual Wield")
 //   data/units/<id>.json       'kit': { magic: { White: 8, Blue: 5 }, elements, imbue, imperil, killers: [[race, %]],
 //                              traits } for the unit page (a unit's kit includes its Brave Shift form's)
+//   both                       'origin': the game it comes from, named by tools/games.json (the datamines leave out many: FFXVI,
+//                              Fullmetal Alchemist, SaGa ...), and the game's own unit categories ("The Rebellion", "Royal Arms",
+//                              "Clash of Wills": what leader skills and vision cards ask for): 'cats' in the unit file,
+//                              "cat|..." among the tags; 'gameWords' in the index: other names of a game, for the search
 //   data/units.json 'shiftOf'  { Brave Shift form id: its unit's id }: lists leave those forms out, and their
 //                              address opens the unit's page with the Normal / Brave Shift switch on Brave Shift
 // Run after the units build and the team build's tags step (both rewrite units.json):
@@ -37,6 +41,35 @@ for (const [jp, en] of Object.entries(readOpt(path.join('tools', 'cache', 'offli
 // every datamine entry id -> its unit, so forms (NV, Brave Shift) find their record too
 const entryOwner = new Map();
 for (const [uid, u] of Object.entries(dmUnits)) for (const eid of Object.keys(u.entries || {})) entryOwner.set(eid, uid);
+
+// the game a unit comes from, and its categories (the union of both servers' records and of all its stars)
+const GAMES = read(path.join('tools', 'games.json')), bySrv = ['jp', 'gl'].map(s => readOpt(path.join(DM, s, 'units.json')));
+const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13, XIV: 14, XV: 15, XVI: 16 };
+const recsOf = id => bySrv.map(d => d[id] || d[entryOwner.get(id)]).filter(Boolean);
+const gameOf = id => { for (const r of recsOf(id)) { const g = GAMES[r.game_id]; if (g) return Array.isArray(g) ? g[0] : g; if (r.game) return r.game; } return null; };
+// the later categories are only numbers in the datamines; each number's units are exactly (96 to 100%) those the wiki
+// gives this name (checked 2026-12-12)
+const CAT = { 30011014: 'Full Metal Alchemist', 30011016: 'SaGa Series', 30011017: 'Star Ocean', 40000029: 'Road to Glory', 40000030: 'Series Boss', 40000033: 'Swordmasters', 40000034: 'Transcendent', 40000035: 'FFBE S5', 40000036: 'The First Companions' };
+// where the game data gives none, the wiki's unit page ("categories = Fire, Attacker, FFVII")
+const wikiCats = new Map();
+{
+  const W = path.join('tools', 'cache', 'wiki');
+  for (const s of Object.values({ ...(readOpt(path.join(W, 'units.json')).jp || {}), ...readOpt(path.join(W, 'unit-pages.json')) })) {
+    const box = (s.match(/\{\{Unit Infobox[\s\S]*?\n\}\}/) || [''])[0], f = k => ((box.match(new RegExp(`^\\|\\s*${k}\\s*=[ \\t]*(.*)$`, 'm')) || [])[1] || '').trim();
+    const c = f('categories').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').split(/,|<br\s*\/?>/).map(x => x.trim()).filter(Boolean);
+    if (f('id') && c.length) wikiCats.set(f('id'), c);
+  }
+}
+const catsOf = id => {
+  const c = [...new Set(recsOf(id).flatMap(r => Object.values(r.entries || {}).flatMap(e => e.categories || [])).map(x => CAT[x] || String(x).trim()).filter(x => /[a-z]/i.test(x)))];
+  return c.length ? c : wikiCats.get(id) || wikiCats.get(entryOwner.get(id)) || [];
+};
+const gameWords = {};
+for (const g of Object.values(GAMES)) if (g !== GAMES._about) {
+  const name = Array.isArray(g) ? g[0] : g, ff = name.match(/^FF([IVX]+)(?![a-z])/);
+  const w = [Array.isArray(g) ? g[1] : '', ff ? `FF${ROMAN[ff[1]]}${name.slice(2 + ff[1].length)} Final Fantasy ${ff[1]}` : ''].filter(Boolean).join(' ');
+  if (w) gameWords[name] = w;
+}
 
 function magicOf(id, u) {
   const lv = {};
@@ -131,21 +164,24 @@ const mergeKit = (a, b) => ({
 idx.shiftOf = {};
 for (const [id, x] of units) if (x.u.shiftOf && units.has(x.u.shiftOf)) idx.shiftOf[id] = x.u.shiftOf;
 for (const [id, x] of units) {
-  let k = x.own, chain = [...(x.u.chain || [])], equip = [...(x.u.equip || [])];
+  let k = x.own, chain = [...(x.u.chain || [])], equip = [...(x.u.equip || [])], cats = catsOf(id);
   if (!idx.shiftOf[id]) {
     for (let s = x.u.shift, hops = 0; s && units.has(s) && hops < 3; s = units.get(s).u.shift, hops++) {
       const p = units.get(s);
       k = mergeKit(k, p.own);
       chain = [...new Set([...chain, ...(p.u.chain || [])])];
       equip = [...new Set([...equip, ...(p.u.equip || [])])];
+      cats = [...new Set([...cats, ...catsOf(p.u.id)])];
     }
   }
-  x.kit = k; x.chain = chain; x.equip = equip;
+  x.kit = k; x.chain = chain; x.equip = equip; x.cats = cats;
 }
 // pass 2: write
 for (const [id, x] of units) {
   const { f, u, kit: k } = x;
   u.kit = k;
+  u.origin = gameOf(id) || u.origin || null;
+  u.cats = x.cats;
   fs.writeFileSync(f, JSON.stringify(u));
   const tags = [
     ...Object.keys(k.magic).map(s => `magic|${s} Magic`),
@@ -155,17 +191,34 @@ for (const [id, x] of units) {
     ...k.killers.map(([r]) => `killer|${r}`),
     ...x.chain.map(c => `chain|${c}`),
     ...x.equip.map(e => `equip|${e}`),
+    ...x.cats.map(c => `cat|${c}`),
   ];
   // counts are of the units the site lists (Brave Shift forms are not)
   if (!idx.shiftOf[id]) { listed++; for (const t of [...tags, ...k.elements.map(e => 'element|' + e)]) tally.set(t, (tally.get(t) || 0) + 1); }
   const row = idx.rows[id];
   row[at('elements')] = k.elements.map(e => e.toLowerCase()); // the index keeps game.json element ids (fire, ice…)
   row[at('kit')] = tags.map(tagNo);
+  row[at('origin')] = u.origin || '';
   n++;
 }
+// the story's own copies of units (guests in battles: twelve Pyro Glacial Lasswells) have ids of their own and can't be had:
+// they keep their pages, the lists show the real unit only
+{
+  const copy = /^(?:70000\d{4}|800\d{6})$/, real = new Set(Object.entries(idx.rows).filter(([id]) => !copy.test(id)).map(([, r]) => r[0]));
+  idx.copies = Object.keys(idx.rows).filter(id => copy.test(id) && real.has(idx.rows[id][0]));
+}
 idx.kitTags = names;
+idx.gameWords = Object.fromEntries(Object.entries(gameWords).filter(([g]) => Object.values(idx.rows).some(r => r[at('origin')] === g)));
+// the units only Exvius Offline has (tools/eo-detail.mjs) get the same tags on their page; they are not in this index
+const EO = path.join(DATA, 'offline', 'units');
+const eoU = new Map((fs.existsSync(EO) ? fs.readdirSync(EO) : []).map(f => { const u = read(path.join(EO, f)); return [u.id, { f, u, own: { ...kitOf(u.id, u), magic: { ...magicOf(u.id, u), ...u.magicLevels } } }]; }));
+for (const { f, u, own } of eoU.values()) {
+  u.kit = u.shift && eoU.has(u.shift) ? mergeKit(own, eoU.get(u.shift).own) : own;
+  fs.writeFileSync(path.join(EO, f), JSON.stringify(u));
+}
 fs.writeFileSync(path.join(DATA, 'units.json'), JSON.stringify(idx));
 const show = g => [...tally].filter(([t]) => t.startsWith(g + '|')).sort((a, b) => b[1] - a[1]).map(([t, c]) => `${t.split('|')[1]} ${c}`).join(', ');
 console.log(`kit: ${n} units (${listed} listed, ${Object.keys(idx.shiftOf).length} Brave Shift forms under their unit), ${names.length} distinct tags`);
+{ const no = Object.entries(idx.rows).filter(([id, r]) => !idx.shiftOf[id] && !r[at('origin')]); console.log(`  games: ${new Set(Object.values(idx.rows).map(r => r[at('origin')]).filter(Boolean)).size}, listed units without one: ${no.length}${no.length ? ` (${no.slice(0, 8).map(([, r]) => r[0]).join(', ')}…)` : ''} · categories: ${new Set([...tally.keys()].filter(t => t.startsWith('cat|'))).size}`); }
 for (const g of ['element', 'magic', 'trait', 'imbue', 'imperil', 'killer']) console.log(`  ${g}: ${show(g)}`);
 console.log(`  chain families: ${new Set([...tally.keys()].filter(t => t.startsWith('chain|'))).size}, equipment types: ${new Set([...tally.keys()].filter(t => t.startsWith('equip|'))).size}`);

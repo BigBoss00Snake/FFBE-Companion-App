@@ -1,9 +1,11 @@
 // units.js: every unit (Global + Japan) and the summon banner history.
 // Data: data/units.json + data/units/<id>.json, data/summons-index.json + data/summons/<key>.json
-// (built by tools/ffbe-units.mjs). Hand-written pages (data/curated-units/, data/banners.json) take over when present.
-import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless } from './core.js';
+// (built by tools/ffbe-units.mjs). Every unit and every summon has the same page (since 2026-12-12 without exceptions: Eithne
+// and her summon had hand-written ones).
+import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless, onInput, put, unitFile, banner, swapStage, lightUp } from './core.js';
+import { lookPicker } from './look.js';
 import * as V from './views.js';
-import { section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterSheet, getCard, plateArt } from './views.js';
+import { kitH, section, why, pill, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterSheet, getCard, plateArt, sideCol } from './views.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
@@ -11,22 +13,27 @@ import { shopCards } from './events.js';
 
 const cfg = () => G.cfg;
 const srv = s => (s === 'JP' ? 'Japan' : 'Global');
-const srvPill = s => pill(srv(s), s === 'JP' ? 'red' : 'blue');
+const srvPill = s => (s === 'EO' ? pill('Only in Exvius Offline', 'violet') : pill(srv(s), s === 'JP' ? 'red' : 'blue'));
 
 let unitIdxP, bannerIdxP;
 // kit tags (tools/ffbe-kit.mjs) come as numbers into the index's kitTags list ("group|value"): turned back into text here.
 // Brave Shift forms (ix.shiftOf: shift id -> its unit) stay in byId and keep their pages, but lists use `listed`, which
 // leaves them out: a unit appears once, and its page's Normal / Brave Shift switch shows the other side.
-export const unitIndex = () => (unitIdxP ??= load('data/units.json').then(ix => {
-  const K = ix.kitTags || [];
+// byId also has the units only Exvius Offline has (id eo-<id>), so favourites, recently viewed and My Box know them.
+export const unitIndex = () => (unitIdxP ??= Promise.all([load('data/units.json'), eoUnits()]).then(([ix, eo]) => {
+  const K = ix?.kitTags || []; // ix is null if units.json failed to load: an empty index, so pages say "not found" instead of stopping
   const list = rows(ix);
-  for (const u of list) { u.kit = (u.kit || []).map(i => K[i]).filter(Boolean); u.shiftOf = ix.shiftOf?.[u.id] || null; }
-  return { list, listed: list.filter(u => !u.shiftOf), byId: new Map(list.map(u => [u.id, u])), shiftOf: ix.shiftOf || {} };
+  for (const u of list) { u.kit = (u.kit || []).map(i => K[i]).filter(Boolean); u.shiftOf = ix?.shiftOf?.[u.id] || null; }
+  const copies = new Set(ix?.copies || []); // story copies of units: not in the lists either
+  return { list, copies, listed: list.filter(u => !u.shiftOf && !copies.has(u.id)), byId: new Map([...list, ...eo].map(u => [u.id, u])), shiftOf: ix?.shiftOf || {}, gameWords: ix?.gameWords || {},
+    cats: new Set(K.filter(t => t.startsWith('cat|')).map(t => t.slice(4))) };
 }));
+// the units only Exvius Offline has, as rows like units.json's
+export const eoUnits = () => load('data/offline/units-index.json').then(ix => rows(ix).map(u => ({ ...u, id: `eo-${u.id}`, elements: [], kit: [], released: '', releasedJp: '', limited: false, shiftOf: null })));
 
 /* ---------- kit tags: the groups the Units list filters by, and links that open it filtered ---------- */
 // [key in the address and in "group|value", label]; 'element' is the unit's damage elements (its own index field)
-export const KIT_GROUPS = [['element', 'Element'], ['magic', 'Magic'], ['trait', 'Abilities'], ['imbue', 'Imbues'], ['imperil', 'Imperils'], ['killer', 'Killer'], ['chain', 'Chain family'], ['equip', 'Can equip']];
+export const KIT_GROUPS = [['element', 'Element'], ['magic', 'Magic'], ['trait', 'Abilities'], ['imbue', 'Imbues'], ['imperil', 'Imperils'], ['killer', 'Killer'], ['chain', 'Chain family'], ['equip', 'Can equip'], ['cat', 'Category']];
 const KIT_KEYS = KIT_GROUPS.map(([k]) => k);
 // the index keeps element ids (fire); tags and pages show labels (Fire)
 const elIcon = name => cfg().elements?.find(e => e.label === name || e.id === name)?.icon;
@@ -36,6 +43,37 @@ export function kitLink(group, value, extra) {
   const ic = ['element', 'imbue', 'imperil'].includes(group) ? elIcon(value) : null;
   return h('a.chip.kittag', { href: `#/units?${group}=${encodeURIComponent(value)}`, 'data-g': group, title: `More units: ${KIT_GROUPS.find(g => g[0] === group)?.[1]} · ${value}` },
     ic ? img(ic, '', { w: 18, h: 18 }) : null, value, extra ? h('span.kt-x', extra) : null);
+}
+// the Tags panel (tools/ffbe-kit.mjs): what the whole kit can do, across every form; each tag opens every unit that has it
+export function tagsSection(K, chain = [], u = {}) {
+  if (!K) return null;
+  const row = (label, kids) => (kids.length ? h('div.kt-row', h('span.kt-l', label), h('div.kt-chips', kids)) : null);
+  const list = [
+    u.origin ? row('Game', [h('a.chip.kittag', { href: `#/units?origin=${encodeURIComponent(u.origin)}`, 'data-g': 'cat', title: `More units from ${u.origin}` }, u.origin)]) : null,
+    row('Categories', (u.cats || []).map(c => kitLink('cat', c))),
+    row('Deals', K.elements.map(e => kitLink('element', e))),
+    row('Magic', Object.entries(K.magic).map(([s, n]) => kitLink('magic', `${s} Magic`, n ? `Lv ${n}` : null))),
+    row('Abilities', K.traits.map(t => kitLink('trait', t))),
+    row('Imbues', K.imbue.map(e => kitLink('imbue', e))),
+    row('Imperils', K.imperil.map(e => kitLink('imperil', e))),
+    row('Killer', K.killers.map(([r, pct]) => kitLink('killer', r, `${pct}%`))),
+    row('Chain family', (chain || []).map(c => kitLink('chain', c))),
+  ].filter(Boolean);
+  return list.length ? section('tags', 'Tags', 'cyan', h('div.kt-box', list),
+    h('p.fine', 'The game and the categories are the game\'s own (leader skills and vision cards ask for a category); the rest is read from every ability, limit burst and enhancement across all of its forms, plus the game data\'s magic levels. Tap a tag for every unit that has it.')) : null;
+}
+// the Enhancements panel: [{ skill, steps: [{ plus, effects, needs: [{ key, name, icon, n }], gil }] }]
+export function enhSection(list) {
+  if (!list?.length) return null;
+  const matChip = n => n.key ? h('a.mat.link', { href: `#/item/${n.key}` }, itemIcon(n, 32), h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', n.name)) : h('span.mat', h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', n.name));
+  const gilChip = g => (g ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(g)), h('span.mat-t', cfg().currency.soft.name)) : null);
+  return section('enhance', `Enhancements (${list.length})`, 'cyan',
+    why('Abilities the unit can upgrade to +1 and +2, what each step changes, and the materials it costs.'),
+    h('ul.abs', fold(list.map(e => h('li.ab.noicon', h('div.ab-body',
+      h('p.ab-h', h('span.ab-n', e.skill), pill(`+${e.steps.length}`, 'cyan')),
+      e.steps.map(st => h('div.enh-step', h('p.sub', `+${st.plus}`),
+        st.effects.length ? h('ul.effects', st.effects.map(x => h('li', rich(x)))) : null,
+        h('div.mats', st.needs.map(matChip), gilChip(st.gil))))))), 6, 'enhancements')));
 }
 export const bannerIndex = () => (bannerIdxP ??= load('data/summons-index.json').then(ix => rows(ix)));
 
@@ -53,6 +91,7 @@ function uIcon(u, size = 48) {
 // where a role tag came from (tools/ffbe-team.mjs tags): shown as the chip's tooltip, and skill tags are drawn dashed
 const ROLE_FROM = {
   wiki: 'Role from the wiki',
+  game: 'Role from the game data',
   'wiki+skills': 'The wiki says Attacker; its skills say which kind',
   skills: 'Read from its skills (Solid or better)',
   'skills-light': 'Read from its skills (Light: a minor part of its kit)',
@@ -72,11 +111,23 @@ export function animatedSprite(anim, still, name, o = {}) {
   if (!anim && !o.idle && !o.under && !o.extra) return still;
   let moving = !!(anim || o.idle) && store.get('anim.on', true) !== false;
   let pose = store.get('anim.pose', 'idle') === 'battle' ? 'battle' : 'idle';
-  const art = (src, alt, foot) => {
+  // The pictures' feet are not always in their middle (a long sword, a cape to one side: Leon). o.x says how far off, in
+  // picture pixels (tools/ffbe-feet.py): the unit slides by that much, so it stands on the middle of its stand. The stand
+  // never moves (owner, 2026-12-12). o.x.k: drawn a little smaller, where a weapon would reach past the panel.
+  const slide = (im, pose) => {
+    if (!o.x || !o.under) return;
+    const go = () => {
+      const s = drawn(im, o.x.k);
+      if (o.x.k) im.style.maxWidth = `min(100%, ${Math.round(im.naturalWidth * s)}px)`;
+      im.style.setProperty('--sx', `${Math.round(-(o.x[pose] || 0) * s)}px`);
+    };
+    if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
+  };
+  const art = (src, alt, foot, pose) => {
     if (!src) return null;
     const im = img(src, alt, { cls: 'sprite anim', eager: true, priority: 'high' });
     im.addEventListener('load', () => { im.style.width = `${Math.min(im.naturalWidth * 2.4, 320)}px`; });
-    if (o.under) seat(im, foot);
+    if (o.under) { seat(im, foot, o.x?.k); slide(im, pose); }
     return im;
   };
   const made = {};
@@ -84,10 +135,10 @@ export function animatedSprite(anim, still, name, o = {}) {
     const key = `${m ? 'a' : 's'}-${p}`;
     if (key in made) return made[key];
     let el = null;
-    if (m && p === 'idle') el = art(o.idle, `${name}, idle animation`, o.footIdle);
-    else if (m && p === 'battle') el = art(anim, `${name}, battle animation`, o.footAnim);
-    else if (!m && p === 'battle') el = art(o.battle, `${name}, battle stance`, o.footBattle);
-    else { el = still; if (o.under && still?.tagName === 'IMG' && still.classList.contains('fstill')) seat(still, o.footStill); }
+    if (m && p === 'idle') el = art(o.idle, `${name}, idle animation`, o.footIdle, 'idle');
+    else if (m && p === 'battle') el = art(anim, `${name}, battle animation`, o.footAnim, 'anim');
+    else if (!m && p === 'battle') el = art(o.battle, `${name}, battle stance`, o.footBattle, 'battle');
+    else { el = still; if (o.under && still?.tagName === 'IMG' && still.classList.contains('fstill')) { seat(still, o.footStill, o.x?.k); slide(still, 'still'); } }
     return (made[key] = el);
   };
   // what each combination falls back to when a form lacks that file
@@ -124,7 +175,19 @@ export function animatedSprite(anim, still, name, o = {}) {
       await a.decode();
       if (!busy || !cur.isConnected) throw 0;
       const scale = cur.getBoundingClientRect().width / cur.naturalWidth;
-      Object.assign(a.style, { left: cur.offsetLeft + dx * scale + 'px', top: cur.offsetTop + dy * scale + 'px', width: a.naturalWidth * scale + 'px' });
+      let left = cur.offsetLeft + dx * scale, top = cur.offsetTop + dy * scale;
+      const w = a.naturalWidth * scale, ht = a.naturalHeight * scale;
+      // a leaping attack can carry the unit off the screen (owner, 2026-12-11: Christmas Thief Xon "goes off screen").
+      // It stays where the game puts it unless it would leave the screen; then it moves only as far as needed, letting at
+      // most a quarter of its canvas (the tips of slash effects, never the unit) pass the edge. No vertical shift: a
+      // leap may rise above the panel. Moving it to stay inside the panel put the unit beside or under its stand.
+      {
+        const F = fig.getBoundingClientRect(), vw = document.documentElement.clientWidth, slack = w * 0.25 - 4;
+        const x = F.left + left;
+        if (x < -slack) left += -slack - x;
+        else if (x + w > vw + slack) left -= x + w - (vw + slack);
+      }
+      Object.assign(a.style, { left: left + 'px', top: top + 'px', width: w + 'px' });
       fig.append(a); playing = a;
       cur.classList.add('hid');
       timer = setTimeout(() => { stopAttack(); busy = true; timer = setTimeout(() => { busy = false; }, 150); }, m[0] + 40);
@@ -164,11 +227,16 @@ export function animatedSprite(anim, still, name, o = {}) {
    the unit would hover. The build measures, over every frame, the empty rows under the solid pixels (faint
    shadows ignored, so units that hover in the game stand on their body or aura): tools/ffbe-ground.py. The image
    is pulled down by that many rows. Without a measurement, the first frame is read on a canvas instead. */
-function seat(im, foot) {
+// the size a sprite is really drawn at: 2.4x, at most 320px, and never wider than its stage (img max-width: 100%)
+function drawn(im, k = 1) {
+  const w = im.naturalWidth || 1, stage = im.closest('.hero-stage')?.clientWidth || (matchMedia('(min-width: 760px)').matches ? 290 : innerWidth - 64);
+  return Math.min(w * 2.4, 320, stage) / w * k;
+}
+function seat(im, foot, k = 1) {
   // An image can finish loading before it is seated (the idle still loads with the page but is only seated when
   // Still is chosen), and then 'load' never fires again: seat it straight away in that case.
   const apply = () => {
-    const scale = Math.min(im.naturalWidth * 2.4, 320) / (im.naturalWidth || 1); // the same size rule as the width set on load
+    const scale = drawn(im, k);
     if (Number.isFinite(foot)) { im.style.setProperty('--seat', `${-Math.round(foot * scale) + 2}px`); return; }
     try {
       const w = im.naturalWidth, ht = im.naturalHeight;
@@ -178,7 +246,7 @@ function seat(im, foot) {
       const px = g.getImageData(0, 0, w, ht).data;
       let row = ht - 1;
       for (; row > 0; row--) { let n = 0; for (let x = 0; x < w; x++) if (px[(row * w + x) * 4 + 3] > 60 && ++n > 2) break; if (n > 2) break; }
-      const scale = Math.min(w * 2.4, 320) / w; // the same size rule as the width set on load
+      const scale = drawn(im, k);
       im.style.setProperty('--seat', `${-Math.round((ht - 1 - row) * scale) + 2}px`); // used only while the base shows (app.css)
     } catch { /* unreadable image: leave it as it is */ }
   };
@@ -208,27 +276,33 @@ function attackOnce(fid) {
   if (!atkFiles.has(fid)) atkFiles.set(fid, fetch(asset(`assets/units/atk/${fid}.webp`)).then(r => (r.ok ? r.blob() : null)).catch(() => null));
   return atkFiles.get(fid).then(b => (b ? URL.createObjectURL(b) : null));
 }
+// o.eager: load the pictures although the stage is not on the page yet; stage.ready resolves when they can be drawn.
+// o.start: a promise the attack waits for (the stage coming onto the page)
 export function standStage(u, f, label, o = {}) {
   const big = label === 'NV' || label === 'NV+';
   const sw = o.sw || 132;
   const stage = h('span.ps-stage', { class: o.cls || null, 'data-big': big ? '1' : null, style: o.sw ? { '--sw': `${sw}px` } : null },
-    img(`assets/ui/stands/${STAND_OF[label] || 'common'}_large.webp`, '', { cls: 'ps-stand', w: big ? 190 : 160, h: big ? 215 : 168 }));
+    img(`assets/ui/stands/${STAND_OF[label] || 'common'}_large.webp`, '', { cls: 'ps-stand', w: big ? 190 : 160, h: big ? 215 : 168, eager: o.eager }));
+  stage.ready = Promise.resolve();
   // Attack: the battle-ready animation is the figure, the attack plays over it once
   const battle = o.attack && f?.anim;
   const src = o.still ? (f?.still || u?.sprite) : battle ? f.anim : (f?.idle || f?.anim || f?.still || u?.sprite);
   if (!src) return stage;
   const foot = o.still ? f?.stillFoot : battle ? f.animFoot : f?.idle ? f?.idleFoot : f?.anim ? f?.animFoot : f?.stillFoot;
-  const sprite = img(src, `${u.name} at ${label}`);
+  const sprite = img(src, `${u.name} at ${label}`, { eager: o.eager });
+  if (o.eager) stage.ready = Promise.all([stage.firstChild, sprite].map(x => x.decode().catch(() => null)));
   const fig = h('span.ps-unit', sprite);
   sprite.addEventListener('load', () => {
     // drawn at up to 1.5x (a share of the stand when the stage is small), pulled down by the empty rows under its feet
     const scale = Math.min(1.5 * sw / 132, 190 / (sprite.naturalWidth || 1));
     fig.style.width = Math.round(sprite.naturalWidth * scale) + 'px';
     fig.style.setProperty('--foot', Math.round((Number.isFinite(foot) ? foot : 0) * scale) + 'px');
+    const off = f?.x?.[o.still ? 'still' : battle ? 'anim' : f?.idle ? 'idle' : 'anim']; // its feet, not its picture, over the stand's middle
+    if (off) fig.style.left = `calc(50% - ${Math.round(off * scale)}px)`;
   }, { once: true });
   stage.append(fig);
   const fid = (src.match(/\/(?:idle|anim)\/(\w+)\.webp$/) || [])[1];
-  if (o.attack && fid) Promise.all([load('data/unit-atk.json'), attackOnce(fid), sprite.decode().catch(() => null)]).then(async ([m, url]) => {
+  if (o.attack && fid) Promise.all([load('data/unit-atk.json'), attackOnce(fid), sprite.decode().catch(() => null), o.start]).then(async ([m, url]) => {
     const at = m?.[fid];
     const [dx, dy] = battle ? [at?.[3], at?.[4]] : [at?.[1], at?.[2]];
     if (!url || !at || dx == null) return;
@@ -250,20 +324,20 @@ export function standStage(u, f, label, o = {}) {
    Unit browser
    ========================================================= */
 export async function unitsView(_, params) {
-  const { listed: list } = await unitIndex(); // Brave Shift forms are reached from their unit's page, not listed twice
+  const { listed: list, gameWords } = await unitIndex(); // Brave Shift forms are reached from their unit's page, not listed twice
   const off = O.isOffline(), reach = off ? await O.offlineReach() : null;
   const EO = { pool: 'In a summon pool', other: 'Free, shop or reward', story: 'From the story or an event', none: 'No Offline source recorded' };
   const eoOf = id => (reach.pool.has(id) ? 'pool' : reach.other.has(id) ? 'other' : reach.story.has(id) ? 'story' : 'none');
   const BLANK = { rarity: null, role: null, server: null, origin: null, has: null, eo: null, q: '', ...Object.fromEntries(KIT_KEYS.map(k => [k, null])) };
   const st = Object.assign({ ...BLANK, sort: 'new' }, store.get('units.filter2', {}));
   // a tag link (#/units?magic=Blue%20Magic, ?element=Fire, ?role=Healer) opens the list filtered by just that
-  const asked = [...KIT_KEYS, 'role'].filter(k => params?.get?.(k));
+  const asked = [...KIT_KEYS, 'role', 'origin'].filter(k => params?.get?.(k));
   if (asked.length) { Object.assign(st, BLANK); for (const k of asked) st[k] = params.get(k); }
   // the tags say "Blue Magic" (the game's wording); links or a saved filter from when they said "Blue Mage" still work
   if (st.magic) st.magic = st.magic.replace(/ Mage$/, ' Magic');
   // what the filter box matches besides the name: roles, tags, elements and kit tags ("blue magic", "dual wield"),
   // plus "Blue Mage" for each magic type, the way players say it
-  for (const u of list) u.find ??= [u.name, u.role, ...(u.tags || []), ...(u.elements || []), ...u.kit.filter(t => !t.startsWith('equip|')).map(t => t.split('|')[1]),
+  for (const u of list) u.find ??= [u.name, u.role, u.origin, gameWords[u.origin], ...(u.tags || []), ...(u.elements || []), ...u.kit.filter(t => !t.startsWith('equip|')).map(t => t.split('|')[1]),
     ...u.kit.filter(t => t.startsWith('magic|')).map(t => t.slice(6).replace(/ Magic$/, ' Mage'))].join(' · ').toLowerCase();
   const grid = h('div.ugrid'), sentinel = h('div.sentinel', { 'aria-hidden': 'true' }), count = h('p.status-line', { role: 'status' });
   let shown = [], drawn = 0;
@@ -321,7 +395,8 @@ export async function unitsView(_, params) {
       { key: 'rarity', label: 'Base rarity', opts: () => [...rarities.map(r => [r, r]), ...(list.some(u => u.rarity === '?') ? [['?', 'Unknown']] : [])] },
       { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan only']] },
       off ? { key: 'eo', label: 'In Exvius Offline', opts: () => Object.entries(EO) } : { key: 'has', label: 'Release', opts: () => Object.entries(HAS) },
-      { key: 'origin', label: 'Game', opts: () => origins.map(r => [r, r]) }] },
+      { key: 'origin', label: 'Game', opts: () => origins.map(r => [r, r]) },
+      { ...kitGroup('cat'), label: 'Unit category', hint: 'The game\'s own groups: leader skills and vision cards work for units of a category.' }] },
     { title: 'Role and kit', groups: [
       { key: 'role', label: 'Role', opts: () => roles.map(r => [r, r]) },
       kitGroup('magic'), { ...kitGroup('trait'), hint: 'Read from its abilities, limit bursts and enhancements, Brave Shift included.' }] },
@@ -329,10 +404,9 @@ export async function unitsView(_, params) {
       { ...kitGroup('element'), hint: 'The elements it deals damage with.' }, kitGroup('imbue'), kitGroup('imperil')] },
     { title: 'Killers and gear', groups: [kitGroup('killer'), kitGroup('chain'), kitGroup('equip')] },
   ], st, () => { save(); apply(); }, () => shown.length, { noun: 'units' });
-  const input = h('input.search-in.local', { type: 'search', placeholder: 'Name or tag: blue mage, fire…', 'aria-label': 'Search units by name or tag', enterkeyhint: 'search' });
+  const input = h('input.search-in.local', { type: 'search', placeholder: 'Name, game or tag: FFXVI, blue mage, fire…', 'aria-label': 'Search units by name, game or tag', enterkeyhint: 'search' });
   input.value = st.q;
-  let t;
-  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = input.value; save(); apply(); }, 120); });
+  onInput(input, () => { st.q = input.value; save(); apply(); });
   input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
   const sort = h('select.sel.fs-sort', { 'aria-label': 'Sort units', onchange(e) { st.sort = e.target.value; save(); apply(); } },
     Object.entries(SORTS).map(([k, [label]]) => h('option', { value: k }, label)));
@@ -342,6 +416,7 @@ export async function unitsView(_, params) {
     h('h1.page-title', 'Units'),
     why((off ? 'Every unit, with how to get it in Exvius Offline: its summon pools, free claims, shops and rewards. EO marks units the offline app gives out.' : 'Every unit on Global and Japan (summonable, story and event units). Open one for its banners and odds, any shop that sold it, its kit and what it takes to awaken.')
       + ' Each unit is listed once: its Brave Shift form is on its page. The icons under a name are the elements it deals damage with.'),
+    off ? await O.offlineOnlyUnits() : null,
     h('div.fbar.fs-bar', input, fs.button, sort), fs.bar, count, grid, sentinel);
 }
 
@@ -358,9 +433,11 @@ export async function unitView(id, q = new URLSearchParams()) {
     history.replaceState(null, '', `#/unit/${base}?${nq}`);
     return unitView(base, nq);
   }
-  if (byId.get(id)?.curated && !O.isOffline()) return V.unitView(id); // hand-written page (official view)
-  const [u, banners, artMap] = await Promise.all([load(`data/units/${id}.json`), bannerIndex(), summonArt()]);
+  // a unit only Exvius Offline has: the same page, with the offline side's How to get whichever side is on
+  const eo = String(id).startsWith('eo-'), off = eo || O.isOffline();
+  const [u, banners, artMap] = await Promise.all([load(unitFile(id)), bannerIndex(), summonArt()]);
   if (!u) return notFound('unit');
+  if (eo && u.shiftOf && !q.has('shift')) { history.replaceState(null, '', `#/unit/${u.shiftOf}?shift=1`); return unitView(u.shiftOf, new URLSearchParams('shift=1')); }
   remember(`unit:${id}`);
   const s = cfg().summon;
   const bRow = k => banners.find(b => b.id === k);
@@ -372,7 +449,7 @@ export async function unitView(id, q = new URLSearchParams()) {
      The switch drives the sprite, the form's stats (with EX steps on NV forms), its LB, and which abilities are learned.
      Units with a Brave Shift form get a Normal / Brave Shift row too: both pages show both sides. */
   const partnerId = u.shift || u.shiftOf || null;
-  const partner = partnerId ? await load(`data/units/${partnerId}.json`) : null;
+  const partner = partnerId ? await load(unitFile(partnerId)) : null;
   const sides = partner ? (u.shiftOf ? { normal: partner, shift: u } : { normal: u, shift: partner }) : { normal: u };
   let side = !partner ? 'normal' : q.get('shift') === '1' ? 'shift' : q.get('shift') === '0' ? 'normal' : u.shiftOf ? 'shift' : 'normal';
   const W = () => sides[side]; // the unit whose forms are on show
@@ -397,28 +474,32 @@ export async function unitView(id, q = new URLSearchParams()) {
     if (sk.rarity === 7 && sk.level > 100 && hasNV()) return { nv: true, ex: 0, rarity: 7, text: 'NV' };
     return { nv: false, ex: 0, rarity: +sk.rarity || 0, text: sk.rarity === 7 && hasNV() ? '7★/NV' : `${sk.rarity}★` };
   };
+  const unlockAt = (sk, x) => {
+    const w = needOf(sk), base = formsOf(x)[0]?.rarity || 0;
+    return [w.ex ? w.text : w.rarity > base ? `${w.rarity}★` : w.nv && !nvForm(formsOf(x)[0]) ? 'NV' : null, sk.level > 1 ? `Lv ${sk.level}` : null].filter(Boolean).join(' ');
+  };
   const learned = (sk, f = F(), n = ex) => { if (!f) return true; const w = needOf(sk); return (!w.nv || nvForm(f)) && n >= w.ex && (f.rarity || 0) >= w.rarity; };
   const allForms = Object.values(sides).flatMap(formsOf);
   const maxOf = Object.fromEntries(STATK.map(k => [k, Math.max(1, ...allForms.filter(f => f.stats).map(f => f.stats[k][1] + exAdd(f, f.ex.length)[k]))]));
 
-  const formArt = h('span.form-art');
+  const stageEl = h('div.hero-stage', h('div.hero-glow', { 'aria-hidden': 'true' })), setArt = swapStage(stageEl);
   const formSw = partner || forms.length > 1 || forms.some(f => exSteps(f)) ? h('div.formsw') : null;
+  if (formSw) lightUp(formSw);
   const formStats = h('div');
   const lbBox = h('div');
   const abWrap = h('div');
-  const kitCount = h('h3.sub');
+  const kitN = h('span.kit-n');
+  const kitCount = kitH('all', 'All abilities', kitN);
   const kind = { Passive: 'green', Magic: 'violet', Active: 'blue' };
   // ability lists, one per side (a Brave Shift form has its own), built when first shown
   const abLists = {};
   const abListOf = x => (abLists[side] ??= (() => {
     const rows = [];
-    const list = h('ul.abs', fold(x.skills.map(sk => { const tag = h('span.ab-lock'); const li = h('li.ab.noicon', h('div.ab-body',
-      h('p.ab-h', h('span.ab-n', sk.name), pill(sk.type, kind[sk.type] || 'steel'), h('span.dim', ` from ${needOf(sk).text} Lv ${sk.level}`), sk.mp ? h('span.dim', ` · ${sk.mp} MP`) : null, sk.from === 'wiki' ? h('span.inf', { title: 'The game data has no English text for this effect: the wording is from the unit\'s wiki page' }, 'Wiki text') : null, tag),
+    const list = h('ul.abs', fold(x.skills.map(sk => { const tag = h('span.ab-from'); const li = h('li.ab.noicon', h('div.ab-body',
+      h('p.ab-h', h('span.ab-n', sk.name), pill(sk.type, kind[sk.type] || 'steel'), tag, sk.mp ? h('span.dim', `${sk.mp} MP`) : null, sk.from === 'wiki' ? h('span.inf', { title: 'The game data has no English text for this effect: the wording is from the unit\'s wiki page' }, 'Wiki text') : null),
       sk.effects.length ? h('ul.effects', sk.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Effect text not in the game data.'))); rows.push({ sk, li, tag }); return li; }), 8, 'abilities'));
     return { list, rows };
   })());
-  // replaceChildren prints null and lists as text: put() flattens and drops empties (as in team.js)
-  const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false && k !== ''));
 
   /* the base under the sprite (drawn for this site; the game's own stand art is not in the archived files),
      with an on/off switch that is remembered */
@@ -431,14 +512,16 @@ export async function unitView(id, q = new URLSearchParams()) {
     hero.querySelectorAll('.base-tg').forEach(b => { b.setAttribute('aria-pressed', String(baseOn)); b.textContent = baseOn ? 'Base on' : 'Base off'; });
   };
 
-  const drawForm = (save = true) => {
-    const f = F(), x = W();
-    hero.dataset.tier = side === 'shift' ? 'shift' : nvForm(f) ? 'nv' : 'star';
+  const artOf = (f, x) => {
     // art: the form's own idle and battle animations and stills (the unit's main sprite only when a form has none)
     const still = f?.still ? img(f.still, `${x.name} at ${formName(f, 0)}`, { cls: 'sprite fstill', eager: true, priority: 'high' }) : null;
     if (still) still.addEventListener('load', () => { still.style.width = `${Math.min(still.naturalWidth * 2.4, 320)}px`; });
     const fallback = x.sprite ? img(x.sprite, `${x.name} sprite`, { cls: 'sprite', w: 87, h: 88, eager: true, priority: 'high' }) : uIcon(x, 112);
-    put(formArt, animatedSprite(f ? f.anim : x.anim, still || fallback, f ? `${x.name} at ${formName(f, 0)}` : x.name, { under: unitStand(f?.label || x.rarity), extra: baseBtn(), footAnim: f?.animFoot, footStill: f?.stillFoot, idle: f?.idle, footIdle: f?.idleFoot, battle: f?.battle, footBattle: f?.battleFoot }));
+    return h('span.form-art', animatedSprite(f ? f.anim : x.anim, still || fallback, f ? `${x.name} at ${formName(f, 0)}` : x.name, { under: unitStand(f?.label || x.rarity), x: f?.x, extra: baseBtn(), footAnim: f?.animFoot, footStill: f?.stillFoot, idle: f?.idle, footIdle: f?.idleFoot, battle: f?.battle, footBattle: f?.battleFoot }));
+  };
+  const drawForm = (save = true) => { const f = F(), x = W(); return setArt(`${side}|${fi}`, () => artOf(f, x), () => drawRest(f, x, save)); };
+  const drawRest = (f, x, save) => {
+    hero.dataset.tier = side === 'shift' ? 'shift' : nvForm(f) ? 'nv' : 'star';
     if (formSw) put(formSw,
       partner ? h('div.fs-row', { role: 'group', 'aria-label': 'Brave Shift' }, h('span.fs-l', 'Shift'),
         [['normal', 'Normal'], ['shift', 'Brave Shift']].map(([k, label]) => h('button.chip', { type: 'button', 'aria-pressed': String(side === k), onclick() {
@@ -470,22 +553,29 @@ export async function unitView(id, q = new URLSearchParams()) {
     } else put(formStats, h('p.dim', 'The game data has no stats for this form.'));
     // kit follows the form: its LB, and which abilities it has learned (a Brave Shift form shows its own list)
     const lb = (f && x.lbs?.[f.lbId]) || x.lb;
-    put(lbBox, lb ? h('div.lb', h('span.gem', { 'aria-hidden': 'true' }), h('div', h('p.ab-h', h('span.ab-n', lb.name), pill('Limit Burst', 'gold'), lb.hits ? h('span.dim', ` ${lb.hits} hits`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
-      h('p.sub', 'At max level'), h('ul.effects', (lb.max.length ? lb.max : lb.min).map(e => h('li', rich(e)))))) : null);
+    put(lbBox, lb ? [kitH('lb', 'Limit Burst'), h('div.lb.noicon', h('div', h('p.ab-h', h('span.ab-n', lb.name), pill('Limit Burst', 'gold'), lb.hits ? h('span.dim', ` ${lb.hits} hit${lb.hits === 1 ? '' : 's'}`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
+      h('p.sub', 'At max level'), h('ul.effects', (lb.max.length ? lb.max : lb.min).map(e => h('li', rich(e))))))] : null);
     const ab = abListOf(x);
     if (abWrap.firstChild !== ab.list) put(abWrap, ab.list);
     let have = 0;
-    for (const r of ab.rows) { const ok = learned(r.sk); have += ok; r.li.classList.toggle('locked', !ok); put(r.tag, ok ? null : pill(`Needs ${needOf(r.sk).text}`, 'steel')); }
-    kitCount.textContent = f ? `Abilities (${have} of ${x.skills.length} at ${formName()})` : `Abilities (${x.skills.length})`;
+    for (const r of ab.rows) {
+      const ok = learned(r.sk); have += ok;
+      // one label, only for an ability the unit does not start with: "Unlocks at NV EX2", "Unlocks at 6★ Lv 20", "Unlocks at
+      // Lv 101"; orange until the form on show has it (owner, 2026-12-12: no "from NV Lv 1", nothing dimmed)
+      const at = unlockAt(r.sk, x);
+      put(r.tag, at ? h('span.pill.unlock', { 'data-tone': ok ? 'steel' : 'nv' }, `Unlocks at ${at}`) : null);
+    }
+    kitN.textContent = f ? `${have} of ${x.skills.length} at ${formName()}` : `${x.skills.length}`;
     applyBase();
     if (save && f) history.replaceState(null, '', `#/unit/${id}?form=${encodeURIComponent(f.label)}${ex ? `&ex=${ex}` : ''}${partner ? `&shift=${side === 'shift' ? 1 : 0}` : ''}`);
   };
 
-  const hero = h('header.hero', { style: { '--el': 'var(--el-dark)' } },
-    h('div.hero-stage', h('div.hero-glow', { 'aria-hidden': 'true' }), formArt),
+  const hero = h('header.hero.u-hero', { style: { '--el': 'var(--el-dark)' } },
+    lookPicker('unit'), // the panel's background: top right, left of the star (owner, 2026-12-13, from three mock-ups)
+    stageEl,
     h('div.hero-info',
-      h('p.eyebrow', [u.number ? `Unit #${u.number}` : null, u.origin].filter(Boolean).join(' · ')),
-      h('h1.name', u.name),
+      h('p.eyebrow', [u.number ? `Unit #${u.number}` : eo ? 'Exvius Offline unit' : null, u.origin].filter(Boolean).join(' · ')),
+      h('h1.name', { 'data-t': u.name }, u.name),
       u.nameJp ? h('p.dim', { lang: 'ja' }, u.nameJp) : null,
       h('div.chips.static',
         h('span.chip.on', rarityChip(u.rarity), u.maxRarity !== u.rarity ? [h('span.arrow', '→'), rarityChip(u.maxRarity)] : null),
@@ -497,7 +587,7 @@ export async function unitView(id, q = new URLSearchParams()) {
         u.kit.elements.map(e => kitLink('element', e)),
         Object.entries(u.kit.magic).map(([s, n]) => kitLink('magic', `${s} Magic`, n ? `Lv ${n}` : null))) : null,
       formSw,
-      h('p.dim', [u.released.GL ? `Global release ${fmt.date(u.released.GL)}` : null, u.released.JP ? `Japan release ${fmt.date(u.released.JP)}` : null].filter(Boolean).join(' · ') || 'No dated release recorded'),
+      h('p.dim', [u.released.GL ? `Global release ${fmt.date(u.released.GL)}` : null, u.released.JP ? `Japan release ${fmt.date(u.released.JP)}` : null].filter(Boolean).join(' · ') || (eo ? 'Added by the Exvius Offline fan project: the original game never had this unit.' : 'No dated release recorded')),
       // a Brave Shift form arrives with its normal form (its dates are that form's)
       u.shiftOf ? h('p.dim', 'Brave Shift form of ', h('a', { href: `#/unit/${u.shiftOf}` }, byId.get(u.shiftOf)?.name || 'its normal form'), ': it comes with that unit, so the dates are its release.') : null,
       boxButton('unit', { id, name: u.name, icon: u.icon, rarity: u.rarity, maxRarity: u.maxRarity })),
@@ -538,25 +628,12 @@ export async function unitView(id, q = new URLSearchParams()) {
 
   const oddsSec = p ? section('odds', 'Summon odds', 'gold', why(`At ${fmt.pct(p)} per pull on its ${srv(first.server)} release banner.`), oddsCalc(p, u.name)) : null;
 
-  /* kit tags (tools/ffbe-kit.mjs): what the whole kit can do, across every form; each tag opens every unit that has it */
-  const K = u.kit;
-  const tagRow = (label, kids) => (kids.length ? h('div.kt-row', h('span.kt-l', label), h('div.kt-chips', kids)) : null);
-  const tagRows = K ? [
-    tagRow('Deals', K.elements.map(e => kitLink('element', e))),
-    tagRow('Magic', Object.entries(K.magic).map(([s, n]) => kitLink('magic', `${s} Magic`, n ? `Lv ${n}` : null))),
-    tagRow('Abilities', K.traits.map(t => kitLink('trait', t))),
-    tagRow('Imbues', K.imbue.map(e => kitLink('imbue', e))),
-    tagRow('Imperils', K.imperil.map(e => kitLink('imperil', e))),
-    tagRow('Killer', K.killers.map(([r, pct]) => kitLink('killer', r, `${pct}%`))),
-    tagRow('Chain family', (u.chain || []).map(c => kitLink('chain', c))),
-  ].filter(Boolean) : [];
-  const tagsBox = tagRows.length ? h('div.kt-box', h('p.sub', 'Tags'), tagRows,
-    h('p.fine', 'Read from every ability, limit burst and enhancement across all of its forms, plus the game data\'s magic levels. Tap a tag for every unit that has it.')) : null;
+  const tags = tagsSection(u.kit, u.chain, u);
 
-  /* kit */
-  const kit = section('kit', 'Kit', 'violet',
-    tagsBox,
-    u.leader ? h('div.lb', h('span.gem', { 'aria-hidden': 'true' }), h('div', h('p.ab-h', h('span.ab-n', u.leader.name), pill('Leader skill', 'nv')), u.leader.effects.length ? h('ul.effects', u.leader.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Its effect text is not in the game data or on the wiki.'), u.leader.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for this effect.') : null)) : null,
+  /* abilities: leader skill, Limit Burst, then every ability (a panel of its own, apart from the tags: owner, 2026-12-11) */
+  const abilities = section('abilities', 'Abilities', 'violet',
+    u.leader ? kitH('leader', 'Leader skill') : null,
+    u.leader ? h('div.lb.noicon', h('div', h('p.ab-h', h('span.ab-n', u.leader.name), pill('Leader skill', 'nv')), u.leader.effects.length ? h('ul.effects', u.leader.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Its effect text is not in the game data or on the wiki.'), u.leader.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for this effect.') : null)) : null,
     lbBox,
     kitCount,
     abWrap);
@@ -564,15 +641,7 @@ export async function unitView(id, q = new URLSearchParams()) {
   const formSec = forms.length ? section('form', 'This form', 'gold', why(partner ? 'Follows the Shift, Form and EX switch at the top. Each EX step adds stats and can unlock abilities.' : hasNV() ? 'Follows the Form and EX switch at the top. Each EX step adds stats and can unlock abilities.' : 'Follows the Form switch at the top.'), formStats) : null;
 
   /* skill enhancements (+1/+2) and latent skills */
-  const matChip = n => n.key ? h('a.mat.link', { href: `#/item/${n.key}` }, itemIcon(n, 32), h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', n.name)) : h('span.mat', h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', n.name));
-  const gilChip = g => (g ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(g)), h('span.mat-t', cfg().currency.soft.name)) : null);
-  const enh = u.enhancements?.length ? section('enhance', `Enhancements (${u.enhancements.length})`, 'cyan',
-    why('Abilities the unit can upgrade to +1 and +2, what each step changes, and the materials it costs.'),
-    h('ul.abs', fold(u.enhancements.map(e => h('li.ab.noicon', h('div.ab-body',
-      h('p.ab-h', h('span.ab-n', e.skill), pill(`+${e.steps.length}`, 'cyan')),
-      e.steps.map(st => h('div.enh-step', h('p.sub', `+${st.plus}`),
-        st.effects.length ? h('ul.effects', st.effects.map(x => h('li', rich(x)))) : null,
-        h('div.mats', st.needs.map(matChip), gilChip(st.gil))))))), 6, 'enhancements'))) : null;
+  const enh = enhSection(u.enhancements);
   const latent = u.latent?.length ? section('latent', `Latent skills (${u.latent.length})`, 'violet',
     why('Skills unlocked with Enlightenment Points (EP).'),
     h('ul.abs', u.latent.map(l => h('li.ab.noicon', h('div.ab-body',
@@ -594,11 +663,14 @@ export async function unitView(id, q = new URLSearchParams()) {
   const equip = u.equip.length ? section('equip', 'Equipment', 'steel', h('div.kt-chips', u.equip.map(e => kitLink('equip', e))),
     h('p.fine', 'Tap a type for every unit that can equip it.')) : null;
 
-  const nav = [...(O.isOffline() ? [['eo-get', 'How to get'], ['eo-odds', 'Odds']] : [['get', 'How to get'], p ? ['odds', 'Odds'] : null]), ['kit', 'Kit'], formSec ? ['form', 'Form'] : null, enh ? ['enhance', 'Enhance'] : null, latent ? ['latent', 'Latent'] : null, stats ? ['stats', 'Stats'] : null, trust ? ['trust', 'Trust'] : null, awaken ? ['awaken', 'Awaken'] : null, ['sources', 'Sources']].filter(Boolean);
+  // the Exvius Offline side: How to get, and odds only for a unit its banners feature (the bar had a dead Odds link otherwise)
+  const ways = eo ? (u.from || []).map(x => ['Event', x.name, x.how.join(' · ')]) : null; // how the offline app gives out its own units
+  const eoSec = off ? h('div', await O.unitSection(id, u.name, ways)) : null, hasEo = x => eoSec?.querySelector(`#${x}`);
+  const nav = [...(eoSec ? [hasEo('eo-get') ? ['eo-get', 'How to get'] : null, hasEo('eo-odds') ? ['eo-odds', 'Odds'] : null] : [['get', 'How to get'], p ? ['odds', 'Odds'] : null]), tags ? ['tags', 'Tags'] : null, ['abilities', 'Abilities'], formSec ? ['form', 'Form'] : null, enh ? ['enhance', 'Enhance'] : null, latent ? ['latent', 'Latent'] : null, stats ? ['stats', 'Stats'] : null, trust ? ['trust', 'Trust'] : null, awaken ? ['awaken', 'Awaken'] : null, ['sources', 'Sources']].filter(Boolean);
   return h('div.page.entity',
-    archiveNote(), hero, O.isOffline() ? await O.unitQuick(id) : answers, jumpBar(nav),
-    h('div.cols', h('div.col-main', O.isOffline() ? await O.unitSection(id, u.name) : null, O.isOffline() ? null : howTo, O.isOffline() ? null : oddsSec, kit, enh, latent), h('aside.col-side', formSec, stats, trust, awaken, equip)),
-    h('div.cols-end', sourcesBlock(u.sources, 'Kit, stats and materials come from the game data; release dates from the wiki\'s Update Schedule; rates from the wiki\'s summon history.')));
+    archiveNote(), hero, off ? await O.unitQuick(id, ways) : answers, jumpBar(nav),
+    h('div.cols', h('div.col-main', eoSec ? [...eoSec.childNodes] : null, off ? null : howTo, off ? null : oddsSec, tags, abilities, enh, latent), sideCol(formSec, stats, trust, awaken, equip)),
+    h('div.cols-end', sourcesBlock(u.sources, eo ? 'From the fan project Exvius Offline by Elvlin: its own numbers. Abilities shared with the original game\'s units are worded from the game data.' : 'Abilities, stats and materials come from the game data; release dates from the wiki\'s Update Schedule; rates from the wiki\'s summon history.')));
 }
 
 /* =========================================================
@@ -608,7 +680,7 @@ export async function unitView(id, q = new URLSearchParams()) {
    stage built from the featured units, so every card shows its units at a glance */
 export const summonArt = () => load('data/summon-art.json').then(m => m || {});
 export function summonBanner(art, icons, label, o = {}) {
-  if (art) return img(art, o.alt || '', { w: 640, h: 240, cls: 'ban', eager: o.eager });
+  if (art) return banner(art, o.alt || '', { eager: o.eager });
   const ics = (icons || []).slice(0, 5);
   const known = ics.filter(Boolean);
   // no unit art at all (mostly Japan-only units): a named title plate, so cards still differ
@@ -659,8 +731,7 @@ export async function bannersView() {
   ], st, () => { save(); apply(); }, () => shown.length, { noun: 'banners' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Find a banner by unit name', 'aria-label': 'Filter banners', enterkeyhint: 'search' });
   input.value = st.q;
-  let t;
-  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = input.value; save(); apply(); }, 120); });
+  onInput(input, () => { st.q = input.value; save(); apply(); });
   apply();
   return h('div.page',
     h('h1.page-title', 'Summon banners'),
@@ -672,8 +743,6 @@ export async function bannersView() {
    Summon banner page
    ========================================================= */
 export async function bannerView(key) {
-  const curated = (await load('data/banners.json')) || {};
-  if (curated[key]) return V.bannerView(key);
   const [b, artMap] = await Promise.all([load(`data/summons/${key}.json`), summonArt()]);
   if (!b) return notFound('banner');
   if (!b.art && artMap[key]) { b.art = artMap[key].art; b.artSrc = artMap[key].src; }
@@ -682,10 +751,10 @@ export async function bannerView(key) {
   const firstRated = feats.find(f => f.r.per);
   const era = rateFor(b.date, 'NV').era;
   const tiers = era ? Object.entries(era.tiers) : [];
-  return h('div.page.entity',
+  return h('div.page.entity.even',
     archiveNote(),
     h('header.bhero.ev',
-      b.art ? img(b.art, `${b.name} art`, { w: 640, h: 240, cls: 'ban', eager: true }) : h('div.unitstage', feats.slice(0, 5).map(f => f.sprite ? img(f.sprite, '', { w: 87, h: 88, cls: 'sprite sm' }) : uIcon(f, 72))),
+      b.art ? banner(b.art, `${b.name} art`, { eager: true }) : h('div.unitstage', feats.slice(0, 5).map(f => f.sprite ? img(f.sprite, '', { w: 87, h: 88, cls: 'sprite sm' }) : uIcon(f, 72))),
       h('div.bhero-info',
         h('p.eyebrow', `${srv(b.server)} · featured summon`),
         h('h1.name.sm', b.name),
@@ -693,7 +762,8 @@ export async function bannerView(key) {
         h('p.dim', `Opened ${fmt.date(b.date)} · ${b.until ? 'until ' + fmt.date(b.until) : 'end date not recorded'}`),
         b.server === 'JP' ? h('p.basis', s.jpNote) : null,
         b.artSrc ? h('p.fine', h('span.inf', { title: 'Matched by the featured unit names and the image date' }, 'Inferred'), ` Banner art: ${/^File:/.test(b.artSrc) ? `FFBE Wiki ${b.artSrc}` : b.artSrc}.`) : null)),
-    section('featured', 'Featured units', 'nv',
+    // featured units and the rate table side by side on wide screens (owner, 2026-12-09: much empty space beside them)
+    h('div.ban-row', section('featured', 'Featured units', 'nv',
       h('ul.feat', feats.map(f => h('li', h(f.uid ? 'a.featcard' : 'div.featcard', f.uid ? { href: `#/unit/${f.uid}` } : {},
         f.sprite ? img(f.sprite, '', { cls: 'sprite sm', w: 87, h: 88 }) : uIcon(f, 72),
         h('span.feat-n', f.name), h('span.feat-m', rarityChip(f.rarity || '?'), ' ', f.role || ''),
@@ -707,7 +777,7 @@ export async function bannerView(key) {
         h('tbody', tiers.map(([r, t]) => { const n = feats.filter(f => String(f.rarity).replace('★', '') === r).length; return h('tr',
           h('th', { scope: 'row' }, rarityChip(r === 'NV' ? 'NV' : `${r}★`)), h('td', t.per != null ? `${t.per}%` : 'not published'), h('td', String(n)), h('td.best', `${t.total}%`)); })))) : null,
       era?.note ? h('p.fine', era.note) : null,
-      h('p.fine', 'Source: ', h('a', { href: s.erasSource.url, target: '_blank', rel: 'noopener' }, s.erasSource.label), '. Only the first pull of a 10+1 uses the boosted 4★+ table.')),
+      h('p.fine', 'Source: ', h('a', { href: s.erasSource.url, target: '_blank', rel: 'noopener' }, s.erasSource.label), '. Only the first pull of a 10+1 uses the boosted 4★+ table.'))),
     firstRated ? section('odds', `Odds for ${firstRated.name}`, 'gold', oddsCalc(firstRated.r.per, firstRated.name)) : null,
     sourcesBlock([{ label: 'FFBE Wiki: Update Schedule (unit releases)', url: 'https://exvius.fandom.com/wiki/Update_Schedule', read: '2026-11-30' }, { label: s.erasSource.label, url: s.erasSource.url, read: '2026-11-30' }]));
 }

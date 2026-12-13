@@ -8,13 +8,17 @@
 // Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author (Elvlin),
 // to help keep this companion's information up to date. Every page that uses them credits the project.
 import fs from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { buildDetails } from './eo-detail.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA = path.join(ROOT, 'site', 'games', 'ffbe', 'data');
 const ASSETS = path.join(ROOT, 'site', 'games', 'ffbe', 'assets', 'offline');
-const REPO = 'Elvlin/exvius-offline';
-const COMMIT = process.env.EO_COMMIT || '34d997151f8c5cd7c66c8b66bf9efc045f18ba25'; // v0.1.93, data r39 (2026-11-29)
+// the pinned release: tools/exvius-offline.json (one file for every tool; tools/eo-update.mjs moves it to a new release)
+const PIN = JSON.parse(await fs.readFile(path.join(ROOT, 'tools', 'exvius-offline.json'), 'utf8'));
+const REPO = PIN.repo;
+const COMMIT = process.env.EO_COMMIT || PIN.commit;
 const CACHE = path.join(ROOT, 'tools', 'cache', 'offline', COMMIT.slice(0, 12));
 const RAW = `https://raw.githubusercontent.com/${REPO}/${COMMIT}`;
 const UA = 'ffbe-companion-data-build/1.0 (fan reference site; low request rate)';
@@ -39,7 +43,7 @@ async function get(url, { json = false, tries = 4 } = {}) {
   }
 }
 const FILES = [
-  'data/latest.json', 'release/notes-v0.1.93.md',
+  'data/latest.json', `release/notes-${PIN.version}.md`,
   'source/server/summon/index.json',
   'source/server/content/unit_name_repair.json', 'source/server/content/permanent_shops.json',
   'source/server/global_bundles.json', 'source/server/event_archive.json',
@@ -77,9 +81,11 @@ async function cmdFetch() {
   const want = new Set(index.banners.map(b => b.art?.banner).filter(a => a && artFiles.has(a)));
   let a = 0;
   for (const name of want) {
-    const out = path.join(ASSETS, name);
-    if (await exists(out)) continue;
+    const out = path.join(ASSETS, name), webp = out.replace(/\.(png|jpe?g)$/i, '.webp');
+    if (await exists(out) || await exists(webp)) continue;
     await fs.writeFile(out, await get(`${RAW}/${encodeURI(artFiles.get(name))}`));
+    // the site ships WebP (a fifth of the PNG size; 2026-12-11): convert when cwebp is installed, else the build uses the PNG
+    try { execFileSync('cwebp', ['-quiet', '-q', '82', '-metadata', 'none', out, '-o', webp]); await fs.unlink(out); } catch { /* no cwebp here: keep the PNG */ }
     a++;
     await sleep(60);
   }
@@ -207,14 +213,18 @@ async function cmdBuild() {
     // the banner the repo ships (assets/offline/), else the same picture from the data packs, fetched with
     // remote-zip.py getmany and converted to WebP (assets/offline/summons/, see README)
     const packArt = b.art?.banner ? `${b.art.banner.replace(/\.(png|jpe?g)$/i, '')}.webp` : null;
-    const art = b.art?.banner && artHere.has(b.art.banner) ? `assets/offline/${b.art.banner}` : packArt && packHere.has(packArt) ? `assets/offline/summons/${packArt}` : null;
+    const repoWebp = b.art?.banner ? b.art.banner.replace(/\.(png|jpe?g)$/i, '.webp') : null; // converted copy of the repo's PNG
+    const art = repoWebp && artHere.has(repoWebp) ? `assets/offline/${repoWebp}` : b.art?.banner && artHere.has(b.art.banner) ? `assets/offline/${b.art.banner}` : packArt && packHere.has(packArt) ? `assets/offline/summons/${packArt}` : null;
     const costs = [{ label: costLabel(b.cost), draws: b.draws || 1 }];
     if (b.secondary_offer) costs.push({ label: costLabel(b.secondary_offer.cost), draws: b.secondary_offer.draws || 1 });
     const steps = (b.steps || []).map((s, i) => ({ step: i + 1, label: costLabel(s.cost), draws: s.draws || 1, guarantee: s.guarantee ? `${s.guarantee.count} × ${s.guarantee.rarity === 7 ? 'NV' : s.guarantee.rarity + '★'}+` : null }));
     const featured = preview.length ? preview : out.filter(r => r.t === 'u').slice(0, 3).map(r => r.uid).filter(Boolean);
     const fIcons = featured.map(id => unitIdx.rows[unitOfEntry[id] || id]?.[7] || unitIdx.rows[jpUnitOfEntry[id]]?.[7] || '').slice(0, 5);
     const g = groupOf[String(b.id)] || ['other'];
-    bRows[b.id] = [b.name, tab, g.join(','), b.release || '', art, fIcons.join('|'), costs[0].label, approx ? 1 : 0, out.length, mixed ? 1 : 0];
+    // banners the fan project rebuilt after Japan closed carry the day it added them (44 of them 2026-11-30): the original day is
+    // in their picture's name (bnr_20250430_…)
+    if (b.release > '2025-10-31') { const d = String(art || '').match(/_(20[12]\d)([01]\d)([0-3]\d)_/); if (d && `${d[1]}-${d[2]}-${d[3]}` <= '2025-10-31') b.release = `${d[1]}-${d[2]}-${d[3]}`; }
+    bRows[b.id] = [b.name, tab, g.join(','), b.release || '', art, fIcons.join('|'), steps.length ? `${steps.length}-step summon, from ${(steps.find(s => s.label !== 'Free') || steps[0]).label}` : costs[0].label, approx ? 1 : 0, out.length, mixed ? 1 : 0];
     await fs.writeFile(path.join(outDir, `${b.id}.json`), JSON.stringify({
       id: String(b.id), name: b.name, tab, groups: g, release: b.release || null, art, costs, steps,
       dailyLimit: b.daily_limit || null, weeklyLimit: b.weekly_limit || null, purchaseLimit: b.purchase_limit || null, lapLimit: b.lap_limit || null,
@@ -329,10 +339,23 @@ async function cmdBuild() {
   const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 90);
   const evKeys = new Set(Object.keys(evIdx.rows));
   const evArtHere = new Set(await fs.readdir(path.join(ROOT, 'site', 'games', 'ffbe', 'assets', 'offline', 'events')).catch(() => []));
+  // the same event under a slightly different title ("The Last Moments of Dark King Gorgona" / "…of the Dark King…"):
+  // titles compared without articles, punctuation and "(JP)", used only when exactly one of our events has that title
+  const loose = t => String(t).toLowerCase().replace(/\(jp\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w && !['the', 'a', 'an'].includes(w)).join(' ');
+  const byLoose = new Map();
+  for (const [k, r] of Object.entries(evIdx.rows)) { const l = loose(r[0]); byLoose.set(l, byLoose.has(l) ? null : k); }
+  const claimed = new Set((archive.events || []).map(e => slug(e.name || e.banner_title || '')).flatMap(s => [s, `${s}--jp`]).filter(k => evKeys.has(k)));
+  const looseHits = [];
+  // hand-checked links for Japan events the two sources translate differently (tools/jp-event-links.json, "approved" only)
+  const manual = await readJson(path.join(ROOT, 'tools', 'jp-event-links.json')).then(j => j.approved || {}).catch(() => ({}));
+  const manualByArea = new Map(Object.entries(manual).filter(([k]) => evKeys.has(k)).map(([k, area]) => [String(area), k]));
   const events = (archive.events || []).map(e => {
     const s = slug(e.name || e.banner_title || '');
-    const key = evKeys.has(s) ? s : evKeys.has(`${s}--jp`) ? `${s}--jp` : null;
-    const out = { area: e.area, name: e.name, group: e.group || 'other', release: e.release || null, kind: e.kind || null, collab: e.collaboration || null, key };
+    let key = evKeys.has(s) ? s : evKeys.has(`${s}--jp`) ? `${s}--jp` : null;
+    if (!key && manualByArea.has(String(e.area)) && !claimed.has(manualByArea.get(String(e.area)))) { key = manualByArea.get(String(e.area)); claimed.add(key); looseHits.push(`${e.name} → ${key} (approved link)`); }
+    if (!key) { const l = byLoose.get(loose(e.name || e.banner_title || '')); if (l && !claimed.has(l)) { key = l; claimed.add(l); looseHits.push(`${e.name} → ${l}`); } }
+    // ends: a time-limited event (v0.2.6's Twinkling Treant, 10-31 Dec 2026); every other Vortex event stays open
+    const out = { area: e.area, name: e.name, group: e.group || 'other', release: e.release || null, ends: e.ends || null, kind: e.kind || null, collab: e.collaboration || null, key };
     // an event with no page of ours gets its own offline page: the Vortex banner (fetched from the data packs with
     // tools/remote-zip.py getmany, see README) and the rewards the offline app records for it
     if (!key) {
@@ -346,6 +369,10 @@ async function cmdBuild() {
     return out;
   });
   const evGroups = [...new Set(events.map(e => e.group))];
+  if (looseHits.length) log('events matched by a looser title:', looseHits.length, looseHits.join(' | '));
+  // each event's battles, raid rules and score rewards, and pages for the units only Exvius Offline has (eo-detail.mjs)
+  const det = await buildDetails({ ROOT, DATA, CACHE, archive: archive.events || [], itemIdx, unitIdx, unitOfEntry, events });
+  log('event detail', det.written, 'events ·', det.battles, 'battles ·', det.raids, 'raids · offline-only units', det.units);
 
   await fs.mkdir(path.join(DATA, 'offline'), { recursive: true });
   await writeJson(path.join(DATA, 'offline', 'banners-index.json'), { fields: ['name', 'tab', 'groups', 'release', 'art', 'icons', 'cost', 'approx', 'size', 'mixed'], rows: bRows });
@@ -353,10 +380,26 @@ async function cmdBuild() {
   await writeJson(path.join(DATA, 'offline', 'item-sources.json'), itemSrc);
   await writeJson(path.join(DATA, 'offline', 'unit-sources.json'), unitSrc);
   await writeJson(path.join(DATA, 'offline', 'bundles.json'), bundleRows);
+  // tickets: the offline banners whose cost is that item (or that key item, matched to our item by name), for the item
+  // page's "Where to use it" (owner, 2026-12-10: tickets had no link to where they are redeemed)
+  const keyItemName = await (async () => { const m = new Map(); try { for (const l of (await fs.readFile(path.join(ROOT, 'tools', 'cache', 'offline', 'text', 'F_TEXT_IMPORTANT_ITEM_NAME.ndjson'), 'utf8')).split('\n')) { if (!l.trim()) continue; const r = JSON.parse(l); m.set(r.key.slice(r.key.lastIndexOf('_') + 1), r.v?.[0]); } } catch { /* none */ } return m; })();
+  const byName = new Map(Object.entries(itemIdx.rows).map(([k, r]) => [String(r[0]).toLowerCase(), k]));
+  const itemUses = {};
+  for (const b of index.banners) {
+    for (const c of [].concat(b.cost || [], b.secondary_offer?.cost || [], ...(b.steps || []).map(st => st.cost || []))) {
+      const id = c?.item_id || c?.id; if (!id || !['item', 'important'].includes(String(c.kind))) continue;
+      const k = String(c.kind) === 'item' ? (itemIdx.rows[`i${id}`] ? `i${id}` : null) : byName.get(String(keyItemName.get(String(id)) || '').toLowerCase()) || null;
+      if (!k) continue;
+      const list = (itemUses[k] ??= []);
+      if (!list.some(x => x[0] === String(b.id))) list.push([String(b.id), b.name, c.amount || 1]);
+    }
+  }
+  await writeJson(path.join(DATA, 'offline', 'item-uses.json'), itemUses);
+  log('tickets used on offline banners', Object.keys(itemUses).length, 'items');
   await writeJson(path.join(DATA, 'offline', 'events.json'), { groups: evGroups, events });
   await writeJson(path.join(DATA, 'offline', 'meta.json'), {
-    project: 'Exvius Offline', author: 'Elvlin', repo: `https://github.com/${REPO}`, commit: COMMIT, commitDate: '2026-11-29',
-    appVersion: 'v0.1.93', dataRevision: latest.revision, dataVersion: latest.version, license: 'Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author',
+    project: 'Exvius Offline', author: 'Elvlin', repo: `https://github.com/${REPO}`, commit: COMMIT, commitDate: PIN.date,
+    appVersion: PIN.version, dataRevision: latest.revision, dataVersion: latest.version, license: 'Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author',
     groups: groups.map(g => ({ id: g.id, label: g.label, count: g.ids.length })),
     rules: [
       'Lapis rewards for quest missions pay out again every time you replay the stage and meet the objective. Other first-clear rewards stay one-time.',

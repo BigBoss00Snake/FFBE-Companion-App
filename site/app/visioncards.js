@@ -1,9 +1,8 @@
 // visioncards.js: every Vision Card (Global + Japan) with its art, stats, abilities and where it came from.
 // Data: data/visioncards.json + data/visioncards/<id>.json (built by tools/ffbe-extras.mjs).
-import { load, rows, h, img, rich, fmt, store, STATS } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterSheet, getCard, plateArt, getGroup } from './views.js';
+import { load, rows, h, img, rich, fmt, store, STATS, onInput } from './core.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterSheet, getCard, plateArt, getGroup, sideCol } from './views.js';
 import { shopCards } from './events.js';
-import { boxButton } from './box.js';
 
 let idxP;
 export const vcIndex = () => (idxP ??= load('data/visioncards.json').then(ix => rows(ix)));
@@ -45,8 +44,7 @@ export async function vcsView() {
   ], st, () => { save(); apply(); }, () => nShown, { noun: 'vision cards' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter vision cards by name', 'aria-label': 'Filter vision cards', enterkeyhint: 'search' });
   input.value = st.q;
-  let t;
-  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = input.value; save(); apply(); }, 120); });
+  onInput(input, () => { st.q = input.value; save(); apply(); });
   apply();
   return h('div.page',
     h('h1.page-title', 'Vision Cards'),
@@ -69,12 +67,15 @@ export async function vcView(id) {
     h('div.vch-art', vcArt(d, 192, true)),
     h('div.hero-info',
       h('p.eyebrow', ['Vision Card', d.acquisition, d.maxLevel ? `max level ${d.maxLevel}` : null].filter(Boolean).join(' · ')),
-      h('h1.name.sm', d.name),
-      d.nameJp ? h('p.dim', { lang: 'ja' }, d.nameJp) : null,
+      // a Japan-only card: the English name in the title (Exvius Offline's, or our own translation shown as
+      // "English (日本語)"), the Japanese and where the English came from under it (owner, 2026-12-10)
+      h('h1.name.sm', d.jpName && String(d.name).endsWith(` (${d.jpName})`) ? d.name.slice(0, -(d.jpName.length + 3)) : d.name),
+      d.jpName ? h('p.dim', 'Japanese name: ', h('span', { lang: 'ja' }, d.jpName), String(d.name).endsWith(` (${d.jpName})`) ? ' · our own translation' : ' · English from Exvius Offline') : null,
+      d.nameJp && d.nameJp !== d.jpName ? h('p.dim', { lang: 'ja' }, d.nameJp) : null,
       h('div.chips.static', srvPill(d.server), d.stats.map(s => pill(`${s.k} +${s.max}`, 'gold'))),
       d.desc ? h('p.desc', d.desc) : null,
-      d.music ? h('p.dim.small', `Music: ${d.music}`) : null,
-      boxButton('vc', d)));
+      d.descJp && d.descJp !== d.desc ? h('details.jp-orig', h('summary.small.dim', d.descOwn ? 'Original Japanese (the English above is our own translation)' : 'Original Japanese'), h('p.small.dim', { lang: 'ja' }, d.descJp)) : null,
+      d.music ? h('p.dim.small', `Music: ${d.music}`) : null));
 
   const answers = h('div.answers', { role: 'list' },
     quick('Max stats', d.stats.length ? d.stats.map(s => `${s.k}+${s.max}`).join(' ') : 'None', d.maxLevel ? `at level ${d.maxLevel}` : null),
@@ -88,12 +89,13 @@ export async function vcView(id) {
       h('tbody', d.stats.map(s => h('tr', h('th', { scope: 'row' }, s.k), h('td', `+${s.min}`), h('td.best', `+${s.max}`))))))) : null;
 
   const abilities = section('abilities', 'Abilities', 'violet',
-    why('Each ability unlocks at the level shown. Lines in brackets only work when the unit meets that requirement.'),
+    why('Each ability unlocks at the level shown. A line marked "Only for" works only on those units: a series, a type, men or women, or one unit.'),
     d.skills.length ? h('ol.vcsk', d.skills.map(s => h('li.vcsk-i',
       h('span.vcsk-lv', h('small', 'Lv'), String(s.level)),
       h('div', h('p.ab-n', s.name), h('ul.effects', s.effects.map(e => {
         const m = e.match(/^\[([^\]]+)\]\s*(.*)$/);
-        return h('li', m ? [h('span.req', m[1]), ' ', rich(m[2])] : rich(e));
+        // a requirement, or ("[3 turns cooldown …]") a note on the line itself
+        return h('li', m ? [h('span.req', /cooldown|turns?\b|\bonce\b|per battle|max \d+ time/i.test(m[1]) ? m[1] : `Only for: ${/^(fe)?male$/i.test(m[1]) ? `${m[1]} units` : m[1]}`), ' ', rich(m[2])] : rich(e));
       })))))) : h('p.dim', 'This card has no abilities.'));
 
   // How to get, as on unit and item pages: unit awakenings (the unit's picture, linked to it), shops (their banner or
@@ -119,6 +121,6 @@ export async function vcView(id) {
   const nav = [['get', 'How to get'], d.stats.length ? ['stats', 'Stats'] : null, ['abilities', 'Abilities'], d.units.length ? ['units', 'Unit'] : null, ['sources', 'Sources']].filter(Boolean);
   return h('div.page.entity',
     archiveNote(), hero, answers, jumpBar(nav),
-    h('div.cols', h('div.col-main', how, abilities), h('aside.col-side', stats, units)),
+    h('div.cols', h('div.col-main', how, abilities), sideCol(stats, units)),
     h('div.cols-end', sourcesBlock(d.sources, 'Stats, levels, shops, quests and awakening rewards come from the game data; art, ability wording and notes from the wiki.')));
 }

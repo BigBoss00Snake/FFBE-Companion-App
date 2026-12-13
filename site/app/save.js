@@ -10,16 +10,22 @@
 // the save is read again with the new version's fixes, without a new import (refreshSave). Forget save deletes them.
 //
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
-//   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level }], parties: [{ name, active, members }],
+//   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level, board, open, sp }], parties: [{ name, active, members }],
 //   cleared: { m: [mission ids], c: { mission id: [challenge numbers] } }, counters: { KEY: n }, trophies }
-import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search, cmp } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search, cmp, onInput, unitFile } from './core.js';
 import { section, why, quick, pill } from './views.js';
-import { fillFromSave, clearSaveCopies } from './box.js';
+import { FORM_RANK } from './stats.js';
+import { migrateSaveCopies, resetAllSave, copySaveToBox } from './copies.js';
+import { readBox } from './box.js';
 import { unitIndex, standStage } from './units.js';
 import { eventIndex, eventArt, artFor } from './events.js';
 import { isOffline, setMode, scoped } from './offline.js';
+import { bitOn } from './esperboard.js';
+import { lookPanel, lookPicker } from './look.js';
 
 const cfg = () => G.cfg.save || {};
+// "2 of 18 nodes": learned on a save's board, of the nodes its star rank has (data/espers.json: "1,2|3,4|5", a group per star)
+const nodesText = (bits, e) => { const l = bits.split('|').slice(0, e.rank).join(',').split(','); return `${l.filter(b => bitOn(e.board, +b)).length} of ${l.length} nodes`; };
 // the save belongs to the Exvius Offline side only (the official servers are closed, so there is nothing to import there)
 export const readAccount = () => { if (!isOffline()) return null; const a = store.get(scoped('account'), null); return a && a.v === 1 ? a : null; };
 
@@ -184,7 +190,7 @@ function cleanAccount(acc, map) {
     if (Array.isArray(o.doors)) r.doors = nums(o.doors, 6, 99999);
     for (const k of ['eq', 'seq']) if (o[k]) { const sl = slots(o[k]); if (Object.keys(sl).length) r[k] = sl; }
     for (const k of ['mat', 'smat']) if (o[k]) { const sl = idList(o[k], 6); if (sl.length) r[k] = sl; }
-    if (ID.test(o.vc || '')) r.vc = o.vc;
+    if (ID.test(o.vc || '')) { r.vc = o.vc; if (o.vclv) r.vclv = num(o.vclv, 999); }
     if (Array.isArray(o.up)) r.up = o.up.filter(x => Array.isArray(x) && ID.test(x[0]) && ID.test(x[1])).slice(0, 40).map(x => [x[0], x[1]]);
     if (o.fav) r.fav = 1;
     return r; };
@@ -198,13 +204,15 @@ function cleanAccount(acc, map) {
     owned: (acc.owned || []).slice(0, 20000).map(copy).filter(Boolean),
     unknownUnits: (acc.unknownUnits || []).slice(0, 500).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, n: num(x.n, 99999) })),
     vcs: idMap(acc.vcs, 9999),
-    espers: (acc.espers || []).slice(0, 200).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, rank: num(x.rank, 9), level: num(x.level, 999) })),
+    espers: (acc.espers || []).slice(0, 200).filter(x => ID.test(x?.id)).map(x => ({ id: x.id, rank: num(x.rank, 9), level: num(x.level, 999),
+      ...Object.fromEntries(['board', 'open'].filter(k => typeof x[k] === 'string' && /^[0-9a-f]{1,64}$/.test(x[k])).map(k => [k, x[k]])), ...(x.sp != null ? { sp: num(x.sp, 1e6) } : {}) })),
     parties: (acc.parties || []).slice(0, 20).map(pt => ({ name: txt(pt.name) || 'Party', active: pt.active === true,
       members: (pt.members || []).slice(0, 6).map(m => (m?.missing ? { missing: true, ...(ID.test(m.fid || '') ? { fid: m.fid } : {}) } : unit(m))) })),
     cleared: { m: (acc.cleared?.m || []).slice(0, 200000).filter(x => ID.test(x)),
       c: (() => { const r = Object.create(null); for (const [k, v] of Object.entries(acc.cleared?.c || {}).slice(0, 200000)) if (ID.test(k) && Array.isArray(v)) r[k] = v.filter(n => Number.isInteger(n) && n >= 0 && n < 16).slice(0, 16); return { ...r }; })() },
     counters: (() => { const r = Object.create(null); for (const [k, v] of Object.entries(acc.counters || {}).slice(0, 2000)) if (/^(TOTAL|MAX)_[A-Z0-9_]{1,60}$/.test(k)) r[k] = num(v); return { ...r }; })(),
     trophies: num(acc.trophies, 99999),
+    inv: { e: idMap(acc.inv?.e, 99999), m: idMap(acc.inv?.m, 99999) },
   };
 }
 
@@ -224,8 +232,10 @@ async function applySave(files, prev) {
   if (!map) throw new Error('The save data map has not been built yet (tools/<game>-save.mjs build).');
   // the reader verifies the export (manifest checksums) and checks every field it takes
   const acc = cleanAccount(await A.parse(files, map, { sha256 }), map);
-  // each box copy takes the save copy's own level, pots, equipment and materia (owned), when the reader gave them
-  const box = fillFromSave(acc.owned?.length ? acc.owned : acc.units, acc.vcs, prev ? (prev.owned?.length ? prev.owned : prev.units) : null);
+  // the save's copies are their own section of My Box (copies.js), read from the account; they are not put in the box.
+  // A box filled by an older version gives its save copies back first (their changes become save edits).
+  migrateSaveCopies();
+  const box = { copies: acc.owned.length, units: new Set(acc.owned.map(o => o.uid)).size, vcs: Object.keys(acc.vcs || {}).length };
   const now = new Date().toISOString();
   const account = { v: 1, ...acc, importedAt: prev?.importedAt || now, ...(prev ? { refreshedAt: now } : {}), reader: await readerStamp() };
   store.set(scoped('account'), account);
@@ -278,17 +288,38 @@ export function refreshSave() {
     }
     try {
       const { box } = await applySave(files, prev);
-      toast(`Your save was read again with this version's fixes (${fmt.num(box.copies)} copies in My Box)`);
+      toast(`Your save was read again with this version's fixes (${fmt.num(box.copies)} copies)`);
       return true;
     } catch (e) { console.warn('save refresh failed', e); return false; }
   })());
 }
 
 export function forgetSave(alsoBox) {
-  if (alsoBox) clearSaveCopies();
+  if (alsoBox) resetAllSave(); // the changes made to save copies go with it
   dropFiles();
   try { localStorage.removeItem(`${G.id}:${scoped('account')}`); localStorage.removeItem(`${G.id}:${scoped('team.fromSave')}`); } catch { /* private mode */ }
   dispatchEvent(new CustomEvent('account-change'));
+}
+
+/* ---------- the account's name ----------
+   The save's own profile name (Exvius Offline also names the export file after it), or one the player set here with Rename
+   (kept on this device, per side: account.name). When an import brings another name than the one shown, the player chooses
+   (the owner's request, 2026-12-12). A kept name is remembered with the save name it was kept over (account.nameKept), so
+   importing the same save again and again doesn't ask each time; another save name, or a new Rename, does. */
+const ownName = () => String(store.get(scoped('account.name'), '') || '').trim();
+const shownNameOf = acc => ownName() || acc?.profile?.name || '';
+function setOwnName(v) { store.set(scoped('account.name'), v); store.set(scoped('account.nameKept'), null); }
+async function settleName(before, saveName) {
+  if (!saveName) return;
+  if (!before || before === saveName) { setOwnName(''); return; } // nothing to choose: the account follows the save
+  const kept = store.get(scoped('account.nameKept'), null);
+  if (kept && kept[0] === before && kept[1] === saveName) return;
+  store.set(scoped('account.name'), before); // the old name stays until this is answered, also when the app is closed here
+  const use = await ask({ title: 'Which name for your account?',
+    text: `This save is named "${saveName}". Your account here is called "${before}". You can change it at any time with Rename on the Account page.`,
+    yes: `Use "${saveName}"`, no: `Keep "${before}"` });
+  if (use) setOwnName('');
+  else store.set(scoped('account.nameKept'), [before, saveName]);
 }
 
 // the picker: a drop zone with "Choose a file" (zip or json) and "Choose a folder" (an unzipped export)
@@ -301,9 +332,26 @@ export function importPanel(onDone) {
     status.textContent = 'Reading the save…';
     zone.classList.add('busy');
     try {
+      const before = shownNameOf(readAccount());
       const { account, box } = await importSave(list);
       status.textContent = '';
       toast(`Imported ${account.profile.name || 'the save'}: ${fmt.num(box.copies)} units, ${fmt.num(box.vcs)} vision cards`);
+      await settleName(before, account.profile.name);
+      // what to do with My box: the save's units always go to "From your save"; My box changes only if asked
+      const mine = Object.values(readBox().units).reduce((n, l) => n + l.length, 0);
+      const pick = await choose({ title: 'Your save is in. What about My box?',
+        text: `Your ${fmt.num(box.copies)} units are now under My Box → From your save. My box is your own, for planning${mine ? `, and holds ${fmt.num(mine)} copies` : ' (it is empty)'}.`,
+        items: [
+          'Mirror: My box becomes a copy of your save. Copies you made yourself are removed.',
+          'Add and update: save units My box doesn\'t have are added, and copies made from the save are updated. Nothing else changes.',
+          'Only the save: My box stays exactly as it is.',
+        ],
+        buttons: [['save', 'Only the save'], ['mirror', 'Mirror'], ['linked', 'Add and update', true]] });
+      if (pick === 'mirror' || pick === 'linked') {
+        if (pick === 'mirror' && mine && !await ask({ title: 'Replace My box?', text: `My box's ${fmt.num(mine)} copies are removed and replaced by your save's ${fmt.num(box.copies)}. Use Export box on the My Box page first if you want to keep them.`, yes: 'Replace My box', no: 'Cancel' })) { onDone?.(account); return; }
+        const r = copySaveToBox(pick);
+        toast(`My box: ${fmt.num(r.added)} added${r.updated ? `, ${fmt.num(r.updated)} updated` : ''}`);
+      }
       onDone?.(account);
     } catch (e) {
       console.error(e);
@@ -344,17 +392,20 @@ function pips(done, total) {
 
 /* =========================================================
    Account page (#/account, formerly Campaign): a profile header and tabs
-   Party (the default) · Story · Events · Records · Save & updates
+   Party (the default) · My units · Story · Events · Records · Customization · Save & updates
    ========================================================= */
-export const TABS = [['party', 'Party'], ['units', 'My units'], ['story', 'Story'], ['events', 'Events'], ['records', 'Records'], ['save', 'Save & updates']];
+export const TABS = [['party', 'Party'], ['units', 'My units'], ['story', 'Story'], ['events', 'Events'], ['records', 'Records'], ['custom', 'Customization'], ['save', 'Save & updates']];
 // built-in profile icons (game.json can list others under save.icons)
 const ICONS = () => cfg().icons || [['100000102', 'Rain'], ['100000202', 'Lasswell'], ['209000203', 'Vivi'], ['335000105', 'Sora']];
 
 export async function campaignView(_, params) {
+  // Customization works on both sides: it needs no save
+  if (!isOffline() && params?.get?.('tab') === 'custom') return h('div.page.cppage', h('h1.page-title', 'Customization'), lookPanel());
   if (!isOffline()) return h('div.page', h('div.empty',
     h('h1.page-title', 'Account'),
     h('p', 'Your account comes from an Exvius Offline save, so it lives on the Exvius Offline side, with its own My Box and Team Builder. The Official side stays the archive of the original game.'),
-    h('p', h('button.btn', { type: 'button', onclick() { setMode('offline'); } }, 'Switch to Exvius Offline'))));
+    h('p', h('button.btn', { type: 'button', onclick() { setMode('offline'); } }, 'Switch to Exvius Offline')),
+    h('p', h('a', { href: '#/account?tab=custom' }, 'Customization'), ' (backgrounds) works on this side too.')));
   const [C, UI] = await Promise.all([load('data/campaign.json'), unitIndex(), eventArt()]);
   let tab = TABS.some(t => t[0] === params?.get?.('tab')) ? params.get('tab') : 'party';
   const page = h('div.page.cppage');
@@ -411,8 +462,7 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
     if (!picker.hidden && matchMedia('(min-width: 700px)').matches) iconSearch.focus();
   } }, img(UI.byId.get(current).icon, '', { w: 56, h: 38 }), h('span.cp-avatar-e', { 'aria-hidden': 'true' }, '✎')) : null;
   /* the account's name: the save's profile name, or one the player sets here (kept on this device, per side) */
-  const nameKey = scoped('account.name');
-  const shownName = (store.get(nameKey, '') || '').trim() || P.name || '';
+  const shownName = shownNameOf(acc);
   const nameRow = h('div.cp-name');
   const drawName = editing => {
     if (!editing) {
@@ -421,10 +471,10 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
       return;
     }
     const inp = h('input.search-in.local.cp-name-in', { type: 'text', maxlength: 24, value: shownName, 'aria-label': 'Account name', autocomplete: 'off' });
-    const done = keep => { if (keep) store.set(nameKey, inp.value.replace(/[<>]/g, '').trim().slice(0, 24)); redraw(); };
+    const done = keep => { const v = inp.value.replace(/[<>]/g, '').trim(); if (keep && v !== shownName) setOwnName(v === P.name ? '' : v.slice(0, 24)); redraw(); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); });
     nameRow.replaceChildren(inp, h('button.btn.sm.gold', { type: 'button', onclick() { done(true); } }, 'Save'), h('button.btn.sm', { type: 'button', onclick() { done(false); } }, 'Cancel'),
-      P.name ? h('p.dim.small.cp-name-hint', `Leave it empty to use the save's name (${P.name}).`) : null);
+      P.name && P.name !== shownName ? h('button.linkbtn.cp-name-hint', { type: 'button', onclick() { setOwnName(''); redraw(); } }, `Use the save's name (${P.name})`) : null);
     inp.focus(); inp.select();
   };
   drawName(false);
@@ -440,8 +490,18 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
   const tabs = h('div.cp-tabs', { role: 'tablist', 'aria-label': 'Account sections' },
     TABS.map(([id, label]) => h('button.cp-tab', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), onclick() { if (tab !== id) setTab(id); } }, label)));
 
+  // phones: the tabs run past the edge, so bring the chosen one into view
+  // (once the strip has a size: the page is attached a little after this runs)
+  new ResizeObserver((_, ro) => {
+    if (!tabs.clientWidth) return;
+    ro.disconnect();
+    const t = tabs.querySelector('[aria-selected="true"]').getBoundingClientRect(), b = tabs.getBoundingClientRect();
+    tabs.scrollLeft += t.left + t.width / 2 - (b.left + b.width / 2);
+  }).observe(tabs);
+
   let body;
   if (tab === 'save') body = savePanel(acc, redraw);
+  else if (tab === 'custom') body = lookPanel();
   else if (!acc || !C) body = section('cp-none', 'No save yet', 'cyan',
     why('Import a save from Exvius Offline to see your parties, your story progress, the events you played and your lifetime records. The same import fills My Box and the Team Builder.'),
     h('p', h('button.btn', { type: 'button', onclick() { setTab('save'); } }, 'Import a save')));
@@ -451,18 +511,16 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
   return [head, picker, tabs, h('div.cp-panel', { role: 'tabpanel' }, body)];
 }
 
-/* ---------- Party: each party on the game's own stands and background ---------- */
+/* ---------- Party: each party on the game's own stands, on the party background the reader chose ---------- */
 async function partyPanel(acc, UI) {
   const map = await load('data/save-map.json');
-  const bgKey = 'account.partybg';
-  let bgOn = store.get(bgKey, true);
   const reduce = store.get('anim.on', true) === false; // animated unless the reader chose Still on a unit page
   // the member's exact form: by its form id in the save, else by its form label, else the unit's top form
   const formOf = async m => {
     let uid = m?.uid, label = m?.f, fid = m?.fid;
     if (!uid && fid && map?.units?.[fid]) [uid, label] = map.units[fid];
     if (!uid) return null;
-    const u = await load('data/units/' + uid + '.json');
+    const u = await load(unitFile(uid));
     if (!u) return null;
     const forms = u.forms || [];
     const f = forms.find(x => x.id === fid) || forms.find(x => x.label === label) || forms[forms.length - 1] || null;
@@ -485,37 +543,28 @@ async function partyPanel(acc, UI) {
         h('button.btn.sm', { type: 'button', onclick() { store.set(scoped('team.fromSave'), i); location.hash = '#/team'; } }, 'Open in Team Builder')),
       h('div.ps-row', slots)));
   }
-  const list = h('ul.ps-list', { class: bgOn ? 'withbg' : null }, stages.length ? stages : h('li.dim', 'This save has no parties.'));
-  const bgBtn = h('button.anim-tg', { type: 'button', 'aria-pressed': String(bgOn), onclick() {
-    bgOn = !bgOn; store.set(bgKey, bgOn); list.classList.toggle('withbg', bgOn);
-    this.setAttribute('aria-pressed', String(bgOn)); this.textContent = bgOn ? 'Background on' : 'Background off';
-  } }, bgOn ? 'Background on' : 'Background off');
+  const list = h('ul.ps-list', stages.length ? stages : h('li.dim', 'This save has no parties.'));
   const esIdx = await load('data/espers.json');
   const esMap = new Map(rows(esIdx).map(e => [e.id, e]));
   const esperList = acc.espers?.length ? h('ul.cp-espers', acc.espers.map(e => {
     const r = esMap.get(e.id);
-    return h('li', h('a.cp-esper', { href: '#/esper/' + e.id }, r?.thumb ? img(r.thumb, '', { w: 48, h: 48 }) : null, h('span', h('b', r?.name || 'Esper ' + e.id), h('span.dim.small', ' ★' + e.rank + ' · Lv ' + e.level))));
+    return h('li', h('a.cp-esper', { href: '#/esper/' + e.id }, r?.thumb ? img(r.thumb, '', { w: 48, h: 48 }) : null, h('span', h('b', r?.name || 'Esper ' + e.id), h('span.dim.small', [`★${e.rank}`, `Lv ${e.level}`, r?.bits && e.board ? nodesText(r.bits, e) : null].filter(Boolean).join(' · ')))));
   })) : null;
   return [
-    section('c-team', 'Your parties', 'nv', h('div.ps-tools', why('Your parties as the game has them, each unit at the form it has in your save, on the game\'s own stand. Tap a unit for its page, or open a party in the Team Builder.'), bgBtn), list),
-    esperList ? section('c-espers', 'Espers', 'violet', esperList) : null,
+    section('c-team', 'Your parties', 'nv', h('div.ps-tools', why('Your parties as the game has them, each unit at the form it has in your save, on the game\'s own stand. Tap a unit for its page, or open a party in the Team Builder.'), lookPicker('party')), list),
+    esperList ? section('c-espers', 'Espers', 'violet', why('Tap one to see which nodes of its skill board you have learned.'), esperList) : null,
   ];
 }
 
 /* ---------- My units: the copies you own, each with its own level, stats, gear, esper and upgrades ----------
    Separate from the unit database (#/unit/<id>), which says how to get a unit; this says what your copy has. */
-const STAT_KEYS = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'];
-const SLOT_NAMES = { 1: 'Right hand', 2: 'Left hand', 3: 'Head', 4: 'Body', 5: 'Accessory', 6: 'Accessory' };
-const RANK = { 'NV+': 9, NV: 8, '7★': 7, '6★': 6, '5★': 5, '4★': 4, '3★': 3, '2★': 2, '1★': 1 };
 
 async function myUnitsPanel(acc, UI, params) {
   const owned = acc.owned || [];
   if (!owned.length) return section('c-units', 'My units', 'gold', h('p.ab-t', 'Import your save again (Save & updates) to see each unit you own with its level, stats, equipment, esper and upgrades.'));
+  // older links to a copy (?copy=<iid>) open its build page in My Box
   const iid = params?.get?.('copy');
-  if (iid) {
-    const o = owned.find(x => x.iid === iid);
-    if (o) return copyPage(acc, o, UI);
-  }
+  if (iid) { const o = owned.find(x => x.iid === iid); if (o) { location.replace(`#/box/${o.uid}?c=s:${o.iid}`); return h('p.dim', 'Opening…'); } }
   const st = Object.assign({ q: '', sort: 'rarity' }, store.get(scoped('account.units'), {}));
   const grid = h('div.mu-grid'), count = h('p.status-line', { role: 'status' });
   const draw = () => {
@@ -523,12 +572,12 @@ async function myUnitsPanel(acc, UI, params) {
     const q = st.q.trim().toLowerCase();
     const list = owned.map(o => ({ o, u: UI.byId.get(o.uid) })).filter(x => x.u && (!q || x.u.name.toLowerCase().includes(q)));
     list.sort(st.sort === 'level' ? (a, b) => b.o.lv - a.o.lv || cmp(a.u.name, b.u.name)
-      : st.sort === 'name' ? (a, b) => cmp(a.u.name, b.u.name) || (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0)
-        : (a, b) => (RANK[b.o.f] || 0) - (RANK[a.o.f] || 0) || (b.o.ex || 0) - (a.o.ex || 0) || b.o.lv - a.o.lv || cmp(a.u.name, b.u.name));
+      : st.sort === 'name' ? (a, b) => cmp(a.u.name, b.u.name) || (FORM_RANK[b.o.f] || 0) - (FORM_RANK[a.o.f] || 0)
+        : (a, b) => (FORM_RANK[b.o.f] || 0) - (FORM_RANK[a.o.f] || 0) || (b.o.ex || 0) - (a.o.ex || 0) || b.o.lv - a.o.lv || cmp(a.u.name, b.u.name));
     count.textContent = fmt.num(list.length) + ' of ' + fmt.num(owned.length) + ' copies';
     const batch = n => {
       const more = list.length > n ? h('button.more-btn', { type: 'button', onclick() { more.replaceWith(...batch(n + 120)); } }, 'Show ' + fmt.num(Math.min(120, list.length - n)) + ' more') : null;
-      return [...list.slice(Math.max(0, n - 120), n).map(({ o, u }) => h('a.mu-tile', { href: '#/account?tab=units&copy=' + o.iid, 'data-f': o.f },
+      return [...list.slice(Math.max(0, n - 120), n).map(({ o, u }) => h('a.mu-tile', { href: `#/box/${o.uid}?c=s:${o.iid}`, 'data-f': o.f },
         u.icon ? img(u.icon, '', { w: 56, h: 38, cls: 'uic' }) : null,
         h('span.mu-n', u.name), h('span.mu-f', h('b', o.f + (o.ex ? ' EX' + o.ex : '')), h('span.dim', ' Lv ' + o.lv)),
         o.fav ? h('span.mu-fav', { title: 'Favourite in the game', 'aria-label': 'Favourite' }, '★') : null)), more].filter(Boolean);
@@ -536,60 +585,13 @@ async function myUnitsPanel(acc, UI, params) {
     grid.replaceChildren(...(list.length ? batch(120) : [h('p.dim', 'No unit matches.')]));
   };
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Filter my units by name', 'aria-label': 'Filter my units', value: st.q });
-  let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = input.value; draw(); }, 120); });
+  onInput(input, () => { st.q = input.value; draw(); });
   const sort = h('select.sel', { 'aria-label': 'Sort', onchange(e) { st.sort = e.target.value; draw(); } },
     h('option', { value: 'rarity' }, 'Rarity'), h('option', { value: 'level' }, 'Level'), h('option', { value: 'name' }, 'Name A–Z'));
   sort.value = st.sort;
   draw();
-  return section('c-units', 'My units', 'gold', why('Every unit copy in your save. Tap one for its level, stats, equipment, esper and upgrades. For how to get a unit, open its database page.'),
+  return section('c-units', 'My units', 'gold', why('Every unit copy in your save. Tap one for its stats from every source, its equipment, esper and builds (the same page as My Box → From your save). For how to get a unit, open its unit page.'),
     h('div.fbar', input, sort), count, grid);
-}
-
-async function copyPage(acc, o, UI) {
-  const [u, items, vcIdx, esIdx, map] = await Promise.all([load('data/units/' + o.uid + '.json'), load('data/items.json'), load('data/visioncards.json'), load('data/espers.json'), load('data/save-map.json')]);
-  if (!u) return h('p.dim', 'This unit is not in the companion\'s data.');
-  const f = (u.forms || []).find(x => x.id === o.fid) || (u.forms || []).find(x => x.label === o.f) || (u.forms || []).at(-1) || null;
-  const itemRow = k => (items?.rows?.[k] ? { key: k, name: items.rows[k][0], icon: items.rows[k][4] } : null);
-  const itemLink = (k, fallback) => { const it = itemRow(k); return it ? h('a.mu-item', { href: '#/item/' + k }, it.icon ? img(it.icon, '', { w: 28, h: 28 }) : null, h('span', it.name)) : h('span.dim', fallback); };
-  // the esper on this copy's party slot, if it is in a party
-  let esper = null;
-  for (const p of acc.parties || []) for (const m of p.members || []) if (m?.iid === o.iid && m.esper) esper = m.esper;
-  const esRow = esper && esIdx?.rows?.[esper] ? esIdx.rows[esper] : null;
-  const vcRow = o.vc && vcIdx?.rows?.[o.vc] ? vcIdx.rows[o.vc] : null;
-
-  /* stats: the form's base at max level, plus this copy's pots and doors (and the form's EX bonuses) */
-  const base = f?.stats || {};
-  const exAdd = {};
-  if (o.ex && Array.isArray(f?.ex)) for (const step of f.ex.slice(0, o.ex)) for (const [k, v] of Object.entries(step || {})) exAdd[k] = (exAdd[k] || 0) + (+v || 0);
-  const rowsS = STAT_KEYS.map((k, i) => {
-    const b = Array.isArray(base[k]) ? base[k][1] : base[k] || 0, pot = o.pots?.[i] || 0, door = o.doors?.[i] || 0, ex = exAdd[k] || 0;
-    return h('tr', h('th', { scope: 'row' }, k), h('td', fmt.num(b)), h('td', pot ? '+' + fmt.num(pot) : '–', f?.pots?.[k] ? h('span.dim', ' / ' + fmt.num(f.pots[k])) : null),
-      h('td', door ? '+' + fmt.num(door) : '–'), o.ex ? h('td', ex ? '+' + fmt.num(ex) : '–') : null, h('td.best', fmt.num(b + pot + door + ex)));
-  });
-  const stats = h('div.tbl-wrap', h('table.tbl.mu-stats', h('caption.sr', 'Stats'),
-    h('thead', h('tr', h('th', { scope: 'col' }, 'Stat'), h('th', { scope: 'col' }, 'Base'), h('th', { scope: 'col' }, 'Pots'), h('th', { scope: 'col' }, 'Doors'), o.ex ? h('th', { scope: 'col' }, 'EX') : null, h('th', { scope: 'col' }, 'Total'))),
-    h('tbody', rowsS)));
-
-  const gearList = (eq, mat) => [
-    h('ul.mu-gear', [1, 2, 3, 4, 5, 6].map(n => h('li', h('span.mu-slot', SLOT_NAMES[n]), eq?.[n] ? itemLink('e' + eq[n], 'Item ' + eq[n]) : h('span.dim', 'Empty')))),
-    h('ul.mu-gear', (mat?.length ? mat : []).map((id, i) => h('li', h('span.mu-slot', 'Materia ' + (i + 1)), itemLink('m' + id, 'Materia ' + id))), !mat?.length ? h('li.dim', 'No materia set') : null)];
-  const ups = (o.up || []).map(([, nid]) => map?.up?.[nid]).filter(Boolean);
-  const tr = o.tr || [];
-  const stage = standStage(u, f, o.f, { cls: 'mu-stage' });
-  return [
-    h('p', h('a.linkbtn.mu-back', { href: '#/account?tab=units' }, '‹ All my units')),
-    h('div.mu-hero', stage,
-      h('div.mu-who', h('h2.mu-name', u.name), h('p.mu-tags', pill(o.f + (o.ex ? ' EX' + o.ex : ''), 'gold'), pill('Lv ' + o.lv, 'steel'), o.lb ? pill('LB Lv ' + o.lb, 'nv') : null, o.fav ? pill('★ Favourite', 'gold') : null),
-        tr.some(Boolean) ? h('p.ab-t', 'Trust ' + (tr[0] / 10).toFixed(tr[0] % 10 ? 1 : 0) + '%' + (tr[1] ? ' · Super trust ' + (tr[1] / 10).toFixed(tr[1] % 10 ? 1 : 0) + '%' : '')) : null,
-        h('p', h('a.btn.sm', { href: '#/unit/' + u.id + '?form=' + encodeURIComponent(o.f) }, 'Database page: how to get, kit and more')))),
-    section('mu-stats', 'Stats', 'gold', why('The form\'s base stats at its max level, plus this copy\'s stat pots (yours / the most it can take), doors' + (o.ex ? ' and EX bonuses' : '') + '. Equipment, materia and passives are not added.'), stats),
-    section('mu-gear', 'Equipment and materia', 'cyan', gearList(o.eq, o.mat), o.seq || o.smat ? [h('h3.sub', 'Brave Shift set'), gearList(o.seq, o.smat)] : null),
-    section('mu-more', 'Vision card, esper and upgrades', 'violet',
-      h('p.ab-t', h('b', 'Vision card: '), vcRow ? h('a', { href: '#/vc/' + o.vc }, vcRow[0]) : h('span.dim', 'none')),
-      h('p.ab-t', h('b', 'Esper: '), esRow ? h('a', { href: '#/esper/' + esper }, esRow[0]) : h('span.dim', esper ? 'Esper ' + esper : 'none set on its party slot')),
-      h('p.ab-t', h('b', 'Upgrades: '), ups.length ? null : h('span.dim', 'none')),
-      ups.length ? h('ul.mu-ups', ups.map(([n, step]) => h('li', h('b', n), step ? h('span.dim', ' +' + step) : null))) : null),
-  ];
 }
 
 /* ---------- Story / Events / Records ---------- */
@@ -681,18 +683,15 @@ function savePanel(acc, redraw) {
         h('p', 'This save was imported by v1.0.9 or earlier. Import it once more (Import a newer save, below) to fix units that were missing or at the wrong star, such as the Lost Nation units and Brave Shift forms. After that, future updates refresh it by themselves.')) : null,
       acc.verified ? h('p.ab-t', pill('Verified export', 'green'), ' campaign.json matched the size and SHA-256 checksum recorded in the export\'s manifest, so it is exactly the file Exvius Offline wrote.') : null,
       h('p.ab-t', 'Imported ' + fmt.date(acc.importedAt.slice(0, 10)) + (acc.build ? ' from game build ' + acc.build : '') + '. ',
-        fmt.num(acc.units.length) + ' unit copies and ' + fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0)) + ' vision cards went into ', h('a', { href: '#/box' }, 'My Box'),
-        '; copies you added by hand are kept, and importing a newer save replaces only what the last one added.'),
+        fmt.num(acc.units.length) + ' unit copies and ' + fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0)) + ' vision cards are in ', h('a', { href: '#/box' }, 'My Box'),
+        ' under "From your save". The save file itself is only read: changes you make to these units are kept in this app beside it, never written to the save, and never exported. Importing a newer save replaces the save\'s units and keeps your changes.'),
       acc.parties?.some(p => p.members.some(m => m && !m.fid)) ? h('p.ab-t', h('b', 'Tip: '), 'import your save again to show every party member at its exact form (NV, NV+ and so on) and to place units this companion has since learned to read.') : null,
       unk.length ? h('p.dim.small', fmt.num(unk.reduce((n, x) => n + x.n, 0)) + ' copies are of forms this companion\'s data does not have, so they are not in the box: ' + unk.map(x => x.id).join(', ') + '.') : null,
       h('details.cp-reimp', h('summary.btn.sm', 'Import a newer save'), importPanel(() => redraw())),
       h('div.cp-forget',
         h('button.btn.sm', { type: 'button', async onclick() {
-          if (await ask({ title: 'Forget this save?', text: 'Your account (profile, parties and progress) is removed from this app. The units and vision cards it added stay in My Box.', yes: 'Forget save', no: 'Cancel' })) { forgetSave(false); redraw(); }
-        } }, 'Forget this save'),
-        h('button.btn.sm', { type: 'button', async onclick() {
-          if (await ask({ title: 'Forget save and remove its units?', text: 'Your account is removed from this app, and the units and vision cards this save added are taken out of My Box. Units you added by hand stay.', yes: 'Forget and remove', no: 'Cancel' })) { forgetSave(true); redraw(); }
-        } }, 'Forget save and remove its units')));
+          if (await ask({ title: 'Forget this save?', text: 'Your account (profile, parties and progress) and the save\'s units are removed from this app, with the changes you made to them. Units in your own box ("My box") stay.', yes: 'Forget save', no: 'Cancel' })) { forgetSave(true); redraw(); }
+        } }, 'Forget this save')));
   }
   return [saveSec, section('c-update', 'Updates', 'gold', updatesPanel())];
 }
@@ -702,20 +701,15 @@ function savePanel(acc, redraw) {
 function updatesPanel() {
   const B = window.AndroidBridge;
   const ver = h('p.ab-t');
-  const mine = h('div.cp-upd-log');
+  const mine = h('div.cp-upd-b.cp-upd-log'); // a button; the list itself opens as its own page (owner, 2026-12-11)
   appVersion().then(async v => {
     ver.textContent = v ? 'This copy is version ' + v.version + '.' : '';
     const log = await changelog();
     const at = log.findIndex(x => x.version === v?.version);
-    const cur = log[at], older = at >= 0 ? log.slice(at + 1) : [];
-    put(mine,
-      cur ? [h('p.cp-upd-h', 'What\'s new in v' + cur.version), notesList(cur.changes)] : null,
-      older.length ? h('details.cp-upd-old', h('summary', 'Earlier versions'),
-        older.map(x => [h('p.cp-upd-h', 'v' + x.version, x.date ? h('span.dim', ' · ' + fmt.date(x.date)) : null), notesList(x.changes)])) : null);
+    put(mine, at >= 0 ? notesButton(log.slice(at)) : null);
   });
   if (!B?.checkUpdate) return h('div.cp-upd', ver, h('p.ab-t', 'On the website, new versions arrive by themselves: reopen the page to get the latest. The Android app checks for updates here, whenever you open or return to it, and every 30 minutes while it is open.'), mine);
   const status = h('p.cp-upd-st', { role: 'status' });
-  const coming = h('div.cp-upd-new');
   const buttons = h('div.cp-upd-b');
   const btn = (label, fn, cls = 'btn.sm') => h('button.' + cls, { type: 'button', onclick: fn }, label);
   const render = d => {
@@ -738,9 +732,8 @@ function updatesPanel() {
     };
     status.textContent = words[st] || words.idle;
     // the newer version's bullet points, read from its GitHub release notes by the app
-    const notes = Array.isArray(d?.notes) ? d.notes.filter(x => typeof x === 'string' && x.trim()).slice(0, 20) : [];
+    const notes = notesOf(d);
     const waiting = latest && ['available', 'later', 'permission', 'downloading', 'paused', 'verifying', 'ready', 'interrupted', 'installing'].includes(st);
-    put(coming, waiting && notes.length ? [h('p.cp-upd-h', 'What\'s new in ' + latest), notesList(notes)] : null);
     const check = btn('Check for updates', () => { render({ state: 'checking' }); B.checkUpdate(); }, 'btn.sm');
     const del = label => (B.deleteUpdate ? btn(label, () => B.deleteUpdate(), 'btn.sm') : null);
     // Install and Later are the same button, side by side: Later only folds the offer away until you tap Install
@@ -750,8 +743,9 @@ function updatesPanel() {
     else if (st === 'downloading' || st === 'paused') put(buttons, del('Cancel download'));
     else if (st === 'checking' || st === 'verifying' || st === 'installing') put(buttons);
     else put(buttons, check);
+    if (waiting && notes.length) buttons.append(notesButton([{ version: latest.slice(1), changes: notes }]));
   };
-  const box = h('div.cp-upd', ver, status, coming, buttons, mine);
+  const box = h('div.cp-upd', ver, status, buttons, mine);
   const onEvent = e => { if (!box.isConnected) { removeEventListener('app-update', onEvent); return; } render(e.detail); };
   addEventListener('app-update', onEvent);
   render(B.lastUpdateState ? (() => { try { return JSON.parse(B.lastUpdateState()); } catch { return null; } })() : null);
@@ -759,9 +753,36 @@ function updatesPanel() {
 }
 function put(el, ...kids) { el.replaceChildren(...kids.flat(Infinity).filter(Boolean)); }
 const notesList = items => h('ul.cp-upd-notes', items.map(x => h('li', x)));
+// the newer version's changes, read from its GitHub release notes by the Android app
+const notesOf = d => (Array.isArray(d?.notes) ? d.notes.filter(x => typeof x === 'string' && x.trim()) : []);
+const notesButton = log => h('button.btn.sm', { type: 'button', 'aria-haspopup': 'dialog', onclick: () => notesPage(log) }, 'What\'s new in v' + log[0].version);
 
-// Once per new version: after the app (or the website) has updated, a pop-up lists what changed since the version this
-// device last ran. A first visit shows nothing; a device that used the app before this was added counts as an update.
+// The change log on a page of its own, over the app: the first version open, earlier ones folded under it.
+// log: [{ version, date, changes }], newest first. Resolves when it is closed (button, Esc, the phone's Back, or a tap
+// outside it). Nothing shows the list by itself: every place that has news offers a "What's new" button instead.
+export function notesPage(log) {
+  return new Promise(done => {
+    const [cur, ...older] = log;
+    const close = () => dlg.close();
+    const dlg = h('dialog.dlg.notes', { 'aria-labelledby': 'notes-t' },
+      h('div.notes-h', h('h2.dlg-t#notes-t', 'What\'s new in v' + cur.version), h('button.notes-x', { type: 'button', 'aria-label': 'Close', onclick: close }, '×')),
+      h('div.notes-b', { tabindex: '0', role: 'region', 'aria-label': 'Changes' },
+        cur.date ? h('p.dim.small', fmt.date(cur.date)) : null, notesList(cur.changes),
+        older.length ? [h('h3.sub', 'Earlier versions'), older.map(x => h('details.notes-old', h('summary', 'v' + x.version, x.date ? h('span.dim', ' · ' + fmt.date(x.date)) : null), notesList(x.changes)))] : null),
+      h('div.notes-f', h('button.btn.sm.gold', { type: 'button', onclick: close }, 'Close')));
+    dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('close', () => { dlg.remove(); done(); });
+    document.body.append(dlg);
+    dlg.showModal();
+  });
+}
+// choose() with a "What's new" button that opens the change log, then comes back to the question
+async function chooseNews(o, log) {
+  const ask1 = { ...o, buttons: log[0].changes.length ? [['notes', 'What\'s new in v' + log[0].version], ...o.buttons] : o.buttons };
+  for (;;) { const pick = await choose(ask1); if (pick !== 'notes') return pick; await notesPage(log); }
+}
+
+// Once per new version: after the app (or the website) has updated, a small pop-up says so, with a button for what changed. A first visit shows nothing; a device that used the app before this was added counts as an update.
 export async function whatsNew() {
   const v = await appVersion();
   if (!v?.version) return;
@@ -776,9 +797,11 @@ export async function whatsNew() {
     if (!used) return;
   }
   const log = await changelog();
-  const cur = log.find(x => x.version === v.version);
-  if (!cur?.changes?.length) return;
-  await ask({ title: 'Updated to v' + v.version, text: 'What\'s new in this version:', items: cur.changes, yes: 'Got it' });
+  const at = log.findIndex(x => x.version === v.version);
+  if (!log[at]?.changes?.length) return;
+  const pick = await choose({ title: 'Updated to v' + v.version, text: 'FFBE Companion is up to date. Your box, teams and saves are as you left them.',
+    buttons: [['notes', 'What\'s new in v' + v.version], ['yes', 'Got it', true]] });
+  if (pick === 'notes') await notesPage(log.slice(at));
 }
 
 // The Android app's "Update available" prompt, drawn as the app's own pop-up. The app finds the update on launch and
@@ -791,12 +814,12 @@ export function updatePrompt() {
     let d; try { d = JSON.parse(B.takePrompt() || 'null'); } catch { d = null; }
     if (!d?.latest) return;
     const latest = 'v' + String(d.latest).replace(/^v/i, '');
-    const notes = Array.isArray(d.notes) ? d.notes.filter(x => typeof x === 'string' && x.trim()).slice(0, 20) : [];
+    const news = [{ version: latest.slice(1), changes: notesOf(d) }];
     // a download that finished (or was interrupted) while the app was away or asleep: install it or delete it
     if (d.state === 'ready') {
-      const pick = await choose({ title: 'Update downloaded',
-        text: `FFBE Companion ${latest} has finished downloading and passed its fingerprint check. Your box, teams and saves are kept.` + (notes.length ? ' What\'s new:' : ''),
-        items: notes, buttons: [['del', 'Delete download'], ['no', 'Later'], ['yes', 'Install', true]] });
+      const pick = await chooseNews({ title: 'Update downloaded',
+        text: `FFBE Companion ${latest} has finished downloading and passed its fingerprint check. Your box, teams and saves are kept.`,
+        buttons: [['del', 'Delete download'], ['no', 'Later'], ['yes', 'Install', true]] }, news);
       if (pick === 'yes') { fromPrompt = true; B.installUpdate(); }
       if (pick === 'del') { B.deleteUpdate?.(); toast('Download deleted'); }
       return;
@@ -808,9 +831,9 @@ export function updatePrompt() {
       if (pick === 'del') { B.deleteUpdate?.(); toast('Download deleted'); }
       return;
     }
-    const pick = await choose({ title: 'Update available',
-      text: `FFBE Companion ${latest} is out (you have v${d.installed || '?'}). Your box, teams and saves are kept.` + (notes.length ? ' What\'s new:' : ''),
-      items: notes, buttons: [['skip', 'Skip this version'], ['no', 'Later'], ['yes', 'Install', true]] });
+    const pick = await chooseNews({ title: 'Update available',
+      text: `FFBE Companion ${latest} is out (you have v${d.installed || '?'}). Your box, teams and saves are kept.`,
+      buttons: [['skip', 'Skip this version'], ['no', 'Later'], ['yes', 'Install', true]] }, news);
     if (pick === 'skip') B.skipUpdate?.();
     if (pick === 'yes') { fromPrompt = true; B.installUpdate(); toast('Downloading ' + latest + '…'); }
   };

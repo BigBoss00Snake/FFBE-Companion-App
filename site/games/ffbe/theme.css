@@ -29,6 +29,9 @@
   --gold-hi: #fff1c4; --gold: #f3c85f; --gold-2: #c38f2e; --gold-3: #5d3f0e;        /* rewards, numbers, primary */
   --cyan-hi: #dcf7ff; --cyan: #74d6ff; --cyan-2: #2b8fd8; --cyan-3: #0c3866;        /* interactive, focus, Lapis */
   --nv-hi: #ffe2b4;   --nv: #ff9b3e;   --nv-2: #d2611b;   --nv-3: #5a2309;          /* NV crystal, summons */
+  /* champagne: gold at low saturation, for quiet secondary controls (Show all / Show fewer). Warm against the cool navy
+     like gold, but calmer, so it never competes with the gold numbers. Text 11.3:1, rim 5.9:1 on --win-2 */
+  --champ-hi: #f6ead0; --champ: #ead9ad; --champ-2: #b89a5e;
 
   /* ink: neutrals tinted toward the brand's blue, never flat grey */
   --text: #f3f1ea;   /* 15.9:1 on --win-2 */
@@ -50,15 +53,60 @@
   --ol: 0 0 2px #000, -1px -1px 0 #04081a, 1px -1px 0 #04081a, -1px 1px 0 #04081a, 1px 1px 0 #04081a, 0 2px 3px rgba(0,0,0,.6);
 }
 
+/* Every background below is the reader's choice (Account -> Customization, app/look.js sets the --lk- variables); the
+   picture named here is what shows until then. */
 /* Page background (chosen by the owner, 2026-12-08, over a crystal hall and the plain gradient): the game's own
    menu background, a starry blue glow (image/ui/common/common_bg_rtgrank_x.png), darkened so it never competes with
    the panels. The image is 640 px wide and soft, so it stretches to any screen without looking blurry. Fixed behind
    the page (body::before), never background-attachment: fixed, which makes phones repaint while scrolling. */
 body::before {
   background: linear-gradient(rgba(5, 8, 22, .50), rgba(5, 8, 22, .80) 70%, rgba(5, 8, 22, .9)),
-              url("assets/img/bg-stars.webp") center top / cover no-repeat, #050816;
+              linear-gradient(rgba(5, 8, 22, var(--lk-page-shade, 0)), rgba(5, 8, 22, var(--lk-page-shade, 0))),
+              var(--lk-page, url("assets/img/bg-stars.webp")) center top / cover no-repeat, #050816;
 }
 /* body must not paint its own colour: it sits above body::before (z-index -1), so the backdrop, the old gradient
    included, never showed. html keeps var(--bg) as the colour under everything. */
 body { background: transparent; }
 html { background: var(--bg); }
+
+/* Header and side bar (owner, 2026-12-10: "give the top banner a nice background … the side bar a nice separate
+   background"; the first try, the home screen's mottled blue and dot grid, was too subtle to notice). Both are the
+   game's own full-screen menu backgrounds, made by tools/ffbe-chrome.py:
+   - header: the summon cosmos (image/ui/gacha/gacha_cosmos_bg), a band through its nebulae, barely darkened so it
+     reads at a glance; the silver edge stays (violet on the Exvius Offline side) and the blue light line of the
+     game's menu bar (footer_bg_bluedot_eff) glows under its middle (violet on the Offline side, like the toggle).
+   - menu (desktop side rail, phone bottom bar): the same cosmos, so header and menu read as one frame (owner's pick
+     from eight side-by-side options, 2026-12-10). All the tabs sit together in one rounded, mostly solid box. */
+.top {
+  background: linear-gradient(180deg, rgba(3, 6, 22, .25), rgba(3, 6, 22, 0) 50%, rgba(3, 6, 22, .3)),
+              linear-gradient(90deg, rgba(3, 6, 22, var(--lk-top-edge, 0)) 150px, rgba(3, 6, 22, 0) 300px),
+              linear-gradient(rgba(3, 6, 22, var(--lk-top-shade, 0)), rgba(3, 6, 22, var(--lk-top-shade, 0))),
+              var(--lk-top, url("assets/ui/hdr-cosmos.webp")) center var(--lk-top-y, 32%) / cover no-repeat, #050816;
+}
+.top::after { content: ""; position: absolute; left: 50%; bottom: -36px; width: min(820px, 84%); height: 36px; translate: -50% 0;
+  pointer-events: none; background: url("assets/ui/hdr-glow.webp") center top / 100% 100% no-repeat; }
+[data-mode="offline"] .top::after { filter: hue-rotate(48deg) saturate(1.3); }
+.nav {
+  background: linear-gradient(rgba(3, 6, 22, .3), rgba(3, 6, 22, .3)),
+              linear-gradient(rgba(3, 6, 22, var(--lk-nav-shade, 0)), rgba(3, 6, 22, var(--lk-nav-shade, 0))),
+              var(--lk-nav, url("assets/ui/hdr-cosmos.webp")) center var(--lk-nav-y, 32%) / cover no-repeat, #050816;
+}
+/* every tab inside ONE rounded, mostly solid box (owner, 2026-12-10: "all in one box … a bit more solid"), so the
+   cosmos frames the menu instead of running behind each icon */
+.nav-in {
+  gap: 2px; padding: 4px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(10, 16, 46, .82), rgba(4, 7, 24, .86));
+  border: 1px solid rgba(196, 203, 224, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 4px 14px rgba(0, 0, 0, .45);
+}
+@media (min-width: 1000px) {
+  .nav { background: linear-gradient(90deg, rgba(3, 6, 22, .3), rgba(3, 6, 22, .1)),
+                     linear-gradient(rgba(3, 6, 22, var(--lk-nav-shade, 0)), rgba(3, 6, 22, var(--lk-nav-shade, 0))),
+                     var(--lk-nav, url("assets/ui/hdr-cosmos.webp")) var(--lk-nav-x, 30%) 60% / cover no-repeat, #050816;
+         padding: 10px 8px; }
+  .nav-in { gap: 2px; padding: 6px 2px; }
+}
+@media (hover: hover) { .nav a:hover { background: rgba(255, 255, 255, .06); } }
+/* the Moogle (About) is a wide figure with its staff and wings: drawn a little larger so it reads at the size of the
+   other icons (owner, 2026-12-10: "make the moogle icon a bit bigger"); `scale` stacks with the current-page lift */
+.nav a[data-route="about"] img, .ms-in a[data-route="about"] img { scale: 1.25; }
