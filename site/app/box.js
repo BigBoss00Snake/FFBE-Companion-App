@@ -8,8 +8,9 @@
 // build in use); a copy made from a save copy keeps that copy's id in from.
 import { G, load, rows, h, img, fmt, store, toast, search, ask, cmp } from './core.js';
 import { eoUnits } from './units.js';
-import { why, quick, filterSheet, section } from './views.js';
+import { why, quick, filterSheet, section, combo } from './views.js';
 import { isOffline, scoped } from './offline.js';
+import { nm } from './i18n.js';
 
 // one box per side: "box" (Official) and "offline.box" (Exvius Offline, where a save import fills it)
 const KEY = () => scoped('box');
@@ -50,12 +51,15 @@ const DIGITS = /^\d{1,12}$/;
 const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);
 const slotMap = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) if (/^[1-6]$/.test(k) && typeof v === 'string' && DIGITS.test(v)) r[k] = v; return Object.keys(r).length ? r : null; };
 const idList = a => { if (!Array.isArray(a)) return null; const m = a.slice(0, 6).map(v => (typeof v === 'string' && DIGITS.test(v) ? v : '')); while (m.length && !m.at(-1)) m.pop(); return m.length ? m : null; };
+// weapon enhancements: up to three ids for a hand that holds something
+const enhMap = (o, eq) => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of ['1', '2']) if (eq?.[k] && Array.isArray(o[k])) { const l = [...new Set(o[k].filter(v => typeof v === 'string' && DIGITS.test(v)))].slice(0, 3); if (l.length) r[k] = l; } return Object.keys(r).length ? r : null; };
 // one build from a file: a short plain name, gear and materia ids, an esper and a vision card
 function cleanBuild(x, i) {
   if (!x || typeof x !== 'object') return null;
   const out = { n: typeof x.n === 'string' ? x.n.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 40) || `Build ${i + 1}` : `Build ${i + 1}` };
   for (const k of ['eq', 'seq']) { const v = slotMap(x[k]); if (v) out[k] = v; }
   for (const k of ['mat', 'smat']) { const v = idList(x[k]); if (v) out[k] = v; }
+  for (const [k, e] of [['en', 'eq'], ['sen', 'seq']]) { const v = enhMap(x[k], out[e]); if (v) out[k] = v; }
   if (x.es && typeof x.es === 'object' && typeof x.es.id === 'string' && DIGITS.test(x.es.id)) out.es = { id: x.es.id, ...(int(x.es.r, 1, 9) ? { r: x.es.r } : {}), ...(int(x.es.lv, 1, 999) ? { lv: x.es.lv } : {}), ...([true, 'plan', 'save'].includes(x.es.board) ? { board: x.es.board } : {}) };
   if (typeof x.vc === 'string' && DIGITS.test(x.vc)) { out.vc = x.vc; if (int(x.vclv, 1, 999)) out.vclv = x.vclv; }
   return out;
@@ -113,7 +117,7 @@ export function openUnitEditor(u, onDone) {
   const add = h('div.copy-add', h('span.fg-l', 'Add a copy'),
     h('div.fg-chips', forms.map(f => h('button.chip', { type: 'button', onclick() { copies.push({ f }); save(); draw(); } }, `+ ${f}`))));
   const dlg = h('dialog.boxdlg', { 'aria-label': `${u.name} in your box` },
-    h('div.bd-head', u.icon ? img(u.icon, '', { w: 56, h: 38, cls: 'uic' }) : null, h('div', h('p.bd-t', u.name), h('p.dim.small', `${u.rarity}${u.maxRarity && u.maxRarity !== u.rarity ? ` → ${u.maxRarity}` : ''} · each copy can sit at its own rarity`))),
+    h('div.bd-head', u.icon ? img(u.icon, '', { w: 56, h: 38, cls: 'uic' }) : null, h('div', h('p.bd-t', nm(u.name)), h('p.dim.small', `${u.rarity}${u.maxRarity && u.maxRarity !== u.rarity ? ` → ${u.maxRarity}` : ''} · each copy can sit at its own rarity`))),
     listEl, add,
     h('div.bd-foot', h('a.btn.sm', { href: `#/unit/${u.id}`, onclick() { dlg.close(); } }, 'Open unit page'), h('button.btn.sm', { type: 'button', onclick() { dlg.close(); } }, 'Done')));
   // only its buttons (and Escape / Back) close it: a stray tap outside must not (as with every pop-up in the app)
@@ -143,6 +147,12 @@ export function boxButton(kind, rec) {
 export async function boxView(id, params) {
   // #/box/<unit id>: that unit's copies, each with its own level, stats and equipment
   if (id) return (await import('./boxunit.js')).boxUnitView(id, params);
+  // the page's three tabs: the units (below), and the collection tracker's Missing and Sets (collection.js)
+  const view = ['missing', 'sets'].includes(params?.get?.('view')) ? params.get('view') : 'units';
+  const pageTabs = h('nav.box-views', { 'aria-label': 'My Box' }, [['units', 'Units'], ['missing', 'Missing'], ['sets', 'Sets']].map(([v, t]) =>
+    h('a.box-view', { href: v === 'units' ? '#/box' : `#/box?view=${v}`, 'aria-current': view === v ? 'page' : null }, t)));
+  const title = isOffline() ? 'My Box · Exvius Offline' : 'My Box';
+  if (view !== 'units') return h('div.page.boxpage', h('h1.page-title', title), pageTabs, ...(await (await import('./collection.js')).collectionView(view)));
   // the save's copies (Offline side) are their own section; the box is the reader's own (copies.js)
   const C = await import('./copies.js');
   const acc = isOffline() ? (await import('./save.js')).readAccount() : null;
@@ -196,29 +206,23 @@ export async function boxView(id, params) {
     const edited = e.save && e.list.some(c => c.edited);
     return h('a.boxtile', { href: `#/box/${e.id}${e.save ? `?c=${encodeURIComponent(best.key)}` : ''}`, 'data-f': best?.f || '', 'data-src': e.save ? 'save' : 'box' },
       e.rec.icon ? img(e.rec.icon, '', { w: 56, h: 38, cls: 'uic' }) : h('span.ph-ic', { 'data-tone': 'nv', style: { width: '40px', height: '40px' }, 'aria-hidden': 'true' }),
-      h('span.bt-n', e.rec.name),
+      h('span.bt-n', nm(e.rec.name)),
       h('span.bt-f', best ? h('b', formLabel(best)) : null, e.list.length > 1 ? h('span.dim', ` +${e.list.length - 1}`) : null),
       h('span.bt-all', summary(e.list), edited ? h('span.bt-ed', { title: 'Changed in this app' }, ' ✎') : null));
   };
 
   /* add: search units by name */
-  const sugg = h('ul.suggest', { role: 'listbox', hidden: true });
+  const sugg = h('ul.suggest', { hidden: true, 'aria-label': 'Units' });
   // add a unit once: its Brave Shift form isn't a separate unit you own (ui.shiftOf)
   const entriesAll = [...[...units.values()].filter(u => !ui.shiftOf?.[u.id] && !ui.copies?.includes(u.id)).map(u => ({ type: 'Unit', id: u.id, name: u.name, icon: u.icon, words: [u.rarity, u.maxRarity, u.origin, ...(u.tags || [])] }))];
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Add a unit you own', 'aria-label': 'Add to your box', autocomplete: 'off', enterkeyhint: 'search' });
-  let t;
-  input.addEventListener('input', () => {
-    clearTimeout(t);
-    t = setTimeout(() => {
-      const res = search(entriesAll, input.value).slice(0, 8);
-      sugg.replaceChildren(...res.map(r => h('li', h('button.sg-b', { type: 'button', role: 'option', onclick() {
-        input.value = ''; sugg.hidden = true;
-        openUnitEditor(units.get(r.entry.id), draw);
-      } }, r.entry.icon ? img(r.entry.icon, '', { w: 28, h: 28 }) : null, h('span', r.entry.name), h('span.kind', r.entry.type)))));
-      sugg.hidden = !res.length || !input.value.trim();
-    }, 100);
+  // the shared suggestion list (views.js combo): scrolls, arrow keys, stays open while touched (2026-12-17)
+  const cb = combo(input, sugg, {
+    fill: q => search(entriesAll, q).slice(0, 40).map(r => h('li', h('button.sg-b', { type: 'button', role: 'option', onclick() {
+      input.value = ''; cb.close();
+      openUnitEditor(units.get(r.entry.id), draw);
+    } }, r.entry.icon ? img(r.entry.icon, '', { w: 28, h: 28 }) : null, h('span.sg-n', nm(r.entry.name)), h('span.kind', r.entry.type)))),
   });
-  input.addEventListener('blur', () => setTimeout(() => (sugg.hidden = true), 200));
 
   let nShown = []; // for the filter sheet's "Show N"
   const fp = filterSheet([
@@ -253,7 +257,7 @@ export async function boxView(id, params) {
     if (await ask({ title: 'Empty your whole box?',
       text: `This removes all ${fmt.num(nu)} units (${fmt.num(nc)} copies) from My box on this device. It can't be undone: use Export box first if you want a copy.`,
       yes: 'Yes, empty my box', no: 'Cancel' })) { writeBox(empty()); draw(); toast('My Box is empty'); }
-  } }, lab('Empty box', 'Empty'));
+  } }, lab('Empty box', 'Empty it'));
   const tools = h('div.boxtools.boxquick', { role: 'group', 'aria-label': 'My Box actions' },
     isOffline() ? h('a.btn.sm.gold', { href: '#/account?tab=save', 'aria-label': 'Import a game save' }, lab('Import a game save', 'Game save')) : null,
     h('a.btn.sm', { href: '#/team', 'aria-label': 'Build a team' }, lab('Build a team', 'Team')),
@@ -300,7 +304,8 @@ export async function boxView(id, params) {
 
   draw();
   return h('div.page.boxpage',
-    h('h1.page-title', isOffline() ? 'My Box · Exvius Offline' : 'My Box'),
+    h('h1.page-title', title),
+    pageTabs,
     why(acc?.owned?.length ? 'Two sections: From your save is your game\'s units, read from your imported save; My box is your own, for planning teams and builds. Every copy has its own star, level, pots and builds (equipment, materia, esper and vision card). Tap a unit to see its stats and change it.' : 'The units you own. Each copy is its own unit, with its own star, level, pots and builds (equipment, materia, esper and vision card), so a 7★ and a 5★ of the same unit sit side by side. Tap a unit to see its stats and change it.'),
     tools,
     srcEl,

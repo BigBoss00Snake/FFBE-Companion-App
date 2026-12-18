@@ -3,8 +3,8 @@
 //    is never changed and never exported: what the reader changes on a save copy is kept beside it, in
 //    "<side>:save.edits" { iid: { f, fid, ex, lv, lb, pots, doors, builds, b } } (null: taken away), and "Reset to save" deletes that.
 //  - App copies: My Box (box.js), the reader's own, for planning and theorycrafting. Each has a stable id.
-// Every copy has named builds: { n: name, eq: { slot 1-6: equipment id }, mat: [materia ids], seq / smat (the Brave
-// Shift set), es: { id, r: rank, lv, board: true (every node) | 'save' (as learned in the save) | 'plan' (the plan on the esper's page) }, vc: vision card id, vclv }. b is the build in use.
+// Every copy has named builds: { n: name, eq: { slot 1-6: equipment id }, mat: [materia ids], en: { slot 1-2:
+// [up to 3 weapon enhancement ids] }, seq / smat / sen (the Brave Shift set), es: { id, r: rank, lv, board: true (every node) | 'save' (as learned in the save) | 'plan' (the plan on the esper's page) }, vc: vision card id, vclv }. b is the build in use.
 // Keys: "s:<iid>" for a save copy, "b:<id>" for an app copy.
 import { store } from './core.js';
 import { readBox, writeBox } from './box.js';
@@ -183,6 +183,25 @@ export function ownedItems() {
   const e = new Set(Object.keys(acc.inv?.e || {})), m = new Set(Object.keys(acc.inv?.m || {}));
   for (const o of acc.owned || []) { for (const id of Object.values(o.eq || {})) e.add(id); for (const id of Object.values(o.seq || {})) e.add(id); for (const id of o.mat || []) m.add(id); for (const id of o.smat || []) m.add(id); }
   return { e, m, espers: new Map((acc.espers || []).map(x => [x.id, x])), vcs: new Set(Object.keys(acc.vcs || {})) };
+}
+
+// how many of each the save holds, for the gear picker: { e, m, v: Map id -> n, es: Map id -> { rank, level }, on: Map "e<id>" -> [copies wearing it] }.
+// The inventory's count and what the units wear are two views of the same pieces, so the larger one counts, never their sum:
+// the picker must not promise a piece twice
+export function ownedCounts() {
+  const acc = readAccount();
+  if (!acc) return null;
+  const out = { e: new Map(), m: new Map(), v: new Map(), es: new Map((acc.espers || []).map(x => [String(x.id), x])), on: new Map() }, worn = new Map();
+  for (const o of acc.owned || []) {
+    // the Brave Shift set can share its pieces with the normal one: the larger count of the two sets
+    const n = new Map(), sets = [[['e', Object.values(o.eq || {})], ['m', o.mat || []]], [['e', Object.values(o.seq || {})], ['m', o.smat || []]]];
+    for (const set of sets) { const c = new Map(); for (const [k, l] of set) for (const id of l) if (id) c.set(k + id, (c.get(k + id) || 0) + 1); for (const [k, v] of c) n.set(k, Math.max(n.get(k) || 0, v)); }
+    for (const [k, v] of n) { worn.set(k, (worn.get(k) || 0) + v); (out.on.get(k) || out.on.set(k, []).get(k)).push(o); }
+    if (o.vc) { worn.set('v' + o.vc, (worn.get('v' + o.vc) || 0) + 1); (out.on.get('v' + o.vc) || out.on.set('v' + o.vc, []).get('v' + o.vc)).push(o); }
+  }
+  for (const [k, src] of [['e', acc.inv?.e], ['m', acc.inv?.m], ['v', acc.vcs]]) for (const [id, n] of Object.entries(src || {})) out[k].set(id, +n || 1);
+  for (const [k, n] of worn) { const m = out[k[0]], id = k.slice(1); m.set(id, Math.max(m.get(id) || 0, n)); }
+  return out;
 }
 
 /* ---------- one-time move (v1.1.0): save copies leave My Box ----------

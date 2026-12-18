@@ -3,6 +3,7 @@
 import { load, rows, h, img, rich, fmt, store, STATS, onInput } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterSheet, getCard, plateArt, getGroup, sideCol } from './views.js';
 import { shopCards } from './events.js';
+import { nm, both, LANG } from './i18n.js';
 
 let idxP;
 export const vcIndex = () => (idxP ??= load('data/visioncards.json').then(ix => rows(ix)));
@@ -27,13 +28,13 @@ export async function vcsView() {
     const q = st.q.trim().toLowerCase();
     const shown = list.filter(v => (!st.server || v.server === st.server) && (!st.kind || v.kinds.split(',').includes(st.kind))
       && (!st.stat || v.top.split(' ').some(x => x.startsWith(`${st.stat}+`))) && (!st.unit || (st.unit === 'yes' ? !!v.units || /awaken|unit/i.test(v.acquisition) : !v.units && !/awaken|unit/i.test(v.acquisition)))
-      && (!q || v.name.toLowerCase().includes(q)))
+      && (!q || both(v.name).includes(q)))
       .sort((a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || Number(b.id) - Number(a.id));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(list.length)} vision cards`;
     nShown = shown.length;
     grid.replaceChildren(...(shown.length ? shown.map(v => h('a.vctile', { href: `#/vc/${v.id}` },
       vcArt(v, 120),
-      h('span.vct-n', v.name),
+      h('span.vct-n', nm(v.name)),
       h('span.vct-m', v.top || 'No stat bonus', v.server === 'JP' ? h('b.jp', ' JP') : null))) : [h('div.empty', h('p', 'No vision card matches these filters.'))]));
   };
   const fp = filterSheet([
@@ -73,8 +74,8 @@ export async function vcView(id) {
       d.jpName ? h('p.dim', 'Japanese name: ', h('span', { lang: 'ja' }, d.jpName), String(d.name).endsWith(` (${d.jpName})`) ? ' · our own translation' : ' · English from Exvius Offline') : null,
       d.nameJp && d.nameJp !== d.jpName ? h('p.dim', { lang: 'ja' }, d.nameJp) : null,
       h('div.chips.static', srvPill(d.server), d.stats.map(s => pill(`${s.k} +${s.max}`, 'gold'))),
-      d.desc ? h('p.desc', d.desc) : null,
-      d.descJp && d.descJp !== d.desc ? h('details.jp-orig', h('summary.small.dim', d.descOwn ? 'Original Japanese (the English above is our own translation)' : 'Original Japanese'), h('p.small.dim', { lang: 'ja' }, d.descJp)) : null,
+      d.desc ? h('p.desc', LANG === 'ja' && d.descJp ? d.descJp : d.desc) : null,
+      LANG !== 'ja' && d.descJp && d.descJp !== d.desc ? h('details.jp-orig', h('summary.small.dim', d.descOwn ? 'Original Japanese (the English above is our own translation)' : 'Original Japanese'), h('p.small.dim', { lang: 'ja' }, d.descJp)) : null,
       d.music ? h('p.dim.small', `Music: ${d.music}`) : null));
 
   const answers = h('div.answers', { role: 'list' },
@@ -92,7 +93,7 @@ export async function vcView(id) {
     why('Each ability unlocks at the level shown. A line marked "Only for" works only on those units: a series, a type, men or women, or one unit.'),
     d.skills.length ? h('ol.vcsk', d.skills.map(s => h('li.vcsk-i',
       h('span.vcsk-lv', h('small', 'Lv'), String(s.level)),
-      h('div', h('p.ab-n', s.name), h('ul.effects', s.effects.map(e => {
+      h('div', h('p.ab-n', nm(s.name)), h('ul.effects', s.effects.map(e => {
         const m = e.match(/^\[([^\]]+)\]\s*(.*)$/);
         // a requirement, or ("[3 turns cooldown …]") a note on the line itself
         return h('li', m ? [h('span.req', /cooldown|turns?\b|\bonce\b|per battle|max \d+ time/i.test(m[1]) ? m[1] : `Only for: ${/^(fe)?male$/i.test(m[1]) ? `${m[1]} units` : m[1]}`), ' ', rich(m[2])] : rich(e));

@@ -711,15 +711,21 @@ async function cmdBuild() {
         if (Array.isArray(t)) { const k = keyOf(s, t[0], t[1]); if (k && !D_(k).trust.some(x => x.unit === u.name && x.kind === label)) D_(k).trust.push({ unit: u.name, uid, kind: label, server: s.toUpperCase() }); }
       }
       for (const ent of Object.values(u.entries || {})) {
-        for (const [stage, block] of [['awakening', ent.awakening], ['NV+', ent.nv_upgrade]]) {
-          const mats = block?.materials || (Array.isArray(block) ? null : null);
+        // nv_upgrade is a LIST, one step per EX level (as tools/ffbe-units.mjs reads it). Read as one object it gave no
+        // materials, so no fragment or Transcension Pearl page named the units that spend it (320 of 419 unit fragments
+        // linked nowhere, 2026-12-17). An NV unit's own awakening (NV → NV+) is its `awakening`.
+        const steps = [['awakening', ent.awakening], ...(Array.isArray(ent.nv_upgrade) ? ent.nv_upgrade.map((x, i) => [`EX${i + 1}`, x]) : [['NV+', ent.nv_upgrade]])];
+        for (const [stage, block] of steps) {
+          const mats = block?.materials;
           if (!mats || typeof mats !== 'object') continue;
+          const from = /^EX\d/.test(stage) ? `${stage === 'EX1' ? 'NV' : `EX${+stage.slice(2) - 1}`} → ${stage}` : stage === 'NV+' ? 'NV → NV+' : ent.rarity === 7 ? 'NV → NV+' : `${ent.rarity}★ → ${ent.rarity + 1}★`;
           for (const [iid, n] of Object.entries(mats)) {
             const k = byRaw[s].item[iid];
             if (!k) continue;
             const d = D_(k);
+            if (d.awaken.some(x => x.uid === uid && x.from === from)) continue; // one unit's forms share their EX steps
             d.awakenTotal++;
-            if (d.awaken.length < AWAKEN_CAP) d.awaken.push({ unit: u.name, uid, from: stage === 'NV+' ? 'NV → NV+' : `${ent.rarity}★ → ${ent.rarity + 1}★`, n });
+            if (d.awaken.length < AWAKEN_CAP) d.awaken.push({ unit: u.name, uid, from, n });
           }
         }
       }
@@ -831,8 +837,8 @@ async function cmdBuild() {
   const wikiAbility = new Map();
   const unitPages = { ...((await readJson(path.join(CACHE, 'wiki', 'units.json')).catch(() => ({}))).jp || {}), ...(await readJson(path.join(CACHE, 'wiki', 'unit-pages.json')).catch(() => ({}))) };
   for (const wt of Object.values(unitPages)) if (typeof wt === 'string') for (const [k, v] of wikiUnitPage(wt).abilities) if (!wikiAbility.has(k)) wikiAbility.set(k, v);
-  const known = x => typeof x === 'string' && !/^Unknown /i.test(x);
-  const tidy = x => x.replace(/\s*\(\d{5,}\)/g, '');
+  const known = x => typeof x === 'string' && !/^(?:Unknown |Error:|Dummy entry$)/i.test(x);
+  const { tidy, hitOf } = await import('./skill-text.mjs');
   const grantStats = { items: 0, skills: 0, wiki: 0, empty: 0 };
   // ability name -> effect lines of the record that does something (not another "Unlock …" line), per server
   const abilityIdx = { gl: null, jp: null };
@@ -849,6 +855,9 @@ async function cmdBuild() {
     }
     return null;
   };
+  // who a granted skill works for (2026-12-18; one piece in six has one, e.g. "only FFXV units"): "u:<unit id>|...", "g:1" / "g:2" a gender,
+  // "r:<rule>|..." a rule of the game's table (data/party-rules.json items). The same form as gear.json's
+  const reqOf = r => { if (!r) return undefined; const v = [].concat(r[1]).join('|'); return r[0] === 'UNIT_ID' ? `u:${v}` : r[0] === 'SEX' ? `g:${v}` : `r:${v}`; };
   const grantsOf = (v, server) => {
     const order = server === 'JP' ? ['jp', 'gl'] : ['gl', 'jp'];
     const out = [];
@@ -869,7 +878,7 @@ async function cmdBuild() {
       }
       if (!effects.length && wikiAbility.has(rec.name)) { effects = wikiAbility.get(rec.name); from = 'wiki'; grantStats.wiki++; }
       if (!effects.length) grantStats.empty++;
-      out.push({ name: rec.name, type, mp: rec.cost?.MP || null, effects: effects.slice(0, 12), ...(from ? { from } : {}) });
+      out.push({ name: rec.name, type, mp: rec.cost?.MP || null, ...hitOf(rec), effects: effects.slice(0, 12), ...(from ? { from } : {}), ...(rec.requirements ? { req: reqOf(rec.requirements) } : {}) });
       grantStats.skills++;
     }
     if (out.length) grantStats.items++;

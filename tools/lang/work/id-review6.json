@@ -1,0 +1,82 @@
+{
+ "At level {0}. Totals add the unit's own stats (base, pots, doors, EX), its passives (the unit's skills, its equipment and its materia; percentages count on the unit's own stats, up to +{1}%), its equipment, the equipment boosts of Doublehand-type passives, its esper (1% of the esper's stats, plus its board) and its vision card. A minus shows in red.": [
+  "Pada level {0}. Total menjumlahkan stat unit itu sendiri (dasar, pot, pintu, EX), pasifnya (skill unit, perlengkapan, dan materianya; persentase dihitung dari stat unit itu sendiri, hingga +{1}%), perlengkapannya, peningkatan perlengkapan dari pasif tipe Dua Tangan, esper-nya (1% dari stat esper, ditambah papannya), dan kartu vision-nya. Nilai minus ditampilkan dengan warna merah.",
+  "one term for one thing"
+ ],
+ "The save is read on this device and never uploaded. Only <0> are opened; {0}. What stays in this browser is a summary: your profile name and rank, which units and cards you own, your parties, cleared missions and lifetime records.": [
+  "Save dibaca di perangkat ini dan tidak pernah diunggah. Hanya <0> yang dibuka; {0}. Yang tersimpan di browser ini hanyalah ringkasan: nama dan peringkat profilmu, unit dan kartu yang kamu miliki, party-mu, misi yang sudah selesai, dan rekor selama bermain.",
+  "one term for one thing"
+ ],
+ "The save is read on this device and never uploaded. Only <0> are opened; the other files in the export are skipped unread. What stays in this browser is a summary: your profile name and rank, which units and cards you own, your parties, cleared missions and lifetime records.": [
+  "Save dibaca di perangkat ini dan tidak pernah diunggah. Hanya <0> yang dibuka; file lain di dalam ekspor dilewati tanpa dibaca. Yang tersimpan di browser ini hanyalah ringkasan: nama dan peringkat profilmu, unit dan kartu yang kamu miliki, party-mu, misi yang sudah selesai, dan rekor selama bermain.",
+  "one term for one thing"
+ ],
+ "Import a save from Exvius Offline to see your parties, your story progress, the events you played and your lifetime records. The same import fills My Box and the Team Builder.": [
+  "Impor save dari Exvius Offline untuk melihat party-mu, progres ceritamu, event yang kamu mainkan, dan rekor selama kamu bermain. Impor yang sama mengisi Kotak Saya dan Penyusun Tim.",
+  "one term for one thing"
+ ],
+ "Lifetime records": [
+  "Rekor selama bermain",
+  "one term for one thing"
+ ],
+ "This save has no lifetime records.": [
+  "Save ini tidak punya rekor selama bermain.",
+  "one term for one thing"
+ ],
+ "Some units can enhance this skill with crysts and Gil. Each step replaces the one before. Tap a number to see which units can reach that step.": [
+  "Beberapa unit dapat memperkuat skill ini dengan kristal dan Gil. Setiap tahap menggantikan tahap sebelumnya. Ketuk angka untuk melihat unit mana yang dapat mencapai tahap itu.",
+  "one term for one thing"
+ ],
+ "<0>{0} Its missions ask for no companion, so no friend is picked.": [
+  "<0>{0} Misinya mensyaratkan tanpa teman, jadi tidak ada teman yang dipilih.",
+  "the meaning was the opposite"
+ ],
+ "<0>{0}Its missions ask for no companion, so no friend is picked.": [
+  "<0>{0}Misinya mensyaratkan tanpa teman, jadi tidak ada teman yang dipilih.",
+  "the meaning was the opposite"
+ ],
+ "<0> Its missions ask for no companion, so no friend is picked.": [
+  "<0> Misinya mensyaratkan tanpa teman, jadi tidak ada teman yang dipilih.",
+  "the meaning was the opposite"
+ ],
+ "<0>Its missions ask for no companion, so no friend is picked.": [
+  "<0>Misinya mensyaratkan tanpa teman, jadi tidak ada teman yang dipilih.",
+  "the meaning was the opposite"
+ ],
+ "Mission 3 of each EXT trial (for Kefka and Neo Exdeath: defeat the party within 20 turns). One-time rewards, 300 each.": [
+  "Misi 3 di setiap trial EXT (untuk Kefka dan Neo Exdeath: kalahkan party dalam 20 giliran). Hadiah sekali saja, masing-masing 300.",
+  "one term for one thing"
+ ],
+ "Everything that raises a stat in percent adds up to a limit: +{0}% for passives, +{1}% for equipment boosts (Doublehand and dual wield bonuses). Past it, more of the same does nothing.": [
+  "Semua yang menaikkan stat dalam persen dijumlahkan sampai batasnya: +{0}% untuk pasif, +{1}% untuk peningkatan perlengkapan (bonus Dua Tangan dan 2 senjata). Lewat dari itu, tambahan yang sama tidak berpengaruh.",
+  "one term for one thing"
+ ],
+ "Everything that raises a stat in percent adds up to a limit: +{0}% for passives on an NV+ unit, +{1}% for equipment boosts (Doublehand and dual wield bonuses). Past it, more of the same does nothing.": [
+  "Semua yang menaikkan stat dalam persen dijumlahkan sampai batasnya: +{0}% untuk pasif unit NV+, +{1}% untuk peningkatan perlengkapan (bonus Dua Tangan dan 2 senjata). Lewat dari itu, tambahan yang sama tidak berpengaruh.",
+  "one term for one thing"
+ ],
+ "At level {0}. Totals add the unit's own stats (base, pots, doors, EX), its passives (the unit's skills, its equipment and its materia; percentages count on the unit's own stats, up to +{1}%, or +{2}% for an NV+ unit), its equipment, the equipment boosts of Doublehand-type passives, its esper (1% of the esper's stats, plus its board) and its vision card. A minus shows in red.": [
+  "Di level {0}. Total menjumlahkan stat unit sendiri (dasar, pot, pintu, EX), pasifnya (skill unit, perlengkapan, dan materia; persentase dihitung dari stat unit sendiri, sampai +{1}%, atau +{2}% untuk unit NV+), perlengkapannya, peningkatan perlengkapan dari pasif seperti Dua Tangan, esper-nya (1% dari stat esper, ditambah papannya), dan kartu vision-nya. Nilai minus ditampilkan merah.",
+  "one term for one thing"
+ ],
+ "<0> piece you don't own yet. Each says where to get it.": [
+  "<0> perlengkapan yang belum kamu miliki. Di sana tercantum cara mendapatkannya.",
+  "clearer"
+ ],
+ "Playing the event's battles earns event points. Each reward is given once, when your point total reaches the amount shown under it. Nothing is bought here.": [
+  "Memainkan battle event memberi poin event. Tiap hadiah diberikan sekali, saat total poinmu mencapai jumlah yang tertera di bawahnya. Tidak ada yang dibeli di sini.",
+  "natural verb"
+ ],
+ "The best level anyone in the party reaches for each job, and who brings it. Core jobs are what most fights need; \"asks\" is what the goal or event wants.": [
+  "Level terbaik yang dicapai siapa pun di party untuk setiap peran, dan siapa yang membawanya. Peran inti adalah yang dibutuhkan sebagian besar pertarungan; \"diminta\" adalah yang dibutuhkan tujuan atau event.",
+  "the label on the page is \"diminta\""
+ ],
+ "Rates the game listed in an event's reward table. Each row is one draw or chest; \"in 10\" is the chance of at least one over 10 tries.": [
+  "Rate yang dicantumkan game di tabel hadiah event. Setiap baris adalah satu kali pengambilan atau peti; \"dalam 10\" adalah peluang mendapat setidaknya satu dalam 10 percobaan.",
+  "draw"
+ ],
+ "each {0}-draw": [
+  "setiap {0} pull",
+  "draw = pull"
+ ]
+}

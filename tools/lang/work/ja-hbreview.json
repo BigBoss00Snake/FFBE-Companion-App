@@ -1,0 +1,522 @@
+{
+ "Raising units: levels, awakening, pots, enhancements, trust and their special moves.": [
+  "ユニットの育成：レベル、覚醒、ポット、アビリティ覚醒、信頼度、必殺技を解説します。",
+  "one word for the same thing in all guides"
+ ],
+ "Each battle lasts up to 10 turns. A roll for initiative happens at the start of each turn. The fight ends when one team is KO'd or 10 turns pass. If time runs out, the winner is the team with more units left. If that is a tie, the team that KO'd more units wins.": [
+  "各バトルは最大10ターンです。各ターンの開始時に、行動順の抽選が行われます。どちらかのチームが全滅するか、10ターンが経過すると終了します。時間切れの場合は、残りユニットが多いチームの勝ちです。同数の場合は、戦闘不能にしたユニットが多いチームの勝ちです。",
+  "natural wording"
+ ],
+ "**Weekly rewards** depend on your rank bracket. Rank 1 to 3000 gets the most, for example Trust Moogle (4), King Pot (8), Pot (2), 10 Arena Summon Tickets, Metal Gigantuar's Here! (3) and Super Trust Moogle Exchange Ticket (5). The lowest bracket (rank 150001 to 300000) gets Trust Moogle (1), Mini Pot (2) and 5 Arena Summon Tickets. The pot type rotates each week, starting Friday 00:00 PST. Rewards are usually mailed two days after the week ends.": [
+  "**週間報酬**は順位の区分で決まります。1位〜3000位が最も多く、たとえばトラストモーグリ（4）、キングポット（8）、ポット（2）、アリーナ召喚チケット10枚、メタルジャボテン登場！（Metal Gigantuar's Here!）（3）、スーパートラストモーグリ交換チケット（5）がもらえます。最下位の区分（150001位〜300000位）は、トラストモーグリ（1）、ミニポット（2）、アリーナ召喚チケット5枚です。ポットの種類は毎週入れ替わり、金曜0:00（PST）から切り替わります。報酬は通常、週が終わった2日後にプレゼントボックスに届きます。",
+  "no official name: English added"
+ ],
+ "Killer abilities against Humans are extra strong, because most units are Human.": [
+  "ほとんどのユニットが人系なので、人系キラーのアビリティは特に強力です。",
+  "natural wording"
+ ],
+ "Prisms of permanent 5★ base units can be exchanged for 8 copies of a 5★ Select Summon Ticket.": [
+  "常設の基本5★ユニットの輝源は、★5セレクト召喚チケット8枚と交換できます。",
+  "official name"
+ ],
+ "Pearls are sold in the Overdrive Exchange, VIP Shop and EX Shop. Fragments of a unit are also sold in the Overdrive Exchange and VIP Shop.": [
+  "珠は、オーバードライブ交換所（Overdrive Exchange）、VIPショップ、EXショップで販売されています。ユニットの欠片も、オーバードライブ交換所とVIPショップで販売されています。",
+  "no official name: English added"
+ ],
+ "A first-weeks plan for new players, plus what each part of the game is for and how energy, battle commands and the daily reset work.": [
+  "新規プレイヤー向けの最初の数週間の計画と、ゲームの各要素の役割、体力、バトルのコマンド、デイリーリセットの仕組みを解説します。",
+  "game term for energy (体力回復薬)"
+ ],
+ "energy": [
+  "体力",
+  "game term for energy (体力回復薬)"
+ ],
+ "FFBE is a mobile RPG where you collect **units** (characters) and build a party of them. Most of your progress comes from making those units stronger.": [
+  "FFBEは、**ユニット**（キャラクター）を集めてパーティを組むモバイルRPGです。ゲームを進めるうえで最も大切なのは、ユニットを強くすることです。",
+  "natural wording"
+ ],
+ "Progress in the story (the world map) until Grandshelt Catacombs. This gives you tickets and **Lapis** (the premium currency).": [
+  "グランシェルト地下墓所（Grandshelt Catacombs）まで、ストーリー（ワールドマップ）を進めます。チケットと**ラピス**（プレミアム通貨）が手に入ります。",
+  "one word for the same thing in all guides; no official name: English added"
+ ],
+ "Level those units in the Chamber of Experience (an enhance vortex). Energy is free there until rank 15. **Metal Cactuars** are fused into units to give them experience.": [
+  "それらのユニットを、経験の間（強化の次元の狭間）でレベルアップします。ランク15までは体力が無料です。**メタルサボテン**をユニットに合成すると、経験値が得られます。",
+  "game term for energy (体力回復薬)"
+ ],
+ "If a raid event is running, do it too. It uses raid orbs, not energy.": [
+  "レイドイベントが開催中なら、そちらも行います。体力ではなく、レイドオーブを使います。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Complete several Rookie Quests for a lot of resources.": [
+  "ルーキークエストをいくつかクリアすると、多くのリソースが手に入ります。",
+  "one word for the same thing in all guides"
+ ],
+ "Time-limited, so do them first. Raid events cost no energy.": [
+  "期間限定なので、最優先で行います。レイドイベントは体力を消費しません。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Run alongside other content. They use orbs, not energy.": [
+  "ほかのコンテンツと並行して行います。体力ではなくオーブを使います。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Always do the daily quests. Rookie Quests give many resources.": [
+  "デイリークエストは必ず行います。ルーキークエストは多くのリソースがもらえます。",
+  "one word for the same thing in all guides"
+ ],
+ "Energy, battle and the daily reset": [
+  "体力、バトル、デイリーリセット",
+  "game term for energy (体力回復薬)"
+ ],
+ "You need **energy** to enter most battles. You gain 1 energy every 5 minutes. Your maximum is your rank level + 40 until rank 100. After that it grows by 1 per 2 levels. Rank is capped at 300, so the maximum is 240. Each rank-up gives you a full refill on top of what you have. Refilling with 100 Lapis also gives your maximum amount.": [
+  "ほとんどのバトルに入るには**体力**が必要です。体力は5分ごとに1回復します。最大値は、ランク100までは「ランクレベル + 40」です。それ以降は、2レベルごとに1ずつ増えます。ランクの上限は300なので、最大値は240です。ランクアップするたびに、持っている分に加えて全回復します。ラピス100個で回復した場合も、最大値まで回復します。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Energy from daily rewards or the inbox can go above your maximum, up to 500. It does not regenerate while you are above your maximum, so avoid claiming it until you can use it.": [
+  "デイリー報酬やプレゼントボックスから得た体力は、最大値を超えて500まで増やせます。最大値を超えている間は自然回復しないので、使えるようになるまで受け取らないようにしてください。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Event types are usually not marked in-game, except story and raid events. Read the event details before you spend energy.": [
+  "ゲーム内では、ストーリーイベントとレイドイベントを除き、通常イベントの種類は表示されません。体力を使う前に、イベントの詳細を読んでください。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Learn how buffs raise your stats, how breaks and imperils weaken enemies, which effects stack and which overwrite each other, and what the break gauge is.": [
+  "強化でステータスが上がる仕組み、ダウンと属性耐性ダウンが敵を弱める仕組み、重複する効果と上書きされる効果、ブレイクゲージとは何かを解説します。",
+  "official wording (ブレイクダメージ)"
+ ],
+ "break gauge": [
+  "ブレイクゲージ",
+  "official wording (ブレイクダメージ)"
+ ],
+ "stagger": [
+  "ブレイク状態",
+  "official wording (ブレイクダメージ)"
+ ],
+ "A **buff** raises a unit's stat for some turns. Buffs are applied to the unit's base stats only, not to equipment. The formula is: (base stats x buffs) + equipment stats. Stat pots add to the base stats, so buffs also multiply them. The exception is abilities like Doublehand, which add a percentage to equipment stats.": [
+  "**強化**は、一定ターンの間ユニットのステータスを上げます。強化はユニット自身の基本ステータスにのみ適用され、装備には適用されません。計算式は（基本ステータス × 強化）+ 装備ステータスです。ステータスポットは基本ステータスに加算されるため、強化の倍率もかかります。例外は、両手持ちのように、装備ステータスに割合を加えるアビリティです。",
+  "one word for the same thing in all guides"
+ ],
+ "The break gauge": [
+  "ブレイクゲージ",
+  "official wording (ブレイクダメージ)"
+ ],
+ "Some enemies have a **break gauge**, a separate bar below HP. When it is emptied, the enemy is staggered. It is temporarily weaker (lower stats and/or resistances) until it recovers after a set time.": [
+  "一部の敵には、HPの下に別のバーとして**ブレイクゲージ**があります。ゲージが空になると、敵はブレイク状態になります。一定時間後に回復するまで、一時的に弱くなります（ステータスや耐性が下がります）。",
+  "official wording (ブレイクダメージ)"
+ ],
+ "Physical, magic, fixed, hybrid and evoke damage fill the gauge. Esper summons, damage over time and bare-handed attacks do not.": [
+  "物理、魔法、固定、ハイブリッド、召喚ダメージがゲージを削ります。幻獣の召喚、継続ダメージ、素手の攻撃は削りません。",
+  "one word for the same thing in all guides"
+ ],
+ "A normal attack, jump or auto-cast attack deals 1x break damage. Counters deal 0.1x.": [
+  "通常攻撃、ジャンプ、自動発動の攻撃は、1倍のブレイクダメージを与えます。カウンターは0.1倍です。",
+  "official wording (ブレイクダメージ)"
+ ],
+ "Break damage depends on the weapon type and the number of attacks. Each attack uses up to 2 weapons plus any booster skill. In a multi-hit combo, each later hit does 80% of the previous break damage (reset by multi-cast or dual wield).": [
+  "ブレイクダメージは、武器の種類と攻撃回数によって決まります。各攻撃は、最大2つの武器とブースタースキルを使います。複数ヒットの連続技では、2ヒット目以降は、それぞれ直前のブレイクダメージの80%になります（連続発動や二刀流でリセットされます）。",
+  "official wording (ブレイクダメージ); fact was wrong"
+ ],
+ "Dual wielding doubles the break damage of a cast. With two of the same weapon type at 100 each, two casts single wielding give 200. Dual wielding gives 400.": [
+  "二刀流にすると、1回の発動のブレイクダメージが2倍になります。同じ種類の武器が2つでそれぞれ100の場合、片手で2回発動すると200、二刀流なら400です。",
+  "official wording (ブレイクダメージ)"
+ ],
+ "The lowest break damage for a weapon type is usually 5, and values change from trial to trial.": [
+  "武器の種類ごとの最小ブレイクダメージは通常5で、値は試練ごとに変わります。",
+  "official wording (ブレイクダメージ)"
+ ],
+ "Learn how hitting an enemy with different units in quick succession multiplies damage, what spark and elemental chains are, and why timing and the same attack pattern matter.": [
+  "異なるユニットで敵に素早く連続して攻撃するとダメージ倍率が上がる仕組み、スパークチェインと属性チェインとは何か、タイミングと同じ攻撃パターンが重要な理由を解説します。",
+  "fact was wrong"
+ ],
+ "**Chaining** means hitting an enemy with different units in quick succession. Each hit after the first deals more damage. Normally the total can reach 4 times normal damage. Some units and items raise this to 6 times.": [
+  "**チェイン**とは、異なるユニットで敵に素早く連続して攻撃することです。2ヒット目以降は、与えるダメージが増えていきます。通常、合計で通常ダメージの4倍まで届きます。一部のユニットやアイテムでは、これが6倍になります。",
+  "fact was wrong"
+ ],
+ "A **chaining family** is a group of units whose skills have identical frames and movement. Two units from the same family can chain without a delay. Well-known families include Stardust Ray, Bolting Strike, Absolute Mirror of Equity, Chaos Wave Awakened, Aureole Ray, Divine Ruination, Piledriver, Quick Hit, Onion Slice and Octaslash. Check the family list to see which units and skills match.": [
+  "**チェインファミリー**は、スキルのフレームと移動が同一のユニットのグループです。同じファミリーのユニット同士は、遅延なしでチェインできます。有名なファミリーには、スターダストレイ、Bolting Strike、極・明鏡、ケイオスウェイヴ（Chaos Wave Awakened）、オレオール・レイ、聖光爆裂破、パイルドライバー、クイックトリック、オニオンスライス、八刀一閃があります。どのユニットとスキルが対応するかは、ファミリー一覧で確認してください。",
+  "official name; no official name: English added"
+ ],
+ "Usually not. The number of materials you get for the energy you spend is low, and the materials you get are random. A better method is to open the materials list, find the one material you need, and look for the monsters that drop it.": [
+  "通常はおすすめしません。使った体力に対して得られる素材の数が少なく、得られる素材もランダムです。より良い方法は、素材一覧を開き、必要な素材を1つ探して、それをドロップするモンスターを探すことです。",
+  "game term for energy (体力回復薬)"
+ ],
+ "variance": [
+  "ダメージ幅",
+  "one word for variance"
+ ],
+ "weapon variance": [
+  "武器のダメージ幅",
+  "one word for variance"
+ ],
+ "General mitigation only": [
+  "全般の軽減のみ",
+  "one word for the same thing in all guides"
+ ],
+ "**Weapon variance**: a range depending on the weapon. One-handed weapons average 115%. Two-handed weapons generally average 150% or 155%.": [
+  "**武器のダメージ幅**：武器によって決まる範囲です。片手武器は平均115%です。両手武器は一般に平均150%または155%です。",
+  "one word for variance"
+ ],
+ "**Final variance**: a random value from 0.85 to 1, averaging 0.925.": [
+  "**最終ダメージ幅**：0.85〜1のランダムな値で、平均は0.925です。",
+  "one word for variance"
+ ],
+ "Magic damage works the same way with MAG and SPR, and without weapon variance. White magic such as Banish or Holy uses SPR as its damage stat.": [
+  "魔法ダメージも、魔力と精神で同じように計算され、武器のダメージ幅はありません。バニシュやホーリーのような白魔法は、精神をダメージのステータスとして使います。",
+  "one word for variance"
+ ],
+ "A target's elemental resistance changes damage: damage times (1 minus resistance), never below 0. A negative resistance (a weakness) increases damage. Resistance above 100% gives no extra damage reduction, but protects you from resistance debuffs.": [
+  "対象の属性耐性はダメージを変えます：ダメージ × (1 − 耐性) で、0を下回ることはありません。マイナスの耐性（弱点）はダメージを増やします。100%を超える耐性でダメージがさらに減ることはありませんが、耐性ダウンへの備えになります。",
+  "natural wording"
+ ],
+ "Mitigation types (physical, magic, general, racial) stack multiplicatively with each other and with Cover and Guard.": [
+  "軽減の種類（物理、魔法、全般、系統）は、互いに、またかばうやガードとも、乗算で重複します。",
+  "one word for the same thing in all guides"
+ ],
+ "How to make abilities stronger with ability awakening, and how to unlock extra latent abilities with Enlightenment Points.": [
+  "アビリティ覚醒でアビリティを強くする方法と、さとりポイントで追加の潜在アビリティを解放する方法を解説します。",
+  "official name"
+ ],
+ "enlightenment points": [
+  "さとりポイント",
+  "official name"
+ ],
+ "chamber of enlightenment": [
+  "さとりの間",
+  "no official name: English added"
+ ],
+ "Attack, Defense, Healing, Support": [
+  "攻め、守り、癒し、支援",
+  "official name"
+ ],
+ "Each unit that has them gets a passive and an active latent ability. You need **Enlightenment Points** to unlock and to upgrade them. Unlock a latent ability once and every current and future copy of that unit has it. For example, unlocking one of Lotus Mage Fina's latent abilities unlocks it for all copies.": [
+  "潜在アビリティを持つユニットには、パッシブとアクティブの潜在アビリティが1つずつあります。解放とアップグレードには**さとりポイント**が必要です。潜在アビリティを一度解放すると、そのユニットの現在と将来のすべてのコピーで使えます。たとえば、白蓮の魔道士フィーナの潜在アビリティの1つを解放すると、すべてのコピーで解放されます。",
+  "official name"
+ ],
+ "Cost in Enlightenment Points": [
+  "さとりポイントのコスト",
+  "official name"
+ ],
+ "Getting Enlightenment Points": [
+  "さとりポイントの入手方法",
+  "official name"
+ ],
+ "The only source is the Chamber of Enlightenment. The Free Daily dungeon costs 1 energy and can be completed once a day. The Bronze, Silver, Gold and Diamond dungeons each need the matching Enlightenment Key. Keys come from special events and promotions, events, and Series Boss Battles. Points also come as rewards from events and Series Boss Battles. They cannot be sold.": [
+  "唯一の入手先は、さとりの間（Chamber of Enlightenment）です。フリーデイリーのダンジョンは体力1を消費し、1日1回クリアできます。ブロンズ、シルバー、ゴールド、ダイヤモンドのダンジョンは、それぞれ対応するさとりの鍵（Enlightenment Key）が必要です。鍵は、特別なイベントやキャンペーン、イベント、シリーズボスバトルで手に入ります。ポイントも、イベントやシリーズボスバトルの報酬として手に入ります。売却はできません。",
+  "game term for energy (体力回復薬); no official name: English added"
+ ],
+ "**Magicite** is what you feed an esper to give it experience. A basic magicite gives 300 experience. Magicite in the esper's color is worth 1.5 times the experience. Magicite is collected in exploration maps, dropped in the Chamber of Crystals, and given as a reward for repeat-clearing any Beginner S Rank in the Colosseum.": [
+  "**魔石**は、幻獣に与えて経験値を得させるものです。基本の魔石は経験値300です。幻獣の色の魔石は、経験値が1.5倍になります。魔石は、探索マップで集めたり、魔石の間でドロップしたり、コロシアムの初級のSランクを繰り返しクリアした報酬として入手できます。",
+  "official name"
+ ],
+ "Enemies may drop **esper stones** when damaged. Esper stones fill the party’s summon gauge. The summon gauge is shared by the whole party. When the gauge is full, a unit that has an esper equipped can use the esper’s **evocation** from its ability menu.": [
+  "敵はダメージを受けると**幻獣ストーン**をドロップすることがあります。幻獣ストーンはパーティの召喚ゲージを溜めます。召喚ゲージはパーティ全体で共有されます。ゲージが満タンになると、幻獣を装備したユニットが、アビリティメニューから幻獣の**召喚**を使えます。",
+  "one word for the same thing in all guides"
+ ],
+ "The Chamber of the Fallen is also a list of boss trials, each with a difficulty number and notable rewards. Many rewards are materia. Two entries are separate sub-chambers: the Chamber of the Indignant and the Chamber of the Reborn.": [
+  "降臨の間もボスの試練の一覧で、それぞれに難易度の数値と主な報酬があります。多くの報酬はマテリアです。2つの項目は別のサブの間です：憤怒の間（Chamber of the Indignant）と再誕の間（Chamber of the Reborn）。",
+  "no official name: English added"
+ ],
+ "Max 10,000; minus 1,000 for each turn after turn 10": [
+  "最大10,000。11ターン目以降は1ターンごとに-1,000",
+  "fact was wrong"
+ ],
+ "You can spend Xenostone Shards in the Special Shop for items and crafting recipes. Each Clash of Wills season also has its own time-limited shop.": [
+  "Xenostone Shardは、スペシャルショップでアイテムやクラフトのレシピと交換できます。Clash of Willsのシーズンごとに、期間限定の専用ショップもあります。",
+  "no official name: English added"
+ ],
+ "An **amazing success** gives two extra rewards: more of the same type as the great success reward, and an Ancient Coin.": [
+  "**超成功**では、追加報酬が2つもらえます：大成功の報酬と同じ種類のものがさらに多く、そして古幣です。",
+  "one word for the same thing in all guides"
+ ],
+ "Relics are used to craft **Adventurer materia**. They also count toward weekly achievements with extra rewards. The materia raise ATK/DEF/MAG/SPR:": [
+  "レリックは**冒険者マテリア**（Adventurer）のクラフトに使います。追加報酬のある週間目標にもカウントされます。マテリアは攻撃/防御/魔力/精神を上げます：",
+  "no official name: English added; natural wording"
+ ],
+ "Adventurer": [
+  "Adventurer",
+  "no official name: English kept"
+ ],
+ "Adventurer II": [
+  "Adventurer II",
+  "no official name: English kept"
+ ],
+ "Adventurer III": [
+  "Adventurer III",
+  "no official name: English kept"
+ ],
+ "Adventurer IV": [
+  "Adventurer IV",
+  "no official name: English kept"
+ ],
+ "Adventurer V": [
+  "Adventurer V",
+  "no official name: English kept"
+ ],
+ "The total number of Relics needed to craft Adventurer V is 3600. The recipe for Adventurer is itself an expedition reward (Relic Hunting Craze II).": [
+  "Adventurer Vをクラフトするのに必要なレリックの合計は3600個です。Adventurerのレシピ自体が、遠征の報酬です（Relic Hunting Craze II）。",
+  "no official name: English added"
+ ],
+ "The **Moogle Cave** expedition raises trust values: 0.3% for units with base rarity 1 to 3 star, 0.2% for base rarity 4 star to NV. Success is always 100%. It is always available, but you can try only 3 times a day. The daily refresh cannot reset it, and an Advance Token cannot speed it up.": [
+  "**モーグリの洞窟**（Moogle Cave）の遠征は、信頼度を上げます：基本レアリティが1★〜3★のユニットは0.3%、基本レアリティが4★〜NVのユニットは0.2%です。成功率は常に100%です。常に利用できますが、挑戦できるのは1日3回までです。毎日の更新ではリセットされず、ワープトークンで短縮もできません。",
+  "one word for the same thing in all guides; star written as in the game's rarity: 4★; no official name: English added"
+ ],
+ "For quick Relics, short expeditions at 10 seconds exist (Relic Hunting Craze I to III) but give only 1 Relic each. The list also gives a Relics-per-day number so you can compare longer ones.": [
+  "手早くレリックを集めるには、10秒の短い遠征（Relic Hunting Craze I〜III）がありますが、1回につきレリック1個しかもらえません。一覧には1日あたりのレリック数も載っているので、より長い遠征と比較できます。",
+  "no official name: English added"
+ ],
+ "This site has two sides: **Official** (the game as it was) and **Exvius Offline** (what the offline app has today). Switch with the toggle at the top. Each side keeps its own box, favourites and filters.": [
+  "このサイトには2つの表示があります：**公式版**（かつてのゲーム）と**Exvius Offline**（オフラインアプリの現在の状態）。上部のボタンで切り替えます。それぞれに別々のボックス、お気に入り、フィルターを保持します。",
+  "natural wording"
+ ],
+ "Every event in the Vortex is always open, and you choose which era you see with a **season** dropdown (Season 1 to Season 5, and Collaborations).": [
+  "次元の狭間のすべてのイベントが常時開催されていて、**シーズン**のドロップダウン（シーズン1〜シーズン5、コラボ）で見る時代を選びます。",
+  "one word for the same thing in all guides"
+ ],
+ "Some units, items and summons exist only in the offline app (for example Christmas Thief Xon). This site marks them EO.": [
+  "一部のユニット、アイテム、召喚はオフラインアプリにしか存在しません（例：クリスマスの盗賊ゾン（Christmas Thief Xon））。このサイトではそれらにEOの印を付けています。",
+  "no official name: English added"
+ ],
+ "Every event and summon page on the Offline side has a **How to get there** box with the steps: for example Vortex → Season 5 → Nemeses → Raids → Heavenly Capital Assault. The Vortex's tabs are Events, Enhance, Special, Nemeses and Chronicle.": [
+  "オフライン版のすべてのイベントと召喚のページには、手順を示す**行き方**のボックスがあります（例：次元の狭間 → シーズン5 → 強敵 → レイド → 神都襲撃）。次元の狭間のタブは、イベント、強化、スペシャル、強敵、クロニクルです。",
+  "button name of this site after the review"
+ ],
+ "Dual Wield is also given by equipment such as Bowie Knife, Second Knife and Split Edge. Doublehand comes with Masamune (FFVII) and Sparky. True Doublehand comes with Marshal Glove and Soul of Paladia.": [
+  "二刀流は、ガンボウイナイフ、Second Knife、スプリットエッジなどの装備からも得られます。両手持ちは正宗(FFVII)とSparkyに付いています。真・両手持ちはマーシャルグローブとパラデイアのソウルに付いています。",
+  "no official name: English added"
+ ],
+ "Short meanings for common FFBE words and abbreviations, in A to Z order.": [
+  "FFBEでよく使われる言葉と略語の短い意味を、英語のA〜Z順でまとめています。",
+  "natural wording"
+ ],
+ "Terms are in A to Z order. Longer guides explain the bigger systems, such as summoning, awakening, trust and pots. The game has more terms than this list covers.": [
+  "用語は英語のA〜Z順です。長めのガイドで、召喚、覚醒、信頼度、ポットなどの大きな仕組みを説明しています。ゲームにはこの一覧より多くの用語があります。",
+  "natural wording"
+ ],
+ "Terms A to Z": [
+  "用語一覧（A〜Z）",
+  "natural wording"
+ ],
+ "Stats. ATK raises physical damage. MAG raises magic damage and gives a small amount of healing. DEF is physical defense. SPR is magic defense and gives a larger amount of healing.": [
+  "ステータス。攻撃は物理ダメージを上げる。魔力は魔法ダメージを上げ、回復量も少し上げる。防御は物理防御。精神は魔法防御で、回復量をより大きく上げる。",
+  "fact was wrong"
+ ],
+ "Adventurer Rewards": [
+  "冒険者報酬（Adventurer Rewards）",
+  "first use in the glossary: English added"
+ ],
+ "A mode where you fight other players' teams. It uses orbs, not energy. Playing 5 matches a day gives 40 Lapis.": [
+  "他のプレイヤーのチームと戦うモード。体力ではなくオーブを使う。1日5試合でラピス40を獲得。",
+  "game term for energy (体力回復薬)"
+ ],
+ "A battle mode against set enemies. It uses orbs, not energy.": [
+  "決まった敵と戦うバトルモード。体力ではなくオーブを使う。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Companion / friend unit": [
+  "同行者／フレンドユニット",
+  "natural wording"
+ ],
+ "Energy (NRG)": [
+  "体力（NRG）",
+  "game term for energy (体力回復薬)"
+ ],
+ "A powerful being you equip to a unit. It gives stats and abilities, and can be summoned in battle once the esper gauge is full.": [
+  "ユニットに装備する強力な存在。ステータスとアビリティを与え、召喚ゲージが満タンになるとバトル中に召喚できる。",
+  "one word for the same thing in all guides"
+ ],
+ "Esper stone": [
+  "幻獣ストーン（Esper stone）",
+  "first use in the glossary: English added"
+ ],
+ "Dropped by enemies when they are damaged. It fills the party's esper (summon) gauge.": [
+  "敵がダメージを受けたときにドロップする。パーティの召喚ゲージを満たす。",
+  "one word for the same thing in all guides"
+ ],
+ "An enhancer that is only sold for Gil.": [
+  "売ってギルにするためだけの強化素材。",
+  "fact was wrong"
+ ],
+ "A passive that adds damage against a race of enemy. It normally caps at 4 times.": [
+  "特定の系統の敵への与ダメージを増やすパッシブ。通常は4倍が上限。",
+  "one word for the same thing in all guides"
+ ],
+ "A rarity above 7★. It needs the unit's STMR, fragments and ascension pearls.": [
+  "7★を超えるレアリティ。ユニットのSTMR、欠片、飛翔の珠が必要。",
+  "official name"
+ ],
+ "An event that uses raid orbs instead of energy. Orbs refresh once per hour, to a maximum of 5.": [
+  "体力の代わりにレイドオーブを使うイベント。オーブは1時間に1回復し、最大5。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Your account level. It sets your maximum energy.": [
+  "アカウントのレベル。最大体力が決まる。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Rookie Quests": [
+  "ルーキークエスト（Rookie Quests）",
+  "one word for the same thing in all guides; first use in the glossary: English added"
+ ],
+ "4 star and higher Guaranteed Tickets, and a Perma-Premium 10+1 Summon Ticket": [
+  "4★以上確定召喚チケット、および恒常プレミアム10+1連召喚チケット",
+  "star written as in the game's rarity: 4★"
+ ],
+ "Each month gives a set of Trust Mastery percentage, Lapis, Energy, Star Quartz, Rare Summon Tickets and other rewards. For the first half of 2021 the totals were 15% trust mastery, 1,800 to 1,900 Lapis and 10 Star Quartz each month.": [
+  "毎月、信頼度（%）、ラピス、体力、スタークォーツ、レア召喚チケットなどの報酬がセットで手に入ります。2021年前半の合計は、毎月、信頼度15%、ラピス1,800〜1,900、スタークォーツ10個でした。",
+  "game term for energy (体力回復薬); natural wording"
+ ],
+ "A **leader skill** is a passive ability that some units have. It is innate to certain units of 7 star rarity or higher. It buffs stats for your whole party. Only the leader skill of the unit you set as the **Leader** of the party is active. The other units' leader skills do nothing.": [
+  "**リーダースキル**は、一部のユニットが持つパッシブアビリティです。レアリティ7★以上の特定のユニットに固有で、パーティ全体のステータスを強化します。有効なのは、パーティの**リーダー**に設定したユニットのリーダースキルだけです。他のユニットのリーダースキルには効果がありません。",
+  "natural wording"
+ ],
+ "Each leader skill names one or two categories. The buff goes to every party unit that belongs to any of them.": [
+  "各リーダースキルは1つまたは2つのカテゴリを指定します。強化は、そのいずれかに属するパーティの全ユニットにかかります。",
+  "natural wording"
+ ],
+ "Leader skill buffs stack on top of similar buffs, such as buffs cast in battle.": [
+  "リーダースキルの強化は、バトル中にかけた強化など、同様の強化にさらに上乗せされます。",
+  "natural wording"
+ ],
+ "The Chamber of Experience in the Vortex of Desires gives unit experience. The ADV version has the best experience per energy. A friend who can solo it makes it better still.": [
+  "次元の狭間の経験の間で、ユニットの経験値が得られます。上級版は、体力あたりの経験値が最も高いです。1人で攻略できるフレンドがいれば、さらに良くなります。",
+  "game term for energy (体力回復薬); Vortex of Desires = 次元の狭間"
+ ],
+ "In the first days, the Chamber of Experience costs no energy until rank 15.": [
+  "序盤の数日間は、ランク15まで経験の間に体力がかかりません。",
+  "game term for energy (体力回復薬)"
+ ],
+ "Raid events use raid orbs, not energy, and their coins can be spent on Metal Cactuars.": [
+  "レイドイベントは体力ではなくレイドオーブを使い、そのコインはメタルサボテンと交換できます。",
+  "game term for energy (体力回復薬)"
+ ],
+ "The Chamber of Riches, which gives Gil, is generally a waste of energy. Look for other Gil sources.": [
+  "ギルが手に入る富豪の間は、一般的に体力の無駄です。他のギルの入手手段を探してください。",
+  "game term for energy (体力回復薬)"
+ ],
+ "The formula: Experience to the next level is Growth Factor x 500000 x ((Current Level / 99) ^ 2.5 - ((Current Level - 1) / 99) ^ 2.5). It works for all patterns except 6.": [
+  "計算式：次のレベルまでの経験値は、成長係数 × 500000 × ((現在のレベル / 99) ^ 2.5 - ((現在のレベル - 1) / 99) ^ 2.5)。パターン6を除くすべてのパターンで成り立ちます。",
+  "natural wording"
+ ],
+ "All units that take part in a battle gain LB EXP, based on the energy or orbs used.": [
+  "バトルに参加したすべてのユニットが、使った体力またはオーブに応じてLB経験値を得ます。",
+  "game term for energy (体力回復薬)"
+ ],
+ "**Petrify**: if your whole party is turned to stone, the game is over. A petrified enemy counts as an instant KO. It does not affect the dungeon mission \"Clear without an ally being KO'd\".": [
+  "**石化**：パーティ全員が石になるとゲームオーバーです。石化した敵は即死扱いになります。ダンジョンミッション「誰も戦闘不能になることなくクリア」には影響しません。",
+  "fact was wrong; the game's own wording of the mission"
+ ],
+ "Cures for all ailments: Panacea, Blessed Heart, Dance of Life, Healing Prayer and more.": [
+  "すべての状態異常を治すもの：オールキュアー、Blessed Heart、Dance of Life、全癒の祈りなど。",
+  "no official name: English added"
+ ],
+ "Some Limit Bursts, such as Anastasis, Ayaka and Refia, also cure ailments.": [
+  "アナスタシス、アヤカ、レフィアなど、一部のユニットのリミットバーストも状態異常を治します。",
+  "fact was wrong"
+ ],
+ "Equipment can nullify or resist ailments. Examples: Ribbon, Hairpin of Purity, Malboro Shield and Anti-Disaster nullify several ailments at once. Items marked with a percentage only resist, for example Augmentation Glasses (60%) and Seed of Hope (50%). Abilities such as Immunization, Clear Veil and Status Reset nullify all ailments.": [
+  "装備で状態異常を無効にしたり耐性をつけたりできます。例：リボン、純心の髪飾り、モルボルシールド、アンチディスアスターは、複数の状態異常を一度に無効にします。割合が付いたアイテムは耐性のみで、例えばAugmentation Glasses（60%）やフォーチュンベイビー（50%）です。予防接種、クリアヴェール、ステートリセッタなどのアビリティは、すべての状態異常を無効にします。",
+  "no official name: English added"
+ ],
+ "Lapis. Rare units with a higher rate for featured units.": [
+  "ラピス。レアユニットの召喚で、ピックアップユニットの確率が高い。",
+  "fact was wrong"
+ ],
+ "Rare units with a restriction on 5★/NV units.": [
+  "レアユニットの召喚で、5★/NVユニットに制限がある。",
+  "fact was wrong"
+ ],
+ "Uses a 5★ Select Summon Ticket (10). You pick a 5★ unit that can be awakened to 7★. No limited units.": [
+  "★5セレクト召喚チケット（10枚）を使う。7★まで覚醒できる5★ユニットを選べる。限定ユニットは含まれない。",
+  "official name"
+ ],
+ "No featured units. One 4★ or better is guaranteed (5★ for the 5★ Guaranteed version).": [
+  "ピックアップユニットなし。4★以上が1体確定（5★確定版では5★）。",
+  "star written as in the game's rarity: 4★"
+ ],
+ "A multi summon for 5000 Lapis, or a Guaranteed Ticket (4★/5★/NV), raises the rate of the first pull only. The rest use the normal rates. The game never confirmed these rates; the community figures are 85% for 4★, 12% for 5★ and 3% for NV.": [
+  "5000ラピスの連続召喚、または確定チケット（4★/5★/NV）は、最初の1回の確率だけを上げます。残りは通常の確率です。ゲームはこの確率を公表していません。コミュニティの数字は、4★が85%、5★が12%、NVが3%です。",
+  "one word for the same thing in all guides; star written as in the game's rarity: 4★"
+ ],
+ "Source": [
+  "入手先",
+  "one word for the same thing in all guides"
+ ],
+ "Full energy refill, or full refill of Colosseum, Arena, Raid and equipment orbs": [
+  "体力の全回復、またはコロシアム、アリーナ、レイド、装備のオーブの全回復",
+  "game term for energy (体力回復薬)"
+ ],
+ "Extra Vortex of Desires unlock for the day (4 per day)": [
+  "その日の次元の狭間の追加解放（1日4回）",
+  "Vortex of Desires = 次元の狭間"
+ ],
+ "As a beginner, use at least some tickets or a multi summon early. It helps you fill your party. Avoid spending Lapis on revives and expensive bundles.": [
+  "初心者は、早めにチケットか連続召喚を少なくとも一部使いましょう。パーティを埋めるのに役立ちます。蘇生や高額なバンドルにラピスを使うのは避けてください。",
+  "one word for the same thing in all guides"
+ ],
+ "**Mitigation** is a percentage reduction on incoming damage. There are four types: physical, magic, general and racial. Different types stack multiplicatively with each other, and with Cover and Guard. Most provoke skills give general mitigation. An exception is White Knight Noel's Bring It On, which gives the caster physical and magic mitigation.": [
+  "**ダメージ軽減**は、受けるダメージの割合での軽減です。物理、魔法、全般、系統の4種類があります。異なる種類は、互いに、またかばうやガードとも乗算で重複します。ほとんどの挑発スキルは全般ダメージ軽減を与えます。例外は白騎士ノエルのBring It Onで、使用者に物理と魔法のダメージ軽減を与えます。",
+  "one word for the same thing in all guides; no official name: English added"
+ ],
+ "**Cover** gives a unit a chance to take an attack aimed at an ally. The basic Cover passive has a chance of 5% to protect one ally from physical damage. Learners include Cecil and Libertus (3 star, level 1).": [
+  "**かばう**は、味方に向けられた攻撃を代わりに受ける確率をユニットに与えます。基本のかばうパッシブは、物理ダメージから味方1体を守る確率が5%です。習得するユニットにはセシルとリベルト（3★、レベル1）がいます。",
+  "star written as in the game's rarity: 4★"
+ ],
+ "Partially unmitigated physical damage (\"ignore DEF\") bypasses cover. Partially unmitigated magic damage does not.": [
+  "一部が軽減されない物理ダメージ（「防御無視」）は、かばうをすり抜けます。一部が軽減されない魔法ダメージは、すり抜けません。",
+  "fact was wrong"
+ ],
+ "**Evasion** is a percentage chance to avoid damage completely. The basic Evade passive gives 10% physical evasion. Physical evasion can reach 100%.": [
+  "**回避**は、ダメージを完全に避ける確率です。基本のパッシブ「しらはどり」は物理回避10%を与えます。物理回避は100%に達することがあります。",
+  "official name"
+ ],
+ "Magic evasion only works against proper magic spells, not special abilities that deal magic damage. It does not stack: only the highest source counts.": [
+  "魔法回避は、本物の魔法にしか効かず、魔法ダメージを与える特殊アビリティには効きません。重複せず、最も効果の高いものだけが有効です。",
+  "one word for the same thing in all guides; fact was wrong"
+ ],
+ "Counters from different sources stack, but this only raises the chance. It does not raise the number of counters.": [
+  "別々の手段で得たカウンターは重複しますが、上がるのは確率だけで、カウンターの回数は増えません。",
+  "one word for the same thing in all guides; fact was wrong"
+ ],
+ "Counters deal only 0.1x break damage to an enemy's break gauge.": [
+  "カウンターは、敵のブレイクゲージに0.1倍のブレイクダメージしか与えません。",
+  "official wording (ブレイクダメージ)"
+ ],
+ "Awakening can improve Counter. Snow's goes from 30% to 38%, then 45%. Demon Rain's goes from 30% to 40%, from 2x to 3x damage, and gains a 30% critical rate.": [
+  "アビリティ覚醒でカウンターを強化できます。スノウのものは30%から38%、さらに45%になります。悪魔のレインのものは、30%から40%、ダメージが2倍から3倍になり、30%のクリティカル率が加わります。",
+  "fact was wrong"
+ ],
+ "The Moogle Cave: 0.3% for base 1★ to 3★ units, 0.2% for base 4★ to 5★ units.": [
+  "モーグリの洞窟：基本1★〜3★のユニットは0.3%、基本4★〜5★のユニットは0.2%。",
+  "star written as in the game's rarity: 4★"
+ ],
+ "One specific unit (same trust name)": [
+  "特定の1体のユニット（信頼度の名前が同じもの）",
+  "one word for the same thing in all guides"
+ ],
+ "Sources include the VIP Shop, Fat Chocobo, the Obnixus Drop Exchange, daily login rewards, quests, Expeditions, events, the Chamber of the Fallen, Short Stories, monthly Arena rewards and special gacha campaigns. King Mog sells them during events.": [
+  "入手先には、VIPショップ、デブチョコボ、オブニクサスのドロップ交換所、デイリーログイン報酬、クエスト、遠征、イベント、降臨の間、ショートストーリー、月間アリーナ報酬、特別なガチャキャンペーンがあります。モーグリ王はイベント中にそれらを販売します。",
+  "one word for the same thing in all guides"
+ ],
+ "Super Trust Moogles are rarer. Typical values are 50% or 100% for 5★, and 5%, 10% or 50% for 3★. Sources include special gacha campaigns, the Obnixus Drop Exchange, premium bundles, and trading 90 or 50 Super Trust Moogle Exchange Tickets to the Moogle Guard Captain. For units with base NV, you get a unit-specific Super Trust Moogle when you awaken the unit to EX, so you do not fuse duplicates to get the STMR.": [
+  "スーパートラストモーグリはより貴重です。典型的な値は、5★が50%または100%、3★が5%、10%、50%です。入手先には、特別なガチャキャンペーン、オブニクサスのドロップ交換所、プレミアムバンドルのほか、モーグリ衛兵隊長（Moogle Guard Captain）のところでスーパートラストモーグリ交換チケット90枚または50枚と交換する方法があります。基本NVのユニットは、EXに覚醒させたときにそのユニット専用のスーパートラストモーグリが手に入るため、STMRのために重複を合成する必要はありません。",
+  "one word for the same thing in all guides; no official name: English added; meaning: the tickets are traded at the Captain"
+ ],
+ "**Units**: every unit with its kit, abilities (with their type: physical, magic or hybrid, the spell colour and the element), stats, how to get it and its banners.": [
+  "**ユニット**：各ユニットの性能、アビリティ（種類：物理、魔法、ハイブリッド、魔法の色、属性）、ステータス、入手方法、ピックアップ召喚。",
+  "kit = 性能 in Japanese guides"
+ ],
+ "**Events** and **Summons**: rewards, battles, rates and, on the Offline side, how to get there.": [
+  "**イベント**と**召喚**：報酬、バトル、確率、そしてオフライン版では行き方。",
+  "button name of this site after the review"
+ ],
+ "**Tier List**: every unit from S to F by a score read from its kit, or by community lists. Open it from the Units page.": [
+  "**ティアリスト**：性能から読み取ったスコア、またはコミュニティのリストで、全ユニットをSからFまで評価。ユニットページから開けます。",
+  "kit = 性能 in Japanese guides"
+ ],
+ "Awaken a Neo Vision based unit to EX+1 and to EX+3. These are the unit-specific cards.": [
+  "基本レアリティがNeo VisionのユニットをEX+1とEX+3まで覚醒させる。これらがユニット専用カードです。",
+  "natural wording"
+ ],
+ "In Order to Change the World: +100 max ATK. Increase HP/DEF (40%) when equipped with a great sword, and, with a Male Unit, Increase HP/DEF (20%). It belongs to Rain -Neo Vision- and Rain -FFI Form-.": [
+  "世界を変えるために：最大攻撃+100。大剣を装備しているときHP/防御上昇（40%）、さらに男性ユニットならHP/防御上昇（20%）。黎明の騎士レイン（Rain -Neo Vision-）とレイン -FFIフォーム-専用です。",
+  "official name; official name; the English kept beside it"
+ ]
+}

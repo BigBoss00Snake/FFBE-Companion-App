@@ -1,0 +1,54 @@
+{
+ "Raise {0} to level {1}, the most it can have at {2}★. A new fight, <0>, appears in {3}.": [
+  "{0}をレベル{1}（{2}★での最大）まで上げます。新しいバトル<0>が{3}に出現します。",
+  "battle = バトル"
+ ],
+ "Physical hits finish the fight, and two hitters chaining together multiply each other's damage.": [
+  "物理攻撃はバトルの決め手です。アタッカー2体でチェインすると、互いのダメージ倍率が上がります。",
+  "battle = バトル"
+ ],
+ "{0} units out by {1}, the best match for this party and fight first": [
+  "{1}時点で登場済みのユニット{0}体、このパーティとバトルに最も合う順",
+  "battle = バトル"
+ ],
+ "{0} units, the best match for this party and fight first": [
+  "ユニット{0}体、このパーティとバトルに最も合う順",
+  "battle = バトル"
+ ],
+ "Boss data from the event's wiki page. The wiki does not list every attack, and the game may have changed a fight later: treat this as a starting point. Who can join comes from the game's own rules.": [
+  "ボスのデータはイベントのWikiページより。Wikiはすべての攻撃を載せているわけではなく、ゲームが後からバトルを変更した可能性もあります：出発点としてお使いください。参加できるユニットはゲーム自身のルールによります。",
+  "battle = バトル"
+ ],
+ "Boss data from the event's wiki page. The wiki does not list every attack, and the game may have changed a fight later: treat this as a starting point.": [
+  "ボスのデータはイベントのWikiページより。Wikiはすべての攻撃を載せているわけではなく、ゲームが後からバトルを変更した可能性もあります：出発点としてお使いください。",
+  "battle = バトル"
+ ],
+ "Pick an event to see its bosses, what to bring, and the types and units that suit it. Auto-pick then builds for that fight.": [
+  "イベントを選ぶと、ボス、必要な対策、おすすめのタイプとユニットを確認できます。自動選択もそのバトルに合わせて編成します。",
+  "battle = バトル"
+ ],
+ "strongest for this fight": [
+  "このバトルで最強",
+  "battle = バトル"
+ ],
+ "{0}, battle animation": [
+  "{0}、バトルアニメーション",
+  "battle = バトル"
+ ],
+ "{0}, battle stance": [
+  "{0}、バトルの構え",
+  "battle = バトル"
+ ],
+ "Battle": [
+  "バトル",
+  "battle = バトル"
+ ],
+ "The best level anyone in the party reaches for each job, and who brings it. Core jobs are what most fights need; \"asks\" is what the goal or event wants.": [
+  "パーティの誰かが各役割で到達した最高レベルと、それを担うユニットです。主要な役割はほとんどのバトルに必要なもので、「必要」は目標やイベントが求めるものです。",
+  "battle = バトル"
+ ],
+ "Low chance from any boss battle monster or esper encounter.": [
+  "ボスバトルのモンスターまたは幻獣とのバトルで、低確率で入手。",
+  "battle = バトル"
+ ]
+}

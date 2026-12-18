@@ -26,6 +26,7 @@ project. Exvius Offline is itself an unofficial fan project.
 |---|---|---|
 | aEnigmatic/ffbe and ffbe-jp datamines (https://github.com/aEnigmatic/ffbe) | Units, items, equipment, materia, shops, quests, recipes, worlds and missions | MIT |
 | Final Fantasy Brave Exvius Wiki, Fandom (https://exvius.fandom.com/) | Unit, item, event and rate data, event and banner art | CC BY-SA 3.0 (text) |
+| FFBE Equip by lyrgard (https://github.com/lyrgard/ffbeEquip) | Which older weapons get which enhancement (about 25 weapons the wiki leaves out) | ISC |
 | FFBE end-of-service content-server archive, archive.org (https://archive.org/details/ffbe-eos-contentserver-archive) | The game's own icons, sprites, animations and art | © SQUARE ENIX |
 | Official FFBE X account (@FFBE_EN) | Release dates and announcements | © SQUARE ENIX |
 | Square Enix Latin America press site | The FFBE logo | © SQUARE ENIX |

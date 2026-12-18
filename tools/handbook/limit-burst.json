@@ -1,0 +1,159 @@
+{
+ "id": "limit-burst",
+ "title": "Limit Bursts",
+ "cat": "Units",
+ "level": "Beginner",
+ "summary": "Understand how Limit Burst levels work, how they are gained, how much EXP they need, and how Burst Pots speed this up.",
+ "tags": [
+  "limit burst",
+  "LB",
+  "burst level",
+  "LB level",
+  "burst pot",
+  "king burst pot",
+  "mini burst pot",
+  "LB exp",
+  "limit burst level"
+ ],
+ "body": [
+  {
+   "h": "What a Limit Burst level is"
+  },
+  {
+   "p": "A **Limit Burst** (**LB**) is a unit's special move. Each unit has an **LB level** that you can raise. This guide covers raising it: how much EXP each level needs and how to get it. It does not describe what each level changes in the move itself."
+  },
+  {
+   "h": "How LB EXP is gained"
+  },
+  {
+   "ul": [
+    "All units that take part in a battle gain LB EXP, based on the energy or orbs used.",
+    "You can also feed **Burst Pots**, which are items that give LB EXP at once."
+   ]
+  },
+  {
+   "h": "How far a unit can go"
+  },
+  {
+   "p": "The maximum level depends on the unit's base rarity. After the Version 3.0.1 update, LB leveling was changed to follow a unit's base rarity, not its awakened rarity."
+  },
+  {
+   "table": {
+    "head": [
+     "Unit",
+     "Top LB level",
+     "Total EXP from level 1 to top"
+    ],
+    "rows": [
+     [
+      "1 star",
+      "3",
+      "170"
+     ],
+     [
+      "2 star",
+      "5",
+      "700"
+     ],
+     [
+      "3 star (old values)",
+      "10",
+      "4,500"
+     ],
+     [
+      "4 star (old values)",
+      "15",
+      "15,050"
+     ],
+     [
+      "5 star (old values)",
+      "20",
+      "36,100"
+     ],
+     [
+      "6 star (old values)",
+      "25",
+      "71,400"
+     ],
+     [
+      "3-6 star (current)",
+      "25",
+      "39,500"
+     ],
+     [
+      "4-6 star (current)",
+      "25",
+      "43,550"
+     ],
+     [
+      "5 star to NV (current)",
+      "30",
+      "165,850"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Some units, starting with Radiant Lightning, go up to LB level 40. For the 5 star to NV group, going from level 1 to 40 takes 498,350 EXP in total."
+  },
+  {
+   "p": "EXP needed per level rises as you go. For example, in the 3-6 star group, level 1 to 2 costs 300 EXP and level 24 to 25 costs 3,550 EXP."
+  },
+  {
+   "h": "Burst Pots"
+  },
+  {
+   "p": "There are three sizes of pot. Their EXP values are:"
+  },
+  {
+   "table": {
+    "head": [
+     "Pot",
+     "LB EXP"
+    ],
+    "rows": [
+     [
+      "Mini Burst Pot",
+      "100"
+     ],
+     [
+      "Burst Pot",
+      "3,000"
+     ],
+     [
+      "King Burst Pot",
+      "10,000"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Example: a 5 star to NV unit going from level 1 to 30 needs about 56 Burst Pots if you use only Burst Pots (this count includes some leveled-up pots used as fodder). Using King Burst Pots takes far fewer, about 17 by the same count."
+  },
+  {
+   "h": "Good to know"
+  },
+  {
+   "ul": [
+    "LB levels carry over when a unit awakens.",
+    "LB levels do not carry over when you fuse a unit."
+   ]
+  },
+  {
+   "tip": "To waste the least EXP with unleveled pots for levels 1 to 30, the most efficient mix is 16 King Burst Pots, 1 Burst Pot and 29 Mini Burst Pots. For levels 1 to 40 it lists 49 King Burst Pots, 2 Burst Pots and 24 Mini Burst Pots."
+  }
+ ],
+ "links": [
+  [
+   "Items",
+   "#/items"
+  ],
+  [
+   "My Box",
+   "#/box"
+  ]
+ ],
+ "sources": [
+  "Limit Bursts"
+ ]
+}

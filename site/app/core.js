@@ -1,8 +1,9 @@
 // core.js: the game-agnostic engine. Nothing in this file knows about FFBE.
 // Everything game-specific comes from games/<id>/game.json and games/<id>/data/.
 
-import { norm } from './search-index.js';
 import { fill } from './template.js';
+import { tr, trKids, ATTRS, done, LANG } from './i18n.js';
+import { descBucket } from './i18n-key.js';
 
 export const G = { id: null, base: '', cfg: null };
 
@@ -81,18 +82,18 @@ export function h(sel, attrs, ...kids) {
       if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
       else if (k === 'class') el.className += ' ' + v;
       else if (k === 'style' && typeof v === 'object') for (const [p, pv] of Object.entries(v)) el.style.setProperty(p, pv);
-      else el.setAttribute(k, v === true ? '' : v);
+      else el.setAttribute(k, v === true ? '' : ATTRS.has(k) ? tr(v) : v);
     }
   }
   append(el, kids);
   return el;
 }
+// text is translated here, a sentence with its inner elements as one (i18n.js)
 function append(el, kids) {
-  for (const k of kids.flat(Infinity)) {
-    if (k == null || k === false) continue;
-    el.append(k instanceof Node ? k : document.createTextNode(String(k)));
-  }
+  const list = kids.flat(Infinity).filter(k => k != null && k !== false);
+  for (const k of trKids(list)) el.append(k instanceof Node ? k : textNode(String(k)));
 }
+const textNode = s => { const n = document.createTextNode(s); done.add(n); return n; };
 
 // run fn once typing pauses (search boxes): one timer per box
 export function onInput(el, fn, ms = 120) {
@@ -100,7 +101,7 @@ export function onInput(el, fn, ms = 120) {
   el.addEventListener('input', () => { clearTimeout(t); t = setTimeout(fn, ms); });
 }
 // replaceChildren prints null, false and nested lists as text: put() flattens and drops empties
-export const put = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(k => k != null && k !== false && k !== ''));
+export const put = (el, ...kids) => el.replaceChildren(...trKids(kids.flat(Infinity).filter(k => k != null && k !== false && k !== '')).map(k => (k instanceof Node ? k : textNode(String(k)))));
 
 export function img(src, alt = '', o = {}) {
   return h('img', { src: asset(src), alt, loading: o.eager ? 'eager' : 'lazy', decoding: 'async',
@@ -137,11 +138,19 @@ export function banner(src, alt = '', o = {}) {
   return el;
 }
 
+// a description the game itself has in the reader's language (data/lang/<l>/desc, by item key); English until it is there
+export function gameDesc(sel, key, en) {
+  const el = h(sel, { 'data-notr': '' }); el.textContent = en;
+  key = String(key || '').replace(/^eo-/, '');
+  if (LANG !== 'en' && key) load(`data/lang/${LANG}/desc/${String(descBucket(key)).padStart(2, '0')}.json`).then(o => { if (o?.[key]) el.textContent = o[key]; });
+  return el;
+}
+
 // Numbers inside prose are bolded in the accent colour, as the reference site does.
 export function rich(text) {
   const frag = document.createDocumentFragment();
-  String(text).split(/(\d[\d,.]*(?:%|x|k|M)?)/g).forEach((part, i) => {
-    frag.append(i % 2 ? h('b.num', part) : document.createTextNode(part));
+  tr(String(text)).split(/(\d[\d,.]*(?:%|x|k|M)?)/g).forEach((part, i) => {
+    frag.append(i % 2 ? h('b.num', part) : textNode(part));
   });
   return frag;
 }
@@ -165,6 +174,7 @@ function enNum(n) {
   f = f.replace(/0+$/, '');
   return (n < 0 || Object.is(n, -0) ? '-' : '') + i.replace(/\B(?=(\d{3})+$)/g, ',') + (f && '.' + f);
 }
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const fmt = {
   date(iso, short) {
@@ -172,15 +182,19 @@ export const fmt = {
     const [y, m, d] = String(iso).split('-').map(Number);
     const mon = MONTHS[m - 1];
     if (!mon || !d) return String(iso);
+    if (LANG === 'ja') return `${y}年${m}月${d}日`;
+    if (LANG === 'id') { const bl = BULAN[m - 1]; return `${d} ${short ? bl.slice(0, 3) : bl} ${y}`; }
     return `${d} ${short ? mon.slice(0, 3) : mon} ${y}`;
   },
-  num: n => (n == null ? '' : enNum(Number(n))),
+  num: n => (n == null ? '' : LANG === 'id' ? enNum(Number(n)).replace(/[,.]/g, c => (c === ',' ? '.' : ',')) : enNum(Number(n))), // 11.699,5 in Indonesian
   pct(p, digits) {
     const v = p * 100;
     const d = digits ?? (v >= 10 ? 1 : v >= 1 ? 1 : 2);
     return `${v.toFixed(d).replace(/\.0+$/, '')}%`;
   },
   compact(n) {
+    if (LANG === 'ja' && n >= 1e4) return n >= 1e8 ? `${+(n / 1e8).toFixed(1)}億` : `${+(n / 1e4).toFixed(1)}万`;
+    if (LANG === 'id' && n >= 1e3) { const [d, u] = n >= 1e9 ? [1e9, 'M'] : n >= 1e6 ? [1e6, 'jt'] : [1e3, 'rb']; return `${String(+(n / d).toFixed(1)).replace('.', ',')} ${u}`; } // miliar, juta, ribu
     if (n >= 1e9) return `${+(n / 1e9).toFixed(1)}B`; // boss HP runs to billions: 3.6B, not 3600M
     if (n >= 1e6) return `${(n / 1e6).toFixed(n % 1e6 ? 1 : 0)}M`;
     if (n >= 1e3) return `${(n / 1e3).toFixed(n % 1e3 ? 1 : 0)}k`;
@@ -212,65 +226,8 @@ export function bannerRates(banner, model) {
 }
 
 /* ---------- search: typo-tolerant ---------- */
-// Optimal string alignment distance (Levenshtein + adjacent swaps).
-export function osa(a, b) {
-  const m = a.length, n = b.length;
-  if (Math.abs(m - n) > 2) return 9;
-  const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
-  for (let j = 1; j <= n; j++) d[0][j] = j;
-  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
-    const c = a[i - 1] === b[j - 1] ? 0 : 1;
-    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
-    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-  }
-  return d[m][n];
-}
-const allowance = w => (w.length <= 3 ? 0 : w.length <= 6 ? 1 : 2);
-
-// Each entry's words are normalised once (kept per entry object), and each distinct word is scored once per query:
-// the typo check is the slow part, and thousands of entries share the same words.
-const prepped = new WeakMap();
-function prep(e) {
-  let p = prepped.get(e);
-  if (!p) {
-    const name = norm(e.name);
-    prepped.set(e, p = { name, words: [...name.split(' '), ...(e.words || []).filter(Boolean).flatMap(w => norm(String(w)).split(' '))] });
-  }
-  return p;
-}
-
-// entries: [{type, id, name, route, words: [extra searchable words]}]
-// Returns [{entry, score, readAs}] best first. readAs says how a typo was read.
-export function search(entries, query) {
-  const q = norm(query);
-  if (!q) return [];
-  // one scorer per query word: 3 exact, 2 prefix, 1 a close typo, 0 no match
-  const scorers = q.split(' ').map(w => {
-    const memo = new Map();
-    return t => {
-      let s = memo.get(t);
-      if (s === undefined) memo.set(t, s = t === w ? 3 : t.startsWith(w) && w.length >= 2 ? 2 : osa(w, t) <= allowance(w) ? 1 : 0);
-      return s;
-    };
-  });
-  const out = [];
-  for (const e of entries) {
-    const { name, words } = prep(e);
-    let score = name.includes(q) ? (name.startsWith(q) ? 6 : 4) : 0, readAs = null, all = true;
-    for (const sc of scorers) {
-      let best = 0;
-      for (const t of words) {
-        const s = sc(t);
-        if (s === 1 && !best) readAs = t;
-        if (s > best) best = s;
-      }
-      if (!best) { all = false; break; } // every word must match somewhere
-      score += best;
-    }
-    if (all && score) out.push({ entry: e, score, readAs });
-  }
-  return out.sort((a, b) => b.score - a.score);
-}
+// the search itself lives in search-index.js (no DOM, so tools/check-search.mjs runs it in Node); core.js passes it on (2026-12-17)
+export { search, osa } from './search-index.js';
 
 /* ---------- small UI services ---------- */
 export function toast(msg) {

@@ -1,0 +1,22 @@
+{
+ "**Exploration maps.** Every exploration has a few collection points. These give different types of magicites, crysts and some crafting materials. The collection points reset every time you enter the map.": [
+  "**Peta eksplorasi.** Setiap eksplorasi punya beberapa titik pengumpulan. Titik ini memberi berbagai jenis magilit, batu kristal, dan beberapa material pembuatan. Titik pengumpulan direset setiap kali kamu memasuki peta.",
+  "official: kristal (Ice Cryst = Kristal Es)"
+ ],
+ "cryst": [
+  "kristal",
+  "official: kristal (Ice Cryst = Kristal Es)"
+ ],
+ "Materials are crysts. Each type has five tiers, T1 to T5. The names are Alcryst (T1), Milcryst (T2), Heavicryst (T3), Giancryst (T4) and Purecryst (T5). You need the type that matches the ability.": [
+  "Materialnya adalah kristal. Setiap jenis punya lima tingkat, T1 sampai T5. Namanya adalah Alkrist (T1), Superkrist (T2), Megakrist (T3), Gigakrist (T4), dan Ultrakrist (T5). Kamu butuh jenis yang sesuai dengan ability.",
+  "official: kristal (Ice Cryst = Kristal Es)"
+ ],
+ "Chamber of Crysts (EASY) gives T1 to T3. Chamber of Crysts (HARD) gives T3 to T5. It is open every day.": [
+  "Ruang Batu Kristal (EASY) memberi T1 sampai T3. Ruang Batu Kristal (HARD) memberi T3 sampai T5. Ruang ini terbuka setiap hari.",
+  "official: kristal (Ice Cryst = Kristal Es)"
+ ],
+ "Datamined: the Chamber of Crysts has common loot (T1 to T2) and rare loot (T3 to T5). Abilities like Treasure Hunter raise T1 to T2 drops, and Master Thief raises T3 to T5.": [
+  "Hasil datamine: Ruang Batu Kristal punya loot umum (T1 sampai T2) dan loot langka (T3 sampai T5). Ability seperti Treasure Hunter menaikkan drop T1 sampai T2, dan Pencuri Ulung (Master Thief) menaikkan T3 sampai T5.",
+  "official: kristal (Ice Cryst = Kristal Es)"
+ ]
+}

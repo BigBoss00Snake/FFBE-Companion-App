@@ -62,6 +62,16 @@ export function meet(n, ms, c) {
     const v = ((d[0]?.[1] || 0) + 0.75 * (d[1]?.[1] || 0) + 0.5 * (d[2]?.[1] || 0)) / (2.25 * 100);
     return { s: Math.min(1, v), by: d.slice(0, 3).map(([m]) => m) };
   }
+  if (n.k === 'chain') { // two hitters of one damage type that share a chain family: a second copy of the same unit always does
+    const h = ms.map(m => ({ m, ...sideOf(m, c) })).filter(x => x.v >= HITS).sort((a, b) => b.v - a.v).slice(0, 4);
+    let best = null;
+    for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) {
+      if (h[i].s !== h[j].s) continue;
+      const a = c.chains?.(h[i].m), b = c.chains?.(h[j].m);
+      if (a?.size && b?.size && [...a].some(f => b.has(f)) && (!best || h[i].v + h[j].v > best.v)) best = { v: h[i].v + h[j].v, by: [h[i].m, h[j].m] };
+    }
+    return best ? { s: Math.min(1, best.v / 160), by: best.by } : { s: 0, by: [] };
+  }
   if (n.k === 'avoid') {
     const by = ms.filter(m => m.pow >= 40 && m.p.els.length && m.p.els.every(e => e === n.el || c.resist.has(e)));
     return { s: by.length ? -Math.min(1, by.length * 0.5) : 0, by };
@@ -76,8 +86,10 @@ export function score(ms, needs, c, tie = true) {
     const r = meet(n, ms, c);
     got += n.w * (r.s + (tie ? r.extra || 0 : 0));
   }
-  // the game refuses two of the same unit: a duplicate name costs more than any role is worth
-  for (const m of ms) { if (!m.friend && seen.has(m.key)) got -= 50; if (!m.friend) seen.add(m.key); }
+  // two of the same unit are allowed, except where the quest's rule says not (party-rules.json nodup: 13 fragment quests;
+  // until 2026-12-17 the builder took that rule for every quest). A second copy has to earn its place: at equal worth, another unit
+  for (const m of ms) { if (!m.friend && seen.has(m.key)) got -= c.rule?.nodup ? 50 : tie ? 0.04 : 0; if (!m.friend) seen.add(m.key); }
+  if (c.rule?.nv && ms.length && !ms.some(m => !m.friend && /^NV/.test(m.tier))) got -= 5;
   return got;
 }
 export const maxOf = needs => needs.filter(n => n.k !== 'avoid').reduce((a, n) => a + n.w, 0);
@@ -130,13 +142,15 @@ export function autoPick(slots, friend, pool, all, needs, c, fillFriend, ways = 
   const team = slots.map(s => (s && s.pin ? s : null));
   let fr = friend && friend.pin ? friend : null;
   const party = () => [...team.filter(Boolean), ...(fr ? [fr] : [])];
-  const used = (i) => new Set(team.filter((m, j) => m && j !== i).map(m => m.key));
+  // a copy of yours can only be in one slot; a unit can be in two when the quest allows it (and you have two, or it is a plan)
+  const nodup = c.rule?.nodup, taken = (i) => { const l = team.filter((m, j) => m && j !== i); return { ck: new Set(l.map(m => m.ck).filter(Boolean)), key: new Set(l.map(m => m.key)) }; };
   const free = team.map((m, i) => (m ? null : i)).filter(i => i !== null);
   const best = (i) => {
-    const taken = used(i);
+    const used = taken(i);
     let top = null, topV = -Infinity;
     for (const cand of pool) {
-      if (taken.has(cand.key)) continue;
+      if (cand.ck ? used.ck.has(cand.ck) : false) continue;
+      if (nodup && used.key.has(cand.key)) continue;
       team[i] = cand;
       // equal for the fight: the harder hitter, then the one with more jobs (not simply the first in the list)
       const v = score(party(), needs, c) + dmgOf(cand, c) * 1e-4 + Object.values(cand.p.lv).filter(l => l >= 2).length * 5e-4;

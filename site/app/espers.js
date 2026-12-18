@@ -3,6 +3,7 @@
 import { G, load, rows, h, img, rich, fmt, store, STATS, swapStage, lightUp } from './core.js';
 import { esperBoard, savedEsper, nodesOn, boardGives, esperStat, esperBoost } from './esperboard.js';
 import { section, why, pill, quick, jumpBar, sourcesBlock, archiveNote, notFound, remember, getCard, plateArt, getGroup, sideCol } from './views.js';
+import { nm } from './i18n.js';
 
 const cfg = () => G.cfg;
 const stars = n => '★'.repeat(n);
@@ -19,7 +20,7 @@ export async function espersView() {
     h('div.esgrid', list.map(e => h('a.estile', { href: `#/esper/${e.id}` },
       h('span.es-art', e.art ? img(e.art, '', { w: 260, h: 260, cls: 'es-big' }) : e.thumb ? img(e.thumb, '', { w: 120, h: 120 }) : h('span.ph-ic', { 'data-tone': 'violet', style: { width: '72px', height: '72px' }, 'aria-hidden': 'true' })),
       h('span.es-b',
-        h('span.es-n', e.thumb ? img(e.thumb, '', { w: 32, h: 32, cls: 'es-th' }) : null, h('span', e.name), e.server === 'JP' ? h('b.jp', ' JP') : null),
+        h('span.es-n', e.thumb ? img(e.thumb, '', { w: 32, h: 32, cls: 'es-th' }) : null, h('span', nm(e.name)), e.server === 'JP' ? h('b.jp', ' JP') : null),
         h('span.ecard-m', [stars(e.ranks), e.role, e.location].filter(Boolean).join(' · ')),
         h('span.ecard-p', e.learns ? pill(`${e.learns} skills on the board`, 'gold') : null, e.magicite ? pill(`${e.magicite} magicite`, 'steel') : null))))),
     h('p.fine', 'Stats, boards and evocations from the aEnigmatic datamines; art, locations and roles from the FFBE Wiki.'));
@@ -54,7 +55,7 @@ function guideOf(d) {
 export async function esperView(id) {
   const d = await load(`data/espers/${id}.json`);
   if (!d) return notFound('esper');
-  if (!d.ranks.length) return h('div.page', h('h1.page-title', d.name), h('p.dim', 'Its ranks and stats are not in the data yet.'), h('p', h('a.btn', { href: '#/espers' }, 'All espers')));
+  if (!d.ranks.length) return h('div.page', h('h1.page-title', nm(d.name)), h('p.dim', 'Its ranks and stats are not in the data yet.'), h('p', h('a.btn', { href: '#/espers' }, 'All espers')));
   remember(`esper:${id}`);
   let rank = Math.min(store.get('esper.rank', d.ranks.length), d.ranks.length) || d.ranks.length;
   const R = () => d.ranks[rank - 1];
@@ -118,7 +119,7 @@ export async function esperView(id) {
     art,
     h('div.hero-info',
       h('p.eyebrow', ['Esper', d.role].filter(Boolean).join(' · ')),
-      h('h1.name', d.name),
+      h('h1.name', nm(d.name)),
       d.nameJp ? h('p.dim', { lang: 'ja' }, d.nameJp) : null,
       rankChips,
       h('div.chips.static', magicitePill(d.magicite), d.primary ? pill(`Main stats ${d.primary}`, 'steel') : null, d.server === 'JP' ? pill('Japan only', 'red') : null),

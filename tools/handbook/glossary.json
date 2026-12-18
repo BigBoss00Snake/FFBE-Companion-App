@@ -1,0 +1,252 @@
+{
+ "id": "glossary",
+ "title": "Glossary of terms",
+ "cat": "Getting started",
+ "level": "Beginner",
+ "summary": "Short meanings for common FFBE words and abbreviations, in A to Z order.",
+ "tags": [
+  "glossary",
+  "terms",
+  "abbreviations",
+  "TMR",
+  "STMR",
+  "LB",
+  "NV",
+  "EX",
+  "NRG",
+  "what does mean"
+ ],
+ "body": [
+  {
+   "h": "How to use this list"
+  },
+  {
+   "p": "Use the Handbook search for the bigger systems named here, such as summoning, awakening, trust, pots, leveling and ability enhancements."
+  },
+  {
+   "p": "Terms are in A to Z order. Longer guides explain the bigger systems, such as summoning, awakening, trust and pots. The game has more terms than this list covers."
+  },
+  {
+   "h": "Terms A to Z"
+  },
+  {
+   "table": {
+    "head": [
+     "Term",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "ATK / MAG / DEF / SPR",
+      "Stats. ATK raises physical damage. MAG raises magic damage and gives a small amount of healing. DEF is physical defense. SPR is magic defense and gives a larger amount of healing."
+     ],
+     [
+      "Adventurer Rewards",
+      "Monthly milestone rewards, including Lapis and summon tickets."
+     ],
+     [
+      "Arena",
+      "A mode where you fight other players' teams. It uses orbs, not energy. Playing 5 matches a day gives 40 Lapis."
+     ],
+     [
+      "Awakening",
+      "Raising a unit's rarity (for example 5★ to 6★). The unit returns to level 1 with a higher level cap and more abilities."
+     ],
+     [
+      "Base rarity",
+      "The lowest rarity of a unit. A summoned unit starts at its base rarity."
+     ],
+     [
+      "Break (DEF Break, SPR Break)",
+      "A debuff that lowers an enemy's DEF or SPR, so you deal more damage."
+     ],
+     [
+      "Burst stone",
+      "Dropped by enemies when they are damaged. It fills a unit's Limit Burst gauge."
+     ],
+     [
+      "Chain",
+      "The Chain Damage Bonus is a damage multiplier. It normally caps at 4 times."
+     ],
+     [
+      "Chronicle Battles",
+      "Battles themed on the FF series. Some are trials with restrictions, some are farmable."
+     ],
+     [
+      "Colosseum",
+      "A battle mode against set enemies. It uses orbs, not energy."
+     ],
+     [
+      "Companion / friend unit",
+      "A friend's unit you bring into a battle. You get friend points afterwards."
+     ],
+     [
+      "Door",
+      "An enhancer fused into a unit to raise the limit of one stat (HP, MP, ATK, DEF, MAG or SPR)."
+     ],
+     [
+      "Enhancer",
+      "A unit that cannot fight. It is fused into other units, or sold. Examples: Metal Cactuar, Gil Snapper, Trust Moogle, Pot, Door."
+     ],
+     [
+      "Energy (NRG)",
+      "What you spend to enter most battles. It refills 1 per 5 minutes."
+     ],
+     [
+      "Esper",
+      "A powerful being you equip to a unit. It gives stats and abilities, and can be summoned in battle once the esper gauge is full."
+     ],
+     [
+      "Esper stone",
+      "Dropped by enemies when they are damaged. It fills the party's esper (summon) gauge."
+     ],
+     [
+      "Evocation (Evoke)",
+      "Using an equipped esper in battle from the ability menu."
+     ],
+     [
+      "EVO MAG",
+      "The summoner's stat that adds to esper and evoke damage."
+     ],
+     [
+      "EX",
+      "Awakening levels EX1 to EX3, after Neo Vision. Needs fragments and pearls."
+     ],
+     [
+      "Exchange event",
+      "An event that gives a special currency to trade for rewards."
+     ],
+     [
+      "Expedition",
+      "A mode you can run alongside other content. Weekly milestones give Lapis and a ticket."
+     ],
+     [
+      "Fusion",
+      "Feeding one unit into another to give experience, stats or trust."
+     ],
+     [
+      "Gil",
+      "In-game money. You get it from battles and from selling items such as Gil Snappers."
+     ],
+     [
+      "Gil Snapper",
+      "An enhancer that is only sold for Gil."
+     ],
+     [
+      "Hybrid damage",
+      "Damage that uses both ATK and MAG. The result is the average of the physical and magic parts."
+     ],
+     [
+      "Killer",
+      "A passive that adds damage against a race of enemy. It normally caps at 4 times."
+     ],
+     [
+      "Lapis",
+      "The premium currency. It is bought with real money, and also earned in the game."
+     ],
+     [
+      "Latent ability",
+      "An extra ability a unit can learn, unlocked with Enlightenment Points."
+     ],
+     [
+      "LB (Limit Burst)",
+      "A unit's special move. It becomes available when the unit's LB gauge is full."
+     ],
+     [
+      "Leader",
+      "The unit chosen as leader of a party. There is no leadership feature in battle, and the leader cannot be removed from the party."
+     ],
+     [
+      "Magicite",
+      "Item used to raise esper experience."
+     ],
+     [
+      "Metal Cactuar",
+      "An enhancer fused into a unit to give experience."
+     ],
+     [
+      "NV (Neo Vision)",
+      "A rarity above 7★. It needs the unit's STMR, fragments and ascension pearls."
+     ],
+     [
+      "Pot",
+      "An enhancer fused into a unit to raise one stat (HP, MP, ATK, DEF, MAG, SPR or LB)."
+     ],
+     [
+      "Prism (Unit's Prism)",
+      "An awakening material made by converting a duplicate 5★ unit. It is used for 7★ awakening."
+     ],
+     [
+      "Raid event",
+      "An event that uses raid orbs instead of energy. Orbs refresh once per hour, to a maximum of 5."
+     ],
+     [
+      "Rank",
+      "Your account level. It sets your maximum energy."
+     ],
+     [
+      "Reroll",
+      "Resetting a new account repeatedly to get better early summon units."
+     ],
+     [
+      "Rookie Quests",
+      "Easy quests for beginners that give many resources."
+     ],
+     [
+      "STMR (Super Trust Master Reward)",
+      "A second reward for 7★ and NV units. It is gained by fusing duplicates or Super Trust Moogles."
+     ],
+     [
+      "Step-up summon",
+      "A Lapis summon with an extra bonus at each step."
+     ],
+     [
+      "TMR (Trust Master Reward)",
+      "An equipment or materia reward given when a unit reaches 100% trust mastery. Anyone can use it."
+     ],
+     [
+      "Trial",
+      "A hard battle with rewards such as equipment."
+     ],
+     [
+      "Trust Moogle",
+      "An enhancer fused into a unit to add trust mastery."
+     ],
+     [
+      "Unit shard",
+      "Item you get from the Daily Fragment Challenge for units you bring."
+     ],
+     [
+      "Variance",
+      "The random range on damage. Weapons have their own variance, and each hit also has a random 0.85 to 1 final variance."
+     ],
+     [
+      "Vortex",
+      "The menu where events and enhance chambers are found."
+     ]
+    ]
+   }
+  },
+  {
+   "h": "Common unit rarity words"
+  },
+  {
+   "ul": [
+    "Base rarity is the rarity a unit starts at. Max rarity is the highest it can be awakened to.",
+    "A star number such as 5★ is a rarity. NV and EX are levels above 7★.",
+    "Crystal colors in summoning match the rarity: blue is 3★, gold is 4★, rainbow is 5★ and orange is NV."
+   ]
+  }
+ ],
+ "links": [
+  [
+   "Units list",
+   "#/units"
+  ]
+ ],
+ "sources": [
+  "Basic Information",
+  "Mechanics",
+  "Frequently Asked Questions"
+ ]
+}

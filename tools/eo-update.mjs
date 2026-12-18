@@ -48,8 +48,30 @@ const run = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, stdio: 'inherit'
 
 async function latestRelease(repo, tag) {
   const rel = await get(`https://api.github.com/repos/${repo}/releases/${tag ? `tags/${tag}` : 'latest'}`, { json: true });
-  const c = await get(`https://api.github.com/repos/${repo}/commits/${rel.tag_name}`, { json: true });
+  let c = await get(`https://api.github.com/repos/${repo}/commits/${rel.tag_name}`, { json: true });
+  // A tag can sit on the wrong commit: v0.2.11's points at "Release Exvius Offline v0.2.10 and data r53" (10b934f);
+  // the real release is c0f75f1, "Release Exvius Offline v0.2.11 and data r54" (2026-12-17). Built from the tag, the
+  // site had v0.2.10's summons (no restored Step-Ups). So the commit whose message names this release wins.
+  const named = m => new RegExp(`^Release Exvius Offline ${rel.tag_name.replace(/\./g, '\\.')}\\b`).test(m || '');
+  if (!named(c.commit.message)) {
+    const recent = await get(`https://api.github.com/repos/${repo}/commits?per_page=30`, { json: true });
+    const hit = recent.find(x => named(x.commit.message));
+    if (hit) { log(`the tag ${rel.tag_name} is on ${c.sha.slice(0, 7)} ("${c.commit.message.split('\n')[0]}"); using ${hit.sha.slice(0, 7)} ("${hit.commit.message.split('\n')[0]}")`); c = hit; }
+    else log(`warning: no commit names ${rel.tag_name}; using the tag's ${c.sha.slice(0, 7)} ("${c.commit.message.split('\n')[0]}")`);
+  }
   return { tag: rel.tag_name, commit: c.sha, date: c.commit.committer.date.slice(0, 10), notes: rel.body || '' };
+}
+
+// every release after the pinned one, oldest first: a jump from v0.2.6 to v0.2.11 skips v0.2.7 and v0.2.10, whose notes
+// name most of the new content (2026-12-17). Written to tools/cache/offline/release-notes.md for tools/check-links.mjs.
+const vcmp = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
+async function notesSince(repo, pinned, upTo) {
+  const list = await get(`https://api.github.com/repos/${repo}/releases?per_page=30`, { json: true });
+  const keep = list.filter(r => vcmp(r.tag_name, pinned) > 0 && (!upTo || vcmp(r.tag_name, upTo) <= 0)).sort((a, b) => vcmp(a.tag_name, b.tag_name));
+  const md = keep.map(r => `# ${r.tag_name} (${r.published_at.slice(0, 10)})\n\n${r.body || ''}`).join('\n\n');
+  await fs.mkdir(OFF, { recursive: true });
+  await fs.writeFile(path.join(OFF, 'release-notes.md'), `<!-- Exvius Offline releases after ${pinned}${upTo ? ` up to ${upTo}` : ''} -->\n\n${md}\n`);
+  return { tags: keep.map(r => r.tag_name), md };
 }
 
 async function cmdCheck() {
@@ -65,7 +87,10 @@ async function cmdCheck() {
     '', 'The first fetches the release, builds everything and lists what is new and what it lacks; the second opens the new pages; the third marks them as known (README, Adding new content).',
     '', '<details><summary>Release notes</summary>', '', rel.notes.slice(0, 60000), '', '</details>'].join('\n'));
   log(`newer release: ${rel.tag} (${rel.commit.slice(0, 7)}, ${rel.date}); pinned ${pin.version} (${pin.commit.slice(0, 7)}, ${pin.date})`);
-  console.log(rel.notes.split('\n').slice(0, 40).join('\n'));
+  // the notes of EVERY release since the pinned one, not just the newest (2026-12-17)
+  const all = await notesSince(pin.repo, pin.version, rel.tag);
+  log(`${all.tags.length} release(s) since ${pin.version}: ${all.tags.join(', ')} (notes in tools/cache/offline/release-notes.md)`);
+  console.log(all.md.split('\n').slice(0, 120).join('\n'));
   process.exitCode = 10;
 }
 
@@ -77,6 +102,8 @@ async function cmdPull(tag) {
   const raw = f => `https://raw.githubusercontent.com/${pin.repo}/${rel.commit}/${f}`;
   log(`moving ${pin.version} → ${rel.tag} (${rel.commit.slice(0, 7)}, ${rel.date})`);
   await fs.mkdir(newDir, { recursive: true });
+  // the notes of every release in between, for tools/check-links.mjs (kept from the first pull when re-pulling the same tag)
+  if (vcmp(rel.tag, pin.version) > 0) await notesSince(pin.repo, pin.version, rel.tag);
 
   // 1. every repository file the tools read: the same set the pinned cache holds (pools come in step 3)
   const names = existsSync(oldDir) ? readdirSync(oldDir).filter(n => !n.startsWith('source__server__summon__full__') && !/^release__notes-/.test(n)) : [];
@@ -91,6 +118,20 @@ async function cmdPull(tag) {
     await sleep(40);
   }
   log(`repository files: ${got} fetched${gone.length ? `, ${gone.length} no longer in the repository: ${gone.join(', ')}` : ''}`);
+
+  // 1b. the data pointer can lag behind its own release: v0.2.11's tagged commit says data r53, while the release ships
+  // exvius-content-r54.zip and main's data/latest.json names it (2026-12-17). Take main's pointer when it is newer and
+  // every pack it names is a download of this release or an earlier one.
+  {
+    const here = await readJson(path.join(newDir, 'data__latest.json'));
+    const buf = await get(`https://raw.githubusercontent.com/${pin.repo}/main/data/latest.json`, { ok404: true });
+    const main = buf ? JSON.parse(buf.toString('utf8')) : null;
+    const tagOf = u => (String(u).match(/\/releases\/download\/([^/]+)\//) || [])[1];
+    if (main && main.revision > here.revision && main.packs.every(p => tagOf(p.url) && vcmp(tagOf(p.url), rel.tag) <= 0)) {
+      await fs.writeFile(path.join(newDir, 'data__latest.json'), JSON.stringify(main));
+      log(`data pointer: r${here.revision} in the tagged commit, r${main.revision} on main for the same release: using r${main.revision}`);
+    }
+  }
 
   // 2. the new pin (the build tools read it from here on)
   const latest = await readJson(path.join(newDir, 'data__latest.json'));

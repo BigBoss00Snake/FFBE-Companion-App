@@ -1,0 +1,124 @@
+{
+ "id": "pots",
+ "title": "Stat pots and doors",
+ "cat": "Units",
+ "level": "Beginner",
+ "summary": "How pots raise a unit's stats, how doors raise the limit of that increase, and where to get them.",
+ "tags": [
+  "pots",
+  "pot imps",
+  "stat pots",
+  "doors",
+  "power pot",
+  "power door",
+  "stat boost",
+  "limit breaker",
+  "enhancer",
+  "king power pot"
+ ],
+ "body": [
+  {
+   "h": "What pots and doors are"
+  },
+  {
+   "p": "Leveling raises a unit's stats in a fixed way. You can raise them more with **pots**. A pot is an enhancer, a unit that cannot fight, that you fuse into another unit. Each stat has its own kind of pot. Pots exist for HP, MP, ATK, DEF, MAG, SPR and LB (limit burst)."
+  },
+  {
+   "p": "There is a limit to how much you can add, and the maximum differs per unit. **Doors** raise that limit. Doors exist for HP, MP, ATK, DEF, MAG and SPR."
+  },
+  {
+   "h": "How much they give"
+  },
+  {
+   "p": "The Power Pot is the ATK pot. The Power Door is the ATK door."
+  },
+  {
+   "table": {
+    "head": [
+     "Enhancer",
+     "Rarity",
+     "Effect"
+    ],
+    "rows": [
+     [
+      "Mini Power Pot",
+      "3★",
+      "+1 ATK"
+     ],
+     [
+      "Power Pot",
+      "4★",
+      "+5 ATK"
+     ],
+     [
+      "King Power Pot",
+      "5★",
+      "+10 ATK"
+     ],
+     [
+      "Mini Power Door",
+      "1★",
+      "+1 ATK limit"
+     ],
+     [
+      "Power Door",
+      "2★",
+      "+5 ATK limit"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Other stats work the same way with their own pots and doors. For example, two Power Pots, each +5 ATK, fuse into one Power Pot worth +10 ATK. You can combine pots of the same family before using them."
+  },
+  {
+   "h": "The point system"
+  },
+  {
+   "p": "Pots and doors are no longer kept as units. The game converts them into point values. You spend the points to raise a unit's stat or its stat limit. The pot or door unit is not visible in your inventory anymore."
+  },
+  {
+   "h": "Where to see the limit"
+  },
+  {
+   "p": "Open the unit's detail window and tap Detail. It shows the unit's progress and its enhanced stats, called Limit Breaker in the game. The cap differs per unit."
+  },
+  {
+   "h": "How to get them"
+  },
+  {
+   "ul": [
+    "Power Pots: Arena ranking rewards, Arena daily rewards, Arena Summon, and the events A Frosty Offensive, March on Ifrit and Vision of Bahamut.",
+    "Power Doors: exchange Red Star Quartz at Theo's Workshop.",
+    "Pots and doors are found in various modes and events."
+   ]
+  },
+  {
+   "h": "Good to know"
+  },
+  {
+   "ul": [
+    "Great Success and Amazing Success while fusing only affect experience. They do not change stat gains.",
+    "Do the Arena every day. The 5 daily matches give Lapis and the Arena also rewards pots."
+   ]
+  },
+  {
+   "tip": "Check a unit's Limit Breaker screen before you spend. Once a stat is at its limit, a door must raise it before more pots help."
+  }
+ ],
+ "links": [
+  [
+   "Units list",
+   "#/units"
+  ],
+  [
+   "My Box",
+   "#/box"
+  ]
+ ],
+ "sources": [
+  "Power Pot",
+  "Power Door",
+  "Basic Information"
+ ]
+}

@@ -4,6 +4,7 @@ import { G, load, rows, h, img, fmt, store, cmp, endless, onInput, banner } from
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterSheet, getCard, plateArt } from './views.js';
 import { itemIndex, itemIcon } from './items.js';
 import * as O from './offline.js';
+import { nm, both } from './i18n.js';
 
 export const KIND = {
   shop: { label: 'Event shop', tone: 'gold', why: 'Traded for the event currency. The price is per purchase.' },
@@ -96,7 +97,7 @@ export async function eventsView() {
   const apply = () => {
     const q = st.q.trim().toLowerCase();
     shown = list.filter(e => (!st.server || e.servers.split(',').includes(st.server)) && (!st.type || e.type === st.type)
-      && (!st.year || e.start.startsWith(st.year)) && (!st.has || e.kinds.split(',').includes(st.has)) && (!q || e.title.toLowerCase().includes(q)))
+      && (!st.year || e.start.startsWith(st.year)) && (!st.has || e.kinds.split(',').includes(st.has)) && (!q || both(e.title).includes(q)))
       .sort((a, b) => cmp(b.start || '0', a.start || '0') || cmp(a.title, b.title));
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} events`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
@@ -152,9 +153,10 @@ export async function eventView(key) {
       h('p.eyebrow', [ev.type, ev.origin].filter(Boolean).join(' · ')),
       h('h1.name.sm', ev.title),
       h('div.chips.static', ev.servers.map(s => pill(`${serverLabel(s)}${ev.dates?.[s] ? ' · ' + fmt.date(ev.dates[s], true) : ''}`, s === 'JP' ? 'red' : 'blue')), O.isOffline() ? await O.eventChip(ev.key) : null),
+      O.isOffline() ? await O.eventTrail(ev.key) : null,
       h('p.dim', ev.server === 'JP' ? 'Japan event period: ' : 'Event period: ', dateRange(ev.start, ev.end)),
       ev.related ? h('p.dim', `Related: ${ev.related}`) : null,
-      ev.shops?.length ? h('div.shoplinks', h('span.dim', 'Shop currency: '), ev.shops.map(s => h('a.ilink', { href: `#/shop/${s.key}` }, itemIcon(s, 28), h('span', s.name)))) : null,
+      ev.shops?.length ? h('div.shoplinks', h('span.dim', 'Shop currency: '), ev.shops.map(s => h('a.ilink', { href: `#/shop/${s.key}` }, itemIcon(s, 28), h('span', nm(s.name))))) : null,
       h('p.hero-acts', h('a.btn.sm.extbtn', { href: ev.url, target: '_blank', rel: 'noopener' }, 'Open the wiki page', h('span.ext', { 'aria-hidden': 'true' }, '↗')))));
 
   // an event whose wiki page lists no items (most Japan pages put them only inside each battle): everything its battles'
@@ -182,7 +184,7 @@ export async function eventView(key) {
   const mixed = cur && byKind.shop.some(s => s.rows.some(r => r.price && r.price.key !== cur.key));
   const curIcon = () => (cur?.icon ? img(cur.icon, '', { w: 18, h: 18, cls: 'ic cur-ic' }) : null);
   const row = r => h('li.xrow.evrow',
-    h('a.ilink', { href: `#/item/${r.key}` }, itemIcon(r, 28), h('span', r.name), r.server === 'JP' ? h('b.jp', ' JP') : null),
+    h('a.ilink', { href: `#/item/${r.key}` }, itemIcon(r, 28), h('span', nm(r.name)), r.server === 'JP' ? h('b.jp', ' JP') : null),
     h('span.xprice',
       r.n > 1 ? h('b.num', `×${fmt.num(r.n)}`) : null,
       r.price ? (cur && r.price.key === cur.key
@@ -218,7 +220,7 @@ export async function eventView(key) {
       : [h('b.num', fmt.num(r.price.n)), h('span.xtile-cur', ` ${r.price.name}`)];
     return h('a.xtile', { href: `#/item/${r.key}`, title: ctx.replace(/ · -/g, '') || null },
       h('span.xtile-ic', itemIcon(r, 48), r.n > 1 ? h('b.xtile-q', `×${fmt.num(r.n)}`) : null),
-      h('span.xtile-n', r.name, r.server === 'JP' ? h('b.jp', ' JP') : null),
+      h('span.xtile-n', nm(r.name), r.server === 'JP' ? h('b.jp', ' JP') : null),
       h('span.xtile-m', meta),
       h('span.xtile-p', price));
   };
@@ -276,7 +278,7 @@ export async function eventView(key) {
         const [name, , kind, id, icon] = r;
         const pic = kind === 'l' ? img(G.cfg.currency.premium.icon, '', { w: 28, h: 28, cls: 'ic' }) : icon ? img(icon, '', kind === 'u' ? { w: 42, h: 28, cls: 'uic' } : { w: 28, h: 28, cls: 'ic' }) : h('span.ph-ic', { 'aria-hidden': 'true' });
         const page = { i: 'item', u: 'unit', v: 'vc' }[kind];
-        const label = [pic, h('span', name)];
+        const label = [pic, h('span', nm(name))];
         return h('li.xrow', page && id ? h('a.ilink', { href: `#/${page}/${id}` }, ...label) : h('span.ilink.dead', ...label),
           h('span.xprice', h('b.num', `×${fmt.num(n)}`), h('span.dim', where.size === bat.battles.length && where.size > 1 ? ' · every battle' : ` · ${[...where].length} battle${where.size > 1 ? 's' : ''}`)));
       }), 15, 'rewards'))) : null,
@@ -401,7 +403,7 @@ function fightSections(key, bat, te, title = '', besideApp = false, teamUnit = n
   const boss = b => {
     const weak = els(b.res, true), strong = els(b.res, false);
     return h('li.evboss',
-      h('div.evboss-h', h('b', b.name), b.race ? pill(b.race, 'violet') : null, b.hp ? h('span.small', h('b.num', fmt.compact(b.hp)), ' HP') : null, b.abil.n ? h('span.small.dim', `${b.abil.n} attack${b.abil.n === 1 ? '' : 's'} listed`) : null),
+      h('div.evboss-h', h('b', nm(b.name)), b.race ? pill(b.race, 'violet') : null, b.hp ? h('span.small', h('b.num', fmt.compact(b.hp)), ' HP') : null, b.abil.n ? h('span.small.dim', `${b.abil.n} attack${b.abil.n === 1 ? '' : 's'} listed`) : null),
       weak.length || strong.length ? h('div.evboss-d', weak.length ? h('span.small', h('span.dim', 'Weak '), weak) : null, strong.length ? h('span.small', h('span.dim', 'Resists '), strong) : null) : null);
   };
   const secs = [], nav = [];
@@ -414,9 +416,9 @@ function fightSections(key, bat, te, title = '', besideApp = false, teamUnit = n
   if (bat?.teams.length) add('ev-teams', 'Clear teams (from the wiki)', 'Clear teams', 'green', h('p.why', 'Parties players cleared it with, from the wiki page\'s video table.', bat.teams.some(x => x[2].some(u => u[3])) ? [' ', h('span.evtu-key', { 'aria-hidden': 'true' }), ' A dashed gold outline marks the friend: the unit borrowed from another player for that run.'] : null),
     h('ul.evteams', fold(bat.teams.map(([who, what, units]) => h('li', h('span.evteam-u', units.map(([name, id, icon, friend]) => {
       if (!id && teamUnit) { const m = teamUnit(name); if (m) [id, icon] = m; }
-      const pic = icon ? img(icon, name, { w: 42, h: 28 }) : h('span', name);
+      const pic = icon ? img(icon, name, { w: 42, h: 28 }) : h('span', nm(name));
       return h(id ? 'a.evtu' : 'span.evtu', { href: id ? `#/unit/${id}` : null, title: friend ? `${name} (friend)` : name, class: friend ? 'friend' : null }, pic);
-    })), h('span.small', what || 'Clear', who ? h('span.dim', ` · ${who}`) : null))), 6, 'teams')));
+    })), h('span.small', what || 'Battle clear', who ? h('span.dim', ` · ${who}`) : null))), 6, 'teams')));
   return { secs, nav };
 }
 
@@ -433,14 +435,14 @@ export async function shopsView() {
   const apply = () => {
     const q = st.q.trim().toLowerCase();
     const shown = list.filter(s => (!st.kind || (st.kind === 'event' ? s.event : !s.event)) && (!st.server || s.server === st.server)
-      && (!st.type || s.types.split(',').includes(st.type)) && (!q || s.name.toLowerCase().includes(q)))
+      && (!st.type || s.types.split(',').includes(st.type)) && (!q || both(s.name).includes(q)))
       .sort((a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || cmp(b.start || '', a.start || '') || b.offers - a.offers);
     count.replaceChildren(`${fmt.num(shown.length)} of ${fmt.num(list.length)} shops`);
     nShown = shown.length;
     grid.replaceChildren(...shown.slice(0, 400).map(s => h('a.scard', { href: `#/shop/${s.id}` },
       s.banner ? bannerImg(s.banner, '') : h('span.scard-ic', itemIcon(s, 56)),
       h('span.scard-b',
-        h('span.scard-t', s.banner ? itemIcon(s, 28) : null, h('span', s.name)),
+        h('span.scard-t', s.banner ? itemIcon(s, 28) : null, h('span', nm(s.name))),
         h('span.ecard-m', `${fmt.num(s.offers)} offers · ${s.types.split(',').map(t => TYPE_LABEL[t] || t).join(', ')}`),
         s.server === 'JP' ? pill('Japan', 'red') : null))));
     if (shown.length > 400) grid.append(h('p.fine', `Showing 400 of ${fmt.num(shown.length)}. Filter or search to narrow it down.`));
@@ -477,16 +479,16 @@ export async function shopView(key) {
   const otherLink = x => {
     const n = (x.name || '').toLowerCase();
     // a recipe shows the item it crafts (its icon and page), labelled as a recipe (tools/ffbe-items.mjs: crafts)
-    if (x.type === 'RECIPE' && x.crafts) return h('a.ilink', { href: `#/item/${x.crafts}` }, itemIcon(R(x.crafts), 28), h('span.xt', 'Recipe'), h('span', x.name));
+    if (x.type === 'RECIPE' && x.crafts) return h('a.ilink', { href: `#/item/${x.crafts}` }, itemIcon(R(x.crafts), 28), h('span.xt', 'Recipe'), h('span', nm(x.name)));
     // units and vision cards by their id first (names can carry a suffix: "Trust Moogle (10% ALL)"), then by name
     const byId = (ix, id) => (id && ix?.rows?.[id] ? [id, ix.rows[id]] : null) || (ix === ui && id ? unitFamily(id) : null);
-    if (x.type === 'LAPIS') return h('span.ilink.dead', img(G.cfg.currency.premium.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', x.name));
-    if (x.type === 'UNIT' && byId(ui, x.id)) { const [id, r] = byId(ui, x.id); return h('a.ilink', { href: `#/unit/${id}` }, r[7] ? img(r[7], '', { w: 42, h: 28, cls: 'uic' }) : h('span.xt', 'Unit'), h('span', x.name)); }
-    if (x.type === 'VISIONCARD' && byId(vci, x.id)) { const [id, r] = byId(vci, x.id); return h('a.ilink', { href: `#/vc/${id}` }, r[2] ? img(r[2], '', { w: 21, h: 28, cls: 'ic vcic' }) : h('span.xt', 'VC'), h('span', x.name)); }
-    if (x.type === 'VISIONCARD' && vcN.has(n)) { const [id, r] = vcN.get(n); return h('a.ilink', { href: `#/vc/${id}` }, r[2] ? img(r[2], '', { w: 21, h: 28, cls: 'ic vcic' }) : h('span.xt', 'VC'), h('span', x.name)); }
-    if (x.type === 'UNIT' && unN.has(n)) { const [id, r] = unN.get(n); return h('a.ilink', { href: `#/unit/${id}` }, r[7] ? img(r[7], '', { w: 42, h: 28, cls: 'uic' }) : h('span.xt', 'Unit'), h('span', x.name)); }
+    if (x.type === 'LAPIS') return h('span.ilink.dead', img(G.cfg.currency.premium.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', nm(x.name)));
+    if (x.type === 'UNIT' && byId(ui, x.id)) { const [id, r] = byId(ui, x.id); return h('a.ilink', { href: `#/unit/${id}` }, r[7] ? img(r[7], '', { w: 42, h: 28, cls: 'uic' }) : h('span.xt', 'Unit'), h('span', nm(x.name))); }
+    if (x.type === 'VISIONCARD' && byId(vci, x.id)) { const [id, r] = byId(vci, x.id); return h('a.ilink', { href: `#/vc/${id}` }, r[2] ? img(r[2], '', { w: 21, h: 28, cls: 'ic vcic' }) : h('span.xt', 'VC'), h('span', nm(x.name))); }
+    if (x.type === 'VISIONCARD' && vcN.has(n)) { const [id, r] = vcN.get(n); return h('a.ilink', { href: `#/vc/${id}` }, r[2] ? img(r[2], '', { w: 21, h: 28, cls: 'ic vcic' }) : h('span.xt', 'VC'), h('span', nm(x.name))); }
+    if (x.type === 'UNIT' && unN.has(n)) { const [id, r] = unN.get(n); return h('a.ilink', { href: `#/unit/${id}` }, r[7] ? img(r[7], '', { w: 42, h: 28, cls: 'uic' }) : h('span.xt', 'Unit'), h('span', nm(x.name))); }
     // last: the wiki icon of a key item or a material unit with no record of its own (ffbe-items.mjs: icon)
-    if (x.icon) return h('span.ilink.dead', img(x.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', x.name));
+    if (x.icon) return h('span.ilink.dead', img(x.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', nm(x.name)));
     return null;
   };
   if (!d || !d.use?.exchangesFor?.length) return notFound('shop');
@@ -499,11 +501,11 @@ export async function shopView(key) {
   const count = h('p.status-line', { role: 'status' });
   const draw = () => {
     const q = st.q.trim().toLowerCase();
-    const shown = offers.filter(x => (!st.type || x.type === st.type) && (!q || (x.name || '').toLowerCase().includes(q)))
+    const shown = offers.filter(x => (!st.type || x.type === st.type) && (!q || both(x.name).includes(q)))
       .sort((a, b) => (a.server === b.server ? a.price - b.price : a.server === 'GL' ? -1 : 1));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(offers.length)} offers`;
     list.replaceChildren(...shown.map(x => h('li.xrow',
-      x.key ? h('a.ilink', { href: `#/item/${x.key}` }, itemIcon(R(x.key), 28), h('span', x.name)) : otherLink(x) || h('span.ilink.dead', h('span.xt', TYPE_LABEL[x.type] || x.type), h('span', x.name)),
+      x.key ? h('a.ilink', { href: `#/item/${x.key}` }, itemIcon(R(x.key), 28), h('span', nm(x.name))) : otherLink(x) || h('span.ilink.dead', h('span.xt', TYPE_LABEL[x.type] || x.type), h('span', nm(x.name))),
       h('span.xprice', x.amount > 1 ? h('span', `×${fmt.num(x.amount)} for `) : null, h('b.num', fmt.num(x.price)), x.server === 'JP' ? pill('JP', 'red') : null))));
   };
   const types = [...new Set(offers.map(x => x.type))];

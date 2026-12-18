@@ -1,0 +1,18 @@
+{
+ "In battle, swipe a unit panel up for a normal attack, right for abilities, left for items and down to guard. Tap and hold a panel to see the directions. Tap the panels to run the commands in the order you tapped. Daily reset is at midnight UTC-8 (PST).": [
+  "Di battle, geser panel unit ke atas untuk serangan normal, ke kanan untuk ability, ke kiri untuk item, dan ke bawah untuk guard. Ketuk dan tahan panel untuk melihat arahnya. Ketuk panel untuk menjalankan perintah sesuai urutan ketukanmu. Reset harian terjadi pada tengah malam UTC-8 (PST).",
+  "one term: serangan normal"
+ ],
+ "A normal attack, jump or auto-cast attack deals 1x break damage. Counters deal 0.1x.": [
+  "Serangan normal, jump, atau serangan auto-cast memberi damage break 1x. Serangan balik memberi 0,1x.",
+  "one term: serangan normal"
+ ],
+ "**Modifier**: the skill's power. A normal attack is 1.": [
+  "**Modifier**: kekuatan skill. Serangan normal bernilai 1.",
+  "one term: serangan normal"
+ ],
+ "Critical hits do 1.5 times damage. The base chance is 10% and caps at 70%. They only work on normal attacks and certain skills.": [
+  "Serangan kritis memberi damage 1,5 kali. Peluang dasarnya 10% dan dibatasi 70%. Serangan kritis hanya berlaku pada serangan normal dan skill tertentu.",
+  "one term: serangan normal"
+ ]
+}

@@ -1,12 +1,11 @@
-# Daily check for a new Exvius Offline release (github.com/Elvlin/exvius-offline).
+# Check for a new Exvius Offline release (github.com/Elvlin/exvius-offline), BY HAND ONLY.
 # Compares the newest release with the one this site is built from (tools/exvius-offline.json). When there is a newer
-# one, it opens an issue "Exvius Offline vX.Y.Z is out" with the update steps and the release notes, so GitHub emails
-# you. One issue per release: a version that already has an issue (open or closed) is not reported again.
-# It only checks and reports; the update itself runs on the PC (tools/eo-update.mjs pull), and nothing is published.
+# one, it opens an issue "Exvius Offline vX.Y.Z is out" with the update steps and the release notes.
+# Since 2026-12-17 it no longer runs every day: the owner doesn't want emails about new releases (an issue makes GitHub
+# send one). The update check runs on the PC instead (node tools/eo-update.mjs check). To check from GitHub anyway:
+# Actions > Check for a new Exvius Offline release > Run workflow.
 name: Check for a new Exvius Offline release
 on:
-  schedule:
-    - cron: '17 7 * * *'   # every day at 07:17 UTC
   workflow_dispatch:       # Actions > Check for a new Exvius Offline release > Run workflow
 permissions:
   contents: read

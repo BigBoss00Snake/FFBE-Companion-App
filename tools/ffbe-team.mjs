@@ -153,6 +153,12 @@ function profile(lines) {
       const stats = statList(m[1]);
       if (stats.includes('ATK') || stats.includes('MAG')) set('buffs', lvl(+m[2], 1, 100, 200), why);
     }
+    // the same in Exvius Offline's newer wording (v0.2.11, Christmas Thief Xon): "Boost all allies' ATK, DEF, MAG and SPR by
+    // 280% to 400%, ..." or "... by 350% for three turns"; a range counts at its top, the highest LB level (2026-12-17)
+    else if ((m = line.match(/^boost all allies'? ((?:ATK|DEF|MAG|SPR)(?:(?:,\s*|\s+and\s+)(?:ATK|DEF|MAG|SPR))*) by (\d+)%(?: to (\d+)%)?/i))) {
+      const stats = statList(m[1]);
+      if (stats.includes('ATK') || stats.includes('MAG')) set('buffs', lvl(+(m[3] || m[2]), 1, 100, 200), why);
+    }
     // imperil
     if (/enem/i.test(line) && (m = line.match(/reduce resistance to ([a-z ,]+?) by (\d+)%/i))) {
       const els = m[1].split(/,|\band\b/).map(elOf).filter(Boolean), p = +m[2];
@@ -1058,15 +1064,77 @@ async function buildEvents() {
     const weak = [...new Set(groups.flatMap(g => g.bosses.flatMap(b => Object.entries(b.res).filter(([, v]) => typeof v === 'number' && v < 0).map(([e]) => e))))];
     rows[key] = [r[0], r[1], r[3], r[5], groups.length, groups.reduce((m, g) => m + g.bosses.length, 0), bonus.length, weak.join(','), races.join(','), groups.map(g => g.label).join('|')];
   }
+  const PR = await readJson(path.join(DATA, 'party-rules.json')).catch(() => null);
+  if (PR) await partyRules(PR, rows);
   for (const f of await fs.readdir(path.join(DATA, 'battles'))) if (!battleKeys.has(f.replace(/\.json$/, ''))) await fs.unlink(path.join(DATA, 'battles', f));
   log(`battles: ${battleKeys.size} event pages with battles, strategy or clear teams (data/battles)`);
   // an event whose boss data went away leaves no stale file behind
   for (const f of await fs.readdir(path.join(DATA, 'team-events'))) if (!rows[f.replace(/\.json$/, '')]) await fs.unlink(path.join(DATA, 'team-events', f));
   await writeJson(path.join(DATA, 'team-events.json'), {
-    about: 'Events whose wiki page has boss infoboxes or a Unit Bonus table, read by tools/ffbe-team.mjs.',
-    fields: ['title', 'server', 'start', 'banner', 'groups', 'bosses', 'bonus', 'weak', 'races', 'labels'], rows,
+    about: 'Events whose wiki page has boss infoboxes or a Unit Bonus table, the events only Exvius Offline has a battle list for (server EO, eo-<area>), and other quests with a party rule (q-<area>). Read by tools/ffbe-team.mjs.',
+    fields: ['title', 'server', 'start', 'banner', 'groups', 'bosses', 'bonus', 'weak', 'races', 'labels', 'rule'], rows,
   });
   log(`events: ${Object.keys(rows).length} with boss data (${n.linked} via linked pages), ${n.boss} bosses: ${n.listed} with attacks on their page, ${n.borrowed} borrowed from another page, ${n.tips} read from the page's tips, ${n.none} with nothing on the wiki; ${n.pattern} with an attack pattern; ${n.bonus} with bonus units`);
+}
+
+/* ---------- party rules, and the fights the wiki has no page for (owner, 2026-12-17) ----------
+   Each group of an event gets the game's rule for who may join (data/party-rules.json, tools/ffbe-rules.mjs): by the
+   difficulty its label names, or the one rule all the event's quests share. Then two kinds of entry the wiki can't give:
+   eo-<area>  an Exvius Offline event with no boss data on the wiki: its battles, with each boss's weaknesses and race from
+              the offline app's encounter records
+   q-<area>   any other quest place with a rule (★3 only colosseum, Dark Visions, fragment quests) */
+const words = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const DIFF = { beg: 'bgn', beginner: 'bgn', intermediate: 'int', advanced: 'adv', professional: 'pro', elite: 'elt', legend: 'lgd', exploration: 'exp' };
+const tokens = s => new Set(words(s).split(' ').map(x => DIFF[x] || x).filter(x => x !== 'lv' && x !== 'lvl' && x !== 'level'));
+async function partyRules(PR, rows) {
+  const E = (await readJson(path.join(DATA, 'offline', 'events.json'))).events, n = { wiki: 0, extra: 0, eo: 0, q: 0, withRes: 0 };
+  const put = async (key, d, row) => { await writeJson(path.join(DATA, 'team-events', `${key}.json`), d); rows[key] = row; };
+  const areaOfKey = new Map(); for (const e of E) if (e.key) (areaOfKey.get(e.key) || areaOfKey.set(e.key, []).get(e.key)).push(String(e.area));
+  const ruled = new Set();
+  for (const [key, row] of Object.entries(rows)) {
+    const ms = (areaOfKey.get(key) || []).flatMap(a => (PR.areas[a] ? (ruled.add(a), PR.areas[a]) : []));
+    if (!ms.length) continue;
+    const file = path.join(DATA, 'team-events', `${key}.json`), d = await readJson(file), total = (areaOfKey.get(key) || []).reduce((m, a) => m + (E.find(e => String(e.area) === a)?.battles || 0), 0);
+    const ids = [...new Set(ms.map(m => m[2]))], covered = new Set();
+    for (const g of d.groups) {
+      const want = [...tokens(g.label)].filter(t => /^(bgn|int|adv|pro|elt|lgd|hard|normal|easy|chaos|ex\d*|\d+)$/.test(t));
+      const hit = want.length ? ms.filter(m => want.every(t => tokens(m[1]).has(t))) : [];
+      const of = hit.length ? [...new Set(hit.map(m => m[2]))] : ids.length === 1 && (!total || ms.length >= total) ? ids : [];
+      if (of.length === 1) { g.rule = of[0]; covered.add(of[0]); }
+    }
+    // a rule no listed fight carries: its quests as a fight of their own
+    for (const id of ids) if (!covered.has(id)) { const q = ms.filter(m => m[2] === id); d.groups.push({ label: q.length > 1 ? `${q[0][1]} and ${q.length - 1} more` : q[0][1], bosses: [], needs: [], rule: id }); n.extra++; }
+    await writeJson(file, d); row[4] = d.groups.length; row[9] = d.groups.map(g => g.label).join('|'); row[10] = 1; n.wiki++;
+  }
+  // the offline app's own events
+  for (const e of E) {
+    const a = String(e.area), o = await readJson(path.join(DATA, 'offline', 'events', `${a}.json`)).catch(() => null);
+    if ((e.key && rows[e.key]) || !o?.battles?.length) continue;
+    const of = new Map((PR.areas[a] || []).map(m => [m[0], m[2]])); ruled.add(a);
+    const strip = s => { const t = String(s || '').startsWith(e.name) ? s.slice(e.name.length).replace(/^[\s:·–-]+/, '') : s; return t || s || 'Battle'; };
+    const groups = o.battles.map((b, i) => {
+      const top = Math.max(0, ...b.bosses.map(x => x.hp || 0)), seen = new Set();
+      const bosses = b.bosses.filter(x => (x.hp || 0) >= top * 0.05 && !seen.has(x.name) && seen.add(x.name)).slice(0, 5).map(x => ({ name: x.name, race: (x.races || []).join(' / '), races: x.races || [], level: x.level > 1 ? String(x.level) : '', hp: x.hp || null, res: x.res || {}, ail: {}, other: '', breakImmune: false,
+        abil: { phys: 0, mag: 0, hyb: 0, fixed: 0, aoe: 0, st: 0, els: {}, ails: [], breaks: [], dispel: 0, death: 0, nocover: 0, n: 0, list: [], pattern: [] } }));
+      if (bosses.some(x => Object.keys(x.res).length)) n.withRes++;
+      const needs = bosses.length ? needsFor(bosses, []).map(x => (x.why ? { ...x, why: x.why.replace('The wiki lists none of its attacks', 'Its attacks are not in the data') } : x)) : [];
+      return { label: strip(b.name || `Battle ${i + 1}`), bosses, needs, ...(of.get(b.id) ? { rule: of.get(b.id) } : {}), ...((b.challenges || []).some(c => /no companion/i.test(c[0])) ? { solo: 1 } : {}) };
+    });
+    // twenty battles with no boss, no rule and nothing to tell them apart are one fight
+    const same = groups.every(g => !g.bosses.length && !g.rule && !g.solo);
+    const use = same ? [{ label: groups.length > 1 ? `All ${groups.length} battles` : groups[0].label, bosses: [], needs: [] }] : groups;
+    const races = [...new Set(use.flatMap(g => g.bosses.flatMap(b => b.races)))], weak = [...new Set(use.flatMap(g => g.bosses.flatMap(b => Object.entries(b.res).filter(([, v]) => v < 0).map(([x]) => x))))];
+    await put(`eo-${a}`, { key: `eo-${a}`, title: e.name, wiki: '', groups: use, bonus: [] }, [e.name, 'EO', e.release || '', e.art || '', use.length, use.reduce((m, g) => m + g.bosses.length, 0), 0, weak.join(','), races.join(','), use.map(g => g.label).slice(0, 12).join('|'), use.some(g => g.rule) ? 1 : 0]);
+    n.eo++;
+  }
+  for (const [a, ms] of Object.entries(PR.areas)) {
+    if (ruled.has(a)) continue;
+    const by = new Map(); for (const m of ms) (by.get(m[2]) || by.set(m[2], []).get(m[2])).push(m[1]);
+    const groups = [...by].map(([id, q]) => ({ label: `${q[0]}${new Set(q).size > 1 ? ` and ${new Set(q).size - 1} more` : ''}`, bosses: [], needs: [], rule: id })), title = PR.areaNames[a] || ms[0][1];
+    await put(`q-${a}`, { key: `q-${a}`, title, wiki: '', groups, bonus: [] }, [title, '', '', '', groups.length, 0, 0, '', '', groups.map(g => g.label).join('|'), 1]);
+    n.q++;
+  }
+  log(`party rules: on ${n.wiki} wiki events (${n.extra} as a quest of their own), ${n.eo} Exvius Offline events added (${n.withRes} battles with boss weaknesses), ${n.q} other quest places`);
 }
 
 /* =========================================================

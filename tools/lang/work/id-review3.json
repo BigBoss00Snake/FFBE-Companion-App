@@ -1,0 +1,46 @@
+{
+ "Undead killer": [
+  "Killer reaper",
+  "race name as in the glossary"
+ ],
+ "Death resistance": [
+  "Resistansi death",
+  "status names stay"
+ ],
+ "Chains by itself": [
+  "Membentuk chain sendiri",
+  "as in the effect lines"
+ ],
+ "Casts more than once a turn": [
+  "Lebih dari satu ability per giliran",
+  "not only magic"
+ ],
+ "Hides from attacks": [
+  "Lebih jarang menjadi target",
+  "meaning: targeted less often"
+ ],
+ "Draws attacks": [
+  "Lebih sering menjadi target",
+  "pair of the one above"
+ ],
+ "Faster chains": [
+  "Chain naik lebih cepat",
+  "meaning: the chain grows faster"
+ ],
+ "Evoke an esper": [
+  "Panggil satu esper",
+  "\"an\" was left in"
+ ],
+ "Takes physical hits meant for the rest of the party. A cover for all allies also takes party-wide hits; a provoke tank only draws the single ones.": [
+  "Menerima serangan fisik yang ditujukan ke anggota party lain. Perlindungan untuk semua teman juga menerima serangan ke seluruh party; tank provoke hanya menarik serangan tunggal.",
+  "clearer"
+ ],
+ "FFBE Wiki: {0}": [
+  "FFBE Wiki: {0}",
+  "new"
+ ],
+ "Levels: Light, Solid, Strong. For example mitigation of 30% or more is Solid and 50% or more Strong; party ATK/MAG buffs of 100% are Solid and 200% Strong; breaks of 55% are Solid and 75% Strong; a full physical cover is Strong.": [
+  "Level: Rendah, Solid, Kuat. Misalnya pengurangan damage 30% atau lebih adalah Solid dan 50% atau lebih Kuat; buff ATK/MAG party 100% adalah Solid dan 200% Kuat; penurunan stat 55% adalah Solid dan 75% Kuat; perlindungan fisik penuh untuk teman adalah Kuat.",
+  "word order"
+ ]
+}

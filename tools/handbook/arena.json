@@ -1,0 +1,148 @@
+{
+ "id": "arena",
+ "title": "Arena",
+ "cat": "Modes",
+ "level": "Beginner",
+ "summary": "Learn how Arena battles work, how points and medals are earned, what the weekly rules and rewards are, and how the enemy AI behaves.",
+ "tags": [
+  "arena",
+  "colosseum",
+  "pvp",
+  "medals",
+  "ranking points",
+  "streak",
+  "weekly rules",
+  "arena summon ticket",
+  "arena orbs"
+ ],
+ "body": [
+  {
+   "h": "What the Arena is"
+  },
+  {
+   "p": "In the **Arena** you fight teams set up by other players. You pick an opponent and the battle starts. The opponent list resets every 10 minutes. Opponents have a **ratio** between 0.50 and 1.50. A higher ratio means more points if you win."
+  },
+  {
+   "p": "You can set a fixed Arena party. Go to Menu > Option and pick the arena party. It will always be your default."
+  },
+  {
+   "h": "Weekly special rules"
+  },
+  {
+   "p": "Every week the Arena has 2 forbidden rules and 1 bonus. A forbidden rule blocks abilities of one type. Your unit is still usable, but the blocked ability cannot be used. The party setup screen shows which units have forbidden abilities. Possible bans:"
+  },
+  {
+   "ul": [
+    "Black magic",
+    "White magic",
+    "Physical attack combos (like Barrage; Dual Wield is not affected)",
+    "Magic attack combos (Dualcast, Dual Black Magic, Presence of Mind)",
+    "Recovery abilities",
+    "Elemental attacks",
+    "Status ailments",
+    "Parameter boosts",
+    "Parameter reductions"
+   ]
+  },
+  {
+   "p": "The bonus gives +30% stats, including HP and MP, to units in the chosen bonus tiers. Only the largest bonus counts; extra units do not stack it. Tiers: 100% for 5 star units, 75% for 4 star, 50% for 3 star, 20% for Story units. Rarity itself does not change how much bonus a unit gets."
+  },
+  {
+   "h": "How a battle works"
+  },
+  {
+   "p": "Each battle lasts up to 10 turns. A roll for initiative happens at the start of each turn. The fight ends when one team is KO'd or 10 turns pass. If time runs out, the winner is the team with more units left. If that is a tie, the team that KO'd more units wins."
+  },
+  {
+   "h": "Points and medals"
+  },
+  {
+   "ul": [
+    "Losing gives 10 ranking points.",
+    "Winning gives your opponent's ratio times 100, plus your streak bonus, rounded.",
+    "Medals earned = ranking points divided by 12.5, rounded. A loss gives 1 medal."
+   ]
+  },
+  {
+   "table": {
+    "head": [
+     "Win streak",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10+"
+    ],
+    "rows": [
+     [
+      "Streak bonus",
+      "none",
+      "+10%",
+      "+11%",
+      "+12%",
+      "+13%",
+      "+14%",
+      "+15%",
+      "+16%",
+      "+17%",
+      "+18%"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "Rewards"
+  },
+  {
+   "p": "**Daily rewards:** take part 10 times in a day. Losing counts too. Rewards by battle number: 1 Star Quartz, 2 Mini Magi Pot, 3 Mini Power Pot, 4 Mini Smart Pot, 6 Arena Summon Ticket, 7 Mini Shield Pot (2), 8 Mini Soul Pot (2), 9 Tough Pot, 10 Trust Coin (15)."
+  },
+  {
+   "p": "**Weekly rewards** depend on your rank bracket. Rank 1 to 3000 gets the most, for example Trust Moogle (4), King Pot (8), Pot (2), 10 Arena Summon Tickets, Metal Gigantuar's Here! (3) and Super Trust Moogle Exchange Ticket (5). The lowest bracket (rank 150001 to 300000) gets Trust Moogle (1), Mini Pot (2) and 5 Arena Summon Tickets. The pot type rotates each week, starting Friday 00:00 PST. Rewards are usually mailed two days after the week ends."
+  },
+  {
+   "p": "**Medal exchange board:** medals are spent on a hexagon grid. One board needs 1020 medals and gives a pot. There are 7 boards, in a fixed order: Burst, Soul, Smart, Shield, Power, Magi, Tough. Completing all seven needs at least 510 Colosseum/Arena orbs; 600 to 800 is more realistic."
+  },
+  {
+   "h": "How the enemy AI plays"
+  },
+  {
+   "p": "Each battle the enemy picks one of four AI patterns and keeps it the whole fight: Offensive (27%), Recovery (27%), Auxiliary (26%), Aggressive (20%). In all of them the AI always uses a Limit Burst when it is available."
+  },
+  {
+   "ul": [
+    "Provoke and similar abilities do not control who it targets.",
+    "It uses abilities from its equipment, esper and materia.",
+    "It never uses revival abilities, Guard, esper evocation, Jump or Hide abilities, item abilities, stealing abilities or hexes.",
+    "It usually heals only when at least one unit is in the yellow HP zone."
+   ]
+  },
+  {
+   "h": "Tips"
+  },
+  {
+   "ul": [
+    "Damage is normally capped at 999 per attack. Chain attacks and multi-hit abilities like Barrage can go above it, so AoE magic and elemental chains are recommended.",
+    "Killer abilities against Humans are extra strong, because most units are Human.",
+    "Petrify counts as defeated, and the AI rarely removes it, so petrify weapons and abilities give easy wins.",
+    "Tanks are not usually useful unless they have strong cover and healing, like Cecil."
+   ]
+  },
+  {
+   "tip": "Check the weekly forbidden rules before you pick your party, so your key ability is not blocked."
+  }
+ ],
+ "links": [
+  [
+   "Team Builder",
+   "#/team"
+  ]
+ ],
+ "sources": [
+  "Arena"
+ ]
+}

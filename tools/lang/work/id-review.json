@@ -1,0 +1,1066 @@
+{
+ "Low": [
+  "Rendah",
+  "new key: a level"
+ ],
+ "Empty it": [
+  "Kosongkan",
+  "new key: short form of the button Empty box"
+ ],
+ "Held at": [
+  "Dimiliki sebagai",
+  "options are forms (NV+, 7★), not places"
+ ],
+ "Missing": [
+  "Belum ada",
+  "also the state of a team need, not only a unit you lack"
+ ],
+ "Missing ({0})": [
+  "Belum dimiliki ({0})",
+  "pairs with Dimiliki"
+ ],
+ "{0}: missing": [
+  "{0}: belum dimiliki",
+  "pairs with Dimiliki"
+ ],
+ "{0} missing · {1} · matching \"{2}\"": [
+  "{0} belum dimiliki · {1} · cocok dengan \"{2}\"",
+  "\"12 belum punya\" is not a sentence"
+ ],
+ "{0} missing · {1}": [
+  "{0} belum dimiliki · {1}",
+  "\"12 belum punya\" is not a sentence"
+ ],
+ "{0} missing · matching \"{1}\"": [
+  "{0} belum dimiliki · cocok dengan \"{1}\"",
+  "\"12 belum punya\" is not a sentence"
+ ],
+ "{0} missing": [
+  "{0} belum dimiliki",
+  "\"12 belum punya\" is not a sentence"
+ ],
+ "Yes, empty my box": [
+  "Ya, kosongkan Kotak Saya",
+  "name of the box"
+ ],
+ "Every save unit is back to the save": [
+  "Semua unit save sudah kembali ke isi save",
+  "unclear"
+ ],
+ "Back to your save": [
+  "Sudah kembali ke isi save-mu",
+  "a message after the reset, not a \"go back\" link"
+ ],
+ "Your own units, for planning teams and builds. Add a unit with the search below, or copy your save's units in from From your save. Export box keeps a copy of this section only.": [
+  "Unit milikmu sendiri, untuk merencanakan tim dan build. Tambah unit lewat pencarian di bawah, atau salin unit dari save-mu lewat \"Dari save-mu\". Ekspor kotak menyimpan salinan bagian ini saja.",
+  "\"only\" was on the wrong word"
+ ],
+ "Search above to add a unit, or copy your save's units in with the buttons under From your save.": [
+  "Cari di atas untuk menambah unit, atau salin unit dari save-mu dengan tombol di bawah \"Dari save-mu\".",
+  "section name marked"
+ ],
+ "The Official and Exvius Offline sides each keep their own box: switch with the toggle at the top. The buttons for all of this are at the top of the page.": [
+  "Sisi Resmi dan Exvius Offline masing-masing punya kotak sendiri: pindah dengan sakelar di bagian atas. Tombol untuk semua ini ada di bagian atas halaman.",
+  "ganti = replace"
+ ],
+ "Partly potted": [
+  "Pot sebagian",
+  "word order"
+ ],
+ "Stat pots not full": [
+  "Pot stat belum penuh",
+  "same term as Pot stat"
+ ],
+ "My plan": [
+  "Rencana saya",
+  "\"my\" in labels is saya (Kotak Saya, Save saya)"
+ ],
+ "Only my plan": [
+  "Hanya rencana saya",
+  "\"my\" in labels is saya"
+ ],
+ "Copy from my save": [
+  "Salin dari save saya",
+  "\"my\" in labels is saya"
+ ],
+ "Only what I own": [
+  "Hanya milik saya",
+  "\"my\" in labels is saya"
+ ],
+ "You own nothing that matches. Switch off \"Only what I own\" to see everything.": [
+  "Tidak ada milikmu yang cocok. Matikan \"Hanya milik saya\" untuk melihat semuanya.",
+  "quotes the label"
+ ],
+ "Best I own": [
+  "Terbaik milik saya",
+  "\"my\" in labels is saya"
+ ],
+ "{0} can wear: {1}. Gear made for one unit goes in the usual slots; the pickers list it first for this unit.": [
+  "{0} bisa memakai: {1}. Perlengkapan yang dibuat khusus untuk satu unit masuk ke slot biasa; daftar pilihan menampilkannya lebih dulu untuk unit ini.",
+  "pemilih = voter"
+ ],
+ "{0} more than levels give: magicite adds SP": [
+  "{0} lebih banyak daripada yang diberikan level: magilit menambah SP",
+  "official name; daripada"
+ ],
+ "of {0} from levels at {1}": [
+  "dari {0} yang diberikan level di {1}",
+  "\"dari … dari … di\" unreadable"
+ ],
+ "Every esper, in the order the game added them. Open one for its stats at each rank, its evocation, the whole skill board and where to fight it.": [
+  "Semua esper, sesuai urutan kemunculannya di game. Buka satu untuk melihat stat-nya di tiap peringkat, pemanggilannya, seluruh papan skill, dan tempat melawannya.",
+  "literal"
+ ],
+ "Opens with the story": [
+  "Terbuka seiring cerita",
+  "literal"
+ ],
+ "Opens with the story: see How to get": [
+  "Terbuka seiring cerita: lihat Cara mendapatkan",
+  "literal"
+ ],
+ "Win it, and {0} becomes {1}★.": [
+  "Menangkan, dan {0} menjadi {1}★.",
+  "wrong affix (Menangkannya)"
+ ],
+ "Steps and maps from the FFBE Wiki (CC BY-SA), reworded. On the maps, the small yellow figures are townspeople and the signs are shops.": [
+  "Langkah dan peta dari FFBE Wiki (CC BY-SA), ditulis ulang dengan kata-kata lain. Di peta, sosok kuning kecil adalah penduduk kota dan papan tanda adalah toko.",
+  "literal"
+ ],
+ "{0} hits": [
+  "{0} hit",
+  "hit stays, as in \"Serangan 3 hit\""
+ ],
+ "{0} hit": [
+  "{0} hit",
+  "hit stays, as in \"Serangan 3 hit\""
+ ],
+ "Everything the battles' missions and clear bonuses give, added up over one clear of each of its {0} battles.": [
+  "Semua yang diberikan misi dan bonus clear battle, dijumlahkan dari satu kali clear untuk masing-masing dari {0} battle-nya.",
+  "number in the wrong place"
+ ],
+ "Resists {0}": [
+  "Tahan terhadap {0}",
+  "verb about the boss, pairs with Lemah terhadap"
+ ],
+ "Resists": [
+  "Tahan terhadap",
+  "verb about the boss, pairs with Lemah"
+ ],
+ "Weak": [
+  "Lemah terhadap",
+  "stands before the element icons"
+ ],
+ "Boss resists": [
+  "Boss tahan",
+  "one word for \"resists\""
+ ],
+ "Only hits resisted elements:": [
+  "Hanya menyerang dengan elemen yang ditahan boss:",
+  "wrong meaning"
+ ],
+ "{0} only hit with elements this boss resists.": [
+  "{0} hanya menyerang dengan elemen yang ditahan boss ini.",
+  "\"diresistansi\" is not a word"
+ ],
+ "{0} only hits with elements this boss resists.": [
+  "{0} hanya menyerang dengan elemen yang ditahan boss ini.",
+  "\"diresistansi\" is not a word"
+ ],
+ "Permanent & summon coins": [
+  "Permanen & koin summon",
+  "shops: permanent ones and summon-coin ones"
+ ],
+ "×{0} for": [
+  "×{0} seharga",
+  "stands before the price"
+ ],
+ "This is a fan-made project. It does not own the rights to any characters, names, art or music shown here. FINAL FANTASY BRAVE EXVIUS and all related characters, names, logos and artwork are © SQUARE ENIX CO., LTD. All rights reserved to SQUARE ENIX. Developed by gumi Inc. This project is not affiliated with or endorsed by Square Enix or gumi.": [
+  "Ini adalah proyek buatan penggemar. Proyek ini tidak memiliki hak atas karakter, nama, karya seni, atau musik apa pun yang ditampilkan di sini. FINAL FANTASY BRAVE EXVIUS beserta semua karakter, nama, logo, dan karya seni terkait adalah © SQUARE ENIX CO., LTD. Semua hak dilindungi oleh SQUARE ENIX. Dikembangkan oleh gumi Inc. Proyek ini tidak berafiliasi dengan atau didukung oleh Square Enix maupun gumi.",
+  "art = karya seni, as later in the text"
+ ],
+ "A fan-made reference for {0}: where each unit was pulled, at what odds, and where every item came from. This is a fan project: it does not own the rights to any characters, art or names, which are reserved to SQUARE ENIX. Not affiliated with Square Enix or gumi.": [
+  "Referensi buatan penggemar untuk {0}: di mana setiap unit di-pull, dengan peluang berapa, dan dari mana setiap item berasal. Ini proyek penggemar: tidak memiliki hak atas karakter, karya seni, atau nama apa pun, yang semuanya milik SQUARE ENIX. Tidak berafiliasi dengan Square Enix atau gumi.",
+  "unclear who holds the rights"
+ ],
+ "Violet": [
+  "Ungu",
+  "colour left in English"
+ ],
+ "Teal": [
+  "Toska",
+  "colour left in English"
+ ],
+ "On-banner rates are not split: each featured unit adds its own share, and the off-banner share shrinks to match.": [
+  "Rate di banner tidak dibagi: tiap unit unggulan menambah porsinya sendiri, dan porsi di luar banner mengecil menyesuaikan.",
+  "\"not split\", not \"not split evenly\""
+ ],
+ "No physical cover: single-target hits land on whoever the enemy picks.": [
+  "Tidak ada yang melindungi teman dari damage fisik: serangan satu target mengenai siapa pun yang dipilih musuh.",
+  "glossary: cover = melindungi teman"
+ ],
+ "Physical cover": [
+  "Perlindungan teman (fisik)",
+  "glossary: cover = melindungi teman, not physical protection"
+ ],
+ "No magic cover.": [
+  "Tidak ada yang melindungi teman dari damage magic.",
+  "glossary: cover"
+ ],
+ "Magic cover": [
+  "Perlindungan teman (magic)",
+  "glossary: cover"
+ ],
+ "Takes magic hits for the party. A cover for all allies also takes party-wide magic, unless the attack ignores cover.": [
+  "Menerima serangan magic untuk party. Jika melindungi semua teman, magic yang mengenai seluruh party juga diterimanya, kecuali serangan itu mengabaikan perlindungan teman.",
+  "glossary: cover"
+ ],
+ "No party mitigation: party-wide hits land in full.": [
+  "Tidak ada pengurangan damage party: serangan ke seluruh party masuk sepenuhnya.",
+  "literal"
+ ],
+ "Cuts the damage every ally takes, also from party-wide hits that ignore cover.": [
+  "Mengurangi damage yang diterima setiap teman, termasuk dari serangan ke seluruh party yang mengabaikan perlindungan teman.",
+  "glossary: cover"
+ ],
+ "Lasts long fights: cover, mitigation, healing and cures.": [
+  "Bertahan di pertarungan panjang: perlindungan teman, pengurangan damage, pemulihan HP, dan penyembuhan status.",
+  "glossary: cover; cures = penyembuhan"
+ ],
+ "Status care": [
+  "Penanganan status",
+  "literal"
+ ],
+ "Cures or blocks poison, blind, sleep, silence, paralysis, confusion, disease and petrify, and clears stat debuffs.": [
+  "Menyembuhkan atau mencegah poison, blind, sleep, silence, paralyze, confuse, disease, dan petrify, serta menghapus debuff stat.",
+  "one word for \"blocks\""
+ ],
+ "Nothing cures or blocks {0}.": [
+  "Tidak ada yang menyembuhkan atau mencegah {0}.",
+  "one word for \"blocks\""
+ ],
+ "No raise or auto-revive.": [
+  "Tidak ada yang menghidupkan kembali atau memberi auto-revive.",
+  "glossary: revive"
+ ],
+ "Raise": [
+  "Menghidupkan kembali",
+  "glossary: revive"
+ ],
+ "Cures, raises, LB and MP": [
+  "Menyembuhkan status, menghidupkan kembali, LB, dan MP",
+  "glossary: revive"
+ ],
+ "No breaks.": [
+  "Tidak ada penurunan stat musuh.",
+  "\"penurunan\" alone says nothing"
+ ],
+ "Breaks": [
+  "Penurunan stat",
+  "\"penurunan\" alone says nothing"
+ ],
+ "Lowers an element resistance, so elemental hits land harder.": [
+  "Menurunkan resistansi elemen, sehingga damage elemen lebih besar.",
+  "literal"
+ ],
+ "Dispel": [
+  "Penghapusan buff",
+  "a noun, like the other role names"
+ ],
+ "Hits as hard as your box allows: buffs, breaks and two strong hitters.": [
+  "Damage sebesar mungkin dengan unit di kotakmu: buff, penurunan stat, dan dua penyerang kuat.",
+  "literal"
+ ],
+ "Cuts the damage everyone takes": [
+  "Mengurangi damage yang diterima seluruh party",
+  "sentence broke off"
+ ],
+ "Roles are read from each unit's own skill and limit burst text (the effect lines on its unit page), at the form your copy is held at. Enhancements count at their last step.": [
+  "Peran dibaca dari teks skill dan limit burst tiap unit (baris efek di halaman unitnya), pada form salinanmu. Penguatan dihitung pada tahap terakhirnya.",
+  "literal; step = tahap"
+ ],
+ "An event's needs come from its wiki page: the boss infobox (race, element and status resistances, break notes, HP) and the boss's listed attacks (physical or magic, single or party-wide, ailments, dispels, instant KO). Events without listed attacks get a general set of needs.": [
+  "Kebutuhan sebuah event berasal dari halaman wiki-nya: infobox boss (jenis, resistansi elemen dan status, catatan penurunan stat, HP) dan serangan boss yang tercantum (fisik atau magic, satu target atau seluruh party, status abnormal, penghapusan buff, K.O. instan). Event tanpa serangan tercantum mendapat kebutuhan umum.",
+  "\"penurunan\" alone says nothing"
+ ],
+ "Who can join: the rule comes from the game's own tables (only some units, only one series or category, ★3 starters, a unit that must be there, no two of the same unit). Auto-pick, the pickers and the friend keep to it, and the rule says when the friend counts too.": [
+  "Siapa yang bisa ikut: aturannya berasal dari tabel game sendiri (hanya unit tertentu, hanya satu seri atau kategori, unit yang dimulai dari ★3, unit yang harus ada, tidak boleh ada dua unit yang sama). Auto-pick, daftar pilihan, dan teman mengikutinya, dan aturan itu menyebutkan kapan teman ikut dihitung.",
+  "pemilih = voter; starter left in English"
+ ],
+ "Empty on purpose: one weapon with nothing in the other hand gives +{0}% {1} from equipment, which beats a shield or a second weapon here.": [
+  "Sengaja dikosongkan: satu senjata tanpa apa pun di tangan lain memberi +{0}% {1} perlengkapan, yang lebih baik daripada perisai atau senjata kedua di sini.",
+  "glossary: ATK perlengkapan"
+ ],
+ "Get it:": [
+  "Cara mendapatkan:",
+  "not a command; the sources follow"
+ ],
+ "<0> pieces you don't own yet. Each says where to get it.": [
+  "<0> perlengkapan yang belum kamu miliki. Masing-masing menyebutkan cara mendapatkannya.",
+  "piece of gear, not \"bagian\""
+ ],
+ "<0> piece you don't own yet. Each says where to get it.": [
+  "<0> perlengkapan yang belum kamu miliki. Cara mendapatkannya tercantum di sana.",
+  "piece of gear, not \"bagian\""
+ ],
+ "You own every piece here.": [
+  "Kamu memiliki semua perlengkapan di sini.",
+  "piece of gear, not \"bagian\""
+ ],
+ "Every piece says where to get it. Import your Exvius Offline save (My Box) to build from the gear you own.": [
+  "Setiap perlengkapan menyebutkan cara mendapatkannya. Impor save Exvius Offline-mu (Kotak Saya) untuk menyusun dari perlengkapan yang kamu miliki.",
+  "piece of gear, not \"bagian\""
+ ],
+ "Tick several to find pieces that have all of them.": [
+  "Centang beberapa untuk menemukan item yang punya semuanya.",
+  "piece = item, not \"bagian\""
+ ],
+ "Search the Handbook: chaining, pots, crafting, imperil…": [
+  "Cari di Buku Panduan: chain, pot, pembuatan, penurunan resistansi elemen…",
+  "glossary: chain"
+ ],
+ "Guides to how FFBE works, in plain words: {0} guides, from the first steps to chaining and damage. Search for a word you don't understand, or browse below.": [
+  "Panduan tentang cara kerja FFBE, dengan bahasa sederhana: {0} panduan, dari langkah pertama sampai chain dan damage. Cari kata yang tidak kamu pahami, atau telusuri di bawah.",
+  "glossary: chain"
+ ],
+ "From the aEnigmatic/ffbe (Global) and ffbe-jp (Japan) datamines plus the FFBE Wiki. Effects are read from each item's own text, with the amounts added up.": [
+  "Dari datamine aEnigmatic/ffbe (Global) dan ffbe-jp (Jepang) ditambah FFBE Wiki. Efek dibaca dari teks tiap item, dengan nilai-nilainya dijumlahkan.",
+  "\"jumlahnya dijumlahkan\""
+ ],
+ "Only for:": [
+  "Khusus:",
+  "glossary: (Khusus X)"
+ ],
+ "Exchanges for": [
+  "Bisa ditukar dengan",
+  "what the coin buys, not its price"
+ ],
+ "unit steps": [
+  "tahap kebangkitan unit",
+  "unclear"
+ ],
+ "{0} copy: {1} fragments and {2} {3}s": [
+  "Salinan {0}: {1} fragmen dan {2} {3}",
+  "{0} is the star (7★), not a count"
+ ],
+ "{0} copy: {1} fragments and {2} {3}": [
+  "Salinan {0}: {1} fragmen dan {2} {3}",
+  "{0} is the star (7★), not a count"
+ ],
+ "{0} copy: {1} fragments and {2} Transcension Pearls": [
+  "Salinan {0}: {1} fragmen dan {2} Mutiara Transendental EX",
+  "{0} is the star; official name"
+ ],
+ "{0} copy: {1} fragments and {2} Transcension Pearl": [
+  "Salinan {0}: {1} fragmen dan {2} Mutiara Transendental EX",
+  "{0} is the star; official name"
+ ],
+ "A spare copy: {0} fragments and {1} Transcension Pearls": [
+  "Salinan cadangan: {0} fragmen dan {1} Mutiara Transendental EX",
+  "official name"
+ ],
+ "A spare copy: {0} fragments and {1} Transcension Pearl": [
+  "Salinan cadangan: {0} fragmen dan {1} Mutiara Transendental EX",
+  "official name"
+ ],
+ "Where": [
+  "Tempat",
+  "table heading, not a question"
+ ],
+ "Buys": [
+  "Bisa dibeli",
+  "page menu: as the heading \"Yang bisa dibeli\""
+ ],
+ "{0} art": [
+  "Gambar {0}",
+  "art = gambar, as in \"Gambar banner\""
+ ],
+ "That is {0} of the step-up and steps 1 to {1} of the next:": [
+  "Itu {0} Summon Bertingkat ditambah tingkat 1 sampai {1} dari putaran berikutnya:",
+  "glossary: step = tingkat"
+ ],
+ "That is {0} of the step-up and steps 1 and 2 of the next:": [
+  "Itu {0} Summon Bertingkat ditambah tingkat 1 dan 2 dari putaran berikutnya:",
+  "glossary: step = tingkat"
+ ],
+ "That is {0} of the step-up and step 1 of the next:": [
+  "Itu {0} Summon Bertingkat ditambah tingkat 1 dari putaran berikutnya:",
+  "glossary: step = tingkat"
+ ],
+ "That is steps 1 to {0}:": [
+  "Itu tingkat 1 sampai {0}:",
+  "glossary: step = tingkat"
+ ],
+ "That is steps 1 and 2:": [
+  "Itu tingkat 1 dan 2:",
+  "glossary: step = tingkat"
+ ],
+ "That is step 1:": [
+  "Itu tingkat 1:",
+  "glossary: step = tingkat"
+ ],
+ "Steps": [
+  "Tingkat",
+  "glossary: step = tingkat"
+ ],
+ "Step {0}": [
+  "Tingkat {0}",
+  "glossary: step = tingkat"
+ ],
+ "Step-up, {0} steps": [
+  "Summon Bertingkat, {0} tingkat",
+  "glossary: step = tingkat"
+ ],
+ "Exactly what the offline app's Drop Rates screen shows: each reward's chance per draw. Guaranteed slots and step bonuses are listed above.": [
+  "Persis seperti yang ditampilkan layar Drop Rates aplikasi offline: peluang tiap hadiah per pull. Slot yang dijamin dan bonus tingkat tercantum di atas.",
+  "glossary: step = tingkat; aplikasi"
+ ],
+ "That is {0} of {1} pulls:": [
+  "Itu {0}, masing-masing {1} pull:",
+  "read as \"3 out of 11 pulls\""
+ ],
+ "after every {0} paid {1}-draws on this banner": [
+  "setelah setiap {0} kali {1} pull berbayar di banner ini",
+  "two numbers ran together"
+ ],
+ "after every {0} paid 11-draws on this banner": [
+  "setelah setiap {0} kali 11 pull berbayar di banner ini",
+  "two numbers ran together"
+ ],
+ "First ran {0} · always open in the offline app": [
+  "Pertama kali diadakan {0} · selalu terbuka di aplikasi offline",
+  "literal; aplikasi"
+ ],
+ "first ran {0}": [
+  "pertama kali diadakan {0}",
+  "literal"
+ ],
+ "First ran {0} · time-limited": [
+  "Pertama kali diadakan {0} · waktu terbatas",
+  "literal"
+ ],
+ "Time-limited": [
+  "Waktu terbatas",
+  "as the tab Waktu Terbatas"
+ ],
+ "A former cash bundle: the offline app sells it for Lapis (Shops page)": [
+  "Dulunya bundel yang dibeli dengan uang asli: aplikasi offline menjualnya dengan Lapis (halaman Toko)",
+  "broken sentence"
+ ],
+ "Exvius Offline {0}: former cash bundles cost Lapis; quest Lapis can be farmed by replaying stages.": [
+  "Exvius Offline {0}: bundel yang dulu dibeli dengan uang asli kini seharga Lapis; Lapis dari quest bisa di-farming dengan mengulang stage.",
+  "said bundles used to cost Lapis"
+ ],
+ "Former cash bundles are bought with Lapis at the original 120-Lapis-per-$0.99 rate, rounded up and never below the Lapis they contain.": [
+  "Bundel yang dulu dibeli dengan uang asli kini dibeli dengan Lapis pada rate asli 120 Lapis per $0.99, dibulatkan ke atas dan tidak pernah di bawah jumlah Lapis di dalamnya.",
+  "said bundles used to cost Lapis"
+ ],
+ "Its one draw": [
+  "Satu-satunya pull",
+  "meaning"
+ ],
+ "What the offline app records this event giving. Tap a card for its page.": [
+  "Hadiah dari event ini menurut catatan aplikasi offline. Ketuk kartu untuk membuka halamannya.",
+  "literal; aplikasi"
+ ],
+ "Shop stock and prices come from the offline app's own shop table (permanent_shops). They can differ from the original game.": [
+  "Stok dan harga toko berasal dari tabel toko milik aplikasi offline (permanent_shops). Keduanya bisa berbeda dari game aslinya.",
+  "\"they\" = stock and prices"
+ ],
+ "{0} rewards": [
+  "{0} hadiah",
+  "{0} is a count"
+ ],
+ "Open until {0}.": [
+  "Terbuka sampai {0}.",
+  "as \"Terbuka sampai\" elsewhere"
+ ],
+ "A unit this quest asks for is missing": [
+  "Unit yang diminta quest ini belum ada",
+  "clumsy"
+ ],
+ "a group the data doesn't name": [
+  "kelompok yang namanya tidak ada di data",
+  "meaning: it has no name there"
+ ],
+ "{0} (only for a group the data doesn't name)": [
+  "{0} (hanya untuk kelompok yang namanya tidak ada di data)",
+  "meaning: it has no name there"
+ ],
+ "My units": [
+  "Unit saya",
+  "sentence case"
+ ],
+ "Imported {0} from game build {1}. {2} unit copies and {3} vision cards are in <0> under \"From your save\". The save file itself is only read: changes you make to these units are kept in this app beside it, never written to the save, and never exported. Importing a newer save replaces the save's units and keeps your changes.": [
+  "{0} diimpor dari build game {1}. {2} salinan unit dan {3} kartu vision ada di <0> di bawah \"Dari save-mu\". File save itu sendiri hanya dibaca: perubahan yang kamu buat pada unit ini disimpan di aplikasi ini, terpisah dari save, tidak pernah ditulis ke save, dan tidak pernah diekspor. Mengimpor save yang lebih baru menggantikan unit dari save dan mempertahankan perubahanmu.",
+  "\"di … di sampingnya\" broken"
+ ],
+ "Imported {0}. {1} unit copies and {2} vision cards are in <0> under \"From your save\". The save file itself is only read: changes you make to these units are kept in this app beside it, never written to the save, and never exported. Importing a newer save replaces the save's units and keeps your changes.": [
+  "{0} diimpor. {1} salinan unit dan {2} kartu vision ada di <0> di bawah \"Dari save-mu\". File save itu sendiri hanya dibaca: perubahan yang kamu buat pada unit ini disimpan di aplikasi ini, terpisah dari save, tidak pernah ditulis ke save, dan tidak pernah diekspor. Mengimpor save yang lebih baru menggantikan unit dari save dan mempertahankan perubahanmu.",
+  "\"di … di sampingnya\" broken"
+ ],
+ "Saved \"{0}\" to {1} in your save units (kept beside the save)": [
+  "\"{0}\" disimpan ke {1} di unit save-mu (terpisah dari file save)",
+  "literal"
+ ],
+ "<0>import your save again to show every party member at its exact form (NV, NV+ and so on) and to place units this companion has since learned to read.": [
+  "<0>impor save-mu lagi untuk menampilkan setiap anggota party dalam form yang tepat (NV, NV+, dan seterusnya) dan menempatkan unit yang kini sudah bisa dibaca companion ini.",
+  "form tepatnya"
+ ],
+ "copies are of forms this companion's data does not have, so they are not in the box:": [
+  "salinan memakai form yang tidak ada di data companion ini, jadi tidak masuk ke kotak:",
+  "follows a number"
+ ],
+ "Some units can enhance this skill with crysts and Gil. Each step replaces the one before. Tap a number to see which units can reach that step.": [
+  "Beberapa unit dapat memperkuat skill ini dengan krist dan Gil. Setiap tahap menggantikan tahap sebelumnya. Ketuk angka untuk melihat unit mana yang dapat mencapai tahap itu.",
+  "official: krist; step of a skill = tahap"
+ ],
+ "Step": [
+  "Tahap",
+  "step of a skill = tahap, as for EX"
+ ],
+ "Abilities the unit can upgrade to +1 and +2, what each step changes, and the materials it costs.": [
+  "Ability yang dapat ditingkatkan unit ke +1 dan +2, apa yang berubah di setiap tahap, dan material yang dibutuhkan.",
+  "step of a skill = tahap, as for EX"
+ ],
+ "Two hitters with the same chain family multiply each other's damage. Two of the same unit always chain.": [
+  "Dua penyerang dengan keluarga chain yang sama saling melipatgandakan damage. Dua unit yang sama selalu bisa melakukan chain.",
+  "chain used as a verb"
+ ],
+ "Two hitters that chain": [
+  "Dua penyerang yang bisa chain",
+  "chain used as a verb"
+ ],
+ "chains with your own {0} ({1})": [
+  "melakukan chain dengan {0} milikmu ({1})",
+  "needs a verb after \"ia\""
+ ],
+ "chains with {0} ({1})": [
+  "melakukan chain dengan {0} ({1})",
+  "needs a verb after \"ia\""
+ ],
+ "a chain with its own second copy": [
+  "chain dengan salinan kedua dirinya",
+  "keduanya = both"
+ ],
+ "hits with {0}, which {1} weakens the enemy to by {2}%": [
+  "menyerang dengan {0}, yang resistansinya pada musuh diturunkan {1} sebanyak {2}%",
+  "unreadable"
+ ],
+ "weakens the enemy to {0} by {1}% for {2}": [
+  "menurunkan resistansi {0} musuh sebanyak {1}% untuk {2}",
+  "glossary: imperil"
+ ],
+ "Cap to event date": [
+  "Batasi sampai tanggal event",
+  "ke = to a place"
+ ],
+ "Needs work": [
+  "Perlu ditingkatkan",
+  "about a unit, not a task"
+ ],
+ "{0} of {1} need work": [
+  "{0} dari {1} perlu ditingkatkan",
+  "about a unit, not a task"
+ ],
+ "{0} enhancements to do": [
+  "{0} penguatan belum dilakukan",
+  "clumsy"
+ ],
+ "{0} enhancement to do": [
+  "{0} penguatan belum dilakukan",
+  "clumsy"
+ ],
+ ". (My box copies don't record enhancements: these are all of them.)": [
+  ". (Salinan di Kotak Saya tidak mencatat penguatan: yang tercantum di sini adalah semuanya.)",
+  "unclear"
+ ],
+ "<0> to see what it still lacks: the levels and skills to go, its EX, stat pots and enhancements.": [
+  "<0> untuk melihat apa yang masih kurang: level dan skill yang tersisa, EX, pot stat, dan penguatan.",
+  "same term as Pot stat"
+ ],
+ "Leave gear alone": [
+  "Jangan ubah perlengkapan",
+  "\"Biarkan perlengkapan\" is unfinished"
+ ],
+ "Build for": [
+  "Susun untuk",
+  "heading over the choices: a verb"
+ ],
+ "Build for an event": [
+  "Susun untuk event",
+  "a verb, as \"Susun tim\""
+ ],
+ "Equip this party": [
+  "Perlengkapi party ini",
+  "read as \"use this party's gear\""
+ ],
+ "{0} equipped": [
+  "{0} sudah diperlengkapi",
+  "{0} is the number of units"
+ ],
+ "Back to the game's party": [
+  "Kembali ke party di game",
+  "\"party game\""
+ ],
+ "Undo changes": [
+  "Urungkan perubahan",
+  "as Undo = Urungkan; Batalkan = Cancel"
+ ],
+ "A saved team keeps its units, builds and event by name: one for each trial or the arena. Load it into any party.": [
+  "Tim tersimpan menyimpan unit, build, dan event-nya dengan namanya sendiri: satu untuk setiap trial atau untuk Arena. Muat ke party mana pun.",
+  "wrong meaning (by name)"
+ ],
+ "To keep a unit where it is, tap it and turn on <0>. Auto-pick then only fills the other slots.": [
+  "Agar unit tetap di tempatnya, ketuk unit itu dan aktifkan <0>. Auto-pick kemudian hanya mengisi slot lainnya.",
+  "lalu after the subject"
+ ],
+ "To keep a unit where it is, tap it and turn on <0>. Auto-pick then only fills the other slots. Import your Exvius Offline save to pick from the gear you own.": [
+  "Agar unit tetap di tempatnya, ketuk unit itu dan aktifkan <0>. Auto-pick kemudian hanya mengisi slot lainnya. Impor save Exvius Offline-mu untuk memilih dari perlengkapan yang kamu miliki.",
+  "lalu after the subject"
+ ],
+ "Sorted by how much each unit adds to this party.": [
+  "Diurutkan menurut besarnya kontribusi setiap unit untuk party ini.",
+  "\"unit menambah party\""
+ ],
+ "{0} of {1} units were out by then on the Japan server. The pickers, Auto-pick, the friend and the recommendations keep to them, at the stars they had.": [
+  "{0} dari {1} unit sudah rilis saat itu di server Jepang. Daftar pilihan, Auto-pick, teman, dan rekomendasi hanya memakai unit itu, pada bintang yang mereka miliki saat itu.",
+  "pemilih = voter"
+ ],
+ "{0} of {1} units were out by then on the Global server. The pickers, Auto-pick, the friend and the recommendations keep to them, at the stars they had.": [
+  "{0} dari {1} unit sudah rilis saat itu di server Global. Daftar pilihan, Auto-pick, teman, dan rekomendasi hanya memakai unit itu, pada bintang yang mereka miliki saat itu.",
+  "pemilih = voter"
+ ],
+ "Boss data from the event's wiki page. The wiki does not list every attack, and the game may have changed a fight later: treat this as a starting point.": [
+  "Data boss dari halaman wiki event. Wiki tidak mencantumkan setiap serangan, dan game mungkin mengubah pertarungannya belakangan: anggap ini sebagai titik awal.",
+  "\"pertarungan setelahnya\" = the next fight"
+ ],
+ "Boss data from the event's wiki page. The wiki does not list every attack, and the game may have changed a fight later: treat this as a starting point. Who can join comes from the game's own rules.": [
+  "Data boss dari halaman wiki event. Wiki tidak mencantumkan setiap serangan, dan game mungkin mengubah pertarungannya belakangan: anggap ini sebagai titik awal. Aturan siapa yang boleh ikut berasal dari game sendiri.",
+  "\"pertarungan setelahnya\" = the next fight"
+ ],
+ "Pick an event to see its bosses, what to bring, and the types and units that suit it. Auto-pick then builds for that fight.": [
+  "Pilih event untuk melihat boss-nya, apa yang perlu dibawa, serta jenis dan unit yang cocok. Auto-pick kemudian menyusun party untuk pertarungan itu.",
+  "the object was missing"
+ ],
+ "· can KO outright": [
+  "· bisa langsung membuat K.O.",
+  "said the boss itself is KO'd"
+ ],
+ "Strong damage dealers": [
+  "Damage dealer yang kuat",
+  "\"penyerang damage\" is not Indonesian"
+ ],
+ "No strong damage dealer.": [
+  "Tidak ada damage dealer yang kuat.",
+  "\"penyerang damage\" is not Indonesian"
+ ],
+ "No damage dealer in the party yet.": [
+  "Belum ada damage dealer di party.",
+  "\"penyerang damage\" is not Indonesian"
+ ],
+ "Your physical cover protects one ally at a time, and most of that damage hits the whole party.": [
+  "Efek melindungi teman dari damage fisik di party-mu hanya menjaga satu teman setiap kalinya, dan sebagian besar damage itu mengenai seluruh party.",
+  "\"satu … sekaligus\" is ambiguous"
+ ],
+ "Your magic cover protects one ally at a time, and most of that damage hits the whole party.": [
+  "Efek melindungi teman dari damage magic di party-mu hanya menjaga satu teman setiap kalinya, dan sebagian besar damage itu mengenai seluruh party.",
+  "\"satu … sekaligus\" is ambiguous"
+ ],
+ "No two hitters share a chain family, so their damage doesn't multiply. A second copy of your best hitter would.": [
+  "Tidak ada dua penyerang dengan keluarga chain yang sama, jadi damage mereka tidak berlipat. Salinan kedua dari penyerang terbaikmu bisa mengatasinya.",
+  "last sentence said the opposite"
+ ],
+ "Nothing another member does not already cover: a swap could help.": [
+  "Semuanya sudah dicakup anggota lain: mengganti unit ini bisa membantu.",
+  "unreadable double negative"
+ ],
+ "Five units plus a friend's. Add units yourself, or press Auto-pick to fill the party from your units (your save first, then My box). Tap a unit to change its copy and its whole build. Auto-pick also equips each unit with the best gear for its job. Pick an event to build for its bosses and its rules on who can join. Every level is read from the units' own skills, so treat it as a guide.": [
+  "Lima unit ditambah satu unit teman. Tambahkan unit sendiri, atau tekan Auto-pick untuk mengisi party dari unitmu (save-mu dulu, lalu Kotak Saya). Ketuk unit untuk mengganti salinan dan seluruh build-nya. Auto-pick juga memberi tiap unit perlengkapan terbaik untuk perannya. Pilih event untuk menyusun berdasarkan boss-nya dan aturannya tentang siapa yang boleh ikut. Setiap tingkat dibaca dari skill unit itu sendiri, jadi anggap ini sebagai panduan.",
+  "Auto-pick does not use the gear itself"
+ ],
+ "Why each one is in": [
+  "Alasan setiap unit ada di party",
+  "\"di sini\" = on this page"
+ ],
+ "<0>its healing, then raise and status cures.": [
+  "<0>penyembuhannya, lalu menghidupkan kembali dan menyembuhkan status abnormal.",
+  "healing = penyembuhan"
+ ],
+ "<0>its cover (more for covering both physical and magic) and mitigation.": [
+  "<0>perlindungan temannya (lebih tinggi jika mencakup fisik dan magic) serta pengurangan damage.",
+  "same term as the role name"
+ ],
+ "<0>its three best of buffs, breaks, imperils, imbues, mitigation, LB fill, dispels, MP and killers, and how many of them it has.": [
+  "<0>tiga yang terbaik dari buff, penurunan stat, penurunan resistansi elemen, pemberian elemen, pengurangan damage, pengisian LB, penghapusan buff, MP, dan killer, serta berapa banyak yang dimilikinya.",
+  "\"penurunan\" alone says nothing"
+ ],
+ "A job read from levels is 70% the levels and 30% the unit's release date. The overall score is its best job plus 35% of its second and 15% of its third. Tiers go by rank: S is the top 5%, A the next 12%, B 23%, C 25%, D 20% and F the last 15%. Ties go to the newer unit.": [
+  "Peran yang dibaca dari tingkat bernilai 70% dari tingkat dan 30% dari tanggal rilis unit. Skor keseluruhan adalah peran terbaiknya ditambah 35% dari yang kedua dan 15% dari yang ketiga. Tier mengikuti peringkat: S adalah 5% teratas, A 12% berikutnya, B 23%, C 25%, D 20%, dan F 15% terakhir. Jika seri, unit yang lebih baru diutamakan.",
+  "literal (Ties go to)"
+ ],
+ "No dated release": [
+  "Tanpa tanggal rilis",
+  "literal"
+ ],
+ "No dated release recorded": [
+  "Tanggal rilis tidak tercatat",
+  "literal"
+ ],
+ "White Magic": [
+  "Magic Putih",
+  "official: Dual Magic Putih"
+ ],
+ "Black Magic": [
+  "Magic Hitam",
+  "official form, as Magic Putih"
+ ],
+ "Green Magic": [
+  "Magic Hijau",
+  "official form, as Magic Putih"
+ ],
+ "Blue Magic": [
+  "Magic Biru",
+  "official form, as Magic Putih"
+ ],
+ "≈{0} in 10": [
+  "≈{0} dalam 10",
+  "within 10 pulls, not \"out of 10\""
+ ],
+ "{0} crystal total {1} that era; the per-unit share was not published.": [
+  "Kristal {0} totalnya {1} pada masa itu; porsi per unit tidak dipublikasikan.",
+  "share = porsi everywhere"
+ ],
+ "{0} (from {1}). Each featured unit adds its own share to its crystal; the rest of the crystal is off-banner.": [
+  "{0} (dari {1}). Setiap unit unggulan menambah porsinya sendiri ke kristalnya; sisa kristal itu di luar banner.",
+  "share = porsi everywhere"
+ ],
+ "Another record of {0} in the game data, with no summon or shop of its own: that page has them.": [
+  "Catatan lain dari {0} di data game, tanpa summon atau toko sendiri: keduanya ada di halaman itu.",
+  "literal"
+ ],
+ "From the fan project Exvius Offline by Elvlin: its own numbers. Abilities shared with the original game's units are worded from the game data.": [
+  "Dari proyek penggemar Exvius Offline oleh Elvlin, dengan angkanya sendiri. Ability yang sama dengan unit game aslinya ditulis berdasarkan data game.",
+  "unclear"
+ ],
+ "Enhance": [
+  "Penguatan",
+  "page menu: a noun, beside Kebangkitan"
+ ],
+ "Handbook guides": [
+  "Panduan",
+  "\"Panduan Buku Panduan\""
+ ],
+ "That {0} isn't here": [
+  "Halaman {0} itu tidak ada di sini",
+  "started with a small letter"
+ ],
+ "Awakening it to EX{0} gives the card ×{1}": [
+  "Membangkitkannya ke EX{0} memberikan kartu ini ×{1}",
+  "\"gives a card\""
+ ],
+ "Awakening it to EX{0} gives the card": [
+  "Membangkitkannya ke EX{0} memberikan kartu ini",
+  "\"gives a card\""
+ ],
+ "no Offline source recorded": [
+  "tidak ada sumber Offline yang tercatat",
+  "as the same text elsewhere"
+ ],
+ "missions cleared": [
+  "misi diselesaikan",
+  "as \"Misi diselesaikan\""
+ ],
+ "Season": [
+  "Season",
+  "official: Tiket Peluncuran Season 4"
+ ],
+ "Season 1": [
+  "Season 1",
+  "official: Tiket Peluncuran Season 4"
+ ],
+ "Season 2": [
+  "Season 2",
+  "official: Tiket Peluncuran Season 4"
+ ],
+ "Season 3": [
+  "Season 3",
+  "official: Tiket Peluncuran Season 4"
+ ],
+ "Season 4": [
+  "Season 4",
+  "official: Tiket Peluncuran Season 4"
+ ],
+ "Season 5": [
+  "Season 5",
+  "official: Tiket Peluncuran Season 4"
+ ],
+ "The offline app's Vortex tree doesn't name this event's tab: pick its season in the Vortex and look through the tabs.": [
+  "Pohon Vorteks aplikasi offline tidak menyebutkan tab event ini: pilih season-nya di Vorteks lalu telusuri tab-nya.",
+  "official: Season 4; aplikasi"
+ ],
+ "What the offline app's Summon menu offers: pick a season like the dropdown at the top of Summon, then a tab. Every banner is always open. Rates are the offline app's own tables.": [
+  "Yang ditawarkan menu Summon aplikasi offline: pilih season seperti di dropdown di bagian atas Summon, lalu sebuah tab. Setiap banner selalu terbuka. Rate adalah tabel milik aplikasi offline sendiri.",
+  "official: Season 4; aplikasi"
+ ],
+ "Doors": [
+  "Pintu",
+  "official: Pintu Kekuatan Mini"
+ ],
+ "Unit (base, pots, doors, EX)": [
+  "Unit (dasar, pot, pintu, EX)",
+  "official: Pintu Kekuatan Mini"
+ ],
+ "At level {0}. Totals add the unit's own stats (base, pots, doors, EX), its passives (the unit's skills, its equipment and its materia; percentages count on the unit's own stats, up to +{1}%), its equipment, the equipment boosts of Doublehand-type passives, its esper (1% of the esper's stats, plus its board) and its vision card. A minus shows in red.": [
+  "Pada level {0}. Total menjumlahkan stat unit itu sendiri (dasar, pot, pintu, EX), pasifnya (skill unit, perlengkapan, dan materianya; persentase dihitung dari stat unit itu sendiri, hingga +{1}%), perlengkapannya, boost perlengkapan dari pasif tipe Dua Tangan, esper-nya (1% dari stat esper, ditambah papannya), dan kartu vision-nya. Nilai minus ditampilkan dengan warna merah.",
+  "official names: Pintu, Dua Tangan"
+ ],
+ "Boosts for holding one weapon (Doublehand) or two.": [
+  "Boost untuk memegang satu senjata (Dua Tangan) atau dua.",
+  "official name"
+ ],
+ "nothing you own lets it hold two weapons (Genji Glove or the Dual Wield materia would)": [
+  "tidak ada milikmu yang membuatnya bisa memegang dua senjata (Genji Glove atau materia Senjata Ganda bisa)",
+  "official name"
+ ],
+ "Latent": [
+  "Laten",
+  "half translated; as Skill laten"
+ ],
+ "Latent ability": [
+  "Ability laten",
+  "left in English"
+ ],
+ "Latent skills ({0})": [
+  "Skill laten ({0})",
+  "left in English"
+ ],
+ "Skills unlocked with Enlightenment Points (EP).": [
+  "Skill yang dibuka dengan Poin Iluminasi (EP).",
+  "official name"
+ ],
+ "Support": [
+  "Support",
+  "role name, beside Tank and Healer; official: Alkrist Support"
+ ],
+ "{0} magicite ×{1}": [
+  "Magilit {0} ×{1}",
+  "official name"
+ ],
+ "{0} magicite": [
+  "Magilit {0}",
+  "official name"
+ ],
+ "Galvanite": [
+  "Galvanit",
+  "official name"
+ ],
+ "Opening it takes {0} Galvanite, then its SP.": [
+  "Membukanya butuh {0} Galvanit, lalu SP-nya.",
+  "official name"
+ ],
+ "{0}: {1} at level 1, {2} at max (EX adds {3})": [
+  "{0}: {1} pada level 1, {2} pada level maksimal (EX menambah {3})",
+  "\"pada maksimum\" lacks its noun"
+ ],
+ "{0}: {1} at level 1, {2} at max": [
+  "{0}: {1} pada level 1, {2} pada level maksimal",
+  "\"pada maksimum\" lacks its noun"
+ ],
+ "Changed in this app": [
+  "Diubah di aplikasi ini",
+  "app = aplikasi everywhere"
+ ],
+ "{0} changed in this app": [
+  "{0} diubah di aplikasi ini",
+  "app = aplikasi everywhere"
+ ],
+ "These are your game's units. You can change any of them here (level, gear, builds) to try things out: the save file itself is only read, never changed, and never exported. Reset a unit, or all of them, to go back to the save.": [
+  "Ini unit dari game-mu. Kamu bisa mengubah unit mana pun di sini (level, perlengkapan, build) untuk mencoba-coba: file save-nya hanya dibaca, tidak pernah diubah, dan tidak pernah diekspor. Reset satu unit, atau semuanya, untuk kembali ke save.",
+  "hyphen after a word kept in English"
+ ],
+ "Its equipment, materia, esper and vision card choices are removed. The copy itself stays.": [
+  "Pilihan perlengkapan, materia, esper, dan kartu vision-nya dihapus. Salinannya sendiri tetap ada.",
+  "hyphen after a word kept in English"
+ ],
+ "This save was read before the app knew about boards: <0> to see it.": [
+  "Save ini dibaca sebelum aplikasi mengenal papan: <0> untuk melihatnya.",
+  "app = aplikasi everywhere"
+ ],
+ "Filter events by name": [
+  "Filter event berdasarkan nama",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "Filter shops by currency": [
+  "Filter toko berdasarkan mata uang",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "Filter by name or reward": [
+  "Filter berdasarkan nama atau hadiah",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "Browse by category": [
+  "Telusuri berdasarkan kategori",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "Filter by effect:": [
+  "Filter berdasarkan efek:",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "Search items by name, type or effect": [
+  "Cari item berdasarkan nama, jenis, atau efek",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "Every item, with how to get it in Exvius Offline. EO marks items with an offline shop, summon or reward. Search by name, or by what an item does.": [
+  "Semua item, beserta cara mendapatkannya di Exvius Offline. EO menandai item yang punya toko, summon, atau hadiah offline. Cari berdasarkan nama, atau berdasarkan fungsi item.",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "Every item in the Global and Japanese game data, with where to get it. Search by name, or by what an item does.": [
+  "Semua item di data game Global dan Jepang, beserta tempat mendapatkannya. Cari berdasarkan nama, atau berdasarkan fungsi item.",
+  "filter and search: berdasarkan everywhere"
+ ],
+ "The offline app keeps every quest. Fixed rewards for clearing a quest or one of its missions, Global quests first. Showing {0} of {1} ({2} on Global).": [
+  "Aplikasi offline menyimpan setiap quest. Hadiah tetap untuk menyelesaikan quest atau salah satu misinya, quest Global dulu. Menampilkan {0} dari {1} ({2} di Global).",
+  "app = aplikasi everywhere"
+ ],
+ "The offline app keeps every quest. Fixed rewards for clearing a quest or one of its missions, Global quests first.": [
+  "Aplikasi offline menyimpan setiap quest. Hadiah tetap untuk menyelesaikan quest atau salah satu misinya, quest Global dulu.",
+  "app = aplikasi everywhere"
+ ],
+ "Everywhere the offline app gives {0}: its own summons, shops, bundles and rewards first, then the shops, events, quests and crafting it keeps from the original game.": [
+  "Semua tempat aplikasi offline memberikan {0}: summon, toko, bundel, dan hadiahnya sendiri dulu, lalu toko, event, quest, dan pembuatan yang disimpannya dari game asli.",
+  "app = aplikasi everywhere"
+ ],
+ "No source in the offline app is recorded for {0}.": [
+  "Tidak ada sumber di aplikasi offline yang tercatat untuk {0}.",
+  "app = aplikasi everywhere"
+ ],
+ "<0> · Android app": [
+  "<0> · aplikasi Android",
+  "app = aplikasi everywhere"
+ ],
+ "The rates are the offline app's own.": [
+  "Rate adalah milik aplikasi offline sendiri.",
+  "app = aplikasi everywhere"
+ ],
+ "Added to the offline app {0} · always open in the offline app": [
+  "Ditambahkan ke aplikasi offline {0} · selalu terbuka di aplikasi offline",
+  "app = aplikasi everywhere"
+ ],
+ "Always open in the offline app": [
+  "Selalu terbuka di aplikasi offline",
+  "app = aplikasi everywhere"
+ ],
+ "From the fan project Exvius Offline by Elvlin. Its rates are the offline app's own and can differ from the original game.": [
+  "Dari proyek penggemar Exvius Offline oleh Elvlin. Rate-nya adalah milik aplikasi offline sendiri dan bisa berbeda dari game aslinya.",
+  "app = aplikasi everywhere"
+ ],
+ "{0} is not in any summon pool the offline app serves; it is given out these ways.": [
+  "{0} tidak ada di pool summon mana pun yang disediakan aplikasi offline; unit ini diberikan lewat cara berikut.",
+  "app = aplikasi everywhere"
+ ],
+ "{0} comes from the story or an event. The offline app keeps every quest, and every event stays open in its Vortex.": [
+  "{0} berasal dari cerita atau event. Aplikasi offline menyimpan setiap quest, dan setiap event tetap terbuka di Vorteks-nya.",
+  "app = aplikasi everywhere; hyphen after a word kept in English"
+ ],
+ "No source in the offline app is recorded for {0}: it is not in any summon pool, free claim, shop or reward list.": [
+  "Tidak ada sumber di aplikasi offline yang tercatat untuk {0}: tidak ada di pool summon, klaim gratis, toko, atau daftar hadiah mana pun.",
+  "app = aplikasi everywhere"
+ ],
+ "Every banner in the offline app whose pool includes {0}: the ones that feature it first, then best chance first (all always open in its Summon menu), then the other ways it is given out. Tap a card for its page.": [
+  "Semua banner di aplikasi offline yang pool-nya mencakup {0}: yang menampilkannya sebagai unggulan dulu, lalu peluang terbaik dulu (semuanya selalu terbuka di menu Summon-nya), lalu cara lain untuk mendapatkannya. Ketuk kartu untuk membuka halamannya.",
+  "app = aplikasi everywhere"
+ ],
+ "Every banner in the offline app whose pool includes {0}: the ones that feature it first, then best chance first (all always open in its Summon menu). Tap a card for its page.": [
+  "Semua banner di aplikasi offline yang pool-nya mencakup {0}: yang menampilkannya sebagai unggulan dulu, lalu peluang terbaik dulu (semuanya selalu terbuka di menu Summon-nya). Ketuk kartu untuk membuka halamannya.",
+  "app = aplikasi everywhere"
+ ],
+ "On its best banner in the offline app ({0}).": [
+  "Di banner terbaiknya di aplikasi offline ({0}).",
+  "app = aplikasi everywhere"
+ ],
+ "The {0} events in the offline app's Vortex, grouped like its Filter. Every one is always available; tap one for its page and rewards.": [
+  "{0} event di Vorteks aplikasi offline, dikelompokkan seperti Filter-nya. Semuanya selalu tersedia; ketuk satu untuk melihat halaman dan hadiahnya.",
+  "app = aplikasi everywhere"
+ ],
+ "From Exvius Offline {0} (event_archive.json). Banners from the FFBE Wiki event pages, and for events the wiki doesn't have, the offline app's own Vortex art.": [
+  "Dari Exvius Offline {0} (event_archive.json). Banner dari halaman event FFBE Wiki, dan untuk event yang tidak ada di wiki, gambar Vorteks milik aplikasi offline sendiri.",
+  "app = aplikasi everywhere"
+ ],
+ "From Exvius Offline  (event_archive.json). Banners from the FFBE Wiki event pages, and for events the wiki doesn't have, the offline app's own Vortex art.": [
+  "Dari Exvius Offline  (event_archive.json). Banner dari halaman event FFBE Wiki, dan untuk event yang tidak ada di wiki, gambar Vorteks milik aplikasi offline sendiri.",
+  "app = aplikasi everywhere"
+ ],
+ "<0> by {0} lets you play FFBE offline on Android. The toggle at the top switches this companion to what that app serves: its summon menu, pools and rates, shops, bundles, rewards and Vortex events, plus a separate My Box, Team Builder and the Campaign page for your own offline save.": [
+  "<0> oleh {0} memungkinkanmu memainkan FFBE secara offline di Android. Sakelar di bagian atas mengalihkan companion ini ke apa yang disajikan aplikasi itu: menu summon, pool dan rate, toko, bundel, hadiah, dan event Vorteks, ditambah Kotak Saya, Penyusun Tim, dan halaman Campaign tersendiri untuk save offline-mu.",
+  "app = aplikasi everywhere"
+ ],
+ "The original event has no page on the FFBE Wiki under this name, so this page is built from the offline app's own records.": [
+  "Event aslinya tidak punya halaman di FFBE Wiki dengan nama ini, jadi halaman ini dibuat dari catatan aplikasi offline sendiri.",
+  "app = aplikasi everywhere"
+ ],
+ "The offline app records no item or unit rewards for this event beyond its quests' usual drops.": [
+  "Aplikasi offline tidak mencatat hadiah item atau unit untuk event ini selain drop biasa dari quest-nya.",
+  "app = aplikasi everywhere"
+ ],
+ "Exvius Offline {0} (event_archive.json and its reward tables). Banner from the offline app's own Vortex art.": [
+  "Exvius Offline {0} (event_archive.json dan tabel hadiahnya). Banner dari gambar Vorteks milik aplikasi offline sendiri.",
+  "app = aplikasi everywhere"
+ ],
+ "Exvius Offline  (event_archive.json and its reward tables). Banner from the offline app's own Vortex art.": [
+  "Exvius Offline  (event_archive.json dan tabel hadiahnya). Banner dari gambar Vorteks milik aplikasi offline sendiri.",
+  "app = aplikasi everywhere"
+ ],
+ "Event page the offline app used<0>": [
+  "Halaman event yang dipakai aplikasi offline<0>",
+  "app = aplikasi everywhere"
+ ],
+ "A permanent shop in the Exvius Offline app. Each price is per purchase in {0}, and Limit is how many times you can buy it (the limits reset every {1} months).": [
+  "Toko permanen di aplikasi Exvius Offline. Tiap harga berlaku per pembelian dalam {0}, dan Batas adalah berapa kali kamu bisa membelinya (batas direset setiap {1} bulan).",
+  "app = aplikasi everywhere"
+ ],
+ "A permanent shop in the Exvius Offline app. Each price is per purchase in {0}, and Limit is how many times you can buy it.": [
+  "Toko permanen di aplikasi Exvius Offline. Tiap harga berlaku per pembelian dalam {0}, dan Batas adalah berapa kali kamu bisa membelinya.",
+  "app = aplikasi everywhere"
+ ],
+ "A permanent shop in the Exvius Offline app. Each price is per purchase, and Limit is how many times you can buy it (the limits reset every {0} months).": [
+  "Toko permanen di aplikasi Exvius Offline. Tiap harga berlaku per pembelian, dan Batas adalah berapa kali kamu bisa membelinya (batas direset setiap {0} bulan).",
+  "app = aplikasi everywhere"
+ ],
+ "A permanent shop in the Exvius Offline app. Each price is per purchase, and Limit is how many times you can buy it.": [
+  "Toko permanen di aplikasi Exvius Offline. Tiap harga berlaku per pembelian, dan Batas adalah berapa kali kamu bisa membelinya.",
+  "app = aplikasi everywhere"
+ ],
+ "Your {0} units are now under My Box → From your save. My box is your own, for planning, and holds {1} copies.": [
+  "{0} unitmu kini ada di Kotak Saya → Dari save-mu. Kotak Saya adalah milikmu sendiri, untuk perencanaan, dan berisi {1} salinan.",
+  "unit is Indonesian: no hyphen"
+ ],
+ "Your {0} units are now under My Box → From your save. My box is your own, for planning (it is empty).": [
+  "{0} unitmu kini ada di Kotak Saya → Dari save-mu. Kotak Saya adalah milikmu sendiri, untuk perencanaan (kosong).",
+  "unit is Indonesian: no hyphen"
+ ],
+ "Its stats grow with every level.": [
+  "Stat-nya naik di setiap level.",
+  "hyphen after a word kept in English"
+ ],
+ "{0} at max level": [
+  "{0} pada level maksimal",
+  "maksimal everywhere"
+ ],
+ "At max level": [
+  "Pada level maksimal",
+  "maksimal everywhere"
+ ],
+ "Max-level values per rarity, before pots. From the game data.": [
+  "Nilai level maksimal per rarity, sebelum pot. Dari data game.",
+  "maksimal everywhere"
+ ],
+ "Max stats": [
+  "Stat maksimal",
+  "maksimal everywhere"
+ ],
+ "What the card adds to the unit that equips it, at level 1 and at its max level.": [
+  "Yang ditambahkan kartu pada unit yang menggunakannya, pada level 1 dan pada level maksimalnya.",
+  "maksimal everywhere"
+ ]
+}

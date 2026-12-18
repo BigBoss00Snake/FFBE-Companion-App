@@ -23,25 +23,25 @@ export const TEMPLATES = {
     of: {
       forms: { id: '!str', label: '!str', rarity: 'num', still: '?str|null', anim: '?str|null', stillFoot: 'num', animFoot: 'num|null', idle: '?str|null', idleFoot: 'num|null', battle: '?str|null', battleFoot: 'num|null',
         x: '*obj', idleX: '*num', animX: '*num', battleX: '*num', stillX: '*num', stats: '?obj|null', pots: 'obj|null', lbId: 'any|null', leader: 'str|null', slots: 'num|null', hits: 'num|null', resist: 'obj', ex: 'arr' },
-      skills: { name: '!str', type: 'str', rarity: 'any|null', level: 'num|null', mp: 'num|null', effects: 'arr', from: '*str' },
-      enhancements: { skill: '!str', steps: 'arr', id: '*str' },
+      skills: { name: '!str', type: 'str', rarity: 'any|null', level: 'num|null', mp: 'num|null', atk: '*str', school: '*str', el: '*arr', ic: '*str', effects: 'arr', from: '*str' },
+      enhancements: { skill: '!str', steps: 'arr', id: '*str', type: '*str', was: '*arr' },
       awaken: { to: '!str', from: 'str', gil: 'num', needs: 'arr' },
       trust: { key: 'str|null', name: '!str', icon: '?str|null', kind: 'str' },
-      latent: { name: '!str', effects: 'arr', ep: 'num|null', gil: 'num|null' },
+      latent: { name: '!str', ic: '*str', effects: 'arr', ep: 'num|null', gil: 'num|null' },
       banners: { key: '!str', server: 'str', date: 'str', until: 'str|null', others: 'num', nvs: 'any|null' },
       shops: { shop: 'str|null', shopName: 'str', icon: 'str|null', price: 'num', server: 'str' },
       roleSources: { tag: '!str', from: 'str', level: '*num' },
       sources: { label: '!str', url: 'str', read: '*str' },
     },
-    within: { released: { GL: 'str|null', JP: 'str|null' }, resist: RES, 'forms.resist': RES, 'forms.stats': PAIRS, lb: { name: 'str', min: 'arr', max: 'arr', hits: 'num|null' }, leader: { name: 'str', effects: 'arr', from: '*str' },
+    within: { released: { GL: 'str|null', JP: 'str|null' }, resist: RES, 'forms.resist': RES, 'forms.stats': PAIRS, lb: { name: 'str', atk: '*str', school: '*str', el: '*arr', min: 'arr', max: 'arr', hits: 'num|null' }, leader: { name: 'str', effects: 'arr', from: '*str' },
       kit: { magic: 'obj', elements: 'arr', imbue: 'arr', imperil: 'arr', killers: 'arr', traits: 'arr' }, attackHits: { count: 'num', frames: 'arr|null' } },
   },
   item: {
     label: 'item', page: r => `item/${r.key}`, files: /^data\/items\/[^/]+\.json$/,
     fields: { key: '!str', id: 'str', kind: '!str', name: '!str', server: 'str', category: '?str', type: 'str', icon: '?str|null', desc: 'str|null', nameJp: 'str|null', effects: 'arr|null', grants: 'arr|null', priceSell: 'num|null',
       stack: 'num|null', equip: 'obj|null', materia: 'obj|null', get: 'obj', use: 'obj', curated: 'obj|null', sources: 'arr', jpName: '*str', usage: '*arr' },
-    of: { grants: { name: '!str', type: 'str', mp: 'num|null', effects: 'arr' }, sources: { label: '!str', url: 'str', read: '*str' } },
-    within: { get: { exchange: 'arr', missions: 'arr', missionTotal: 'num', missionTotalGl: 'num', recipes: 'arr', trust: 'arr', rates: 'arr', wiki: 'arr|null', events: 'arr', eventTotal: 'num', shopEvent: 'str|null' }, use: { exchangesFor: 'arr', craftInto: 'arr', craftTotal: 'num', awaken: 'arr', awakenTotal: 'num' } },
+    of: { grants: { name: '!str', type: 'str', mp: 'num|null', atk: '*str', school: '*str', el: '*arr', ic: '*str', effects: 'arr', req: '*str' }, sources: { label: '!str', url: 'str', read: '*str' } },
+    within: { get: { exchange: 'arr', missions: 'arr', missionTotal: 'num', missionTotalGl: 'num', recipes: 'arr', trust: 'arr', rates: 'arr', wiki: 'arr|null', events: 'arr', eventTotal: 'num', shopEvent: 'str|null', convert: '*arr' }, use: { exchangesFor: 'arr', craftInto: 'arr', craftTotal: 'num', awaken: 'arr', awakenTotal: 'num' } },
   },
   eoItem: {
     label: 'Exvius Offline item', page: r => `item/eo-${r.key.replace(/^eo-/, '')}`, side: 'offline', files: /^data\/offline\/items\/[^/]+\.json$/,
@@ -61,7 +61,7 @@ export const TEMPLATES = {
   teamEvent: {
     label: 'Team Builder event', page: r => `team?ev=${r.key}`, files: /^data\/team-events\/[^/]+\.json$/,
     fields: { key: '!str', title: '!str', wiki: 'str', groups: 'arr', bonus: 'arr' },
-    of: { groups: { label: 'str', bosses: 'arr', needs: 'arr' }, bonus: { name: '!str', pct: 'num', ids: 'arr', nv: '*bool' } },
+    of: { groups: { label: 'str', bosses: 'arr', needs: 'arr', rule: '*str', solo: '*num' }, bonus: { name: '!str', pct: 'num', ids: 'arr', nv: '*bool' } },
   },
   eoEvent: {
     label: 'Exvius Offline event', page: r => `event/eo-${r.area}`, side: 'offline', files: /^data\/offline\/events\/[^/]+\.json$/,
@@ -76,8 +76,8 @@ export const TEMPLATES = {
   eoSummon: {
     label: 'Exvius Offline summon', page: r => `banner/eo-${r.id}`, side: 'offline', files: /^data\/offline\/banners\/[^/]+\.json$/,
     fields: { ...named, tab: '!str', groups: 'arr', release: '?str|null', art: '?str|null', costs: '!arr', steps: 'arr', dailyLimit: 'num|null', weeklyLimit: 'num|null', purchaseLimit: 'num|null', lapLimit: 'num|null',
-      rateNotice: 'any|null', notes: 'str|null', provenance: 'any|null', source: 'str|null', approx: 'bool', mixed: 'bool', featured: 'arr', pool: '?arr' },
-    of: { costs: { label: '!str', draws: 'num' }, steps: { step: 'num', label: '!str', draws: 'num', guarantee: 'any|null' }, pool: { t: '!str', uid: '*str', name: 'str|null', icon: 'str|null', rarity: '*num', count: 'num', chance: 'num', key: '*any' } },
+      rateNotice: 'any|null', notes: 'str|null', provenance: 'any|null', source: 'str|null', approx: 'bool', mixed: 'bool', featured: 'arr', pool: '?arr', free: '*any' },
+    of: { costs: { label: '!str', draws: 'num', bonus: '*any', guarantee: '*any' }, steps: { step: 'num', label: '!str', draws: 'num', guarantee: 'any|null', bonus: '*any' }, pool: { t: '!str', uid: '*str', name: 'str|null', icon: 'str|null', rarity: '*num', count: 'num', chance: 'num', key: '*any' } },
   },
   eoShop: {
     label: 'Exvius Offline shop', page: r => `shop/eo-${r.slug}`, side: 'offline', files: /^data\/offline\/shops\/[^/]+\.json$/,

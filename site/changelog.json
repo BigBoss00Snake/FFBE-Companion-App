@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.1.1",
+    "date": "2026-12-18",
+    "changes": [
+      "Languages: the whole site in English, Japanese or Bahasa Indonesia (the globe at the top).",
+      "Team Builder: auto-pick also equips your units and follows each quest's rules, and weapons can have Steel Castle Melfikya enhancements.",
+      "Unit stats show how close each boost is to its limit, with LB, evasion, killers and ailment resistance.",
+      "New pages: Skills, Tier List, and a Handbook with 25 guides.",
+      "Search and filters find units, items and skills by name, nickname or effect, and My Box tracks your collection.",
+      "Exvius Offline v0.2.11: its new summons, shops and units, and how to reach every event in the app."
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-13",
     "changes": [

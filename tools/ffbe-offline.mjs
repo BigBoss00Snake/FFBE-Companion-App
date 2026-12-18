@@ -8,6 +8,7 @@
 // Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author (Elvlin),
 // to help keep this companion's information up to date. Every page that uses them credits the project.
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { buildDetails } from './eo-detail.mjs';
@@ -51,6 +52,8 @@ const FILES = [
   'source/server/content/field_harvests.json', 'source/server/content/field_treasures.json', 'source/server/content/clash_level_rewards.json',
   'source/server/login_calendar.json', 'source/server/content/trust_exchange.json', 'source/server/content/fortuna_rewards.json',
   'source/server/catchup_bonus.json', 'source/server/content/free_event_units.json',
+  // the Vortex's tabs and folders, for each event's "how to get there" (2026-12-17)
+  'source/server/event_banner_tree.json',
 ];
 const local = f => path.join(CACHE, f.replace(/\//g, '__'));
 
@@ -59,7 +62,11 @@ async function cmdFetch() {
   await fs.mkdir(CACHE, { recursive: true });
   for (const f of FILES) {
     if (await exists(local(f))) continue;
-    await fs.writeFile(local(f), await get(`${RAW}/${f}`));
+    // the release notes are kept for reference only (no step reads them); a release without the file (v0.2.11) must not
+    // stop the update (2026-12-17)
+    const buf = await get(`${RAW}/${f}`).catch(e => { if (f.startsWith('release/notes-')) { log('not in the release:', f); return null; } throw e; });
+    if (!buf) continue;
+    await fs.writeFile(local(f), buf);
     log('saved', f);
   }
   const index = await readJson(local('source/server/summon/index.json'));
@@ -111,14 +118,60 @@ async function cmdBuild() {
   for (const [uid, u] of Object.entries(units)) { unitOfEntry[uid] = uid; for (const [eid, e] of Object.entries(u.entries || {})) { unitOfEntry[eid] = uid; entryRarity[eid] = e.rarity; } }
   // Japan-only units (late banners): used only to show a banner's featured unit icons, so pools are unchanged
   const jpUnitOfEntry = {};
-  for (const [uid, u] of Object.entries(await readJson(path.join(ROOT, 'tools', 'cache', 'datamine', 'jp', 'units.json')).catch(() => ({})))) { jpUnitOfEntry[uid] = uid; for (const eid of Object.keys(u.entries || {})) jpUnitOfEntry[eid] = uid; }
+  const jpUnits = await readJson(path.join(ROOT, 'tools', 'cache', 'datamine', 'jp', 'units.json')).catch(() => ({}));
+  for (const [uid, u] of Object.entries(jpUnits)) { jpUnitOfEntry[uid] = uid; for (const eid of Object.keys(u.entries || {})) jpUnitOfEntry[eid] = uid; }
+  // Units the offline app re-imported under ids of its own (810…, 820…, 891…: Journey Seeker Bartz is 810004107, the
+  // site's 205002307). Its unit table keeps the game's compendium number (Z0EN6jSh), so they meet there. Before
+  // 2026-12-17 these ids were unknown: 76 units, 4,652 pool rows dropped and their summons' featured unit unlinked.
+  const offIds = {};
+  // units only the offline app has (Elena (JP) 892000034): kept in pools and linked to their own page, #/unit/eo-<id>,
+  // which tools/eo-detail.mjs writes for every one a pool uses (2026-12-17; before, they were left out of the pool)
+  const eoOnly = new Map(), eoUsed = new Set();
+  {
+    const byComp = new Map();
+    for (const src of [jpUnits, units]) for (const [uid, u] of Object.entries(src)) for (const e of Object.values(u.entries || {})) {
+      const c = String(e.compendium_id || ''); if (c && !byComp.has(c)) byComp.set(c, uid);
+    }
+    const tf = path.join(ROOT, 'tools', 'cache', 'offline', 'packs', PIN.unitTable);
+    const rowsT = existsSync(tf) ? (await fs.readFile(tf, 'utf8')).split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
+    const compOf = new Map(rowsT.map(r => [String(r['3HriTp6B']), String(r.Z0EN6jSh || '')]));
+    const nkey = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
+    // the save importer's map already names some of these (data/save-map.json, tools/ffbe-save.mjs): Elena (JP)
+    // 892000034 is Elena 100028905. It wins over the guesses below, as in eo-detail.mjs
+    const saveMap = await readJson(path.join(DATA, 'save-map.json')).then(m => m.units || {}).catch(() => ({}));
+    // the site's units by English name (base units only), for a name met exactly once
+    const byName = new Map();
+    for (const [uid, row] of Object.entries(unitIdx.rows)) if (!unitIdx.shiftOf?.[uid] && !(unitIdx.copies || []).includes(uid)) { const k = nkey(row[0]); byName.set(k, byName.has(k) ? null : uid); }
+    for (const r of rowsT) {
+      const id = String(r['3HriTp6B']);
+      if (unitOfEntry[id] || jpUnitOfEntry[id]) continue;
+      // its own compendium number, else its family's (the form it awakens from)
+      let site = byComp.get(compOf.get(id)) || byComp.get(compOf.get(String(r.woghJa61 || '')));
+      const enName = String(r.cnLF6Cz1 || '').trim();
+      // a reused number (see below) or none: the one site unit with exactly this English name (Hyoh & Panthera
+      // Ultimus 810001307 = 401015607, Richt 810003407 = 401014907)
+      const named1 = enName && !CJK.test(enName) ? byName.get(nkey(enName)) : null;
+      if (named1 && (!site || (compOf.has(site) && nkey(unitIdx.rows[site]?.[0]) !== nkey(enName)))) site = named1;
+      const saved = saveMap[id]?.[0];
+      if (saved && unitIdx.rows[saved]) { offIds[id] = saved; unitOfEntry[id] = saved; entryRarity[id] ??= +r['9fW0TePj'] || undefined; continue; }
+      if (!site || !unitIdx.rows[site]) { if (enName && !CJK.test(enName)) eoOnly.set(id, enName); continue; }
+      // a compendium number can be reused for a unit of the offline app's own: Christmas Thief Xon carries Phantom Thief
+      // Xon's 8450, Hyoh & Panthera Ultimus Dark Knight Duane's. Then the offline table ALSO lists the site unit under
+      // its own id, so the new id is a different unit. Names alone can't tell: the same unit is often translated
+      // differently ("Moon-Guided" / "Moonlit Guided Paladin Cecil", "Ultimecia FF8" / "Ultimecia (FFVIII)").
+      const en = String(r.cnLF6Cz1 || '').trim(), key = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
+      if (compOf.has(site) && en && !CJK.test(en) && key(en) !== key(unitIdx.rows[site][0])) { eoOnly.set(id, en); continue; }
+      offIds[id] = site; unitOfEntry[id] = site; entryRarity[id] ??= +r['9fW0TePj'] || undefined;
+    }
+    log(`offline-only unit ids matched to site units by compendium: ${Object.keys(offIds).length}`);
+  }
   const label = {};
   for (const [k, v] of Object.entries(repair.labels || {})) label[k.replace('MST_UNIT_NAME_', '')] = v;
   const nameOf = id => {
     const uid = unitOfEntry[id] || id;
     const n = units[uid]?.name;
     if (n && !CJK.test(n)) return n;
-    return label[id] || label[uid] || unitIdx.rows[uid]?.[0] || null;
+    return label[id] || label[uid] || unitIdx.rows[uid]?.[0] || eoOnly.get(String(id)) || null;
   };
   const named = id => { const n = nameOf(id); return !!n && !CJK.test(n); };
   const roots = {};
@@ -160,7 +213,16 @@ async function cmdBuild() {
   }
   const KIND = { 10: 'unit', 20: 'i', 21: 'e', 22: 'm', 23: 'i' };
   const itemKey = (kind, id) => { const p = KIND[kind]; if (!p || p === 'unit') return null; const k = `${p}${id}`; return itemIdx.rows[k] ? k : null; };
-  const itemName = (kind, id, display) => display || (+kind === 30 ? 'Gil' : +kind === 31 ? 'Friend Points' : +kind === 50 ? 'Lapis' : itemIdx.rows[itemKey(kind, id)]?.[0] || `Item ${id}`);
+  // items only the offline app has (its exchange tickets, raid coins) are named by tools/eo-items.mjs, which runs later:
+  // its last output names them here, and the next round of the build settles it ("FFV Special Exchange Ticket (May
+  // 2025)" instead of "Item 882000170" under Journey Seeker Bartz's shop, 2026-12-17)
+  const eoItemNames = await readJson(path.join(DATA, 'offline', 'eo-items.json')).then(x => { const i = x.fields.indexOf('name'); return new Map(Object.entries(x.rows).map(([k, r]) => [k, r[i]])); }).catch(() => new Map());
+  const EO_KIND = { 20: 'i', 21: 'e', 22: 'm', 23: 'k' };
+  const eoKeyOf = (kind, id) => { const k = `eo-${EO_KIND[kind]}${id}`; return EO_KIND[kind] && eoItemNames.has(k) ? k : null; }; // its page key, when it has a page
+  // and last, the offline app's own item table ("Selected FFBE Category NV Special Exchange Ticket", 882000227)
+  const itemMstName = new Map();
+  try { for (const l of (await fs.readFile(path.join(ROOT, 'tools', 'cache', 'offline', 'text', 'F_ITEM_MST.ndjson'), 'utf8')).split('\n')) if (l.trim()) { const r = JSON.parse(l); if (r.tL6G9egd && r.G4L0YIB2 && !CJK.test(r.G4L0YIB2)) itemMstName.set(String(r.tL6G9egd), r.G4L0YIB2); } } catch { /* not fetched */ }
+  const itemName = (kind, id, display) => display || (+kind === 30 ? 'Gil' : +kind === 31 ? 'Friend Points' : +kind === 50 ? 'Lapis' : itemIdx.rows[itemKey(kind, id)]?.[0] || eoItemNames.get(`eo-${EO_KIND[kind]}${id}`) || (+kind === 20 && itemMstName.get(String(id))) || `Item ${id}`);
   const costLabel = c => {
     if (!c) return 'Free';
     if (Array.isArray(c)) return c.map(costLabel).join(' or ');
@@ -182,12 +244,22 @@ async function cmdBuild() {
   await fs.mkdir(outDir, { recursive: true });
   const artHere = new Set(await fs.readdir(ASSETS).catch(() => []));
   const packHere = new Set(await fs.readdir(path.join(ASSETS, 'summons')).catch(() => []));
-  const bRows = {}, unitBanners = {}, itemBanners = {};
+  const bRows = {}, unitBanners = {}, itemBanners = {}, bonusGives = []; // bonusGives: [kind, id, row] for give() below
   let approxCount = 0;
   for (const ib of index.banners) {
     const full = await readJson(local(`source/server/summon/full/${ib.id}.json`)).catch(() => null);
     if (!full) continue;
     const b = { ...full, ...ib, pool: full.pool, reward_pool: full.reward_pool };
+    // the index's 11-summon offer has only its cost and button: its guarantee and bonus rewards are in the full file (2026-12-17)
+    // ... and the same all the way down: Step-Up steps (Katy's Trust Moogle, Id's NV on step 3) and the free 11-summon
+    // inside the offer (its guarantee) are thin in the index too. `deep` keeps every field of the full file the index
+    // doesn't have, at any depth; arrays merge item by item.
+    const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+    const deep = (a, o) => Array.isArray(a) && Array.isArray(o) ? a.map((x, i) => deep(x, o[i])).concat(o.slice(a.length))
+      : isObj(a) && isObj(o) ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(o)])].map(k => [k, k in o ? deep(a[k], o[k]) : a[k]]))
+      : o ?? a;
+    if (full.secondary_offer || ib.secondary_offer) b.secondary_offer = deep(full.secondary_offer, ib.secondary_offer);
+    if (Array.isArray(full.steps)) b.steps = deep(full.steps, ib.steps);
     let rows = [], approx = false, mixed = false;
     if (Array.isArray(b.reward_pool) && b.reward_pool.length) {
       mixed = true;
@@ -204,8 +276,10 @@ async function cmdBuild() {
     const out = rows.map(r => {
       const uid = r.unit ? unitOfEntry[r.unit] || r.unit : null;
       const ur = uid ? unitIdx.rows[uid] : null;
+      const eo = !ur && r.unit && eoOnly.has(String(r.unit)) ? String(r.unit) : null; // an offline-only unit: its own page
+      if (eo) eoUsed.add(eo);
       return r.unit
-        ? { t: 'u', uid: ur ? uid : null, name: nameOf(r.unit) || `Unit ${r.unit}`, icon: ur?.[7] || null, rarity: r.rarity ?? null, count: r.count, chance: r.chance }
+        ? { t: 'u', uid: ur ? uid : eo ? `eo-${eo}` : null, name: nameOf(r.unit) || `Unit ${r.unit}`, icon: ur?.[7] || null, rarity: r.rarity ?? null, count: r.count, chance: r.chance }
         : { t: 'i', key: itemKey(r.kind, r.id), name: itemName(r.kind, r.id), icon: itemIdx.rows[itemKey(r.kind, r.id)]?.[4] || null, count: r.count, chance: r.chance };
     });
     const tab = TAB[b.tab] || (b.steps ? 'Rare Summon' : 'Limited Time');
@@ -215,9 +289,31 @@ async function cmdBuild() {
     const packArt = b.art?.banner ? `${b.art.banner.replace(/\.(png|jpe?g)$/i, '')}.webp` : null;
     const repoWebp = b.art?.banner ? b.art.banner.replace(/\.(png|jpe?g)$/i, '.webp') : null; // converted copy of the repo's PNG
     const art = repoWebp && artHere.has(repoWebp) ? `assets/offline/${repoWebp}` : b.art?.banner && artHere.has(b.art.banner) ? `assets/offline/${b.art.banner}` : packArt && packHere.has(packArt) ? `assets/offline/summons/${packArt}` : null;
-    const costs = [{ label: costLabel(b.cost), draws: b.draws || 1 }];
-    if (b.secondary_offer) costs.push({ label: costLabel(b.secondary_offer.cost), draws: b.secondary_offer.draws || 1 });
-    const steps = (b.steps || []).map((s, i) => ({ step: i + 1, label: costLabel(s.cost), draws: s.draws || 1, guarantee: s.guarantee ? `${s.guarantee.count} × ${s.guarantee.rarity === 7 ? 'NV' : s.guarantee.rarity + '★'}+` : null }));
+    // what a pull gives besides the summon (v0.2.11: 45 11-summons with a Summon Coin and an NV Exchange Ticket, 2026-12-17)
+    // a reward is an item or a unit (kind 10: King Metal Minituar, Super Trust Moogle), and may carry its own display_name
+    const bonusOf = o => (o?.bonus_rewards || []).map(r => {
+      if (+r.kind === 10) { const uid = unitOfEntry[String(r.id)]; const ok = uid && unitIdx.rows[uid]; return { uid: ok ? uid : null, name: r.display_name || nameOf(String(r.id)) || `Unit ${r.id}`, icon: ok ? unitIdx.rows[uid][7] || null : null, n: r.count || 1 }; }
+      return { key: itemKey(r.kind, r.id), name: itemName(r.kind, r.id, r.display_name), icon: itemIdx.rows[itemKey(r.kind, r.id)]?.[4] || null, n: r.count || 1 };
+    });
+    // ... and what it guarantees ("1 × 4★+": 400 11-summons and 85 single draws say so; not shown before 2026-12-17)
+    // four shapes: a rarity ({rarity, count}), one unit ({unit_id}), one of a few ({any_of: [ids]}), none ({count: 0})
+    const uname = id => nameOf(String(id)) || `unit ${id}`;
+    const guar = g => !g || g.count === 0 ? null
+      : g.rarity != null ? `${g.count || 1} × ${g.rarity === 7 ? 'NV' : g.rarity + '★'}+`
+      : g.unit_id ? `${g.count > 1 ? `${g.count} × ` : ''}${uname(g.unit_id)}`
+      : g.any_of?.length ? `one of ${g.any_of.map(uname).join(', ')}` : null;
+    const withBonus = (c, o) => { const bonus = bonusOf(o), guarantee = guar(o?.guarantee); return { ...c, ...(bonus.length ? { bonus } : {}), ...(guarantee ? { guarantee } : {}) }; };
+    const costs = [withBonus({ label: costLabel(b.cost), draws: b.draws || 1 }, b)];
+    if (b.secondary_offer) costs.push(withBonus({ label: costLabel(b.secondary_offer.cost), draws: b.secondary_offer.draws || 1 }, b.secondary_offer));
+    // a free 11-summon after N paid ones on the same banner (v0.2.11: Halloween 2021, Olivera, Lara Croft; 26 summons)
+    // (its own field, not a cost: offline.js costPlan() takes the last cost as the standard round)
+    const fo = b.secondary_offer?.free_offer;
+    const free = fo ? { ...withBonus({ draws: fo.draws || 11 }, fo), after: +b.secondary_offer.paid_before_free || null } : null;
+    // each Step-Up step: its cost, guarantee and what it gives besides (Katy's Trust Moogle, 150 fragments: 161 summons)
+    const steps = (b.steps || []).map((s, i) => { const x = withBonus({ step: i + 1, label: costLabel(s.cost), draws: s.draws || 1 }, s); return { ...x, guarantee: x.guarantee || null }; });
+    // the other way round: an item or unit a summon gives as a bonus lists the summon under "How to get" (added below)
+    for (const [o, when] of [[b, 'each draw'], [b.secondary_offer, `each ${b.secondary_offer?.draws || 11}-draw`], [fo, `the free ${fo?.draws || 11}-draw`], ...(b.steps || []).map((s, i) => [s, `step ${i + 1}`])])
+      for (const r of o?.bonus_rewards || []) bonusGives.push([r.kind, r.id, ['Summon bonus', b.name, `${when}${r.count > 1 ? ` · ×${fmtN(r.count)}` : ''}`, r.count || 1]]);
     const featured = preview.length ? preview : out.filter(r => r.t === 'u').slice(0, 3).map(r => r.uid).filter(Boolean);
     const fIcons = featured.map(id => unitIdx.rows[unitOfEntry[id] || id]?.[7] || unitIdx.rows[jpUnitOfEntry[id]]?.[7] || '').slice(0, 5);
     const g = groupOf[String(b.id)] || ['other'];
@@ -226,20 +322,27 @@ async function cmdBuild() {
     if (b.release > '2025-10-31') { const d = String(art || '').match(/_(20[12]\d)([01]\d)([0-3]\d)_/); if (d && `${d[1]}-${d[2]}-${d[3]}` <= '2025-10-31') b.release = `${d[1]}-${d[2]}-${d[3]}`; }
     bRows[b.id] = [b.name, tab, g.join(','), b.release || '', art, fIcons.join('|'), steps.length ? `${steps.length}-step summon, from ${(steps.find(s => s.label !== 'Free') || steps[0]).label}` : costs[0].label, approx ? 1 : 0, out.length, mixed ? 1 : 0];
     await fs.writeFile(path.join(outDir, `${b.id}.json`), JSON.stringify({
-      id: String(b.id), name: b.name, tab, groups: g, release: b.release || null, art, costs, steps,
+      id: String(b.id), name: b.name, tab, groups: g, release: b.release || null, art, costs, steps, free,
       dailyLimit: b.daily_limit || null, weeklyLimit: b.weekly_limit || null, purchaseLimit: b.purchase_limit || null, lapLimit: b.lap_limit || null,
       rateNotice: b.rate_notice || null, notes: full.notes || null, provenance: b.provenance || null, source: b.source || null,
       approx, mixed, featured: featured.map(id => ({ uid: unitIdx.rows[unitOfEntry[id] || id] ? unitOfEntry[id] || id : null, name: nameOf(id) })),
       pool: out,
     }));
     // reverse maps: best chance per unit / item
-    const seenU = new Set();
+    // [summon, chance, 1 when the unit is featured on it]: a unit's own featured summons are never cut (2026-12-17: the
+    // top-25 cap dropped them for 400 summons, e.g. Dark Fina's own Featured Summon)
+    const seenU = new Set(), featU = new Set(featured.map(id => unitOfEntry[id] || id).filter(id => unitIdx.rows[id]));
     for (const r of out) {
-      if (r.t === 'u' && r.uid && !seenU.has(r.uid)) { seenU.add(r.uid); (unitBanners[r.uid] ??= []).push([String(b.id), r.chance]); }
+      if (r.t === 'u' && r.uid && !seenU.has(r.uid)) { seenU.add(r.uid); (unitBanners[r.uid] ??= []).push(featU.has(r.uid) ? [String(b.id), r.chance, 1] : [String(b.id), r.chance]); }
       if (r.t === 'i' && r.key) (itemBanners[r.key] ??= []).push([String(b.id), r.chance, r.count]);
     }
+    for (const id of featU) if (!seenU.has(id)) (unitBanners[id] ??= []).push([String(b.id), 0, 1]); // featured, not in the pool
   }
-  for (const k of Object.keys(unitBanners)) unitBanners[k] = unitBanners[k].sort((a, c) => c[1] - a[1]).slice(0, 25);
+  for (const k of Object.keys(unitBanners)) {
+    const all = unitBanners[k].sort((a, c) => c[1] - a[1]);
+    const keep = new Set([...all.filter(x => x[2]), ...all.filter(x => !x[2]).slice(0, 25)]);
+    unitBanners[k] = all.filter(x => keep.has(x));
+  }
   log('offline banners', Object.keys(bRows).length, '· approximate tier pools', approxCount, '· units reachable', Object.keys(unitBanners).length);
 
   /* ---------- shops, bundles ---------- */
@@ -281,7 +384,7 @@ async function cmdBuild() {
     if (seenMore.has(sig)) return;
     seenMore.add(sig);
     if (+kind === 10) { const uid = unitOfEntry[String(id)]; if (uid && unitIdx.rows[uid]) (unitSrc[uid] ??= []).push(row.slice(0, 3)); return; }
-    add(itemKey(kind, id), 'more', row);
+    add(itemKey(kind, id) || eoKeyOf(kind, id), 'more', row); // an offline-only item: under its eo- page key (offline.js eoItemView)
   };
   const parse = s => String(s || '').split(',').map(x => x.split(':')).filter(x => x.length >= 2).map(([k, id, n]) => ({ kind: +k, id, n: +n || 1 }));
   const dun = { ...(await readJson(path.join(ROOT, 'tools', 'cache', 'datamine', 'jp', 'dungeons.json')).catch(() => ({}))), ...(await readJson(path.join(ROOT, 'tools', 'cache', 'datamine', 'gl', 'dungeons.json')).catch(() => ({}))) };
@@ -333,6 +436,50 @@ async function cmdBuild() {
   for (const u of free?.units || []) { give(10, u.unit, ['Free unit', u.acquisition || 'Reward', 'one copy can be claimed from the mailbox']); tally('free'); }
   // permanent shops can also sell units
   for (const s of shops.shops || []) for (const p of s.products || []) { const [kind, id] = String(p.reward).split(':'); if (+kind === 10) give(10, id, ['Shop', s.name, `${fmtN(p.price)} ${s.currency ? itemName(s.currency[0], s.currency[1]) : ''}`.trim()]); }
+  // what summons give besides their pool (Lasswell -FFIV Form- Fragment ×150 on its Step-Up, Katy's Trust Moogle)
+  for (const [kind, id, row] of bonusGives) { if (+kind === 10 || itemKey(kind, id) || eoKeyOf(kind, id)) { give(kind, id, row); tally('summon bonus'); } }
+  // first-clear rewards of the offline app's quests (F_MISSION_MST column 1x4bG2J8), one row per item and event:
+  // "Candy Corn: Pumpkin Rider Strikes Again, first clear of 3 quests" (2026-12-17; the event pages list each quest)
+  {
+    const mf = path.join(ROOT, 'tools', 'cache', 'offline', 'text', 'F_MISSION_MST.ndjson');
+    // a quest belongs to the event whose archive entry lists it (as eo-detail.mjs reads it; the mission table's own area
+    // column is something else: it put Pumpkin Rider Strikes Again's quests under Chamber of Challenges)
+    const evOfMission = new Map();
+    for (const e of archive.events || []) for (const m of e.missions || []) if (!evOfMission.has(String(m))) evOfMission.set(String(m), e.name);
+    const per = new Map();
+    if (existsSync(mf)) for (const l of (await fs.readFile(mf, 'utf8')).split('\n')) {
+      if (!l.trim()) continue;
+      const r = JSON.parse(l), where = evOfMission.get(String(r.qo3PECw6));
+      if (!where || !r['1x4bG2J8']) continue;
+      for (const x of parse(r['1x4bG2J8'])) { const k = `${x.kind}:${x.id}|${where}`; const e = per.get(k) || { ...x, where, quests: 0, n: 0 }; e.quests++; e.n += x.n; per.set(k, e); }
+    }
+    for (const e of per.values()) if (+e.kind === 10 || itemKey(e.kind, e.id) || eoKeyOf(e.kind, e.id)) { give(e.kind, e.id, ['Quest reward', e.where, `first clear${e.quests > 1 ? ` of ${e.quests} quests` : ''}`, e.n]); tally('first clear'); }
+  }
+  // event exchanges: the offline app's F_MEDAL_EXCHANGE_MST (data r54: 19,026 offers in 857 currencies, e.g. 5,000
+  // Chorus of the Final Battle Subjugation Certificates for one Otherworld Brave, up to 300). Fetched like the other
+  // text tables (tools/eo-update.mjs refreshes every table in tools/cache/offline/text). Per reward the cheapest offer
+  // in each currency, at most 8, so the sources file stays small (2026-12-17).
+  {
+    const mx = path.join(ROOT, 'tools', 'cache', 'offline', 'text', 'F_MEDAL_EXCHANGE_MST.ndjson');
+    const best = new Map();
+    if (existsSync(mx)) for (const l of (await fs.readFile(mx, 'utf8')).split('\n')) {
+      if (!l.trim()) continue;
+      const r = JSON.parse(l), [kind, id, n] = String(r['7iJpH5zZ'] || '').trim().split(':'), cur = String(r.ak2dhKm3 || ''), price = +r.Qy5EvcK1 || 0;
+      if (!kind || !id || !cur || !price) continue;
+      const k = `${+kind}:${id}`, per = best.get(k) || new Map(), was = per.get(cur);
+      if (!was || price < was.price) per.set(cur, { price, limit: +r.x0NDnEC9 || 0, n: +n || 1 });
+      best.set(k, per);
+    }
+    for (const [k, per] of best) {
+      const [kind, id] = k.split(':');
+      if (+kind !== 10 && !itemKey(kind, id) && !eoKeyOf(kind, id)) continue;
+      for (const [cur, x] of [...per].sort((a, c) => a[1].price - c[1].price).slice(0, 8)) {
+        const curName = itemName(20, cur);
+        give(kind, id, ['Shop', `${curName} exchange${x.limit ? ` (up to ${fmtN(x.limit)})` : ''}`, `${fmtN(x.price)} ${curName}`, x.n]);
+        tally('exchange');
+      }
+    }
+  }
   log('offline sources:', Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(' · '), '· units with non-summon sources', Object.keys(unitSrc).length);
 
   /* ---------- events: what the Vortex archive serves ---------- */
@@ -349,13 +496,40 @@ async function cmdBuild() {
   // hand-checked links for Japan events the two sources translate differently (tools/jp-event-links.json, "approved" only)
   const manual = await readJson(path.join(ROOT, 'tools', 'jp-event-links.json')).then(j => j.approved || {}).catch(() => ({}));
   const manualByArea = new Map(Object.entries(manual).filter(([k]) => evKeys.has(k)).map(([k, area]) => [String(area), k]));
+  /* where each event sits in the offline app's Vortex (owner, 2026-12-17: "it does not show how to actually get to it"):
+     event_banner_tree.json puts every event area in a folder (parents: "Raids", a campaign such as "Eternal Winter") and
+     each folder on one of the Vortex's tabs (roots[].tab; the tab names are the offline app's changelog's own: Events,
+     Enhance, Special, Nemeses, Chronicle). The season is the Vortex's season dropdown (the event's group). */
+  const tree = (await readJson(local('source/server/event_banner_tree.json')).catch(() => null)) || {};
+  const VORTEX_TABS = ['Events', 'Enhance', 'Special', 'Nemeses', 'Chronicle'];
+  const folderOf = new Map(), rootOf = new Map((tree.roots || []).map(r => [r.parent_id, r])), rootArea = new Map((tree.roots || []).map(r => [String(r.area_id), r]));
+  // an event can be in its own folder (Dark Visions on Special, Chamber of Challenges on Nemeses) and in a campaign too: its own folder wins
+  for (const camp of [false, true]) for (const [pk, p] of Object.entries(tree.parents || {})) if (!!p.campaign === camp) for (const c of p.children || []) if (!folderOf.has(String(c.area_id))) folderOf.set(String(c.area_id), pk);
+  const whereOf = area => {
+    const path = [], seen = new Set();
+    let pk = folderOf.get(String(area));
+    if (!pk && rootArea.has(String(area))) { const r = rootArea.get(String(area)); return [VORTEX_TABS[r.tab] || null].filter(Boolean); }
+    while (pk && !seen.has(pk)) {
+      seen.add(pk);
+      const p = tree.parents[pk];
+      if (p?.label) path.unshift(p.label);
+      const r = rootOf.get(pk);
+      if (r) { path.unshift(VORTEX_TABS[r.tab] || null); break; }
+      // an event campaign ("The Unsent Fiend", "Eternal Winter") has no tab of its own in the tree: the Vortex lists
+      // campaigns on its first tab, Events
+      if (p?.campaign) { path.unshift('Events'); break; }
+      pk = p?.area_id ? folderOf.get(String(p.area_id)) : null; // a folder inside another folder
+    }
+    return path.filter(Boolean);
+  };
   const events = (archive.events || []).map(e => {
     const s = slug(e.name || e.banner_title || '');
     let key = evKeys.has(s) ? s : evKeys.has(`${s}--jp`) ? `${s}--jp` : null;
     if (!key && manualByArea.has(String(e.area)) && !claimed.has(manualByArea.get(String(e.area)))) { key = manualByArea.get(String(e.area)); claimed.add(key); looseHits.push(`${e.name} → ${key} (approved link)`); }
     if (!key) { const l = byLoose.get(loose(e.name || e.banner_title || '')); if (l && !claimed.has(l)) { key = l; claimed.add(l); looseHits.push(`${e.name} → ${l}`); } }
     // ends: a time-limited event (v0.2.6's Twinkling Treant, 10-31 Dec 2026); every other Vortex event stays open
-    const out = { area: e.area, name: e.name, group: e.group || 'other', release: e.release || null, ends: e.ends || null, kind: e.kind || null, collab: e.collaboration || null, key };
+    const where = whereOf(e.area);
+    const out = { area: e.area, name: e.name, group: e.group || 'other', release: e.release || null, ends: e.ends || null, kind: e.kind || null, collab: e.collaboration || null, key, ...(where.length ? { where } : {}) };
     // an event with no page of ours gets its own offline page: the Vortex banner (fetched from the data packs with
     // tools/remote-zip.py getmany, see README) and the rewards the offline app records for it
     if (!key) {
@@ -371,7 +545,7 @@ async function cmdBuild() {
   const evGroups = [...new Set(events.map(e => e.group))];
   if (looseHits.length) log('events matched by a looser title:', looseHits.length, looseHits.join(' | '));
   // each event's battles, raid rules and score rewards, and pages for the units only Exvius Offline has (eo-detail.mjs)
-  const det = await buildDetails({ ROOT, DATA, CACHE, archive: archive.events || [], itemIdx, unitIdx, unitOfEntry, events });
+  const det = await buildDetails({ ROOT, DATA, CACHE, archive: archive.events || [], itemIdx, unitIdx, unitOfEntry, events, poolUnits: [...eoUsed] });
   log('event detail', det.written, 'events ·', det.battles, 'battles ·', det.raids, 'raids · offline-only units', det.units);
 
   await fs.mkdir(path.join(DATA, 'offline'), { recursive: true });

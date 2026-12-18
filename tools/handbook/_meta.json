@@ -1,0 +1,15 @@
+{
+  "_about": "Handbook categories (in this order on the page), the guides recommended on its front page, and the guides a new player should start with. tools/ffbe-handbook.mjs reads this. numbersOk: guides whose figures were checked by hand although not all appear in their wiki sources (say why).",
+  "cats": [
+    { "id": "Getting started", "blurb": "New to the game, or back after a break: the basics first." },
+    { "id": "Units", "blurb": "Raising units: levels, awakening, pots, enhancements, trust and their special moves." },
+    { "id": "Battle", "blurb": "How fights work: chains, damage, buffs and breaks, tanking and status ailments." },
+    { "id": "Gear", "blurb": "Equipment, materia and crafting." },
+    { "id": "Espers & Vision Cards", "blurb": "The two extra slots every unit can fill." },
+    { "id": "Modes", "blurb": "Where to play: events, the Vortex, Arena, Expeditions and daily rewards." },
+    { "id": "This site", "blurb": "Getting the most out of the companion, and Exvius Offline." }
+  ],
+  "recommended": ["beginners", "chaining", "pots", "awakening", "breaks-buffs", "crafting"],
+  "start": ["beginners", "glossary", "summoning", "using-this-site"],
+  "numbersOk": {}
+}

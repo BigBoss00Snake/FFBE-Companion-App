@@ -1,0 +1,207 @@
+{
+ "id": "awakening",
+ "title": "Awakening, Neo Vision and EX",
+ "cat": "Units",
+ "level": "Intermediate",
+ "summary": "The steps that raise a unit past its base rarity: normal awakening, 7★ with a Unit's Prism, Neo Vision, and EX levels with fragments and pearls.",
+ "tags": [
+  "awakening",
+  "awaken",
+  "prism",
+  "neo vision",
+  "NV",
+  "EX",
+  "fragments",
+  "transcension pearl",
+  "ascension pearl",
+  "7 star"
+ ],
+ "body": [
+  {
+   "h": "What awakening does"
+  },
+  {
+   "p": "Every unit has a **base rarity** (the rarity you summon it at) and a **max rarity** (the highest it can be awakened to). The max is shown as empty stars on the unit's detail screen. A higher rarity makes the unit stronger and lets it learn more abilities."
+  },
+  {
+   "p": "To awaken a unit you need all three of these."
+  },
+  {
+   "ul": [
+    "The unit is at its maximum level.",
+    "The required awakening materials.",
+    "The required Gil."
+   ]
+  },
+  {
+   "p": "After awakening, the unit goes back to level 1. It has better stats, a higher max level and more abilities to learn."
+  },
+  {
+   "table": {
+    "head": [
+     "Rarity",
+     "Max level"
+    ],
+    "rows": [
+     [
+      "1★",
+      "15"
+     ],
+     [
+      "2★",
+      "30"
+     ],
+     [
+      "3★",
+      "40"
+     ],
+     [
+      "4★",
+      "60"
+     ],
+     [
+      "5★",
+      "80"
+     ],
+     [
+      "6★",
+      "100"
+     ],
+     [
+      "7★",
+      "120"
+     ],
+     [
+      "NV",
+      "120"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "Up to 6★"
+  },
+  {
+   "p": "Awakening to 6★ needs materials that are usually won in events. The Chamber of Awakening in the Vortex of Desires also drops awakening materials. Sacred Crystal and Holy Crystal are best from its INT and ADV versions."
+  },
+  {
+   "h": "7★ and the Unit's Prism"
+  },
+  {
+   "p": "Awakening to 7★ is only for some base-5★ units. It needs a special material, a **Unit's Prism**, which is effectively a duplicate of that unit. More units get 7★ awakening over time."
+  },
+  {
+   "ul": [
+    "You make a Prism by converting a duplicate 5★ unit.",
+    "A Prism cannot be sold. Its name follows the unit, so different Prisms do not stack.",
+    "You cannot convert a unit while you still own another copy of the same Prism, so you can never hold two.",
+    "Prisms of permanent 5★ base units can be exchanged for 8 copies of a 5★ Select Summon Ticket."
+   ]
+  },
+  {
+   "h": "Neo Vision (NV)"
+  },
+  {
+   "p": "**Neo Vision (NV)** awakening is only for a smaller group of base-5★ units. The unit's Super Trust Master Reward (STMR) must already be obtained. You also need unit-specific **fragments**, from converting duplicates of that unit, and **ascension pearls**."
+  },
+  {
+   "h": "EX awakening"
+  },
+  {
+   "p": "After NV there are three EX levels, EX1 to EX3. They need both fragments and **Transcension Pearls** (ascension pearls may also be needed). The cost depends on the unit's base rarity. These are the numbers for two examples, Rain (base NV) and Tifa (base 5★). Other units may differ."
+  },
+  {
+   "table": {
+    "head": [
+     "Base rarity",
+     "Step",
+     "Fragments",
+     "Transcension Pearls"
+    ],
+    "rows": [
+     [
+      "NV",
+      "EX1",
+      "50",
+      "1"
+     ],
+     [
+      "NV",
+      "EX2",
+      "100",
+      "2"
+     ],
+     [
+      "NV",
+      "EX3",
+      "200",
+      "2"
+     ],
+     [
+      "5★",
+      "NV",
+      "25",
+      "-"
+     ],
+     [
+      "5★",
+      "EX1",
+      "50",
+      "-"
+     ],
+     [
+      "5★",
+      "EX2",
+      "75",
+      "-"
+     ],
+     [
+      "5★",
+      "EX3",
+      "100",
+      "1"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "Getting fragments and pearls"
+  },
+  {
+   "ul": [
+    "Converting a duplicate: a base NV unit gives 50 fragments and 1 pearl.",
+    "A base 5★ or 6★ unit gives 25 fragments and 1 pearl. A 7★ unit gives 50 fragments and 2 pearls. An NV unit with base 5★ gives 50 fragments and 4 pearls.",
+    "Pearls are sold in the Overdrive Exchange, VIP Shop and EX Shop. Fragments of a unit are also sold in the Overdrive Exchange and VIP Shop.",
+    "Pearls come as rewards from events, Rookie Panel Quests and Adventurer Rewards. Both are in some Premium Bundles.",
+    "Each unit's fragment can also be a reward from specific places. Rain's fragments, for example, come from Rookie Panel Quests and some world areas."
+   ]
+  },
+  {
+   "tip": "Fragment shops and rewards differ by unit. Check the specific fragment's page."
+  }
+ ],
+ "links": [
+  [
+   "Transcension Pearl (item)",
+   "#/item/i293000100"
+  ],
+  [
+   "Prism Moogle (unit)",
+   "#/unit/904000115"
+  ],
+  [
+   "Units list",
+   "#/units"
+  ]
+ ],
+ "sources": [
+  "Awakening",
+  "Unit's Prism",
+  "Prism Moogle",
+  "Rain -Neo Vision- Fragment",
+  "Transcension Pearl",
+  "Tifa Fragment",
+  "Basic Information",
+  "Intermediate Guide"
+ ]
+}

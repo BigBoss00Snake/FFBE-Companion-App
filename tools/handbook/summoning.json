@@ -1,0 +1,234 @@
+{
+ "id": "summoning",
+ "title": "Summoning and Lapis",
+ "cat": "Getting started",
+ "level": "Beginner",
+ "summary": "How the summon banners work, what the drop rates are, and how you earn and spend Lapis.",
+ "tags": [
+  "summon",
+  "gacha",
+  "lapis",
+  "rates",
+  "banner",
+  "crystal",
+  "featured",
+  "step-up",
+  "tickets",
+  "10+1"
+ ],
+ "body": [
+  {
+   "h": "Summon types"
+  },
+  {
+   "p": "You get units from **summons**. The game splits them into rare and standard summons. Rare summons are where strong units come from."
+  },
+  {
+   "table": {
+    "head": [
+     "Summon",
+     "What it is"
+    ],
+    "rows": [
+     [
+      "Once a Day Limited Summon",
+      "Lapis. Rare units with a higher rate for featured units."
+     ],
+     [
+      "Step-up Summon",
+      "Lapis. Higher rate for featured units, plus an extra bonus at each step."
+     ],
+     [
+      "Featured Summon",
+      "Lapis or tickets. Higher rate for featured units."
+     ],
+     [
+      "Type Summon",
+      "Rare units with a restriction on 5★/NV units."
+     ],
+     [
+      "5★ Select Summon",
+      "Uses a 5★ Select Summon Ticket (10). You pick a 5★ unit that can be awakened to 7★. No limited units."
+     ],
+     [
+      "Raid Summon",
+      "Uses Raid Coins. Gives event materials, units or enhancers."
+     ],
+     [
+      "Exvius Summon",
+      "Uses EX Tickets. No limited units. Featured units are there only in the first week."
+     ],
+     [
+      "10+1 and 5+1 Ticket Summons",
+      "No featured units. One 4★ or better is guaranteed (5★ for the 5★ Guaranteed version)."
+     ],
+     [
+      "Standard Summon",
+      "Uses Friend Points. Gives standard units."
+     ]
+    ]
+   }
+  },
+  {
+   "h": "Rare summon rates"
+  },
+  {
+   "p": "A rare unit is always summoned at its **base rarity**. If you get a 5★ unit from a rainbow crystal, it is a base 5★ unit. With more than one featured unit of a rarity, the chance is split evenly among them. Off-banner units split what is left."
+  },
+  {
+   "table": {
+    "head": [
+     "Rarity",
+     "Crystal",
+     "Per featured unit",
+     "Total for the rarity"
+    ],
+    "rows": [
+     [
+      "3★",
+      "Blue",
+      "10%",
+      "42.5%"
+     ],
+     [
+      "4★",
+      "Gold",
+      "10%",
+      "42.5%"
+     ],
+     [
+      "5★",
+      "Rainbow",
+      "1.5%",
+      "12%"
+     ],
+     [
+      "NV",
+      "Orange",
+      "1%",
+      "3%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "The summon menu shows exact rates under the Drop Rates button. The rainbow rate was raised from 8% to 12% and NV from 2% to 3% on 18 March 2021, so these are the latest numbers."
+  },
+  {
+   "h": "Guaranteed summons and crystals"
+  },
+  {
+   "p": "A multi summon for 5000 Lapis, or a Guaranteed Ticket (4★/5★/NV), raises the rate of the first pull only. The rest use the normal rates. The game never confirmed these rates; the community figures are 85% for 4★, 12% for 5★ and 3% for NV."
+  },
+  {
+   "p": "A crystal can upgrade in color before it breaks, but this is only for show. The result was already decided. A gold crystal that will upgrade to rainbow shows about half the usual rays."
+  },
+  {
+   "h": "Lapis: how you earn it"
+  },
+  {
+   "p": "**Lapis** is the premium currency. You start with 200 after the tutorial, and the hard cap is 1,200,000."
+  },
+  {
+   "table": {
+    "head": [
+     "Amount",
+     "Source"
+    ],
+    "rows": [
+     [
+      "50",
+      "Completing 7 daily quests (once a day)"
+     ],
+     [
+      "100",
+      "Ranking up, until rank 300"
+     ],
+     [
+      "Varies",
+      "Clearing the story, first time only (Season 1 total 41,040, Season 2 total 69,150)"
+     ],
+     [
+      "500",
+      "Each gold trophy (12,500 in total)"
+     ],
+     [
+      "40",
+      "Taking part in the Arena (once a day)"
+     ],
+     [
+      "100",
+      "35 Relics from Expeditions (once a week)"
+     ],
+     [
+      "100",
+      "Rating the game (once)"
+     ],
+     [
+      "0 to 1,050",
+      "Rewards Wheel, 7 spins a day"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "Lapis: how you spend it"
+  },
+  {
+   "table": {
+    "head": [
+     "Cost",
+     "Result"
+    ],
+    "rows": [
+     [
+      "250",
+      "Rare summon on the featured banner, 1 per day"
+     ],
+     [
+      "500",
+      "Rare summon"
+     ],
+     [
+      "5000",
+      "10+1 summon"
+     ],
+     [
+      "100",
+      "Full energy refill, or full refill of Colosseum, Arena, Raid and equipment orbs"
+     ],
+     [
+      "100",
+      "Extra Vortex of Desires unlock for the day (4 per day)"
+     ],
+     [
+      "100",
+      "Slot expansion in steps of 5"
+     ],
+     [
+      "100",
+      "Continue after a Game Over (not in some battles)"
+     ]
+    ]
+   }
+  },
+  {
+   "tip": "As a beginner, use at least some tickets or a multi summon early. It helps you fill your party. Avoid spending Lapis on revives and expensive bundles."
+  }
+ ],
+ "links": [
+  [
+   "Summons",
+   "#/banners"
+  ],
+  [
+   "Events",
+   "#/events"
+  ]
+ ],
+ "sources": [
+  "Summon",
+  "Lapis",
+  "Beginner's guide"
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "id": "crafting",
+ "title": "Crafting and recipes",
+ "cat": "Gear",
+ "level": "Beginner",
+ "summary": "Learn what crafting is for, where the menus are, what you need before you can craft something, and where crafting materials come from.",
+ "tags": [
+  "crafting",
+  "craft",
+  "recipe",
+  "forge",
+  "synthesize",
+  "materials",
+  "creation",
+  "chamber of creation",
+  "make equipment"
+ ],
+ "body": [
+  {
+   "h": "What crafting is"
+  },
+  {
+   "p": "**Crafting** means making an item yourself from materials. You can craft equipment, abilities and items. To craft something you need two things: the **recipe** for it, and the **materials** the recipe asks for."
+  },
+  {
+   "p": "Without the recipe you cannot craft the item, even if you own every material."
+  },
+  {
+   "h": "Where to craft"
+  },
+  {
+   "p": "The game has three crafting menus:"
+  },
+  {
+   "ul": [
+    "The **forge** menu.",
+    "The **abilities** menu.",
+    "The **synthesize** menu."
+   ]
+  },
+  {
+   "p": "Crafting an item in any of these three menus counts for the daily quest called Crafter, which asks you to craft 1 item of any type. The Crafter quest is one of the daily quests, and the daily quests reset every day at midnight UTC-8 (PST)."
+  },
+  {
+   "tip": "An easy way to finish the Crafter quest: while doing exploration levels, you can craft Shuriken for 1 Copper Ore."
+  },
+  {
+   "h": "Where crafting materials come from"
+  },
+  {
+   "p": "Two good places to look:"
+  },
+  {
+   "ul": [
+    "**Chamber of Creation.** This is one of the four chambers in the Vortex of Desires. It drops crafting materials. You choose one chamber each day, and the daily choice resets at 00:00 UTC-8. After you unlock your first free chamber, you can unlock the others for 24 hours at a cost of 100 Lapis.",
+    "**Exploration maps.** Every exploration has a few collection points. These give different types of magicites, crysts and some crafting materials. The collection points reset every time you enter the map."
+   ]
+  },
+  {
+   "h": "Should you farm the Chamber of Creation?"
+  },
+  {
+   "p": "Usually not. The number of materials you get for the energy you spend is low, and the materials you get are random. A better method is to open the materials list, find the one material you need, and look for the monsters that drop it."
+  },
+  {
+   "h": "Looking up a recipe on this site"
+  },
+  {
+   "p": "Every item page has a **How to get** section. If the item can be crafted, it shows the recipe: each material with the amount needed, how long crafting takes, and where the recipe itself comes from. Tap a material to see where it drops."
+  }
+ ],
+ "links": [
+  [
+   "Items",
+   "#/items"
+  ],
+  [
+   "Shops",
+   "#/shops"
+  ]
+ ],
+ "sources": [
+  "Intermediate Guide",
+  "Basic Information",
+  "site:item pages (recipes from the game data)"
+ ]
+}

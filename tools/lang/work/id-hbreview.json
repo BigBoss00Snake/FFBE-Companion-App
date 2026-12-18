@@ -1,0 +1,846 @@
+{
+ "How fights work: chains, damage, buffs and breaks, tanking and status ailments.": [
+  "Cara kerja pertarungan: chain, damage, buff dan penurunan stat, tanking, dan status abnormal.",
+  "\"penurunan\" alone says nothing"
+ ],
+ "You can set a fixed Arena party. Go to Menu > Option and pick the arena party. It will always be your default.": [
+  "Kamu bisa menetapkan party Arena tetap. Buka Menu > Option lalu pilih party arena. Party itu akan selalu terpilih secara otomatis.",
+  "\"defaultmu\""
+ ],
+ "**Weekly rewards** depend on your rank bracket. Rank 1 to 3000 gets the most, for example Trust Moogle (4), King Pot (8), Pot (2), 10 Arena Summon Tickets, Metal Gigantuar's Here! (3) and Super Trust Moogle Exchange Ticket (5). The lowest bracket (rank 150001 to 300000) gets Trust Moogle (1), Mini Pot (2) and 5 Arena Summon Tickets. The pot type rotates each week, starting Friday 00:00 PST. Rewards are usually mailed two days after the week ends.": [
+  "**Hadiah mingguan** bergantung pada kelompok peringkatmu. Peringkat 1 sampai 3000 mendapat paling banyak, misalnya Trust Moogle (4), Pot Raja (King Pot, 8), Pot (2), 10 Tiket Summon Arena, Gigantuar Logam Telah Tiba! (Metal Gigantuar's Here!, 3), dan Tiket Penukaran Super Trust Moogle (5). Kelompok terendah (peringkat 150001 sampai 300000) mendapat Trust Moogle (1), Pot Mini (2), dan 5 Tiket Summon Arena. Jenis pot berganti setiap minggu, mulai Jumat 00:00 PST. Hadiah biasanya dikirim lewat surat dua hari setelah minggu berakhir.",
+  "names without an official text: English added"
+ ],
+ "Tanks are not usually useful unless they have strong cover and healing, like Cecil.": [
+  "Tank biasanya tidak berguna kecuali punya kemampuan melindungi teman dan penyembuhan yang kuat, seperti Cecil.",
+  "glossary: cover"
+ ],
+ "streak": [
+  "kemenangan beruntun",
+  "search word left in English"
+ ],
+ "Win streak": [
+  "Kemenangan beruntun",
+  "half translated"
+ ],
+ "Streak bonus": [
+  "Bonus kemenangan beruntun",
+  "half translated"
+ ],
+ "Winning gives your opponent's ratio times 100, plus your streak bonus, rounded.": [
+  "Menang memberi rasio lawanmu dikali 100, ditambah bonus kemenangan beruntunmu, dibulatkan.",
+  "same term as the table"
+ ],
+ "awakening": [
+  "kebangkitan",
+  "search word (the English one is kept beside it)"
+ ],
+ "awaken": [
+  "membangkitkan",
+  "search word (the English one is kept beside it)"
+ ],
+ "Awakening to 6★ needs materials that are usually won in events. The Chamber of Awakening in the Vortex of Desires also drops awakening materials. Sacred Crystal and Holy Crystal are best from its INT and ADV versions.": [
+  "Kebangkitan ke 6★ membutuhkan material yang biasanya didapat di event. Ruang Kebangkitan di Vorteks Keinginan (Vortex of Desires) juga menjatuhkan material kebangkitan. Kristal Sakral dan Kristal Kudus paling baik didapat dari versi INT dan ADV-nya.",
+  "no official name: English added at first use"
+ ],
+ "Prisms of permanent 5★ base units can be exchanged for 8 copies of a 5★ Select Summon Ticket.": [
+  "Prisma unit dasar 5★ permanen bisa ditukar dengan 8 lembar Tiket Summon Pilihan 5★.",
+  "copies of a ticket = lembar"
+ ],
+ "Step": [
+  "Tahap",
+  "EX step = tahap, as in the app"
+ ],
+ "Pearls are sold in the Overdrive Exchange, VIP Shop and EX Shop. Fragments of a unit are also sold in the Overdrive Exchange and VIP Shop.": [
+  "Mutiara dijual di Overdrive Exchange, Toko VIP, dan Toko EX. Fragmen sebuah unit juga dijual di Overdrive Exchange dan Toko VIP.",
+  "no official name: stays English, as Obnixus Drop Exchange"
+ ],
+ "FFBE is a mobile RPG where you collect **units** (characters) and build a party of them. Most of your progress comes from making those units stronger.": [
+  "FFBE adalah RPG mobile tempat kamu mengoleksi **unit** (karakter) dan menyusun party dengannya. Sebagian besar progresmu berasal dari membuat unitmu lebih kuat.",
+  "\"di mana\" as a relative word"
+ ],
+ "Level those units in the Chamber of Experience (an enhance vortex). Energy is free there until rank 15. **Metal Cactuars** are fused into units to give them experience.": [
+  "Naikkan level unit itu di Ruang Peningkatan EXP (sebuah vorteks penguatan). Di sana energi gratis sampai peringkat 15. **Kaktuar Logam** difusikan ke unit untuk memberinya EXP.",
+  "one word for experience: EXP"
+ ],
+ "Add friend slots and befriend strong players. Their units can help you clear hard content.": [
+  "Tambah slot teman dan bertemanlah dengan pemain kuat. Unit mereka bisa membantumu menyelesaikan konten sulit.",
+  "advice, not a statement"
+ ],
+ "Continue the story to get more **espers** and Lapis. Season 4 of the story gives the free unit Runda, a strong tank.": [
+  "Lanjutkan cerita untuk mendapatkan lebih banyak **esper** dan Lapis. Season 4 cerita memberi unit gratis Runda, tank yang kuat.",
+  "official: Season 4"
+ ],
+ "Time-limited, so do them first. Raid events cost no energy.": [
+  "Waktunya terbatas, jadi kerjakan lebih dulu. Event raid tidak memakai energi.",
+  "word order"
+ ],
+ "You need **energy** to enter most battles. You gain 1 energy every 5 minutes. Your maximum is your rank level + 40 until rank 100. After that it grows by 1 per 2 levels. Rank is capped at 300, so the maximum is 240. Each rank-up gives you a full refill on top of what you have. Refilling with 100 Lapis also gives your maximum amount.": [
+  "Kamu butuh **energi** untuk memasuki sebagian besar battle. Kamu mendapat 1 energi setiap 5 menit. Maksimalnya adalah level peringkatmu + 40 sampai peringkat 100. Setelah itu bertambah 1 per 2 level. Peringkat dibatasi 300, jadi maksimalnya 240. Setiap kenaikan peringkat memberimu satu pengisian penuh yang ditambahkan ke energi yang sudah kamu punya. Mengisi ulang dengan 100 Lapis juga memberi sejumlah maksimalmu.",
+  "\"di atas energi yang kamu punya\" unclear"
+ ],
+ "Buffs, breaks and imperils": [
+  "Buff, penurunan stat, dan penurunan resistansi elemen",
+  "two kinds of penurunan need their object"
+ ],
+ "Learn how buffs raise your stats, how breaks and imperils weaken enemies, which effects stack and which overwrite each other, and what the break gauge is.": [
+  "Pelajari cara buff menaikkan stat-mu, cara penurunan stat dan penurunan resistansi elemen melemahkan musuh, efek mana yang bertumpuk dan mana yang saling menimpa, serta apa itu bar break.",
+  "break gauge is not the stat break"
+ ],
+ "break": [
+  "penurunan stat",
+  "search word (the English one is kept beside it)"
+ ],
+ "stat break": [
+  "penurunan stat",
+  "search word (the English one is kept beside it)"
+ ],
+ "imperil": [
+  "penurunan resistansi elemen",
+  "search word (the English one is kept beside it)"
+ ],
+ "resistance break": [
+  "penurunan resistansi",
+  "search word (the English one is kept beside it)"
+ ],
+ "break gauge": [
+  "bar break",
+  "search word (the English one is kept beside it)"
+ ],
+ "stacking": [
+  "bertumpuk",
+  "search word (the English one is kept beside it)"
+ ],
+ "DEF break": [
+  "penurunan DEF",
+  "glossary: break"
+ ],
+ "A **buff** raises a unit's stat for some turns. Buffs are applied to the unit's base stats only, not to equipment. The formula is: (base stats x buffs) + equipment stats. Stat pots add to the base stats, so buffs also multiply them. The exception is abilities like Doublehand, which add a percentage to equipment stats.": [
+  "**Buff** menaikkan stat unit selama beberapa giliran. Buff hanya diterapkan pada stat dasar unit, bukan pada perlengkapan. Rumusnya: (stat dasar x buff) + stat perlengkapan. Pot stat menambah stat dasar, sehingga buff juga ikut mengalikannya. Pengecualiannya adalah ability seperti Dua Tangan, yang menambahkan persentase pada stat perlengkapan.",
+  "multiply, not double"
+ ],
+ "Breaks: lowering enemy stats": [
+  "Penurunan stat (break): menurunkan stat musuh",
+  "\"penurunan\" alone says nothing"
+ ],
+ "A **break** lowers an enemy's ATK, DEF, MAG or SPR by a percentage. In the damage formula, the enemy's DEF (or SPR) becomes: base DEF x (100 - (DEF Break - Buff)) / 100. Lower DEF means more damage from your physical attacks. Lower SPR means more damage from your magic.": [
+  "**Penurunan stat** (break) menurunkan ATK, DEF, MAG, atau SPR musuh sebesar persentase tertentu. Dalam rumus damage, DEF (atau SPR) musuh menjadi: DEF dasar x (100 - (DEF Break - Buff)) / 100. DEF yang lebih rendah berarti damage lebih besar dari serangan fisikmu. SPR yang lebih rendah berarti damage lebih besar dari magic-mu.",
+  "\"penurunan\" alone says nothing"
+ ],
+ "Breaks follow the same overwrite rule as buffs. Active effects of the same type do not stack: the stronger one replaces the weaker one. Example: Power Break (ATK -15%) will not stack with Full Break (ATK/DEF/MAG/SPR -30%), but it does work together with Armor Break (DEF -15%).": [
+  "Penurunan stat mengikuti aturan menimpa yang sama dengan buff. Efek aktif dengan jenis sama tidak bertumpuk: yang lebih kuat menggantikan yang lebih lemah. Contoh: Power Break (ATK -15%) tidak bertumpuk dengan Full Break (ATK/DEF/MAG/SPR -30%), tetapi bisa bekerja bersama Armor Break (DEF -15%).",
+  "\"penurunan\" alone says nothing"
+ ],
+ "Imperils: lowering elemental resistance": [
+  "Imperil: penurunan resistansi elemen",
+  "glossary term beside the English one"
+ ],
+ "An **imperil** lowers an enemy's resistance to elements. For example, the ability Imperil lowers resistance to all elements by 100% for 4 turns on one enemy. It is a green magic ability, costs 20 MP, and is learned by units such as Bartz and Marie. Some espers, such as Diabolos, Ramuh and Shiva, also give it.": [
+  "**Imperil** (penurunan resistansi elemen) membuat resistansi musuh terhadap elemen lebih rendah. Misalnya, ability Imperil menurunkan resistansi terhadap semua elemen sebesar 100% selama 4 giliran pada satu musuh. Ini adalah ability magic hijau, memakai 20 MP, dan dipelajari unit seperti Bartz dan Marie. Beberapa esper, seperti Diabolos, Ramuh, dan Shiva, juga memberikannya.",
+  "glossary term added where the word is explained"
+ ],
+ "The break gauge": [
+  "Bar break",
+  "not the stat break (penurunan stat)"
+ ],
+ "Some enemies have a **break gauge**, a separate bar below HP. When it is emptied, the enemy is staggered. It is temporarily weaker (lower stats and/or resistances) until it recovers after a set time.": [
+  "Beberapa musuh punya **bar break**, bar terpisah di bawah HP. Saat bar itu habis, musuh terkena stagger. Musuh sementara menjadi lebih lemah (stat dan/atau resistansi lebih rendah) sampai pulih setelah waktu tertentu.",
+  "not the stat break (penurunan stat)"
+ ],
+ "Physical, magic, fixed, hybrid and evoke damage fill the gauge. Esper summons, damage over time and bare-handed attacks do not.": [
+  "Damage fisik, magic, tetap, hibrida, dan pemanggilan mengisi bar. Esper yang dipanggil, damage berkelanjutan, dan serangan tangan kosong tidak.",
+  "\"Summon esper\" wrong word order"
+ ],
+ "Unit stats, number of hits and chaining do not change how much gauge damage you do.": [
+  "Stat unit, jumlah hit, dan chain tidak mengubah besarnya damage break yang kamu berikan.",
+  "\"damage bar\" unclear"
+ ],
+ "A normal attack, jump or auto-cast attack deals 1x break damage. Counters deal 0.1x.": [
+  "Serangan biasa, jump, atau serangan auto-cast memberi damage break 1x. Serangan balik memberi 0,1x.",
+  "break damage fills the gauge"
+ ],
+ "Break damage depends on the weapon type and the number of attacks. Each attack uses up to 2 weapons plus any booster skill. In a multi-hit combo, each later hit does 80% of the previous break damage (reset by multi-cast or dual wield).": [
+  "Damage break bergantung pada jenis senjata dan jumlah serangan. Setiap serangan memakai hingga 2 senjata ditambah skill booster apa pun. Dalam kombo multi-hit, tiap hit berikutnya memberi 80% dari damage break sebelumnya (direset oleh multi-cast atau memakai 2 senjata).",
+  "break damage fills the gauge"
+ ],
+ "Dual wielding doubles the break damage of a cast. With two of the same weapon type at 100 each, two casts single wielding give 200. Dual wielding gives 400.": [
+  "Memakai 2 senjata menggandakan damage break dari satu cast. Dengan dua senjata jenis sama masing-masing 100, dua cast dengan satu senjata memberi 200. Memakai 2 senjata memberi 400.",
+  "break damage fills the gauge"
+ ],
+ "The lowest break damage for a weapon type is usually 5, and values change from trial to trial.": [
+  "Damage break terendah untuk satu jenis senjata biasanya 5, dan nilainya berbeda di tiap trial.",
+  "literal"
+ ],
+ "Put your break and imperil on the turn before your big attacks. Both last only a few turns, and a stronger effect of the same type replaces a weaker one.": [
+  "Pasang penurunan stat dan imperil-mu di giliran sebelum serangan besarmu. Keduanya hanya bertahan beberapa giliran, dan efek yang lebih kuat dengan jenis sama menggantikan yang lebih lemah.",
+  "\"penurunan\" alone says nothing"
+ ],
+ "Learn how hitting an enemy with different units in quick succession multiplies damage, what spark and elemental chains are, and why timing and the same attack pattern matter.": [
+  "Pelajari bagaimana menyerang musuh dengan unit berbeda secara cepat dan beruntun melipatgandakan damage, apa itu chain spark dan chain elemen, dan mengapa timing serta pola serangan yang sama itu penting.",
+  "word order"
+ ],
+ "**Chaining** means hitting an enemy with different units in quick succession. Each hit after the first deals more damage. Normally the total can reach 4 times normal damage. Some units and items raise this to 6 times.": [
+  "**Chaining** berarti menyerang musuh dengan unit berbeda secara cepat dan beruntun. Setiap hit setelah yang pertama memberi lebih banyak damage. Biasanya totalnya bisa mencapai 4 kali damage normal. Beberapa unit dan item menaikkannya menjadi 6 kali.",
+  "word order"
+ ],
+ "spark chain": [
+  "chain spark",
+  "as in the guide"
+ ],
+ "Two roles are common. A **chainer** uses attacks with many quick hits. A **finisher** uses an ability with one or two very big hits, placed at the end of the chain to profit from the damage bonus.": [
+  "Ada dua peran yang umum. **Chainer** memakai serangan dengan banyak hit cepat. **Finisher** memakai ability dengan satu atau dua hit yang sangat besar, ditempatkan di akhir chain untuk memanfaatkan bonus damage.",
+  "sentence without a verb"
+ ],
+ "**Normal chain**: the next hit lands 0 to 20 frames after the previous one. It adds 10%. If the gap is more than 20 frames, the chain breaks.": [
+  "**Chain normal**: hit berikutnya masuk 0 sampai 20 frame setelah hit sebelumnya. Menambah 10%. Jika jedanya lebih dari 20 frame, chain putus.",
+  "mengenai needs an object"
+ ],
+ "**Spark chain**: the next hit lands on the same frame (no delay). A \"Spark Chain\" label appears. It adds 40%. The first hit in the order does not get the spark bonus; the others do.": [
+  "**Chain spark**: hit berikutnya masuk di frame yang sama (tanpa jeda). Label \"Spark Chain\" muncul. Menambah 40%. Hit pertama dalam urutan tidak mendapat bonus spark; yang lain mendapat.",
+  "mengenai needs an object"
+ ],
+ "The chain modifier is capped at 300%, which is 4 times damage. **Chain modifier cap** passives can raise the cap by up to 200%, to 500%, which is 6 times damage. A unit only gets the higher cap if it has the passive itself. This works even when it joins a chain started by other units. Units without the passive do not get it from units that have it.": [
+  "Chain modifier dibatasi 300%, yaitu damage 4 kali. Pasif **batas chain modifier** bisa menambah batas itu sebanyak maksimal 200%, menjadi 500%, yaitu damage 6 kali. Unit hanya mendapat batas yang lebih tinggi jika ia sendiri punya pasifnya. Ini berlaku bahkan saat unit bergabung ke chain yang dimulai unit lain. Unit tanpa pasif itu tidak mendapatkannya dari unit yang punya.",
+  "read as \"raise the cap TO 200%\""
+ ],
+ "Type (2 units chaining)": [
+  "Jenis (2 unit melakukan chain)",
+  "chaining used as a verb"
+ ],
+ "Example: Divine Ruination has attack frames 70-7-5-7-7-7-7. The smallest gap is 5 frames, so a second unit must be pressed within 4 frames of the first. A chain with a 2-frame gap or less is highly difficult.": [
+  "Contoh: Divine Ruination punya frame serangan 70-7-5-7-7-7-7. Jeda terkecil adalah 5 frame, jadi unit kedua harus ditekan dalam 4 frame setelah unit pertama. Chain dengan jeda 2 frame atau kurang sangat sulit.",
+  "within 4 frames AFTER the first"
+ ],
+ "A **chaining family** is a group of units whose skills have identical frames and movement. Two units from the same family can chain without a delay. Well-known families include Stardust Ray, Bolting Strike, Absolute Mirror of Equity, Chaos Wave Awakened, Aureole Ray, Divine Ruination, Piledriver, Quick Hit, Onion Slice and Octaslash. Check the family list to see which units and skills match.": [
+  "**Keluarga chain** adalah kelompok unit yang skill-nya punya frame dan gerakan identik. Dua unit dari keluarga yang sama bisa melakukan chain tanpa jeda. Keluarga yang terkenal antara lain Stardust Ray, Hantaman Petir (Bolting Strike), Cermin Keadilan Absolut (Absolute Mirror of Equity), Chaos Wave Awakened, Sinar Aureole (Aureole Ray), Divine Ruination, Piledriver, Quick Hit, Onion Slice, dan Octaslash. Periksa daftar keluarga untuk melihat unit dan skill mana yang cocok.",
+  "official names, as the site shows them"
+ ],
+ "A frame gap of 2 or less is very hard to hit by hand. Prefer families with larger gaps, or use animation cancelling.": [
+  "Jeda frame 2 atau kurang sangat sulit dicapai secara manual. Pilih keluarga dengan jeda lebih besar, atau gunakan pembatalan animasi.",
+  "\"dikenai\" wrong verb"
+ ],
+ "crafting": [
+  "pembuatan",
+  "search word (the English one is kept beside it)"
+ ],
+ "craft": [
+  "membuat",
+  "search word (the English one is kept beside it)"
+ ],
+ "**Chamber of Creation.** This is one of the four chambers in the Vortex of Desires. It drops crafting materials. You choose one chamber each day, and the daily choice resets at 00:00 UTC-8. After you unlock your first free chamber, you can unlock the others for 24 hours at a cost of 100 Lapis.": [
+  "**Ruang Pembuatan.** Ini salah satu dari empat ruang di Vorteks Keinginan (Vortex of Desires). Ruang ini menjatuhkan material pembuatan. Kamu memilih satu ruang setiap hari, dan pilihan harian direset pukul 00:00 UTC-8. Setelah kamu membuka ruang gratis pertamamu, kamu bisa membuka yang lain selama 24 jam dengan biaya 100 Lapis.",
+  "no official name: English added at first use"
+ ],
+ "physical": [
+  "fisik",
+  "search word (the English one is kept beside it)"
+ ],
+ "hybrid": [
+  "hibrida",
+  "search word (the English one is kept beside it)"
+ ],
+ "variance": [
+  "variasi",
+  "search word (the English one is kept beside it)"
+ ],
+ "weapon variance": [
+  "variasi senjata",
+  "search word (the English one is kept beside it)"
+ ],
+ "Physical and hybrid attacks are the ones that benefit from dual wield, weapon elements and physical killers. Magic damage uses the element of the ability only. Fixed damage ignores evasion, counters, covers, killers, weapon elements and most mitigation.": [
+  "Serangan fisik dan hibrida adalah yang mendapat manfaat dari pemakaian 2 senjata, elemen senjata, dan killer fisik. Damage magic hanya memakai elemen dari ability. Damage tetap mengabaikan penghindaran, serangan balik, perlindungan teman (cover), killer, elemen senjata, dan sebagian besar pengurangan damage.",
+  "glossary: cover"
+ ],
+ "An ability also has an **attack type**, which is usually the same as its damage type. Some are mixed. For example, Dagger Boomerang is a physical attack that deals magic damage. Spirit Blade is a hybrid attack. The attack type decides which evasion, counter and cover can react to it.": [
+  "Sebuah ability juga punya **jenis serangan**, yang biasanya sama dengan jenis damage-nya. Sebagian campuran. Misalnya, Bumerang Belati adalah serangan fisik yang memberi damage magic. Spirit Blade adalah serangan hibrida. Jenis serangan menentukan penghindaran, serangan balik, dan perlindungan teman mana yang bisa bereaksi terhadapnya.",
+  "glossary: cover"
+ ],
+ "Because ATK is squared, raising ATK helps more than it seems. Lowering the enemy's DEF (a break) or ignoring part of it also raises damage. Ignore 25% DEF gives about 1.33 times damage. Ignore 50% gives 2 times. The gain is the same percentage against any enemy.": [
+  "Karena ATK dikuadratkan, menaikkan ATK membantu lebih banyak daripada kelihatannya. Menurunkan DEF musuh (break) atau mengabaikan sebagian DEF juga menaikkan damage. Mengabaikan 25% DEF memberi sekitar 1,33 kali damage. Mengabaikan 50% memberi 2 kali. Persentase peningkatannya sama terhadap musuh mana pun.",
+  "last sentence had no verb"
+ ],
+ "**Imperil** lowers elemental resistance. Imperils do not stack: only the strongest works. It is additive with innate resistance. A Green Slime with -50% fire resist has -90% after Anti-Element.": [
+  "**Imperil** (penurunan resistansi elemen) membuat resistansi elemen lebih rendah. Imperil tidak bertumpuk: hanya yang terkuat yang berlaku. Imperil dijumlahkan dengan resistansi bawaan. Green Slime dengan resistansi api -50% menjadi -90% setelah Anti-Element.",
+  "glossary term added; \"bersifat penjumlahan\""
+ ],
+ "Mitigation types (physical, magic, general, racial) stack multiplicatively with each other and with Cover and Guard.": [
+  "Jenis pengurangan damage (fisik, magic, umum, menurut jenis monster) bertumpuk secara perkalian satu sama lain dan dengan perlindungan teman (cover) dan Guard.",
+  "race = jenis, not ras; glossary: cover"
+ ],
+ "A good example is Machina. At +1 its cooldown goes from 7 turns to 6, and it loses its DEF penalty. At +2 the cooldown is 5 turns, the ATK buff goes from 200% to 250%, and the buff cannot be dispelled. Each step also upgrades the linked skill (Rush Blade becomes Rush Blade +1, then +2). Both steps cost 375,000 Gil.": [
+  "Contoh yang bagus adalah Machina. Di +1 cooldown-nya turun dari 7 giliran menjadi 6, dan penalti DEF-nya hilang. Di +2 cooldown-nya 5 giliran, buff ATK naik dari 200% menjadi 250%, dan buff itu tidak bisa dihapus. Setiap tahap juga meningkatkan skill terkait (Rush Blade menjadi Rush Blade +1, lalu +2). Kedua tahap itu masing-masing memakan biaya 375.000 Gil.",
+  "step of a skill = tahap, as in the app"
+ ],
+ "Attack, Defense, Healing, Support": [
+  "Kekuatan, Perlindungan, Penyembuhan, Support",
+  "official names: Alkrist Kekuatan, Alkrist Perlindungan, Alkrist Support"
+ ],
+ "Datamined: the Chamber of Crysts has common loot (T1 to T2) and rare loot (T3 to T5). Abilities like Treasure Hunter raise T1 to T2 drops, and Master Thief raises T3 to T5.": [
+  "Hasil datamine: Ruang Batu Krist punya loot umum (T1 sampai T2) dan loot langka (T3 sampai T5). Ability seperti Treasure Hunter menaikkan drop T1 sampai T2, dan Pencuri Ulung (Master Thief) menaikkan T3 sampai T5.",
+  "official name"
+ ],
+ "magicite": [
+  "magilit",
+  "search word (the English one is kept beside it)"
+ ],
+ "The Esper list shows each esper's magicite color. Examples: Siren is Blue, Ifrit is Red, Golem is Orange, Shiva is Violet, Ramuh is Yellow, Diabolos is Black, Carbuncle is White. Odin has no color.": [
+  "Daftar Esper menunjukkan warna magilit tiap esper. Contoh: Siren Biru, Ifrit Merah, Golem Jingga, Shiva Violet, Ramuh Kuning, Diabolos Hitam, Carbuncle Putih. Odin tidak punya warna.",
+  "official: Magilit Jingga"
+ ],
+ "Support": [
+  "Support",
+  "role name, as in the app"
+ ],
+ "Magic damage, Support": [
+  "Damage magic, Support",
+  "role name, as in the app"
+ ],
+ "Support, Physical damage": [
+  "Support, Damage fisik",
+  "role name, as in the app"
+ ],
+ "Healing, Support": [
+  "Penyembuhan, Support",
+  "role name, as in the app"
+ ],
+ "Get a map of the special battle modes: Chamber of Arms, Chamber of the Fallen, Clash of Wills and Dark Visions. See how to reach them and what each one is for.": [
+  "Dapatkan gambaran mode battle spesial: Ruang Dua Belas Relik, Ruang Mereka yang Gugur (Chamber of the Fallen), Clash of Wills, dan Dark Visions. Lihat cara menjangkaunya dan kegunaan masing-masing.",
+  "no official name: English added at first use"
+ ],
+ "nemeses": [
+  "nemeses",
+  "menu name"
+ ],
+ "Many modes in FFBE are time-limited events or special chambers that you reach from the home menu. The home menu has a Vortex entry. Chamber of Arms, for example, has a shortcut at Vortex > Nemeses.": [
+  "Banyak mode di FFBE adalah event dengan waktu terbatas atau ruang spesial yang dijangkau dari menu beranda. Menu beranda punya entri Vorteks. Ruang Dua Belas Relik, misalnya, punya pintasan di Vorteks > Nemeses.",
+  "menu name as in the Exvius Offline guide"
+ ],
+ "After that, the shortcut is on the home menu: Vortex > Nemeses.": [
+  "Setelah itu, pintasannya ada di menu beranda: Vorteks > Nemeses.",
+  "menu name as in the Exvius Offline guide"
+ ],
+ "Events start and end at the daily reset, which is midnight UTC-8 (PST). The Vortex of Desires unlock also resets then.": [
+  "Event dimulai dan berakhir saat reset harian, yaitu tengah malam UTC-8 (PST). Pembukaan Vorteks Keinginan (Vortex of Desires) juga direset saat itu.",
+  "no official name: English added at first use"
+ ],
+ "The Chamber of Arms is a set of boss trials. Each trial has a boss with a difficulty rating, and each trial gives rewards. Many give a **materia**, an equippable item with passive effects. Examples of materia effects: Increase HP (30%); Increase ATK/MAG (20%); Allow use of helms; Auto-heal (1800 HP, 1x) per turn.": [
+  "Ruang Dua Belas Relik adalah kumpulan trial boss. Setiap trial punya boss dengan tingkat kesulitan, dan setiap trial memberi hadiah. Banyak yang memberi **materia**, item dengan efek pasif yang bisa digunakan pada unit. Contoh efek materia: Meningkatkan HP (30%); Meningkatkan ATK/MAG (20%); Bisa memakai helm; Auto-heal (1800 HP, 1x) per giliran.",
+  "glossary: meningkatkan; literal \"Izinkan\""
+ ],
+ "All trials are open from the start, except Warden Welter. To unlock Warden Welter, clear the other Chamber of Arms trials on their true, harder difficulty.": [
+  "Semua trial terbuka sejak awal, kecuali Warden Welter. Untuk membuka Warden Welter, clear trial Ruang Dua Belas Relik lainnya pada versi sebenarnya yang lebih sulit.",
+  "\"kesulitan sebenarnya yang lebih sulit\""
+ ],
+ "The Chamber of the Fallen is also a list of boss trials, each with a difficulty number and notable rewards. Many rewards are materia. Two entries are separate sub-chambers: the Chamber of the Indignant and the Chamber of the Reborn.": [
+  "Ruang Mereka yang Gugur juga merupakan daftar trial boss, masing-masing dengan angka kesulitan dan hadiah penting. Banyak hadiahnya adalah materia. Dua entri adalah sub-ruang tersendiri: Ruang Mereka yang Murka (Chamber of the Indignant) dan Ruang Mereka yang Terlahir Kembali (Chamber of the Reborn).",
+  "no official names: English added at first use"
+ ],
+ "**Challenge options** make the boss harder and raise your score. You need at least 1 EX awakened unit in the party. More EX awakenings unlock more options. A total of 16 EX levels in the party unlocks all challenges, for the maximum bonus of 300%. Examples: stronger enemy parameters, less HP restoration for you, enemy HP locks, changed AI.": [
+  "**Opsi tantangan** membuat boss lebih sulit dan menaikkan skormu. Kamu butuh setidaknya 1 unit dengan kebangkitan EX di party. Semakin banyak kebangkitan EX, semakin banyak opsi yang terbuka. Total 16 level EX di party membuka semua tantangan, untuk bonus maksimal 300%. Contoh: parameter musuh lebih kuat, pemulihan HP untukmu berkurang, kunci HP musuh, AI yang diubah.",
+  "broken sentences"
+ ],
+ "You can spend Xenostone Shards in the Special Shop for items and crafting recipes. Each Clash of Wills season also has its own time-limited shop.": [
+  "Kamu bisa membelanjakan Pecahan Batu Dunia Luar di Toko Spesial untuk item dan resep pembuatan. Setiap season Clash of Wills juga punya toko sendiri dengan waktu terbatas.",
+  "word order; season everywhere"
+ ],
+ "supercite": [
+  "gigalit",
+  "search word (the English one is kept beside it)"
+ ],
+ "Each expedition also has a **bonus requirement**. Units that meet it raise the success rate. An example from the list is Series: FFBE. You can also bring specific consumables to raise the chance further. Value figures (RPD, Relics per day) assume the best chance, including a +20% from consumables.": [
+  "Setiap ekspedisi juga punya **syarat bonus**. Unit yang memenuhinya menaikkan tingkat keberhasilan. Contoh dari daftar adalah Series: FFBE. Kamu juga bisa membawa barang habis pakai tertentu untuk menaikkan peluang lebih jauh. Angka nilai (RPD, Relik per hari) mengasumsikan peluang terbaik, termasuk +20% dari barang habis pakai.",
+  "consumable, as in the app"
+ ],
+ "Weekly Relic achievement rewards come in two alternating weeks, A and B. At 35, 70, 105 and 140 Relics you earn rewards. At 105 you get King Tough Pot (week A) or King Burst Pot (week B). At 140 you get Trust Moogle (5%) in both weeks.": [
+  "Hadiah pencapaian Relik mingguan datang dalam dua minggu yang bergantian, A dan B. Pada 35, 70, 105, dan 140 Relik kamu mendapat hadiah. Pada 105 kamu mendapat Pot Stamina Raja (King Tough Pot, minggu A) atau Pot Burst Raja (King Burst Pot, minggu B). Pada 140 kamu mendapat Trust Moogle (5%) di kedua minggu.",
+  "no official names: English added at first use"
+ ],
+ "Ancient Coin: refreshes all available expeditions.": [
+  "Ancient Coin: memperbarui semua ekspedisi yang tersedia.",
+  "menyegarkan = make fresh"
+ ],
+ "Supercites and other random materials such as megacryst, magicite and unit awakening materials are possible rewards.": [
+  "Gigalit dan material acak lain seperti megakristal, magilit, dan material kebangkitan unit adalah kemungkinan hadiah.",
+  "official name"
+ ],
+ "The **Moogle Cave** expedition raises trust values: 0.3% for units with base rarity 1 to 3 star, 0.2% for base rarity 4 star to NV. Success is always 100%. It is always available, but you can try only 3 times a day. The daily refresh cannot reset it, and an Advance Token cannot speed it up.": [
+  "Ekspedisi **Gua Moogle** menaikkan nilai trust: 0,3% untuk unit dengan rarity dasar 1 sampai 3 bintang, 0,2% untuk rarity dasar 4 bintang sampai NV. Keberhasilan selalu 100%. Ekspedisi ini selalu tersedia, tetapi kamu hanya bisa mencoba 3 kali sehari. Pembaruan harian tidak bisa meresetnya, dan Advance Token tidak bisa mempercepatnya.",
+  "penyegaran = freshening"
+ ],
+ "mailbox": [
+  "kotak surat",
+  "as in the app"
+ ],
+ "This site has two sides: **Official** (the game as it was) and **Exvius Offline** (what the offline app has today). Switch with the toggle at the top. Each side keeps its own box, favourites and filters.": [
+  "Situs ini punya dua sisi: **Resmi** (game seperti dulu) dan **Exvius Offline** (apa yang ada di aplikasi offline saat ini). Pindah dengan sakelar di bagian atas. Setiap sisi punya kotak, favorit, dan filter sendiri.",
+  "sakelar, as in the app"
+ ],
+ "Former cash bundles are sold for Lapis, and quest Lapis can be earned again by replaying stages.": [
+  "Bundel yang dulu dibeli dengan uang asli kini dijual dengan Lapis, dan Lapis dari quest bisa didapat lagi dengan mengulang stage.",
+  "as in the app"
+ ],
+ "Some units can be claimed once from the **mailbox** (88 of them). The Collection's Sets show them under \"Free in the mailbox\".": [
+  "Beberapa unit bisa diklaim sekali dari **kotak surat** (88 unit). Set di Koleksi menampilkannya di \"Gratis di kotak surat\".",
+  "quotes the label of the app"
+ ],
+ "Every event and summon page on the Offline side has a **How to get there** box with the steps: for example Vortex → Season 5 → Nemeses → Raids → Heavenly Capital Assault. The Vortex's tabs are Events, Enhance, Special, Nemeses and Chronicle.": [
+  "Setiap halaman event dan summon di sisi Offline punya kotak **Cara mencapainya** berisi langkah-langkahnya: misalnya Vorteks → Season 5 → Nemeses → Raids → Heavenly Capital Assault. Tab Vorteks adalah Events, Enhance, Special, Nemeses, dan Chronicle.",
+  "tab names of the offline app, all in English"
+ ],
+ "You can import your Exvius Offline save on the Account page. The site then knows your units, their gear and your items: My Box, the Collection and the Team Builder use it. The save is only read in your browser, never changed and never uploaded.": [
+  "Kamu bisa mengimpor save Exvius Offline-mu di halaman Akun. Situs kemudian mengetahui unit, perlengkapan, dan itemmu: Kotak Saya, Koleksi, dan Penyusun Tim memakainya. Save hanya dibaca di browser-mu, tidak pernah diubah dan tidak pernah diunggah.",
+  "lalu after the subject"
+ ],
+ "dual wield": [
+  "senjata ganda",
+  "search word (the English one is kept beside it)"
+ ],
+ "doublehand": [
+  "dua tangan",
+  "search word (the English one is kept beside it)"
+ ],
+ "true doublehand": [
+  "dua tangan sejati",
+  "search word (the English one is kept beside it)"
+ ],
+ "Each unit can wear only certain types of gear (for example swords and heavy armor, but not rods). Its page on this site lists them under \"Can equip\", and the build pickers in My Box only offer what fits.": [
+  "Setiap unit hanya bisa memakai jenis perlengkapan tertentu (misalnya pedang dan armor berat, tetapi tidak tongkat). Halamannya di situs ini mencantumkannya di \"Dapat menggunakan\", dan daftar pilihan build di Kotak Saya hanya menawarkan yang cocok.",
+  "pemilih = voter"
+ ],
+ "Active abilities: special abilities, white magic, black magic and green magic.": [
+  "Ability aktif: ability spesial, magic putih, magic hitam, dan magic hijau.",
+  "as in the other guides"
+ ],
+ "Both effects can be improved by ability awakening. For example, Demon Rain's Doublehand can go from 50% to 100% in the first step, then to 150% in the second step, and the second step also changes the condition from \"one-handed weapon\" to \"any weapon\". Garland's Doublehand goes 50%, 75%, then 125%. Elfreeda's True Doublehand goes 50%, 75%, then 100%.": [
+  "Kedua efek bisa ditingkatkan lewat kebangkitan ability. Misalnya, Dua Tangan milik Demon Rain bisa naik dari 50% ke 100% di tahap pertama, lalu ke 150% di tahap kedua, dan tahap kedua juga mengubah syarat dari \"senjata satu tangan\" menjadi \"senjata apa pun\". Dua Tangan milik Garland naik 50%, 75%, lalu 125%. Dua Tangan Sejati milik Elfreeda naik 50%, 75%, lalu 100%.",
+  "step of a skill = tahap"
+ ],
+ "Break (DEF Break, SPR Break)": [
+  "Penurunan stat / break (DEF Break, SPR Break)",
+  "glossary term beside the English one"
+ ],
+ "Burst stone": [
+  "Batu burst",
+  "as Batu esper"
+ ],
+ "Esper stone": [
+  "Batu esper",
+  "as in the Espers guide"
+ ],
+ "Latent ability": [
+  "Ability laten",
+  "as in the guide and the app"
+ ],
+ "An extra ability a unit can learn, unlocked with Enlightenment Points.": [
+  "Ability tambahan yang bisa dipelajari unit, dibuka dengan Poin Iluminasi.",
+  "official name"
+ ],
+ "A rarity above 7★. It needs the unit's STMR, fragments and ascension pearls.": [
+  "Rarity di atas 7★. Butuh STMR unit, fragmen, dan mutiara transendental.",
+  "official name"
+ ],
+ "An awakening material made by converting a duplicate 5★ unit. It is used for 7★ awakening.": [
+  "Material kebangkitan yang dibuat dengan mengonversi unit 5★ duplikat. Dipakai untuk kebangkitan 7★.",
+  "convert = mengonversi"
+ ],
+ "Resetting a new account repeatedly to get better early summon units.": [
+  "Mereset akun baru berulang kali untuk mendapat unit summon awal yang lebih baik.",
+  "mengatur ulang = rearrange; as in the Beginner's guide"
+ ],
+ "Unit shard": [
+  "Pecahan unit",
+  "as in the Beginner's guide; official: Pecahan"
+ ],
+ "Variance": [
+  "Variasi",
+  "as in the damage guide"
+ ],
+ "The random range on damage. Weapons have their own variance, and each hit also has a random 0.85 to 1 final variance.": [
+  "Rentang acak pada damage. Senjata punya variasi sendiri, dan setiap hit juga punya variasi akhir acak 0,85 sampai 1.",
+  "as in the damage guide"
+ ],
+ "The menu where events and enhance chambers are found.": [
+  "Menu tempat event dan ruang penguatan berada.",
+  "enhance left in English"
+ ],
+ "king mog": [
+  "raja mog",
+  "search word (the English one is kept beside it)"
+ ],
+ "Why level units": [
+  "Mengapa menaikkan level unit",
+  "mixed"
+ ],
+ "**Metal Cactuars** are enhancer units you fuse into other units to give experience. When you fuse, you can get a Great Success or an Amazing Success. They give 1.5 times and 2 times the experience. This only affects experience, not trust, limit burst growth or stats.": [
+  "**Kaktuar Logam** adalah unit enhancer yang kamu fusikan ke unit lain untuk memberi EXP. Saat fusi, kamu bisa mendapat Great Success atau Amazing Success. Masing-masing memberi 1,5 kali dan 2 kali EXP. Ini hanya memengaruhi EXP, bukan trust, pertumbuhan limit burst, atau stat.",
+  "\"keduanya\" gave both values to both"
+ ],
+ "You can also fuse Metal Cactuars into each other. The new Metal Cactuar then gives more experience. They also benefit from Great and Amazing Success.": [
+  "Kamu juga bisa memfusikan Kaktuar Logam satu sama lain. Kaktuar Logam hasilnya memberi lebih banyak EXP. Fusi ini juga bisa mendapat Great Success dan Amazing Success.",
+  "unclear"
+ ],
+ "The Chamber of Experience in the Vortex of Desires gives unit experience. The ADV version has the best experience per energy. A friend who can solo it makes it better still.": [
+  "Ruang Peningkatan EXP di Vorteks Keinginan (Vortex of Desires) memberi EXP unit. Versi ADV punya EXP terbaik per energi. Teman yang bisa menyelesaikannya sendirian membuatnya lebih baik lagi.",
+  "no official name: English added at first use"
+ ],
+ "The formula: Experience to the next level is Growth Factor x 500000 x ((Current Level / 99) ^ 2.5 - ((Current Level - 1) / 99) ^ 2.5). It works for all patterns except 6.": [
+  "Rumusnya: EXP ke level berikutnya adalah Growth Factor x 500000 x ((Level Saat Ini / 99) ^ 2,5 - ((Level Saat Ini - 1) / 99) ^ 2,5). Berlaku untuk semua pola kecuali 6.",
+  "decimal comma; EXP"
+ ],
+ "burst pot": [
+  "pot burst",
+  "search word (the English one is kept beside it)"
+ ],
+ "king burst pot": [
+  "pot burst raja",
+  "search word (the English one is kept beside it)"
+ ],
+ "mini burst pot": [
+  "pot burst mini",
+  "search word (the English one is kept beside it)"
+ ],
+ "King Burst Pot": [
+  "Pot Burst Raja (King Burst Pot)",
+  "no official name: English added at first use"
+ ],
+ "King Power Pot": [
+  "Pot Kekuatan Raja (King Power Pot)",
+  "no official name: English added at first use"
+ ],
+ "Check a unit's Limit Breaker screen before you spend. Once a stat is at its limit, a door must raise it before more pots help.": [
+  "Periksa layar Limit Breaker unit sebelum membelanjakan poin. Begitu sebuah stat mencapai batasnya, batas itu harus dinaikkan dulu dengan pintu sebelum pot tambahan berguna.",
+  "unclear"
+ ],
+ "resist": [
+  "resistansi",
+  "search word (the English one is kept beside it)"
+ ],
+ "There are three kinds of protection. **Nullify** means complete immunity. **Resisted** means a percentage chance to avoid the ailment (for example 50%). Some units are also naturally resistant.": [
+  "Ada tiga jenis perlindungan. **Menihilkan** berarti kekebalan penuh. **Resistansi** berarti peluang persentase untuk menghindari status (misalnya 50%). Sebagian unit juga punya resistansi bawaan.",
+  "resisten is not standard"
+ ],
+ "**Sleep**: magic and fixed-type abilities do not wake a sleeping target. Basic attacks and physical or hybrid abilities do.": [
+  "**Sleep**: magic dan ability berjenis tetap tidak membangunkan target yang tertidur. Serangan dasar dan ability fisik atau hibrida membangunkannya.",
+  "fixed = tetap"
+ ],
+ "**Petrify**: if your whole party is turned to stone, the game is over. A petrified enemy counts as an instant KO. It does not affect the dungeon mission \"Clear without an ally being KO'd\".": [
+  "**Petrify**: jika seluruh party-mu berubah menjadi batu, game berakhir. Musuh yang terkena petrify dihitung sebagai K.O. instan. Ini tidak memengaruhi misi dungeon \"Clear tanpa ada teman yang di-K.O.\".",
+  "\"terpetrify\" is not a word"
+ ],
+ "How the summon banners work, what the drop rates are, and how you earn and spend Lapis.": [
+  "Cara kerja banner summon, berapa rate-nya, dan bagaimana kamu mendapat dan membelanjakan Lapis.",
+  "as in the app"
+ ],
+ "step-up": [
+  "summon bertingkat",
+  "search word (the English one is kept beside it)"
+ ],
+ "The summon menu shows exact rates under the Drop Rates button. The rainbow rate was raised from 8% to 12% and NV from 2% to 3% on 18 March 2021, so these are the latest numbers.": [
+  "Menu summon menampilkan rate yang tepat di bawah tombol Drop Rates. Rate pelangi dinaikkan dari 8% menjadi 12% dan NV dari 2% menjadi 3% pada 18 Maret 2021, jadi ini adalah angka terbaru.",
+  "name of the button"
+ ],
+ "35 Relics from Expeditions (once a week)": [
+  "35 Relik dari Ekspedisi (sekali seminggu)",
+  "official name"
+ ],
+ "Extra Vortex of Desires unlock for the day (4 per day)": [
+  "Pembukaan Vorteks Keinginan (Vortex of Desires) tambahan untuk hari itu (4 per hari)",
+  "no official name: English added"
+ ],
+ "Tanking: cover, mitigation, evade and counters": [
+  "Tanking: perlindungan teman (cover), pengurangan damage, penghindaran, dan serangan balik",
+  "glossary: cover"
+ ],
+ "Learn the main ways to survive enemy attacks: guarding, mitigation, cover, evasion and counters, and the rules that decide which one works against which attack.": [
+  "Pelajari cara utama bertahan dari serangan musuh: guard, pengurangan damage, perlindungan teman (cover), penghindaran, dan serangan balik, serta aturan yang menentukan mana yang berfungsi terhadap serangan mana.",
+  "glossary: cover"
+ ],
+ "cover": [
+  "melindungi teman",
+  "search word (the English one is kept beside it)"
+ ],
+ "**Mitigation** is a percentage reduction on incoming damage. There are four types: physical, magic, general and racial. Different types stack multiplicatively with each other, and with Cover and Guard. Most provoke skills give general mitigation. An exception is White Knight Noel's Bring It On, which gives the caster physical and magic mitigation.": [
+  "**Pengurangan damage** adalah pengurangan persentase pada damage yang masuk. Ada empat jenis: fisik, magic, umum, dan menurut jenis monster. Jenis yang berbeda bertumpuk secara perkalian satu sama lain, dan dengan Cover dan Guard. Sebagian besar skill provoke memberi pengurangan damage umum. Pengecualiannya adalah Ayo Maju Sini! milik Kesatria Putih Noel, yang memberi pengguna pengurangan damage fisik dan magic.",
+  "type = jenis everywhere"
+ ],
+ "**Cover** gives a unit a chance to take an attack aimed at an ally. The basic Cover passive has a chance of 5% to protect one ally from physical damage. Learners include Cecil and Libertus (3 star, level 1).": [
+  "**Cover** (melindungi teman) memberi unit peluang menerima serangan yang ditujukan ke teman. Pasif Lindungi (Cover) dasar punya peluang 5% untuk melindungi satu teman dari damage fisik. Yang mempelajarinya termasuk Cecil dan Libertus (3 bintang, level 1).",
+  "official name of the passive"
+ ],
+ "Partially unmitigated physical damage (\"ignore DEF\") bypasses cover. Partially unmitigated magic damage does not.": [
+  "Damage fisik yang sebagian tidak bisa dikurangi (\"abaikan DEF\") menembus cover. Damage magic yang sebagian tidak bisa dikurangi tidak menembusnya.",
+  "sentence ended in \"tidak dikurangi tidak\""
+ ],
+ "**Evasion** is a percentage chance to avoid damage completely. The basic Evade passive gives 10% physical evasion. Physical evasion can reach 100%.": [
+  "**Penghindaran** adalah peluang persentase untuk menghindari damage sepenuhnya. Pasif Hindari (Evade) dasar memberi 10% penghindaran fisik. Penghindaran fisik bisa mencapai 100%.",
+  "official name of the passive"
+ ],
+ "Awakening can improve Counter. Snow's goes from 30% to 38%, then 45%. Demon Rain's goes from 30% to 40%, from 2x to 3x damage, and gains a 30% critical rate.": [
+  "Kebangkitan bisa meningkatkan Serangan Balik. Milik Snow naik dari 30% ke 38%, lalu 45%. Milik Demon Rain naik dari 30% ke 40%, dari 2x ke 3x damage, dan mendapat 30% peluang serangan kritis.",
+  "\"rate critical\" left in English"
+ ],
+ "**Reflect** bounces one magic attack back at a random unit on the other side. An AoE spell is reflected as single attacks, one for each unit in your party. Reflect ignores cover and provoke. Reflect does not stack and does not work while the unit acts.": [
+  "**Reflect** memantulkan satu serangan magic kembali ke unit acak di pihak seberang. Magic AoE dipantulkan sebagai serangan tunggal, satu untuk setiap unit di party-mu. Reflect mengabaikan cover dan provoke. Reflect tidak bertumpuk dan tidak berfungsi saat unit sedang bertindak.",
+  "spell = magic"
+ ],
+ "Sources include the VIP Shop, Fat Chocobo, the Obnixus Drop Exchange, daily login rewards, quests, Expeditions, events, the Chamber of the Fallen, Short Stories, monthly Arena rewards and special gacha campaigns. King Mog sells them during events.": [
+  "Sumbernya termasuk Toko VIP, Fat Chocobo, Obnixus Drop Exchange, hadiah login harian, quest, Ekspedisi, event, Ruang Mereka yang Gugur (Chamber of the Fallen), Short Stories, hadiah Arena bulanan, dan kampanye gacha khusus. Raja Mog menjualnya selama event.",
+  "same names as in the other guides"
+ ],
+ "**Prism Moogles** hold the TMR progress of a converted duplicate 5★ unit. They let you get a second copy of that TMR. An empty Prism Moogle (10,000 Trust Coins in the Trust Coin Exchange Shop) lets you earn the TMR of a unit you do not own, using that TMR's own Trust Moogles. A Prism Moogle stays in your inventory after you get the TMR.": [
+  "**Prisma Moogle** menyimpan progres TMR dari unit 5★ duplikat yang dikonversi. Dengan itu kamu bisa mendapat salinan kedua TMR unit itu. Prisma Moogle kosong (10.000 Trust Coin di Toko Penukaran Trust Coin) memungkinkanmu mendapat TMR unit yang tidak kamu miliki, memakai Trust Moogle milik TMR itu sendiri. Prisma Moogle tetap ada di inventarismu setelah kamu mendapat TMR.",
+  "convert = mengonversi; toko penukaran"
+ ],
+ "Do not fuse away units with a high-value TMR. Use trust enhancers for them instead.": [
+  "Jangan menghabiskan unit dengan TMR bernilai tinggi sebagai bahan fusi. Gunakan enhancer trust untuk unit itu.",
+  "\"memfusikan habis\""
+ ],
+ "A quick tour of the site: where to look things up, and the tools that help you plan.": [
+  "Tur singkat situs ini: tempat mencari informasi, dan alat yang membantumu membuat rencana.",
+  "merencanakan needs an object"
+ ],
+ "The search box at the top finds units (every version, by nickname too, such as CG Rain), items, vision cards, espers, events, quests and summons. Type a few letters and pick a suggestion, or press Enter for every result grouped by kind.": [
+  "Kotak pencarian di bagian atas menemukan unit (setiap versi, juga lewat nama panggilan, seperti CG Rain), item, kartu vision, esper, event, quest, dan summon. Ketik beberapa huruf dan pilih saran, atau tekan Enter untuk semua hasil yang dikelompokkan menurut jenis.",
+  "\"di atas menemukan\""
+ ],
+ "**Units**: every unit with its kit, abilities (with their type: physical, magic or hybrid, the spell colour and the element), stats, how to get it and its banners.": [
+  "**Unit**: setiap unit beserta kit, ability (dengan jenisnya: fisik, magic, atau hibrida, warna magic, dan elemen), stat, cara mendapatkannya, dan banner-nya.",
+  "spell = magic; type = jenis"
+ ],
+ "**My Box**: the units you own (add them yourself, or import an Exvius Offline save). Its **Missing** and **Sets** tabs track your collection.": [
+  "**Kotak Saya**: unit yang kamu miliki (tambahkan sendiri, atau impor save Exvius Offline). Tab **Belum ada** dan **Set**-nya melacak koleksimu.",
+  "name of the tab in the app"
+ ],
+ "The toggle at the top switches between the original game and the fan project Exvius Offline. See the Exvius Offline guide for what changes.": [
+  "Sakelar di bagian atas berpindah antara game asli dan proyek penggemar Exvius Offline. Lihat panduan Exvius Offline untuk mengetahui apa yang berubah.",
+  "sakelar, as in the app"
+ ],
+ "The unit being Max 7 star.": [
+  "Unit dengan rarity maksimal bintang 7.",
+  "left in English"
+ ],
+ "Being equipped with a certain weapon type, for example a great sword or a rod.": [
+  "Unit menggunakan jenis senjata tertentu, misalnya pedang besar atau tongkat.",
+  "subject missing"
+ ],
+ "Later: finish trophies and the Colosseum for Lapis, and the monthly Adventurer Rewards milestones.": [
+  "Nanti: selesaikan trofi dan Koloseum untuk Lapis, serta pencapaian Hadiah Petualang bulanan.",
+  "milestone = pencapaian everywhere"
+ ],
+ "Lapis comes from story and missions, daily login rewards, rank-ups, daily quests, 5 Arena matches a day, trophies, Expedition milestones, the Rewards Wheel and monthly Adventurer Rewards.": [
+  "Lapis berasal dari cerita dan misi, hadiah login harian, kenaikan peringkat, quest harian, 5 pertandingan Arena sehari, trofi, pencapaian Ekspedisi, Roda Hadiah, dan Hadiah Petualang bulanan.",
+  "milestone = pencapaian everywhere"
+ ],
+ "Tickets come from events, raid summon boxes, Expedition milestones and Adventurer Rewards.": [
+  "Tiket berasal dari event, kotak summon raid, pencapaian Ekspedisi, dan Hadiah Petualang.",
+  "milestone = pencapaian everywhere"
+ ],
+ "Fills needs like Gil, experience or materials on demand. Use it when no event is open.": [
+  "Memenuhi kebutuhan seperti Gil, EXP, atau material sesuai keinginan. Pakai saat tidak ada event yang terbuka.",
+  "one word for experience: EXP"
+ ],
+ "Buffs: raising your stats": [
+  "Buff: menaikkan stat-mu",
+  "hyphen after a word kept in English"
+ ],
+ "**Active buffs** (cast in battle) of the same type do not stack. The stronger one overwrites the weaker one. If your unit has an auto-buff ability, it is also temporarily overwritten by a stronger buff of the same kind.": [
+  "**Buff aktif** (dipakai di battle) dengan jenis sama tidak bertumpuk. Yang lebih kuat menimpa yang lebih lemah. Jika unitmu punya ability auto-buff, ability itu juga sementara tertimpa oleh buff yang lebih kuat dengan jenis sama.",
+  "stack = bertumpuk everywhere"
+ ],
+ "**Passive buffs** (from gear and abilities) stack additively. Two ATK +10% passives give ATK +20%. The hard cap is +400%. This cap only counts passive buffs, and an active buff can raise the total further.": [
+  "**Buff pasif** (dari perlengkapan dan ability) bertumpuk secara penjumlahan. Dua pasif ATK +10% memberi ATK +20%. Batas mutlaknya +400%. Batas ini hanya menghitung buff pasif, dan buff aktif bisa menaikkan totalnya lebih jauh.",
+  "stack = bertumpuk everywhere"
+ ],
+ "**Disease**, a status ailment, lowers base stats by 10% and stacks with Break abilities.": [
+  "**Disease**, sebuah status abnormal, menurunkan stat dasar sebesar 10% dan bertumpuk dengan ability Break.",
+  "stack = bertumpuk everywhere"
+ ],
+ "Imperils do not stack. If an enemy has several, only the strongest works, no matter which came first.": [
+  "Imperil tidak bertumpuk. Jika musuh punya beberapa, hanya yang terkuat yang berlaku, tidak peduli mana yang datang lebih dulu.",
+  "stack = bertumpuk everywhere"
+ ],
+ "Every item page has a **How to get** section. If the item can be crafted, it shows the recipe: each material with the amount needed, how long crafting takes, and where the recipe itself comes from. Tap a material to see where it drops.": [
+  "Setiap halaman item punya bagian **Cara mendapatkan**. Jika item bisa dibuat, bagian itu menampilkan resepnya: tiap material beserta jumlah yang dibutuhkan, berapa lama pembuatannya, dan dari mana resep itu sendiri berasal. Ketuk material untuk melihat tempat drop-nya.",
+  "hyphen after a word kept in English"
+ ],
+ "**Magicite** is what you feed an esper to give it experience. A basic magicite gives 300 experience. Magicite in the esper's color is worth 1.5 times the experience. Magicite is collected in exploration maps, dropped in the Chamber of Crystals, and given as a reward for repeat-clearing any Beginner S Rank in the Colosseum.": [
+  "**Magilit** adalah yang kamu berikan kepada esper untuk memberinya EXP. Magilit dasar memberi 300 EXP. Magilit dengan warna esper bernilai 1,5 kali EXP. Magilit dikumpulkan di peta eksplorasi, dijatuhkan di Ruang Kristal, dan diberikan sebagai hadiah karena mengulang clear Beginner S Rank mana pun di Koloseum.",
+  "one word for experience: EXP"
+ ],
+ "The esper list gives each esper a role and main stats. Choose an esper whose role and stats fit the unit.": [
+  "Daftar esper memberi tiap esper sebuah peran dan stat utama. Pilih esper yang peran dan stat-nya cocok dengan unit.",
+  "hyphen after a word kept in English"
+ ],
+ "Every unit that goes gets experience.": [
+  "Setiap unit yang pergi mendapat EXP.",
+  "one word for experience: EXP"
+ ],
+ "Supercite expeditions rotate by day. Monday has all four pairs (Red and Blue, Violet and Yellow, Orange and White, Green and Black). Tuesday to Thursday have Red/Blue and Violet/Yellow. Friday to Sunday have Orange/White and Green/Black.": [
+  "Ekspedisi Gigalit berganti menurut hari. Senin punya keempat pasangan (Merah dan Biru, Violet dan Kuning, Jingga dan Putih, Hijau dan Hitam). Selasa sampai Kamis punya Merah/Biru dan Violet/Kuning. Jumat sampai Minggu punya Jingga/Putih dan Hijau/Hitam.",
+  "official: Gigalit Jingga"
+ ],
+ "Monthly milestone rewards, including Lapis and summon tickets.": [
+  "Hadiah pencapaian bulanan, termasuk Lapis dan tiket summon.",
+  "milestone = pencapaian everywhere"
+ ],
+ "A mode you can run alongside other content. Weekly milestones give Lapis and a ticket.": [
+  "Mode yang bisa dijalankan bersamaan dengan konten lain. Pencapaian mingguan memberi Lapis dan tiket.",
+  "milestone = pencapaian everywhere"
+ ],
+ "Feeding one unit into another to give experience, stats or trust.": [
+  "Memasukkan satu unit ke unit lain untuk memberi EXP, stat, atau trust.",
+  "one word for experience: EXP"
+ ],
+ "Item used to raise esper experience.": [
+  "Item untuk menaikkan EXP esper.",
+  "one word for experience: EXP"
+ ],
+ "An enhancer fused into a unit to give experience.": [
+  "Enhancer yang difusikan ke unit untuk memberi EXP.",
+  "one word for experience: EXP"
+ ],
+ "An event that uses raid orbs instead of energy. Orbs refresh once per hour, to a maximum of 5.": [
+  "Event yang memakai orb raid, bukan energi. Orb pulih sekali per jam, hingga maksimal 5.",
+  "maksimal everywhere"
+ ],
+ "Your account level. It sets your maximum energy.": [
+  "Level akunmu. Menentukan energi maksimalmu.",
+  "maksimal everywhere"
+ ],
+ "Base rarity is the rarity a unit starts at. Max rarity is the highest it can be awakened to.": [
+  "Rarity dasar adalah rarity awal sebuah unit. Rarity maksimal adalah yang tertinggi yang bisa dicapai lewat kebangkitan.",
+  "maksimal everywhere"
+ ],
+ "Crystal colors in summoning match the rarity: blue is 3★, gold is 4★, rainbow is 5★ and orange is NV.": [
+  "Warna kristal di summon cocok dengan rarity: biru adalah 3★, emas adalah 4★, pelangi adalah 5★, dan jingga adalah NV.",
+  "official: Gigalit Jingga"
+ ],
+ "Each month gives a set of Trust Mastery percentage, Lapis, Energy, Star Quartz, Rare Summon Tickets and other rewards. For the first half of 2021 the totals were 15% trust mastery, 1,800 to 1,900 Lapis and 10 Star Quartz each month.": [
+  "Setiap bulan memberi sejumlah persen penguasaan trust, Lapis, energi, Kuarsa Bintang, Tiket Summon Langka, dan hadiah lainnya. Untuk paruh pertama 2021, totalnya adalah 15% penguasaan trust, 1.800 sampai 1.900 Lapis, dan 10 Kuarsa Bintang setiap bulan.",
+  "rare summon = Summon Langka, as in the app"
+ ],
+ "How units gain experience, what the level cap is at each rarity, and the fastest ways to level.": [
+  "Bagaimana unit mendapat EXP, berapa batas level di setiap rarity, dan cara leveling tercepat.",
+  "one word for experience: EXP"
+ ],
+ "Most content needs units to fight. A party of max-level units is a high priority. The easiest way to make a unit stronger is to raise its level. Leveling raises stats along a fixed growth. Pots and doors raise them further.": [
+  "Sebagian besar konten membutuhkan unit untuk bertarung. Party berisi unit level maksimal adalah prioritas tinggi. Cara termudah membuat unit lebih kuat adalah menaikkan levelnya. Leveling menaikkan stat mengikuti pertumbuhan tetap. Pot dan pintu menaikkannya lebih jauh.",
+  "maksimal everywhere"
+ ],
+ "How experience is gained": [
+  "Cara EXP didapat",
+  "one word for experience: EXP"
+ ],
+ "After a dungeon, experience is shared evenly among all your units.": [
+  "Setelah dungeon, EXP dibagi rata ke semua unitmu.",
+  "one word for experience: EXP"
+ ],
+ "Units that are dead still gain experience.": [
+  "Unit yang K.O. tetap mendapat EXP.",
+  "one word for experience: EXP"
+ ],
+ "Using a friend's unit does not reduce your experience.": [
+  "Memakai unit teman tidak mengurangi EXP-mu.",
+  "one word for experience: EXP"
+ ],
+ "Exploration maps give a balanced amount of rank experience, unit experience, Gil and materials.": [
+  "Peta eksplorasi memberi EXP peringkat, EXP unit, Gil, dan material dalam jumlah seimbang.",
+  "one word for experience: EXP"
+ ],
+ "How much experience is needed": [
+  "Berapa banyak EXP yang dibutuhkan",
+  "one word for experience: EXP"
+ ],
+ "Each unit has a growth pattern, numbered 1 to 7, shown on its page. A bigger number needs more experience. For example, pattern 4 needs about 1,999,997 experience in total to go from 1 to 100. Pattern 6 and pattern 7 go to level 120. Pattern 6 needs 46,646,922 and pattern 7 needs 70,063,057 in total.": [
+  "Setiap unit punya pola pertumbuhan, bernomor 1 sampai 7, yang ditampilkan di halamannya. Angka yang lebih besar membutuhkan lebih banyak EXP. Misalnya, pola 4 membutuhkan sekitar 1.999.997 EXP secara total untuk naik dari 1 ke 100. Pola 6 dan pola 7 naik sampai level 120. Pola 6 membutuhkan 46.646.922 dan pola 7 membutuhkan 70.063.057 secara total.",
+  "one word for experience: EXP"
+ ],
+ "Do not fuse good units or units with a high-value TMR for experience. Use Metal Cactuars.": [
+  "Jangan memfusikan unit bagus atau unit dengan TMR bernilai tinggi demi EXP. Gunakan Kaktuar Logam.",
+  "one word for experience: EXP"
+ ],
+ "The maximum level depends on the unit's base rarity. After the Version 3.0.1 update, LB leveling was changed to follow a unit's base rarity, not its awakened rarity.": [
+  "Level maksimal bergantung pada rarity dasar unit. Setelah pembaruan Versi 3.0.1, leveling LB diubah mengikuti rarity dasar unit, bukan rarity kebangkitannya.",
+  "maksimal everywhere"
+ ],
+ "There is a limit to how much you can add, and the maximum differs per unit. **Doors** raise that limit. Doors exist for HP, MP, ATK, DEF, MAG and SPR.": [
+  "Ada batas jumlah yang bisa ditambahkan, dan maksimalnya berbeda tiap unit. **Pintu** menaikkan batas itu. Pintu ada untuk HP, MP, ATK, DEF, MAG, dan SPR.",
+  "maksimal everywhere"
+ ],
+ "Pots and doors are no longer kept as units. The game converts them into point values. You spend the points to raise a unit's stat or its stat limit. The pot or door unit is not visible in your inventory anymore.": [
+  "Pot dan pintu tidak lagi disimpan sebagai unit. Game mengubahnya menjadi nilai poin. Kamu membelanjakan poin untuk menaikkan stat unit atau batas stat-nya. Unit pot atau pintu tidak lagi terlihat di inventarismu.",
+  "hyphen after a word kept in English"
+ ],
+ "Great Success and Amazing Success while fusing only affect experience. They do not change stat gains.": [
+  "Great Success dan Amazing Success saat fusi hanya memengaruhi EXP. Keduanya tidak mengubah peningkatan stat.",
+  "one word for experience: EXP"
+ ],
+ "You get units from **summons**. The game splits them into rare and standard summons. Rare summons are where strong units come from.": [
+  "Kamu mendapat unit dari **summon**. Game membaginya menjadi summon langka dan standar. Unit kuat berasal dari summon langka.",
+  "rare summon = summon langka, as in the app"
+ ],
+ "Lapis. Rare units with a higher rate for featured units.": [
+  "Lapis. Unit langka dengan rate lebih tinggi untuk unit unggulan.",
+  "rare summon = summon langka, as in the app"
+ ],
+ "Rare units with a restriction on 5★/NV units.": [
+  "Unit langka dengan batasan pada unit 5★/NV.",
+  "rare summon = summon langka, as in the app"
+ ],
+ "Rare summon rates": [
+  "Rate summon langka",
+  "rare summon = summon langka, as in the app"
+ ],
+ "A rare unit is always summoned at its **base rarity**. If you get a 5★ unit from a rainbow crystal, it is a base 5★ unit. With more than one featured unit of a rarity, the chance is split evenly among them. Off-banner units split what is left.": [
+  "Unit langka selalu di-summon pada **rarity dasarnya**. Jika kamu mendapat unit 5★ dari kristal pelangi, itu adalah unit 5★ dasar. Jika ada lebih dari satu unit unggulan pada suatu rarity, peluangnya dibagi rata di antara mereka. Unit di luar banner membagi sisanya.",
+  "rare summon = summon langka, as in the app"
+ ],
+ "Orange": [
+  "Jingga",
+  "official: Gigalit Jingga"
+ ],
+ "**Lapis** is the premium currency. You start with 200 after the tutorial, and the hard cap is 1,200,000.": [
+  "**Lapis** adalah mata uang premium. Kamu mulai dengan 200 setelah tutorial, dan batas maksimalnya 1.200.000.",
+  "maksimal everywhere"
+ ],
+ "Rare summon on the featured banner, 1 per day": [
+  "Summon langka di banner unggulan, 1 per hari",
+  "rare summon = summon langka, as in the app"
+ ],
+ "Rare summon": [
+  "Summon langka",
+  "rare summon = summon langka, as in the app"
+ ],
+ "Attacks come in a type: physical, magic, hybrid or fixed. Each defence reacts to certain types only.": [
+  "Serangan memiliki jenis: fisik, magic, hibrida, atau tetap. Setiap pertahanan hanya bereaksi terhadap jenis tertentu.",
+  "type = jenis everywhere; fixed damage = damage tetap"
+ ],
+ "Attack type": [
+  "Jenis serangan",
+  "type = jenis everywhere"
+ ],
+ "Cover and counter trigger by attack type, not damage type. Example: a magic attack that deals physical damage triggers magic cover. A hybrid attack triggers both physical and magic cover.": [
+  "Cover dan serangan balik terpicu menurut jenis serangan, bukan jenis damage. Contoh: serangan magic yang memberi damage fisik memicu cover magic. Serangan hibrida memicu cover fisik dan magic.",
+  "type = jenis everywhere"
+ ],
+ "Cover abilities do not stack: only the strongest is active. With several covers of the same target and type, the highest rate is used.": [
+  "Ability cover tidak bertumpuk: hanya yang terkuat yang aktif. Jika ada beberapa cover pada target dan jenis yang sama, rate tertinggi yang dipakai.",
+  "type = jenis everywhere"
+ ],
+ "A unit cannot have AoE physical and AoE magic cover at once. The newest one replaces the older, unless one cover explicitly includes both types.": [
+  "Unit tidak bisa punya cover fisik AoE dan cover magic AoE sekaligus. Yang terbaru menggantikan yang lama, kecuali salah satu cover secara eksplisit mencakup kedua jenis.",
+  "type = jenis everywhere"
+ ],
+ "Magic-type abilities are not affected by accuracy or evasion.": [
+  "Ability berjenis magic tidak terpengaruh akurasi atau penghindaran.",
+  "type = jenis everywhere"
+ ],
+ "Pick the defence by what the boss uses. Cover and evasion do nothing against fixed damage. Against it, only general mitigation and Guard help.": [
+  "Pilih pertahanan sesuai yang dipakai boss. Cover dan penghindaran tidak berguna terhadap damage tetap. Terhadapnya, hanya pengurangan damage umum dan Guard yang membantu.",
+  "fixed damage = damage tetap"
+ ],
+ "Some cards belong to one unit. You get them by awakening that unit to EX+1 or EX+3. Each one shows its max stats and its max abilities. Examples from the list:": [
+  "Sebagian kartu milik satu unit. Kamu mendapatkannya dengan membangkitkan unit itu ke EX+1 atau EX+3. Masing-masing menampilkan stat maksimal dan ability maksimalnya. Contoh dari daftar:",
+  "maksimal everywhere"
+ ]
+}

@@ -20,7 +20,7 @@ const writeJson = (p, o) => fs.writeFile(p, JSON.stringify(o));
 // text tables are keyed MST_<TABLE>_<id>; v[0] is the English text
 const textById = rows => { const m = new Map(); for (const r of rows) { const id = r.key.slice(r.key.lastIndexOf('_') + 1); if (!m.has(id)) m.set(id, r.v?.[0] ?? null); } return m; };
 
-export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitIdx, unitOfEntry, events }) {
+export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitIdx, unitOfEntry, events, poolUnits = [] }) {
   const TXT = path.join(ROOT, 'tools', 'cache', 'offline', 'text');
   const OFFPK = path.join(ROOT, 'tools', 'cache', 'offline', 'packs');
   const pin = JSON.parse(readFileSync(path.join(ROOT, 'tools', 'exvius-offline.json'), 'utf8'));
@@ -83,13 +83,19 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
   };
   const rewardList = s => String(s || '').split(/[,&]/).filter(Boolean).map(p => { const [k, id, n] = p.split(':'); return reward(k, id, n); }).filter(Boolean);
 
+  // element resistances (the game's order; minus = weak) and the race, for the Team Builder (owner, 2026-12-17)
+  const ELS = ['fire', 'ice', 'lightning', 'water', 'wind', 'earth', 'light', 'dark'];
+  const RACE = { 1: 'Beasts', 2: 'Avians', 3: 'Aquatics', 4: 'Demons', 5: 'Humans', 6: 'Machinas', 7: 'Dragons', 8: 'Fairies', 9: 'Insects', 10: 'Stones', 11: 'Plants', 12: 'Reapers' }; // F_TRIBE_MST
+  const resOf = s => { const o = {}; String(s || '').split(',').slice(0, 8).forEach((v, i) => { if (+v) o[ELS[i]] = +v; }); return o; };
+  const racesOf = s => [...new Set(String(s || '').split(',').map(x => RACE[+x]).filter(Boolean))];
   // the bosses of a battle from the offline app's encounter records: the monsters flagged as bosses, else the last wave's
   const bossesOf = mid => {
     const b = encounters[mid]?.bundle; if (!b) return [];
     const stats = new Map((b.bV34YIJQ || []).map(r => [r.xqartN26, r]));
     const flagged = (b.Bi6hVv34 || []).filter(r => r['3t7pZM5V'] === '1').map(r => r.xqartN26);
     const ids = flagged.length ? flagged : (b.bV34YIJQ || []).map(r => r.xqartN26);
-    return [...new Set(ids)].map(id => stats.get(id)).filter(Boolean).map(r => ({ name: en(r.G4L0YIB2, tMonster.get(r.xqartN26)), level: +r['6Yc4RkdM'] || null, hp: +r.fh31sk7B || null, boss: flagged.includes(r.xqartN26) }));
+    return [...new Set(ids)].map(id => stats.get(id)).filter(Boolean).map(r => ({ name: en(r.G4L0YIB2, tMonster.get(r.xqartN26)), level: +r['6Yc4RkdM'] || null, hp: +r.fh31sk7B || null, boss: flagged.includes(r.xqartN26),
+      ...(Object.keys(resOf(r.hn42BL3Q)).length ? { res: resOf(r.hn42BL3Q) } : {}), ...(racesOf(r.a9qg8vnP).length ? { races: racesOf(r.a9qg8vnP) } : {}) }));
   };
   const battleOf = mid => {
     const m = missionMst.get(mid);
@@ -97,6 +103,10 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
     // a hidden objective is written as question marks ("？？？？"): say so in English
     const chText = c => { const t = tChallenge.get(c.V36ygRYs) || c.G4L0YIB2 || ''; return /^[？?]+$/.test(t) ? '??? (a hidden objective)' : t; };
     const ch = (challenges.get(mid) || []).map(c => [chText(c), rewardList(c.dX6cor8j)]);
+    // the quest's own clear reward, given on the first clear (F_MISSION_MST column 1x4bG2J8: 200 Candy Corn on Pumpkin
+    // Rider Strikes Again BGN). Not read before 2026-12-17; it comes first, like the game lists it
+    const clear = m ? rewardList(m['1x4bG2J8']) : [];
+    if (clear.length) ch.unshift(['First clear', clear]);
     const bosses = bossesOf(mid);
     if (!m && !ch.length && !bosses.length) return null;
     return { id: mid, name, diff: m ? +m['52KBR9qV'] || null : null, energy: m ? +m.B6kyCQ9M || 0 : null, waves: m ? +m['8xi6Xvyk'] || null : null,
@@ -129,6 +139,8 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
     ev.detail = true; written++; battles += list.length; if (raid) raidN++;
   }
 
+  // offline-only units that only a summon pool names (Elena (JP)): a page each too, like those rewards name (2026-12-17)
+  for (const id of poolUnits) unitRef(id);
   // pages for the units only Exvius Offline has: every form of the same unit (same id but the last two digits)
   // (a unit the app has since gained, through the save map's aliases, loses its offline-only page: the folder is rewritten)
   const fam = new Map();

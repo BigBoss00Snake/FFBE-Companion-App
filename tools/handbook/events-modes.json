@@ -1,0 +1,144 @@
+{
+ "id": "events-modes",
+ "title": "Events and the Vortex",
+ "cat": "Modes",
+ "level": "Beginner",
+ "summary": "Get a map of the special battle modes: Chamber of Arms, Chamber of the Fallen, Clash of Wills and Dark Visions. See how to reach them and what each one is for.",
+ "tags": [
+  "vortex",
+  "events",
+  "chamber of arms",
+  "nemeses",
+  "clash of wills",
+  "dark visions",
+  "chamber of the fallen",
+  "ranking event",
+  "materia",
+  "morale"
+ ],
+ "body": [
+  {
+   "h": "The big picture"
+  },
+  {
+   "p": "Many modes in FFBE are time-limited events or special chambers that you reach from the home menu. The home menu has a Vortex entry. Chamber of Arms, for example, has a shortcut at Vortex > Nemeses."
+  },
+  {
+   "p": "Events start and end at the daily reset, which is midnight UTC-8 (PST). The Vortex of Desires unlock also resets then."
+  },
+  {
+   "h": "Chamber of Arms"
+  },
+  {
+   "p": "The Chamber of Arms is a set of boss trials. Each trial has a boss with a difficulty rating, and each trial gives rewards. Many give a **materia**, an equippable item with passive effects. Examples of materia effects: Increase HP (30%); Increase ATK/MAG (20%); Allow use of helms; Auto-heal (1800 HP, 1x) per turn."
+  },
+  {
+   "p": "How to reach it:"
+  },
+  {
+   "ol": [
+    "Go to the Farplane and enter King Mog's castle.",
+    "Walk to the door in the north, below the stairs to the King's chamber, and go straight to the Chamber of Arms.",
+    "After that, the shortcut is on the home menu: Vortex > Nemeses."
+   ]
+  },
+  {
+   "p": "All trials are open from the start, except Warden Welter. To unlock Warden Welter, clear the other Chamber of Arms trials on their true, harder difficulty."
+  },
+  {
+   "p": "Since 13 July 2023 the swap battle feature, which allowed up to 10 units, is gone. You still cannot use items, but you may bring a friend unit, and it can be a duplicate of a unit you already use."
+  },
+  {
+   "h": "Chamber of the Fallen"
+  },
+  {
+   "p": "The Chamber of the Fallen is also a list of boss trials, each with a difficulty number and notable rewards. Many rewards are materia. Two entries are separate sub-chambers: the Chamber of the Indignant and the Chamber of the Reborn."
+  },
+  {
+   "h": "Clash of Wills"
+  },
+  {
+   "p": "Each **Clash of Wills** event has one hard boss with 99 levels of difficulty, split into echelons. You start in the lowest echelon and unlock higher ones as you win. Each fight costs one Clash of Wills orb. You gain one orb per hour, up to a maximum of ten."
+  },
+  {
+   "p": "Rewards are given when you clear a new level. Clearing a high level also gives you the rewards of lower levels you have not claimed. Ranking is based on your best single-battle score."
+  },
+  {
+   "p": "Your score is graded from B to S+. It is made of these parts (some rules are not used in every event):"
+  },
+  {
+   "table": {
+    "head": [
+     "Score part",
+     "How it works"
+    ],
+    "rows": [
+     [
+      "Echelon and level bonus",
+      "Fixed score for clearing; grows with boss level"
+     ],
+     [
+      "Challenge bonus",
+      "Up to 300%"
+     ],
+     [
+      "Max damage in 1 turn",
+      "Up to 30,000 points (2.5 billion damage)"
+     ],
+     [
+      "Effective attacks (hit the weakness)",
+      "1700 points each, 6 attacks to the cap of 10,000"
+     ],
+     [
+      "Final morale value",
+      "Up to 10,000; morale needed for the cap varies by event"
+     ],
+     [
+      "Max chain in one turn",
+      "100 points per chain, cap 10,000"
+     ],
+     [
+      "Total morale gained",
+      "1 point per 1 morale, cap 30,000"
+     ],
+     [
+      "Turns to clear",
+      "Max 10,000; minus 1,000 for each turn after turn 10"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "**Challenge options** make the boss harder and raise your score. You need at least 1 EX awakened unit in the party. More EX awakenings unlock more options. A total of 16 EX levels in the party unlocks all challenges, for the maximum bonus of 300%. Examples: stronger enemy parameters, less HP restoration for you, enemy HP locks, changed AI."
+  },
+  {
+   "p": "The **morale gauge** runs from 0 to 200 and starts at 100%/100%. High player morale raises your units' stats. Low morale raises the enemy's stats. Restoring HP or MP, casting buffs, hitting weaknesses and inflicting status ailments usually raise morale. Tap the morale bar to use a morale action, which does not use a unit's turn."
+  },
+  {
+   "p": "You can spend Xenostone Shards in the Special Shop for items and crafting recipes. Each Clash of Wills season also has its own time-limited shop."
+  },
+  {
+   "h": "Dark Visions"
+  },
+  {
+   "p": "**Dark Visions** is the name of several things: a ranked event series (Dark Visions - The Advent of Chaos, with rules set for each event), a Mog King exchange event, a story event, a raid event and a Special Quests area on the home menu."
+  }
+ ],
+ "links": [
+  [
+   "Events",
+   "#/events"
+  ],
+  [
+   "Shops",
+   "#/shops"
+  ]
+ ],
+ "sources": [
+  "Chamber of Arms",
+  "Chamber of the Fallen",
+  "Category:Clash of Wills",
+  "Dark Visions (disambiguation)",
+  "Basic Information"
+ ]
+}

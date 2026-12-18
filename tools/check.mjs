@@ -1,8 +1,10 @@
 // check.mjs: does every record follow its template, and what do new ones still lack? Run after a build (build.mjs does it).
 //
 //   node tools/check.mjs               every record against site/app/template.js, lists against files, pictures, names; then
-//                                      each NEW record (since the last "accept") with what it lacks and what to do about it.
-//                                      Exit code 1 when something is wrong
+//                                      each NEW record (since the last "accept") with what it lacks and what to do about it;
+//                                      then the search tests (tools/check-search.mjs) and the link and coverage check
+//                                      (tools/check-links.mjs: nothing dropped, a way to get every unit, links both
+//                                      ways, release-note names, new upstream fields). Exit code 1 when something is wrong
 //   node tools/check.mjs pages [n]     open every main page (lists, My Box, Team Builder, Account), the page of every new record, and n (default 5) of every
 //                                      other kind at random, on a
 //                                      computer and a phone screen: errors, missing pictures, "undefined", too wide
@@ -146,7 +148,7 @@ function browser(list, title, script = 'check-pages', extra = []) {
 if (cmd === 'tabs') {
   const routes = process.argv.slice(3).filter(a => !a.startsWith('--old='));
   const old = process.argv.find(a => a.startsWith('--old='))?.slice(6); // a folder with earlier app files: does the check still find their faults?
-  const all = routes.length ? routes : ['box/216000207', 'unit/100005905', 'unit/216000207', 'esper/1', 'team', 'team?ev=the-ambitious-engineer-and-the-darkening-cloud', 'units', 'items', 'banners', 'events', 'expeditions', 'event/the-fleeting-fate-of-the-jumi', 'account'];
+  const all = routes.length ? routes : ['box/216000207', 'unit/100005905', 'unit/216000207', 'esper/1', 'team', 'team?ev=the-ambitious-engineer-and-the-darkening-cloud', 'units', 'items', 'skills', 'banners', 'events', 'expeditions', 'event/the-fleeting-fate-of-the-jumi', 'account'];
   process.exit(browser(all.map(route => ({ route, side: 'official' })), 'Pressing tabs', 'check-tabs', old ? ['-e', 'OLD=1', '-v', `${path.resolve(old).replace(/\\/g, '/')}:/old:ro`] : []));
 }
 if (cmd === 'pages') {
@@ -155,7 +157,7 @@ if (cmd === 'pages') {
   // the pages that are not a record's: lists and tools, on both sides, with My Box empty and filled (My Box failed for a day
   // without any check opening it: 2026-12-13)
   for (const side of ['official', 'offline']) {
-    for (const route of ['', 'units', 'items', 'banners', 'events', 'shops', 'visioncards', 'espers', 'expeditions', 'team', 'about', 'search?q=rain', 'account', 'account?tab=units', 'account?tab=story', 'account?tab=events', 'account?tab=records', 'account?tab=custom', 'account?tab=save', 'box']) list.push({ kind: 'main page', side, route });
+    for (const route of ['', 'units', 'items', 'skills', 'banners', 'events', 'shops', 'visioncards', 'espers', 'expeditions', 'team', 'about', 'search?q=rain', 'account', 'account?tab=units', 'account?tab=story', 'account?tab=events', 'account?tab=records', 'account?tab=custom', 'account?tab=save', 'box']) list.push({ kind: 'main page', side, route });
     for (const route of ['box', 'box/100000102', 'box/216000207', 'team']) list.push({ kind: 'main page, filled box', side, route, box: true, ...(route.startsWith('box') ? { expect: route.includes('0102') ? 'Rain' : 'Jill Warrick' } : {}) });
   }
   for (const x of fresh) put(x.kind, x.id, records.get(x.kind).get(x.id));
@@ -194,3 +196,18 @@ if (errors.size) {
   process.exit(1);
 }
 console.log('\nEvery record follows its template.');
+// the searches that must keep working (tools/check-search.mjs, 2026-12-17)
+console.log('');
+const sr = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check-search.mjs')], { stdio: 'inherit' });
+// the Team Builder's gear picker, the party rules and duplicate units (tools/check-gear.mjs, 2026-12-17)
+const gr = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check-gear.mjs')], { stdio: 'inherit' });
+// the other languages (2026-12-18): placeholders, numbers and names in the texts; no number lost and no English left in an effect line
+let langBad = 0;
+for (const l of ['ja', 'id']) for (const [tool, ...args] of [['lang-check.mjs', l], ['fx-cover.mjs', l, '0']]) {
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', tool), ...args], { encoding: 'utf8' }), out = (r.stdout || '').trim().split('\n');
+  console.log(out.at(-1)); if (r.status) { langBad++; console.log(out.filter(x => /^FAULT|left:|lost:/.test(x)).slice(0, 8).join('\n') || r.stderr); }
+}
+// is everything the sources have on the site, and does it link up (tools/check-links.mjs, 2026-12-17)
+console.log('');
+const lr = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check-links.mjs')], { stdio: 'inherit' });
+if (sr.status || gr.status || lr.status || langBad) process.exit(1);

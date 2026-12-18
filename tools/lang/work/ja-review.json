@@ -1,0 +1,1370 @@
+{
+ "{0} → {1} · each copy can sit at its own rarity": [
+  "{0} → {1}・コピーごとにレアリティを変えられます",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} · each copy can sit at its own rarity": [
+  "{0}・コピーごとにレアリティを変えられます",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "My Box · Exvius Offline": [
+  "マイボックス・Exvius Offline",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Nothing here matches these filters.": [
+  "この条件に合うものはありません。",
+  "same wording as on the other pages"
+ ],
+ "Trust {0}% · Super trust {1}%": [
+  "信頼度{0}%・スーパートラスト{1}%",
+  "one word for trust mastery (信頼度), as in the Handbook"
+ ],
+ "{0} · Lv {1} ✎": [
+  "{0}・Lv{1} ✎",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} · Lv {1}": [
+  "{0}・Lv{1}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} owned · {1} · matching \"{2}\"": [
+  "{0}体所持・{1}・「{2}」に一致",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} owned · {1}": [
+  "{0}体所持・{1}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} owned · matching \"{1}\"": [
+  "{0}体所持・「{1}」に一致",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} units · {1} · matching \"{2}\"": [
+  "ユニット{0}体・{1}・「{2}」に一致",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} units · {1}": [
+  "ユニット{0}体・{1}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} units · matching \"{1}\"": [
+  "ユニット{0}体・「{1}」に一致",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} missing · {1} · matching \"{2}\"": [
+  "{0}体未所持・{1}・「{2}」に一致",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} missing · {1}": [
+  "{0}体未所持・{1}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} missing · matching \"{1}\"": [
+  "{0}体未所持・「{1}」に一致",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} sets · {1} complete": [
+  "{0}セット・{1}セットコンプリート",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} · {1} SP · {2} MP": [
+  "{0}・{1} SP・{2} MP",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} · {1} SP": [
+  "{0}・{1} SP",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· {0} nodes in your plan": [
+  "・プラン内のノード{0}個",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· {0} nodes learned in your save": [
+  "・セーブデータで習得したノード{0}個",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· {0} node in your plan": [
+  "・プラン内のノード{0}個",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· {0} node learned in your save": [
+  "・セーブデータで習得したノード{0}個",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· no nodes in your plan": [
+  "・プラン内のノードなし",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· no nodes learned": [
+  "・習得したノードなし",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} · currency not recorded": [
+  "{0}・通貨の記録なし",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· matching \"{0}\"": [
+  "・「{0}」に一致",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "No event matches these filters.": [
+  "この条件に合うイベントはありません。",
+  "same wording as on the other pages"
+ ],
+ "· every battle": [
+  "・すべてのバトル",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· {0} battles": [
+  "・{0}個のバトル",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· {0} battle": [
+  "・{0}個のバトル",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} · Battle {1}": [
+  "{0}・バトル{1}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} offers · {1}": [
+  "商品{0}件・{1}",
+  "natural Japanese order"
+ ],
+ "No shop matches these filters.": [
+  "この条件に合うショップはありません。",
+  "same wording as on the other pages"
+ ],
+ "Exchange shop · Japan": [
+  "交換所・日本版",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Exchange shop · Global": [
+  "交換所・グローバル版",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "No expedition matches these filters.": [
+  "この条件に合う遠征はありません。",
+  "same wording as on the other pages"
+ ],
+ "Handbook · {0}": [
+  "ハンドブック・{0}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "No offline-only source": [
+  "オフライン版限定の入手先なし",
+  "オフライン版 as the glossary has it"
+ ],
+ "· strongest effect first": [
+  "・効果が強い順",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Nothing matches these filters.": [
+  "この条件に合うものはありません。",
+  "same wording as on the other pages"
+ ],
+ "Where it comes from": [
+  "入手先",
+  "one word for source"
+ ],
+ "Japanese name: <0> · {0}": [
+  "日本語名：<0>・{0}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· {0} MP": [
+  "・{0} MP",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Recipe from: {0}": [
+  "レシピの入手先：{0}",
+  "one word for source"
+ ],
+ "Other sources (wiki)": [
+  "その他の入手先（Wiki）",
+  "one word for source"
+ ],
+ "FFBE Wiki \"How to obtain\" · drop rates not published by the game": [
+  "FFBE Wikiの「入手方法」・ドロップ率はゲームが公表していません",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "No source in the offline app is recorded for {0}.": [
+  "オフラインアプリには{0}の入手先の記録がありません。",
+  "one word for source"
+ ],
+ "No source is recorded for this entry in the datamine or the wiki. It may have come from a bundle, a login reward, or content that was never released on this server.": [
+  "この項目の入手先は、データマインにもWikiにも記録されていません。バンドル、ログイン報酬、またはこのサーバーで未実装のコンテンツ由来の可能性があります。",
+  "one word for source"
+ ],
+ "×{0} · {1} times": [
+  "×{0}・{1}回",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "×{0} · {1} time": [
+  "×{0}・{1}回",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "<0> · Android app": [
+  "<0>・Androidアプリ",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "<0> · website": [
+  "<0>・ウェブサイト",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "· data as of {0}": [
+  "・データ：{0}時点",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Exvius Offline · active": [
+  "Exvius Offline・稼働中",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Exvius Offline · no longer updated": [
+  "Exvius Offline・更新終了",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "<0>{0} · data r{1} · fan project by {2}. Not official. <1>": [
+  "<0>{0}・データr{1}・{2}によるファンプロジェクト。非公式。<1>",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} banners in {1} · {2}": [
+  "{1}の召喚{0}件・{2}",
+  "banner (gacha) = 召喚"
+ ],
+ "{0} banners in every group · {1}": [
+  "全グループの召喚{0}件・{1}",
+  "banner (gacha) = 召喚"
+ ],
+ "Summon banners · Exvius Offline": [
+  "ピックアップ召喚・Exvius Offline",
+  "banner (gacha) = 召喚"
+ ],
+ "{0} · {1} draws": [
+  "{0}・{1}回",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Exvius Offline · {0}": [
+  "Exvius Offline・{0}",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Added to the offline app {0} · always open in the offline app": [
+  "オフラインアプリへの追加日{0}・オフラインアプリでは常時開催",
+  "always open = 常時開催"
+ ],
+ "First ran {0} · always open in the offline app": [
+  "初開催{0}・オフラインアプリでは常時開催",
+  "always open = 常時開催"
+ ],
+ "Always open in the offline app": [
+  "オフラインアプリでは常時開催",
+  "natural wording"
+ ],
+ "No source in the offline app is recorded for {0}: it is not in any summon pool, free claim, shop or reward list.": [
+  "オフラインアプリに{0}の入手先の記録はありません。召喚ラインナップ、無料受け取り、ショップ、報酬のいずれにも含まれていません。",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "{0} events in {1} · all always available": [
+  "{1}のイベント{0}件・すべて常時開催",
+  "always open = 常時開催"
+ ],
+ "{0} events · all always available": [
+  "イベント{0}件・すべて常時開催",
+  "always open = 常時開催"
+ ],
+ "Events · Exvius Offline": [
+  "イベント・Exvius Offline",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "Exvius Offline: always open": [
+  "Exvius Offline：常時開催",
+  "natural wording"
+ ],
+ "Always open{0}": [
+  "常時開催{0}",
+  "natural wording"
+ ],
+ "{0} · always open": [
+  "{0}・常時開催",
+  "full-width ・ (glossary), as on the other pages; natural wording"
+ ],
+ "no Offline source recorded": [
+  "オフライン版の入手先の記録なし",
+  "オフライン版 as the glossary has it"
+ ],
+ "First ran {0} · time-limited": [
+  "初開催{0}・期間限定",
+  "full-width ・ (glossary), as on the other pages"
+ ],
+ "{0} ★{1} Lv {2} ({3} board nodes) +{4}%": [
+  "{0} ★{1} Lv{2}（ボードノード{3}個）+{4}%",
+  "no space after Lv, as elsewhere"
+ ],
+ "{0} ★{1} Lv {2} ({3} board nodes)": [
+  "{0} ★{1} Lv{2}（ボードノード{3}個）",
+  "no space after Lv, as elsewhere"
+ ],
+ "{0} ★{1} Lv {2} +{3}%": [
+  "{0} ★{1} Lv{2} +{3}%",
+  "no space after Lv, as elsewhere"
+ ],
+ "{0} ★{1} Lv {2}": [
+  "{0} ★{1} Lv{2}",
+  "no space after Lv, as elsewhere"
+ ],
+ "· Lv {0}": [
+  "・Lv{0}",
+  "no space after Lv, as elsewhere"
+ ],
+ "{0} (Lv {1})": [
+  "{0}（Lv{1}）",
+  "no space after Lv, as elsewhere"
+ ],
+ "Save · {0} EX{1} · Lv {2}": [
+  "セーブデータ・{0} EX{1}・Lv{2}",
+  "no space after Lv, as elsewhere"
+ ],
+ "Save · {0} · Lv {1}": [
+  "セーブデータ・{0}・Lv{1}",
+  "no space after Lv, as elsewhere"
+ ],
+ "Box · {0} EX{1} · Lv {2}": [
+  "ボックス・{0} EX{1}・Lv{2}",
+  "no space after Lv, as elsewhere"
+ ],
+ "Box · {0} · Lv {1}": [
+  "ボックス・{0}・Lv{1}",
+  "no space after Lv, as elsewhere"
+ ],
+ "Kit score {0} (rank {1} of {2}), best as {3}": [
+  "性能スコア{0}（{2}体中{1}位）、最適な役割：{3}",
+  "kit = 性能"
+ ],
+ "Kit score {0} (rank {1} of {2}), best as –": [
+  "性能スコア{0}（{2}体中{1}位）、最適な役割：–",
+  "kit = 性能"
+ ],
+ "Kit score {0} (rank – of {1}), best as {2}": [
+  "性能スコア{0}（{1}体中–位）、最適な役割：{2}",
+  "kit = 性能"
+ ],
+ "Kit score {0} (rank – of {1}), best as –": [
+  "性能スコア{0}（{1}体中–位）、最適な役割：–",
+  "kit = 性能"
+ ],
+ "Kit score – (rank {0} of {1}), best as {2}": [
+  "性能スコア–（{1}体中{0}位）、最適な役割：{2}",
+  "kit = 性能"
+ ],
+ "Kit score – (rank {0} of {1}), best as –": [
+  "性能スコア–（{1}体中{0}位）、最適な役割：–",
+  "kit = 性能"
+ ],
+ "Kit score – (rank – of {0}), best as {1}": [
+  "性能スコア–（{0}体中–位）、最適な役割：{1}",
+  "kit = 性能"
+ ],
+ "Kit score – (rank – of {0}), best as –": [
+  "性能スコア–（{0}体中–位）、最適な役割：–",
+  "kit = 性能"
+ ],
+ "Kit score": [
+  "性能スコア",
+  "kit = 性能"
+ ],
+ "How the kit score works": [
+  "性能スコアの仕組み",
+  "kit = 性能"
+ ],
+ "Where from": [
+  "入手先",
+  "one word for source"
+ ],
+ "No source is recorded for this card.": [
+  "このカードの入手先は記録されていません。",
+  "one word for source"
+ ],
+ "Galvanite": [
+  "励輝晶",
+  "glossary"
+ ],
+ "Opening it takes {0} Galvanite, then its SP.": [
+  "開くには励輝晶{0}個とSPが必要です。",
+  "glossary"
+ ],
+ "Professional": [
+  "超級",
+  "glossary"
+ ],
+ "Elite": [
+  "覚醒級",
+  "glossary"
+ ],
+ "Legend": [
+  "魔人級",
+  "glossary"
+ ],
+ "azure pearl": [
+  "蒼珠",
+  "glossary"
+ ],
+ "Empty": [
+  "空",
+  "glossary"
+ ],
+ "Extreme": [
+  "極級",
+  "glossary"
+ ],
+ "Solid": [
+  "十分",
+  "glossary"
+ ],
+ "Skills unlocked with Enlightenment Points (EP).": [
+  "さとりポイント（EP）で解放されるスキルです。",
+  "official name"
+ ],
+ "Low": [
+  "低め",
+  "new key"
+ ],
+ "Empty it": [
+  "空にする",
+  "new key"
+ ],
+ "Easy": [
+  "EASY",
+  "the game writes these in Latin capitals"
+ ],
+ "Hard": [
+  "HARD",
+  "the game writes these in Latin capitals"
+ ],
+ "Very hard": [
+  "VERY HARD",
+  "the game writes these in Latin capitals"
+ ],
+ "{0} unit EXP": [
+  "ユニット経験値{0}",
+  "official word is 経験値"
+ ],
+ "{0} rank EXP": [
+  "ランク経験値{0}",
+  "official word is 経験値"
+ ],
+ "{0} energy": [
+  "消費体力{0}",
+  "game term for energy"
+ ],
+ "clash of wills": [
+  "clash of wills",
+  "search example must find it: stays English"
+ ],
+ "Your save was imported by v1.0.9 or earlier. Import it once more to fix units that were missing or at the wrong star (such as the Lost Nation units and Brave Shift forms). After that, future updates refresh it by themselves.": [
+  "セーブデータはv1.0.9以前でインポートされています。もう一度インポートすると、欠けていたユニットや★が違っていたユニット（亡国のユニットやブレイブシフトの形態など）が修正されます。その後は、今後のアップデートで自動的に更新されます。",
+  "Lost Nation = 亡国"
+ ],
+ "This save was imported by v1.0.9 or earlier. Import it once more (Import a newer save, below) to fix units that were missing or at the wrong star, such as the Lost Nation units and Brave Shift forms. After that, future updates refresh it by themselves.": [
+  "このセーブデータはv1.0.9以前でインポートされています。もう一度インポート（下の「新しいセーブデータをインポート」）すると、欠けていたユニットや★が違っていたユニット（亡国のユニットやブレイブシフトの形態など）が修正されます。その後は、今後のアップデートで自動的に更新されます。",
+  "Lost Nation = 亡国"
+ ],
+ "Enhance": [
+  "アビリティ覚醒",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Enhancements ({0})": [
+  "アビリティ覚醒（{0}）",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Abilities the unit can upgrade to +1 and +2, what each step changes, and the materials it costs.": [
+  "+1と+2に覚醒できるアビリティと、各段階での変化、必要な素材です。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "What enhancing does": [
+  "アビリティ覚醒の効果",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Some units can enhance this skill with crysts and Gil. Each step replaces the one before. Tap a number to see which units can reach that step.": [
+  "一部のユニットは、晶石とギルを使ったアビリティ覚醒でこのスキルを強化できます。各段階の効果は前の段階と置き換わります。数字をタップすると、その段階まで覚醒できるユニットを確認できます。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Under each unit: the star and level it learns this at, and how far it can be enhanced.": [
+  "各ユニットの下に、習得する★とレベル、アビリティ覚醒の最大段階を表示しています。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Under each unit: the star and level it learns this at.": [
+  "各ユニットの下に、習得する★とレベルを表示しています。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "From the Global and Japan game data and the FFBE Wiki. \"Up to\" is the strongest version of a skill, or what enhancing can raise it to. \"Versions\": skills that share a name but do different things.": [
+  "グローバル版と日本版のゲームデータ、およびFFBE Wikiより。「最大」は、スキルの最も強いバージョン、またはアビリティ覚醒で到達できる値です。「バージョン」は、名前は同じでも効果が異なるスキルです。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "{0} enhancements to do": [
+  "アビリティ覚醒が{0}件残っています",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "{0} enhancement to do": [
+  "アビリティ覚醒が{0}件残っています",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ ". (My box copies don't record enhancements: these are all of them.)": [
+  "。（マイボックスのコピーはアビリティ覚醒を記録しないため、すべて表示しています。）",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "<0> to see what it still lacks: the levels and skills to go, its EX, stat pots and enhancements.": [
+  "<0>すると、足りないもの（残りのレベルとスキル、EX、ステータスポット、アビリティ覚醒）を確認できます。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Unit page: enhancement materials": [
+  "ユニットページ：アビリティ覚醒の素材",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Read from its abilities, limit bursts and enhancements, Brave Shift included.": [
+  "アビリティ、リミットバースト、アビリティ覚醒から判定（ブレイブシフト含む）。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Roles are read from each unit's own skill and limit burst text (the effect lines on its unit page), at the form your copy is held at. Enhancements count at their last step.": [
+  "役割は、各ユニットのスキルとリミットバーストの説明文（ユニットページの効果の行）から、所持しているコピーの形態で読み取ります。アビリティ覚醒は最終段階で計算します。",
+  "enhancement = アビリティ覚醒, not 強化 (buff)"
+ ],
+ "Kit": [
+  "性能",
+  "kit = 性能 in Japanese guides"
+ ],
+ "Role and kit": [
+  "役割と性能",
+  "kit = 性能 in Japanese guides"
+ ],
+ "Every unit on Global and Japan (summonable, story and event units). Open one for its banners and odds, any shop that sold it, its kit and what it takes to awaken.": [
+  "グローバル版と日本版の全ユニット（召喚、ストーリー、イベントのユニット）です。開くと、ピックアップ召喚と確率、販売していたショップ、性能、覚醒に必要なものを確認できます。",
+  "kit = 性能 in Japanese guides"
+ ],
+ "About {0}": [
+  "{0}について",
+  "meaning was wrong"
+ ],
+ "{0} equipped": [
+  "{0}体装備済み",
+  "meaning was wrong"
+ ],
+ "Equip this party": [
+  "このパーティに装備させる",
+  "meaning was wrong"
+ ],
+ "That is {0} of {1} pulls:": [
+  "{1}連の{0}分：",
+  "meaning was wrong"
+ ],
+ "hits with {0}, which {1} weakens the enemy to by {2}%": [
+  "{0}属性で攻撃（{1}が敵のその耐性を{2}%ダウン）",
+  "meaning was wrong"
+ ],
+ "weakens the enemy to {0} by {1}% for {2}": [
+  "{2}のために敵の{0}属性耐性を{1}%ダウン",
+  "meaning was wrong"
+ ],
+ "Two hitters with the same chain family multiply each other's damage. Two of the same unit always chain.": [
+  "同じチェインファミリーのアタッカーが2体いると、互いのダメージ倍率が上がります。同じユニット2体は必ずチェインします。",
+  "meaning was wrong"
+ ],
+ "Physical hits finish the fight, and two hitters chaining together multiply each other's damage.": [
+  "物理攻撃は戦闘の決め手です。アタッカー2体でチェインすると、互いのダメージ倍率が上がります。",
+  "meaning was wrong"
+ ],
+ "No two hitters share a chain family, so their damage doesn't multiply. A second copy of your best hitter would.": [
+  "同じチェインファミリーのアタッカーが2体いないため、ダメージ倍率が上がりません。最も強いアタッカーをもう1体入れると上がります。",
+  "meaning was wrong"
+ ],
+ "Everywhere the offline app gives {0}: its own summons, shops, bundles and rewards first, then the shops, events, quests and crafting it keeps from the original game.": [
+  "オフラインアプリで{0}を入手できるすべての場所です。独自の召喚、ショップ、バンドル、報酬を先に、続いて元のゲームから引き継いだショップ、イベント、クエスト、クラフトを表示しています。",
+  "meaning was wrong"
+ ],
+ "ATK and MAG buffs for the whole party: the biggest single damage boost in FFBE.": [
+  "パーティ全体の攻撃・魔力強化は、FFBEで最もダメージが伸びる要素です。",
+  "meaning was wrong"
+ ],
+ "Who can join: the rule comes from the game's own tables (only some units, only one series or category, ★3 starters, a unit that must be there, no two of the same unit). Auto-pick, the pickers and the friend keep to it, and the rule says when the friend counts too.": [
+  "参加できるユニットのルールは、ゲーム内のデータによるものです（特定のユニットのみ、1つのシリーズまたはカテゴリのみ、初期レアリティ★3のユニット、必須のユニット、同じユニットの重複不可）。自動選択、選択画面、フレンドはこのルールに従います。フレンドも対象になる場合は、ルールにその旨を表示します。",
+  "meaning was wrong"
+ ],
+ "Show bases": [
+  "台座を表示",
+  "meaning was wrong"
+ ],
+ "Base on": [
+  "台座オン",
+  "meaning was wrong"
+ ],
+ "Base off": [
+  "台座オフ",
+  "meaning was wrong"
+ ],
+ "Unit stage": [
+  "ユニット画像",
+  "meaning was wrong"
+ ],
+ "The save is read on this device and never uploaded. Only <0> are opened; {0}. What stays in this browser is a summary: your profile name and rank, which units and cards you own, your parties, cleared missions and lifetime records.": [
+  "セーブデータはこの端末で読み込まれ、アップロードされることはありません。開くのは<0>のみです（{0}）。このブラウザに残るのは、プロフィール名とランク、所持しているユニットとカード、パーティ、クリア済みミッション、通算記録をまとめた概要だけです。",
+  "meaning was wrong"
+ ],
+ "On <0>.": [
+  "所持者：<0>",
+  "meaning was wrong"
+ ],
+ "On its board at ★{0}": [
+  "★{0}のボードで習得",
+  "meaning was wrong"
+ ],
+ "Nobody with that name has this skill.": [
+  "その名前の所持者は見つかりません。",
+  "meaning was wrong"
+ ],
+ "{0} damage power {1}": [
+  "{0}のダメージ力{1}",
+  "meaning was wrong"
+ ],
+ "gone after its banners": [
+  "ピックアップ終了後は入手不可",
+  "meaning was wrong"
+ ],
+ "stayed in the summon pool": [
+  "終了後も召喚ラインナップに残留",
+  "meaning was wrong"
+ ],
+ "for that era": [
+  "当時の確率",
+  "meaning was wrong"
+ ],
+ "Features": [
+  "ピックアップ対象",
+  "meaning was wrong"
+ ],
+ "{0} of {1} at {2}": [
+  "{2}で{1}個中{0}個",
+  "meaning was wrong"
+ ],
+ "Best I own": [
+  "所持品で最強",
+  "meaning was wrong"
+ ],
+ "Best in the game": [
+  "ゲーム内で最強",
+  "meaning was wrong"
+ ],
+ "Gets it": [
+  "対象",
+  "meaning was wrong"
+ ],
+ ", {0} fixed": [
+  "、固定ダメージ{0}",
+  "meaning was wrong"
+ ],
+ "Event bonus units earn more points or rewards.": [
+  "イベントボーナスのユニットを編成すると、獲得できるポイントや報酬が増えます。",
+  "meaning was wrong"
+ ],
+ "An event's needs come from its wiki page: the boss infobox (race, element and status resistances, break notes, HP) and the boss's listed attacks (physical or magic, single or party-wide, ailments, dispels, instant KO). Events without listed attacks get a general set of needs.": [
+  "イベントごとに必要な対策は、そのWikiページから読み取っています。対象は、ボスの情報欄（系統、属性・状態異常耐性、ダウンの注意点、HP）と、記載されているボスの攻撃（物理か魔法か、単体か全体か、状態異常、強化解除、即死）です。攻撃の記載がないイベントには、一般的な対策を割り当てます。",
+  "meaning was wrong"
+ ],
+ "Every unit copy in your save. Tap one for its stats from every source, its equipment, esper and builds (the same page as My Box → From your save). For how to get a unit, open its unit page.": [
+  "セーブデータにあるすべてのユニットのコピーです。タップすると、ステータスの内訳、装備、幻獣、ビルドを確認できます（「マイボックス → セーブデータから」と同じページ）。ユニットの入手方法は、ユニットページで確認できます。",
+  "meaning was wrong"
+ ],
+ "Banner {0}": [
+  "召喚{0}",
+  "banner (gacha) = 召喚"
+ ],
+ "{0} banners in {1}": [
+  "{1}の召喚{0}件",
+  "banner (gacha) = 召喚"
+ ],
+ "{0} banners in every group": [
+  "全グループの召喚{0}件",
+  "banner (gacha) = 召喚"
+ ],
+ "No banner here.": [
+  "ここに召喚はありません。",
+  "banner (gacha) = 召喚"
+ ],
+ "Find a banner or unit": [
+  "召喚またはユニットを検索",
+  "banner (gacha) = 召喚"
+ ],
+ "Filter banners": [
+  "召喚を絞り込み",
+  "banner (gacha) = 召喚"
+ ],
+ "What the offline app's Summon menu offers: pick a season like the dropdown at the top of Summon, then a tab. Every banner is always open. Rates are the offline app's own tables.": [
+  "オフラインアプリの召喚メニューの内容です。アプリの召喚画面上部のドロップダウンと同じようにシーズンを選び、次にタブを選びます。すべての召喚が常時開催されています。確率はオフラインアプリ独自のものです。",
+  "banner (gacha) = 召喚"
+ ],
+ "The Exvius Offline summon banners that take it. Tap one for its pool and rates.": [
+  "これを使えるExvius Offlineの召喚です。タップすると、ラインナップと確率を確認できます。",
+  "banner (gacha) = 召喚"
+ ],
+ "after every {0} paid {1}-draws on this banner": [
+  "この召喚の有料{1}連を{0}回行うごとに",
+  "banner (gacha) = 召喚"
+ ],
+ "after every {0} paid 11-draws on this banner": [
+  "この召喚の有料11連を{0}回行うごとに",
+  "banner (gacha) = 召喚"
+ ],
+ "The most likely unit on this banner. Open any unit for its own best banner.": [
+  "この召喚で最も出やすいユニットです。各ユニットのページでは、そのユニットが最も出やすい召喚を確認できます。",
+  "banner (gacha) = 召喚"
+ ],
+ "Every banner in the offline app whose pool includes {0}: the ones that feature it first, then best chance first (all always open in its Summon menu), then the other ways it is given out. Tap a card for its page.": [
+  "オフラインアプリで{0}がラインナップに含まれるすべての召喚です。ピックアップ対象のものを先に、続いて確率の高い順に並べ（すべて召喚メニューで常時開催）、その後にその他の入手方法を表示しています。カードをタップするとそのページを開きます。",
+  "banner (gacha) = 召喚"
+ ],
+ "Every banner in the offline app whose pool includes {0}: the ones that feature it first, then best chance first (all always open in its Summon menu). Tap a card for its page.": [
+  "オフラインアプリで{0}がラインナップに含まれるすべての召喚です。ピックアップ対象のものを先に、続いて確率の高い順に並べています（すべて召喚メニューで常時開催）。カードをタップするとそのページを開きます。",
+  "banner (gacha) = 召喚"
+ ],
+ "On its best banner in the offline app ({0}).": [
+  "オフラインアプリで最も出やすい召喚（{0}）での確率です。",
+  "banner (gacha) = 召喚"
+ ],
+ "Best offline banner": [
+  "オフライン版で最も出やすい召喚",
+  "banner (gacha) = 召喚"
+ ],
+ "on that banner": [
+  "その召喚で",
+  "banner (gacha) = 召喚"
+ ],
+ "Offline banners": [
+  "オフライン版の召喚",
+  "banner (gacha) = 召喚"
+ ],
+ "that include it": [
+  "ラインナップに含む召喚",
+  "banner (gacha) = 召喚"
+ ],
+ "On-banner rates are not split: each featured unit adds its own share, and the off-banner share shrinks to match.": [
+  "ピックアップの確率は等分されません。ピックアップの各ユニットにそれぞれの確率が加わり、その分だけピックアップ対象外の確率が下がります。",
+  "banner (gacha) = 召喚"
+ ],
+ "The per-unit share of a featured NV was not published until March 2021.": [
+  "ピックアップNVのユニットごとの確率は、2021年3月まで公表されていませんでした。",
+  "banner (gacha) = 召喚"
+ ],
+ "Release and featured banners from the wiki's Update Schedule, with the rates the game used at that date, then any shop that offered the unit.": [
+  "登場時とその後のピックアップ召喚（WikiのUpdate Scheduleより）を当時のゲームの確率とともに載せ、続いてそのユニットを販売していたショップを表示しています。",
+  "banner (gacha) = 召喚"
+ ],
+ "<0> The game never archived banner titles; this one is named by the units released that day.": [
+  "<0>ゲームには過去の召喚のタイトルが残っていないため、その日に登場したユニットから名付けています。",
+  "banner (gacha) = 召喚"
+ ],
+ "{0} in pool": [
+  "ラインナップ{0}件",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "{0} of {1} in the pool": [
+  "ラインナップ{1}件中{0}件",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "Find a unit in this pool": [
+  "このラインナップからユニットを検索",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "Filter the pool": [
+  "ラインナップを絞り込み",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "Pool size": [
+  "ラインナップ数",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "{0} is not in any summon pool the offline app serves; it is given out these ways.": [
+  "{0}は、オフラインアプリのどの召喚ラインナップにも含まれていません。次の方法で入手できます。",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "Not in any offline pool": [
+  "オフライン版のどの召喚ラインナップにもありません",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ "<0> by {0} lets you play FFBE offline on Android. The toggle at the top switches this companion to what that app serves: its summon menu, pools and rates, shops, bundles, rewards and Vortex events, plus a separate My Box, Team Builder and the Campaign page for your own offline save.": [
+  "{0}作の<0>を使うと、AndroidでFFBEをオフラインで遊べます。上部の切り替えで、このコンパニオンの表示がそのアプリの内容（召喚メニュー、ラインナップと確率、ショップ、バンドル、報酬、次元の狭間のイベント）に切り替わります。マイボックスとパーティ編成も別になり、オフライン版のセーブデータ用のキャンペーンページも使えます。",
+  "pool = 召喚ラインナップ, as on the other pages"
+ ],
+ ". Also gives:": [
+  "。おまけ：",
+  "gacha wording"
+ ],
+ "Also gives: {0}": [
+  "おまけ：{0}",
+  "gacha wording"
+ ],
+ "Drop rates": [
+  "排出確率",
+  "gacha wording"
+ ],
+ "≈{0} per 11 draws": [
+  "11連で約{0}",
+  "gacha wording"
+ ],
+ "Per {0} draws": [
+  "{0}回の召喚で",
+  "gacha wording"
+ ],
+ "≈{0} in 10": [
+  "10回で約{0}",
+  "gacha wording"
+ ],
+ "≈{0} per {1}": [
+  "{1}で約{0}",
+  "gacha wording"
+ ],
+ "{0} comes from the story or an event. The offline app keeps every quest, and every event stays open in its Vortex.": [
+  "{0}はストーリーまたはイベントで入手できます。オフラインアプリにはすべてのクエストが残っており、すべてのイベントが次元の狭間で常時開催されています。",
+  "always open = 常時開催"
+ ],
+ "The {0} events in the offline app's Vortex, grouped like its Filter. Every one is always available; tap one for its page and rewards.": [
+  "オフラインアプリの次元の狭間にある{0}件のイベントを、アプリのフィルターと同じ分類で表示しています。すべて常時開催です。タップするとページと報酬を確認できます。",
+  "always open = 常時開催"
+ ],
+ "The Official and Exvius Offline sides each keep their own box: switch with the toggle at the top. The buttons for all of this are at the top of the page.": [
+  "公式版とオフライン版（Exvius Offline）のボックスは別々で、上部のボタンで切り替えます。ボックスの操作ボタンはページ上部にあります。",
+  "clearer sentence"
+ ],
+ "Saves belong to the Exvius Offline side: switch to it at the top to see what your esper has learned.": [
+  "セーブデータを使えるのはオフライン版（Exvius Offline）です。上部で切り替えると、自分の幻獣が習得した内容を確認できます。",
+  "clearer sentence"
+ ],
+ "Your account comes from an Exvius Offline save, so it lives on the Exvius Offline side, with its own My Box and Team Builder. The Official side stays the archive of the original game.": [
+  "アカウントはExvius Offlineのセーブデータから作られるため、オフライン版にあり、専用のマイボックスとパーティ編成を持ちます。公式版は元のゲームのアーカイブのままです。",
+  "オフライン版 as the glossary has it"
+ ],
+ "To fill it from the game itself, import your Exvius Offline save on the Account page (Save & updates).": [
+  "ゲームの内容を取り込むには、アカウントページ（セーブデータとアップデート）でExvius Offlineのセーブデータをインポートします。",
+  "オフライン版 as the glossary has it"
+ ],
+ "Offline shop, summon or reward": [
+  "オフライン版のショップ・召喚・報酬",
+  "オフライン版 as the glossary has it"
+ ],
+ "Every item, with how to get it in Exvius Offline. EO marks items with an offline shop, summon or reward. Search by name, or by what an item does.": [
+  "すべてのアイテムと、Exvius Offlineでの入手方法を掲載しています。EOは、オフライン版のショップ・召喚・報酬で入手できるアイテムの印です。名前またはアイテムの効果で検索できます。",
+  "オフライン版 as the glossary has it"
+ ],
+ "{0} in your box": [
+  "マイボックスの{0}",
+  "natural Japanese order"
+ ],
+ "{0} of {1} from your save": [
+  "セーブデータの{1}体中{0}体",
+  "natural Japanese order"
+ ],
+ "{0} of {1} in my box": [
+  "マイボックスの{1}体中{0}体",
+  "natural Japanese order"
+ ],
+ "{0} of {1} events": [
+  "イベント{1}件中{0}件",
+  "natural Japanese order"
+ ],
+ "{0} of {1} shops": [
+  "ショップ{1}件中{0}件",
+  "natural Japanese order"
+ ],
+ "{0} of {1} offers": [
+  "商品{1}件中{0}件",
+  "natural Japanese order"
+ ],
+ "{0} of {1} expeditions": [
+  "遠征{1}件中{0}件",
+  "natural Japanese order"
+ ],
+ "Every save unit is back to the save": [
+  "すべてのユニットをセーブデータの状態に戻しました",
+  "natural Japanese order"
+ ],
+ "Any way to get it": [
+  "すべての入手方法",
+  "natural Japanese order"
+ ],
+ "×{0} for": [
+  "×{0}の価格：",
+  "natural Japanese order"
+ ],
+ "Has": [
+  "掲載内容",
+  "natural Japanese order"
+ ],
+ "From {0}": [
+  "{0}より",
+  "natural Japanese order"
+ ],
+ "+{0} board": [
+  "ボード +{0}",
+  "natural Japanese order"
+ ],
+ "unit steps": [
+  "ユニットの覚醒段階数",
+  "natural Japanese order"
+ ],
+ "Crafting material for ({0})": [
+  "素材として使うレシピ（{0}）",
+  "natural Japanese order"
+ ],
+ "Buys": [
+  "交換品",
+  "natural Japanese order"
+ ],
+ "<0> pieces you don't own yet. Each says where to get it.": [
+  "未所持の装備が<0>個あります。それぞれに入手先が記載されています。",
+  "natural Japanese order"
+ ],
+ "<0> piece you don't own yet. Each says where to get it.": [
+  "未所持の装備が<0>個あります。それぞれに入手先が記載されています。",
+  "natural Japanese order"
+ ],
+ "attacks, how it fights and what to bring are in the Team Builder": [
+  "攻撃、戦い方、必要な対策はパーティ編成で確認できます",
+  "natural Japanese order"
+ ],
+ "Empty on purpose: one weapon with nothing in the other hand gives +{0}% {1} from equipment, which beats a shield or a second weapon here.": [
+  "あえて空にしています。もう片方の手に何も持たず武器を1つだけ装備すると、装備の{1}が+{0}%され、盾や2本目の武器を持つより強くなります。",
+  "natural Japanese order"
+ ],
+ "Empty: every shield or second weapon it could hold makes the set weaker, because of what it would have to give up.": [
+  "空：盾や2本目の武器を持たせると、その代わりに失うものがあるため、セット全体が弱くなります。",
+  "natural Japanese order"
+ ],
+ "nothing you own lets it hold two weapons (Genji Glove or the Dual Wield materia would)": [
+  "所持品に二刀流ができるようになるものがありません（源氏の小手やマテリア「にとうりゅう」があれば可能）",
+  "natural Japanese order"
+ ],
+ "nothing lets it hold two weapons": [
+  "二刀流ができるようになるものがありません",
+  "natural Japanese order"
+ ],
+ "Hits as hard as your box allows: buffs, breaks and two strong hitters.": [
+  "手持ちのユニットで火力を最大限に高めます。強化、ダウン、強力なアタッカー2体を編成します。",
+  "natural Japanese order"
+ ],
+ "Damage power (0–100) blends the strongest damage skill times casts a turn (45%), when the unit came out (40%: power crept up over the years) and whether the wiki lists damage as its job (15 points). Chain boosts, gear and espers are not counted, so it is a rough guide, not a ranking.": [
+  "ダメージ力（0〜100）は、最も強いダメージスキルの威力×1ターンの使用回数（45%）、ユニットの登場時期（40%：年々インフレしているため）、Wikiでダメージ役とされているか（15ポイント）を合わせた値です。チェインによる上昇、装備、幻獣は含まないため、ランキングではなくおおよその目安です。",
+  "natural Japanese order"
+ ],
+ "Nobody cures status ailments.": [
+  "状態異常を回復できるユニットがいません。",
+  "ユニット, not 人"
+ ],
+ "Nobody removes enemy buffs.": [
+  "敵の強化を解除できるユニットがいません。",
+  "ユニット, not 人"
+ ],
+ "This is a fan-made project. It does not own the rights to any characters, names, art or music shown here. FINAL FANTASY BRAVE EXVIUS and all related characters, names, logos and artwork are © SQUARE ENIX CO., LTD. All rights reserved to SQUARE ENIX. Developed by gumi Inc. This project is not affiliated with or endorsed by Square Enix or gumi.": [
+  "これはファンが制作したプロジェクトです。ここに掲載しているキャラクター、名称、アート、音楽の権利は一切所有していません。FINAL FANTASY BRAVE EXVIUSおよび関連するすべてのキャラクター、名称、ロゴ、アートワークは© SQUARE ENIX CO., LTD.であり、すべての権利はSQUARE ENIXに帰属します。開発はgumi Inc.です。本プロジェクトはSquare Enixおよびgumiとは提携しておらず、承認も受けていません。",
+  "clearer legal wording"
+ ],
+ "Only for:": [
+  "専用：",
+  "same as the 専用 label it explains"
+ ],
+ "A permanent shop in the Exvius Offline app. Each price is per purchase in {0}, and Limit is how many times you can buy it (the limits reset every {1} months).": [
+  "Exvius Offlineアプリの常設ショップです。価格は購入1回あたりの{0}の数、「上限」は購入できる回数です（上限は{1}か月ごとにリセットされます）。",
+  "shop price wording"
+ ],
+ "A permanent shop in the Exvius Offline app. Each price is per purchase in {0}, and Limit is how many times you can buy it.": [
+  "Exvius Offlineアプリの常設ショップです。価格は購入1回あたりの{0}の数、「上限」は購入できる回数です。",
+  "shop price wording"
+ ],
+ "A shop paid in {0}: {1} offers": [
+  "{0}で交換できるショップ：商品{1}件",
+  "shop price wording"
+ ],
+ "Summons it pays for": [
+  "これで引ける召喚",
+  "shop price wording"
+ ],
+ "Shops paid in it": [
+  "これが使えるショップ",
+  "shop price wording"
+ ],
+ "What {0} pays for in the offline app. Tap one for its page.": [
+  "オフラインアプリでの{0}の使い道です。タップするとそのページを開きます。",
+  "shop price wording"
+ ],
+ "That is {0} of the step-up and steps 1 to {1} of the next:": [
+  "ステップアップ{0}と、次の周のステップ1〜{1}：",
+  "step-up pieces: {0} is \"3周\""
+ ],
+ "That is {0} of the step-up and steps 1 and 2 of the next:": [
+  "ステップアップ{0}と、次の周のステップ1と2：",
+  "step-up pieces: {0} is \"3周\""
+ ],
+ "That is {0} of the step-up and step 1 of the next:": [
+  "ステップアップ{0}と、次の周のステップ1：",
+  "step-up pieces: {0} is \"3周\""
+ ],
+ "That is steps 1 to {0}:": [
+  "ステップ1〜{0}：",
+  "step-up pieces: {0} is \"3周\""
+ ],
+ "That is steps 1 and 2:": [
+  "ステップ1と2：",
+  "step-up pieces: {0} is \"3周\""
+ ],
+ "That is step 1:": [
+  "ステップ1：",
+  "step-up pieces: {0} is \"3周\""
+ ],
+ "Chance of at least one": [
+  "1体以上出る確率：",
+  "sentence built from pieces"
+ ],
+ "in {0} pull. Expected copies:": [
+  "（{0}回の召喚）。期待入手数：",
+  "sentence built from pieces"
+ ],
+ "in {0} pulls. Expected copies:": [
+  "（{0}回の召喚）。期待入手数：",
+  "sentence built from pieces"
+ ],
+ "chance in": [
+  "の確率で出る召喚回数：",
+  "sentence built from pieces"
+ ],
+ "Chance of {0} at {1} per pull": [
+  "{0}が出る確率（1回あたり{1}）",
+  "sentence built from pieces"
+ ],
+ "Pulls needed for {0} at {1} per pull": [
+  "{0}が出るまでに必要な召喚回数（1回あたり{1}）",
+  "sentence built from pieces"
+ ],
+ "With your party it {0} and {1}.": [
+  "このパーティでの働き：{0}、{1}。",
+  "sentence built from pieces"
+ ],
+ "With your party it {0}.": [
+  "このパーティでの働き：{0}。",
+  "sentence built from pieces"
+ ],
+ "gets {0}'s leader boost": [
+  "{0}のリーダースキルの恩恵を受ける",
+  "sentence built from pieces"
+ ],
+ "chains with your own {0} ({1})": [
+  "手持ちの{0}（{1}）とチェイン",
+  "sentence built from pieces"
+ ],
+ "Attacks from the wiki page of": [
+  "攻撃の出典（Wikiページ）：",
+  "sentence built from pieces"
+ ],
+ ", where the same boss appears.": [
+  "（同じボスが登場）。",
+  "sentence built from pieces"
+ ],
+ "This copy is version": [
+  "現在のバージョン：",
+  "sentence built from pieces"
+ ],
+ "asks {0}, whole party": [
+  "必要：{0}、パーティ全体",
+  "sentence built from pieces"
+ ],
+ "Fit for": [
+  "適合度：",
+  "sentence built from pieces"
+ ],
+ "of what it asks for.": [
+  "（必要な対策に対する割合）。",
+  "sentence built from pieces"
+ ],
+ "What to bring": [
+  "必要な対策",
+  "what to bring = 必要な対策"
+ ],
+ "No boss data for this quest: what to bring is an all-round party.": [
+  "このクエストにボスのデータはありません。必要なのはバランスの取れたパーティです。",
+  "what to bring = 必要な対策"
+ ],
+ "Pick an event to see its bosses, what to bring, and the types and units that suit it. Auto-pick then builds for that fight.": [
+  "イベントを選ぶと、ボス、必要な対策、おすすめのタイプとユニットを確認できます。自動選択もその戦闘に合わせて編成します。",
+  "what to bring = 必要な対策"
+ ],
+ "Idea from BF Revive's Team builder (bfrevive.net), adapted to FFBE: words instead of scores for each job, what to bring for a boss, and the reason each unit is in.": [
+  "BF ReviveのTeam builder（bfrevive.net）のアイデアをFFBE向けにアレンジしました。各役割をスコアではなく言葉で表し、ボスに必要な対策と、各ユニットを入れた理由を示します。",
+  "what to bring = 必要な対策"
+ ],
+ "Killers vs {0}": [
+  "{0}キラー",
+  "how players name killers"
+ ],
+ "killers vs {0}": [
+  "{0}キラー",
+  "how players name killers"
+ ],
+ "{0} killers help": [
+  "{0}キラーが有効",
+  "how players name killers"
+ ],
+ "<0>{0} Its missions ask for no companion, so no friend is picked.": [
+  "<0>{0}同行者なしが条件のミッションがあるため、フレンドは選ばれません。",
+  "companion = 同行者 in the game's missions"
+ ],
+ "<0>{0}Its missions ask for no companion, so no friend is picked.": [
+  "<0>{0}同行者なしが条件のミッションがあるため、フレンドは選ばれません。",
+  "companion = 同行者 in the game's missions"
+ ],
+ "<0> Its missions ask for no companion, so no friend is picked.": [
+  "<0>同行者なしが条件のミッションがあるため、フレンドは選ばれません。",
+  "companion = 同行者 in the game's missions"
+ ],
+ "<0>Its missions ask for no companion, so no friend is picked.": [
+  "<0>同行者なしが条件のミッションがあるため、フレンドは選ばれません。",
+  "companion = 同行者 in the game's missions"
+ ],
+ "Your {0} units are now under My Box → From your save. My box is your own, for planning, and holds {1} copies.": [
+  "ユニット{0}体が「マイボックス → セーブデータから」に入りました。「マイボックス」のほうは編成を計画するための自分用で、{1}体が入っています。",
+  "broken or literal sentence"
+ ],
+ "Your {0} units are now under My Box → From your save. My box is your own, for planning (it is empty).": [
+  "ユニット{0}体が「マイボックス → セーブデータから」に入りました。「マイボックス」のほうは編成を計画するための自分用です（現在は空です）。",
+  "broken or literal sentence"
+ ],
+ "Mirror": [
+  "同じにする",
+  "broken or literal sentence"
+ ],
+ "Mirror: My box becomes a copy of your save. Copies you made yourself are removed.": [
+  "同じにする：マイボックスをセーブデータと同じ内容にします。自分で作ったコピーは削除されます。",
+  "broken or literal sentence"
+ ],
+ "Mirror save into My box": [
+  "セーブデータと同じにする",
+  "broken or literal sentence"
+ ],
+ "Your parties as the game has them, each unit at the form it has in your save, on the game's own stand. Tap a unit for its page, or open a party in the Team Builder.": [
+  "ゲーム内のパーティをそのまま表示しています。各ユニットはセーブデータでの形態で、ゲームと同じ台座に立っています。ユニットをタップするとそのページが開き、パーティはパーティ編成で開けます。",
+  "broken or literal sentence"
+ ],
+ "Checked whenever the party, the event or a build changes. The fit counts on each unit at its star: these aren't there yet.": [
+  "パーティ、イベント、ビルドが変わるたびに確認します。適合度は各ユニットがその★で育成済みとして計算していますが、これらのユニットはまだ育成途中です。",
+  "broken or literal sentence"
+ ],
+ "A saved team keeps its units, builds and event by name: one for each trial or the arena. Load it into any party.": [
+  "保存したチームは、ユニット、ビルド、イベントを名前付きで保持します。試練やアリーナごとに1つずつ作れます。どのパーティにも読み込めます。",
+  "broken or literal sentence"
+ ],
+ "What it brings to a team": [
+  "チームでの役割",
+  "broken or literal sentence"
+ ],
+ "Brings {0}.": [
+  "担当：{0}。",
+  "broken or literal sentence"
+ ],
+ "Backs up jobs others already cover.": [
+  "ほかのメンバーが担う役割を補強します。",
+  "broken or literal sentence"
+ ],
+ "Nothing another member does not already cover: a swap could help.": [
+  "役割はすべてほかのメンバーと重なっています。入れ替えが有効かもしれません。",
+  "broken or literal sentence"
+ ],
+ "Your party covers every job already, so this friend is here to hit hard with it.": [
+  "すべての役割が揃っているため、このフレンドは火力役として選ばれています。",
+  "broken or literal sentence"
+ ],
+ "+{0}% fit": [
+  "適合度+{0}%",
+  "broken or literal sentence"
+ ],
+ "Your damage is spells, which this boss reflects.": [
+  "火力が魔法ですが、このボスは魔法を反射します。",
+  "broken or literal sentence"
+ ],
+ "Another record of {0} in the game data, with no summon or shop of its own: that page has them.": [
+  "ゲームデータにある{0}の別の記録です。独自の召喚やショップの情報はなく、元のページに載っています。",
+  "broken or literal sentence"
+ ],
+ "{0} crystal total {1} that era; the per-unit share was not published.": [
+  "当時の{0}クリスタルの合計確率は{1}で、ユニットごとの確率は公表されていませんでした。",
+  "broken or literal sentence"
+ ],
+ "{0} (from {1}). Each featured unit adds its own share to its crystal; the rest of the crystal is off-banner.": [
+  "{0}（{1}より）。ピックアップの各ユニットの確率は、それぞれのクリスタルの確率に含まれます。残りはピックアップ対象外の確率です。",
+  "broken or literal sentence"
+ ],
+ "The game's own groups: leader skills and vision cards work for units of a category.": [
+  "ゲーム内の分類です。リーダースキルとビジョンカードは、カテゴリごとのユニットに効果があります。",
+  "broken or literal sentence"
+ ],
+ "Show fewer {0}": [
+  "折りたたむ（{0}）",
+  "broken or literal sentence"
+ ],
+ "How to get there": [
+  "行き方",
+  "broken or literal sentence"
+ ],
+ "Deals physical damage (from ATK)": [
+  "物理ダメージを与える（攻撃を参照）",
+  "broken or literal sentence"
+ ],
+ "Deals magic damage (from MAG)": [
+  "魔法ダメージを与える（魔力を参照）",
+  "broken or literal sentence"
+ ],
+ "Deals evoke damage (from MAG and SPR)": [
+  "召喚ダメージを与える（魔力と精神を参照）",
+  "broken or literal sentence"
+ ],
+ "A fan-made reference for {0}: where each unit was pulled, at what odds, and where every item came from. This is a fan project: it does not own the rights to any characters, art or names, which are reserved to SQUARE ENIX. Not affiliated with Square Enix or gumi.": [
+  "ファンが制作した{0}の資料集です。各ユニットがどの召喚でどの確率だったか、各アイテムがどこで入手できたかをまとめています。キャラクター、アート、名称の権利は一切所有しておらず、すべてSQUARE ENIXに帰属します。Square Enixおよびgumiとは提携していません。",
+  "broken or literal sentence"
+ ],
+ "A job read from levels is 70% the levels and 30% the unit's release date. The overall score is its best job plus 35% of its second and 15% of its third. Tiers go by rank: S is the top 5%, A the next 12%, B 23%, C 25%, D 20% and F the last 15%. Ties go to the newer unit.": [
+  "レベルで評価する役割は、レベルが70%、ユニットの登場日が30%です。総合スコアは、最も高い役割のスコアに、2番目の35%と3番目の15%を加えたものです。ティアは順位で決まります。Sは上位5%、Aは次の12%、Bは23%、Cは25%、Dは20%、Fは残りの15%です。同点の場合は新しいユニットが上になります。",
+  "broken or literal sentence"
+ ],
+ "Five units plus a friend's. Add units yourself, or press Auto-pick to fill the party from your units (your save first, then My box). Tap a unit to change its copy and its whole build. Auto-pick also equips each unit with the best gear for its job. Pick an event to build for its bosses and its rules on who can join. Every level is read from the units' own skills, so treat it as a guide.": [
+  "ユニット5体とフレンド1体のパーティです。自分でユニットを追加するか、「自動選択」を押すと手持ちのユニット（セーブデータ、次にマイボックスの順）で編成します。ユニットをタップすると、コピーやビルド全体を変更できます。自動選択では、役割に最適な装備も各ユニットに付けます。イベントを選ぶと、ボスと参加条件に合わせて編成します。各レベルはユニットのスキルから読み取ったものなので、目安としてお使いください。",
+  "broken or literal sentence"
+ ],
+ "Sources": [
+  "出典",
+  "as in 出典 on the other pages"
+ ],
+ "Not from {0}": [
+  "{0}のユニットではありません",
+  "natural wording"
+ ],
+ "fire": [
+  "火",
+  "added: values the code puts into sentences"
+ ],
+ "ice": [
+  "氷",
+  "added: values the code puts into sentences"
+ ],
+ "lightning": [
+  "雷",
+  "added: values the code puts into sentences"
+ ],
+ "water": [
+  "水",
+  "added: values the code puts into sentences"
+ ],
+ "wind": [
+  "風",
+  "added: values the code puts into sentences"
+ ],
+ "earth": [
+  "土",
+  "added: values the code puts into sentences"
+ ],
+ "light": [
+  "光",
+  "added: values the code puts into sentences"
+ ],
+ "dark": [
+  "闇",
+  "added: values the code puts into sentences"
+ ],
+ "{0} round": [
+  "{0}周",
+  "added: values the code puts into sentences"
+ ],
+ "{0} day": [
+  "{0}日",
+  "added: values the code puts into sentences"
+ ],
+ "{0} days": [
+  "{0}日",
+  "added: values the code puts into sentences"
+ ],
+ "{0} week": [
+  "{0}週間",
+  "added: values the code puts into sentences"
+ ],
+ "{0} weeks": [
+  "{0}週間",
+  "added: values the code puts into sentences"
+ ],
+ "{0} pull": [
+  "{0}回",
+  "added: values the code puts into sentences"
+ ],
+ "{0} pulls": [
+  "{0}回",
+  "added: values the code puts into sentences"
+ ],
+ "day": [
+  "1日",
+  "added: values the code puts into sentences"
+ ],
+ "week": [
+  "1週間",
+  "added: values the code puts into sentences"
+ ],
+ "asks {0}": [
+  "必要：{0}",
+  "added: values the code puts into sentences"
+ ],
+ "Fit for <0>: <1> of what it asks for.": [
+  "<0>への適合度：<1>（必要な対策に対する割合）。",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "Add units, or press <0> to fill the party from your units.": [
+  "ユニットを追加するか、<0>を押すと手持ちのユニットで編成します。",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "Attacks from the wiki page of <0>, where the same boss appears.": [
+  "攻撃は、同じボスが登場する<0>のWikiページによります。",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "This copy is version {0}.": [
+  "現在のバージョン：{0}",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "Updated to v{0}": [
+  "v{0}にアップデートしました",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "What's new in v{0}": [
+  "v{0}の新機能",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "{0} is available. Install it now, or leave it for later. Your box, teams and saves are kept.": [
+  "{0}が利用可能です。今すぐインストールするか、後でインストールしてください。ボックス、チーム、セーブデータはそのまま残ります。",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "{0} is waiting. Install it whenever you like.": [
+  "{0}をインストールできます。好きなときにインストールしてください。",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "{0} is downloaded and checked. Install it now, or delete the download.": [
+  "{0}のダウンロードと確認が完了しました。今すぐインストールするか、ダウンロードを削除してください。",
+  "added: the whole sentence, so the word order is right"
+ ],
+ "Trust {0}%": [
+  "信頼度{0}%",
+  "one word for trust mastery (信頼度), as in the Handbook"
+ ],
+ "Trust reward: max its trust (TMR)": [
+  "トラストマスター報酬：信頼度を最大にする（TMR）",
+  "one word for trust mastery (信頼度), as in the Handbook"
+ ],
+ "{0} relics": [
+  "レリック{0}個",
+  "official item name レリック"
+ ],
+ "{0} relic": [
+  "レリック{0}個",
+  "official item name レリック"
+ ],
+ "LB crystals gained": [
+  "獲得したバーストストーン",
+  "official name of the LB crystals"
+ ]
+}

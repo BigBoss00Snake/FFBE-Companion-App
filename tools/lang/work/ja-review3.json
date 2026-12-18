@@ -1,0 +1,54 @@
+{
+ "Accuracy": [
+  "命中率",
+  "as in the effect lines"
+ ],
+ "Survives a fatal blow": [
+  "致死ダメージに耐える",
+  "the term the effect lines use"
+ ],
+ "Starts battle with an effect on": [
+  "バトル開始時に効果発動",
+  "battle = バトル"
+ ],
+ "Escapes battle": [
+  "バトルから逃げる",
+  "battle = バトル"
+ ],
+ "Leaves the battle for a moment": [
+  "一時的にバトルから離脱",
+  "battle = バトル"
+ ],
+ "Faster chains": [
+  "チェイン上昇量アップ",
+  "meaning: the chain grows faster"
+ ],
+ "Draws attacks": [
+  "狙われやすくなる",
+  "glossary"
+ ],
+ "Hides from attacks": [
+  "狙われにくくなる",
+  "meaning: targeted less often"
+ ],
+ "Physical evasion": [
+  "物理回避",
+  "short label"
+ ],
+ "Global ended service on 30 October 2024 and Japan on 31 October 2025, so none of these summons or events can be done any more. The pages record what was available and at what odds.": [
+  "グローバル版は2024年10月30日、日本版は2025年10月31日にサービスを終了したため、ここにある召喚やイベントはもう利用できません。各ページには、当時何が利用でき、どの確率だったかを記録しています。",
+  "a summon is not 挑戦"
+ ],
+ "Evoke an esper": [
+  "幻獣を召喚",
+  "new"
+ ],
+ "FFBE Wiki: {0}": [
+  "FFBE Wiki：{0}",
+  "new"
+ ],
+ "Unique materia": [
+  "ユニークマテリア",
+  "as the \"Unique\" mark"
+ ]
+}

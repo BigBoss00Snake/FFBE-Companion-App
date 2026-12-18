@@ -1,11 +1,12 @@
 // offline.js: the "Exvius Offline" view (fan project by Elvlin). A header toggle switches the whole
 // site between the official archive and what the offline app actually serves.
 // Data: data/offline/* (built by tools/ffbe-offline.mjs from a pinned commit of Elvlin/exvius-offline).
-import { G, load, rows, h, img, fmt, odds, store, cmp, endless, onInput, banner } from './core.js';
-import { section, why, pill, quick, fold, jumpBar, sourcesBlock, notFound, oddsCalc, filterSheet, getCard, plateArt, getGroup, secPair } from './views.js';
+import { gameDesc, G, load, rows, h, img, fmt, odds, store, cmp, endless, onInput, banner } from './core.js';
+import { section, why, pill, quick, fold, jumpBar, sourcesBlock, notFound, oddsCalc, filterSheet, getCard, plateArt, getGroup, secPair, whereTrail } from './views.js';
 import { itemIcon, itemIndex } from './items.js';
 import { summonArt, summonBanner, unitIndex, eoUnits } from './units.js';
 import { bannerImg, artFor, eventArt, shopIndex, eventIndex, shopCards, evenPanels } from './events.js';
+import { nm, both } from './i18n.js';
 
 /* ---------- mode ---------- */
 export const isOffline = () => store.get('source', 'official') === 'offline';
@@ -53,7 +54,7 @@ export async function offlineGet(g) {
 }
 // the kinds of non-summon offline sources, in the order a reader wants them
 const MORE_ORDER = ['Event', 'Free unit', 'Shop', 'Trust Coin shop', 'Clash of Wills', 'Fortuna', 'Login reward', 'Login streak', 'Exploration', 'Treasure chest'];
-const MORE_TONE = { Event: 'red', 'Free unit': 'green', Shop: 'gold', 'Trust Coin shop': 'gold', 'Clash of Wills': 'red', Fortuna: 'nv', 'Login reward': 'cyan', 'Login streak': 'cyan', Exploration: 'green', 'Treasure chest': 'violet' };
+const MORE_TONE = { Event: 'red', 'Quest reward': 'red', 'Summon bonus': 'violet', 'Free unit': 'green', Shop: 'gold', 'Trust Coin shop': 'gold', 'Clash of Wills': 'red', Fortuna: 'nv', 'Login reward': 'cyan', 'Login streak': 'cyan', Exploration: 'green', 'Treasure chest': 'violet' };
 /* ---------- the offline app's own sources as "How to get" cards (unit and item pages) ----------
    rows: [type, where, detail, n] from unit-sources / item `more`. Shops become shop cards (linked to the shop page of
    the currency they take, with its picture); the rest get a plate with the unit's or item's own icon, and a link to
@@ -122,6 +123,14 @@ const pct = p => (p >= 0.0995 ? `${(p * 100).toFixed(1)}%` : p >= 0.00995 ? `${(
 let bIdxP;
 const bannerIndex = () => (bIdxP ??= load('data/offline/banners-index.json').then(ix => rows(ix)));
 const groupLabel = (m, id) => m?.groups.find(g => g.id === id)?.label || (id === 'other' ? 'Other' : id);
+// one name for every season the offline app's Vortex and Summon season dropdowns use (event and summon pages had two
+// lists, and neither had Season 5; owner, 2026-12-17)
+export const SEASON = { standard: 'Permanent', permanent: 'Permanent', season1: 'Season 1', season2: 'Season 2', season3: 'Season 3', season4: 'Season 4', season5: 'Season 5',
+  collaborations: 'Collaborations', special: 'Special events', other: 'Other events' };
+export const seasonLabel = g => SEASON[g] || g;
+// the steps to an event: Vortex, its season (a permanent event shows in every season), then its tab and folders (data/offline/events.json "where")
+const eventSteps = e => ['Vortex', ['standard', 'permanent', 'other'].includes(e.group) ? null : seasonLabel(e.group), ...(e.where || []), e.name];
+const eventNote = e => (e.where?.length ? null : 'The offline app\'s Vortex tree doesn\'t name this event\'s tab: pick its season in the Vortex and look through the tabs.');
 
 /* =========================================================
    Offline banners: the Summon menu, grouped as the app groups it
@@ -135,7 +144,7 @@ export async function bannersView() {
   const save = () => store.set('eo.banners', st);
   const apply = () => {
     const q = st.q.trim().toLowerCase();
-    shown = list.filter(b => (!st.group || b.groups.split(',').includes(st.group)) && (!st.tab || b.tab === st.tab) && (!q || b.name.toLowerCase().includes(q)))
+    shown = list.filter(b => (!st.group || b.groups.split(',').includes(st.group)) && (!st.tab || b.tab === st.tab) && (!q || both(b.name).includes(q)))
       .sort((a, b) => cmp(b.release || '', a.release || '') || cmp(a.name, b.name));
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} banners in ${st.group ? groupLabel(m, st.group) : 'every group'}${st.tab ? ' · ' + st.tab : ''}`;
@@ -146,7 +155,7 @@ export async function bannersView() {
     drawn += next.length;
     grid.append(...next.map(b => h('a.ecard', { href: `#/banner/eo-${b.id}` },
       summonBanner(b.art || artMap[`eo-${b.id}`]?.art, b.icons.split('|'), b.tab, { names: b.name }),
-      h('span.ecard-b', h('span.ecard-t', b.name),
+      h('span.ecard-b', h('span.ecard-t', nm(b.name)),
         h('span.ecard-m', [b.tab, b.release ? fmt.date(b.release, true) : null, b.cost].filter(Boolean).join(' · ')),
         h('span.ecard-p', pill('Exvius Offline', 'violet'), pill(`${fmt.num(b.size)} in pool`, 'steel'))))));
   };
@@ -231,6 +240,8 @@ export async function bannerView(id) {
   const [b, m, artMap, costPage] = await Promise.all([load(`data/offline/banners/${id}.json`), meta(), summonArt(), costPages()]);
   if (!b) return notFound('banner');
   // what a pull costs, linked to that item's page with its picture ("400 × Glasya Labolas Raid Coin")
+  // rewards a pull gives besides the summon, each linked: a unit to its page, an item to its page when it has one
+  const gifts = list => list.map((x, i) => { const pg = !x.uid && costPage.get(x.name); const t = `${fmt.num(x.n)} × ${x.name}`; return [i ? ', ' : '', x.uid ? h('a', { href: `#/unit/${x.uid}` }, t) : pg ? h('a', { href: `#/item/${pg[0]}` }, t) : t]; });
   const costChip = c => { const mm = String(c.label).match(/^([\d,]+)\s*×\s*(.+)$/); const pg = mm && costPage.get(mm[2]); const text = `${c.label}${c.draws > 1 ? ` · ${c.draws} draws` : ''}`;
     return pg ? h('a.pill.costpill', { 'data-tone': 'gold', href: `#/item/${pg[0]}` }, pg[1] ? img(pg[1], '', { w: 18, h: 18, cls: 'ic' }) : null, text) : pill(text, 'gold'); };
   if (!b.art && artMap[`eo-${id}`]) b.art = artMap[`eo-${id}`].art;
@@ -244,12 +255,12 @@ export async function bannerView(id) {
   const count = h('p.status-line', { role: 'status' });
   const draw = () => {
     const q = st.q.trim().toLowerCase();
-    const shown = b.pool.filter(r => !q || r.name.toLowerCase().includes(q));
+    const shown = b.pool.filter(r => !q || both(r.name).includes(q));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(b.pool.length)} in the pool`;
     list.replaceChildren(...shown.slice(0, 300).map(r => h('li.xrow',
       r.t === 'u'
-        ? (r.uid ? h('a.ilink', { href: `#/unit/${r.uid}` }, r.icon ? img(r.icon, '', { w: 42, h: 28, cls: 'uic' }) : h('span.ph-ic', { 'data-tone': 'nv', 'aria-hidden': 'true' }), h('span', r.name)) : h('span.ilink.dead', r.icon ? img(r.icon, '', { w: 42, h: 28, cls: 'uic' }) : null, h('span', r.name)))
-        : (r.key ? h('a.ilink', { href: `#/item/${r.key}` }, itemIcon(r, 28), h('span', r.name)) : h('span.ilink.dead', r.icon ? img(r.icon, '', { w: 28, h: 28, cls: 'ic' }) : null, h('span', r.name))), // a key item with no page still shows its picture
+        ? (r.uid ? h('a.ilink', { href: `#/unit/${r.uid}` }, r.icon ? img(r.icon, '', { w: 42, h: 28, cls: 'uic' }) : h('span.ph-ic', { 'data-tone': 'nv', 'aria-hidden': 'true' }), h('span', nm(r.name))) : h('span.ilink.dead', r.icon ? img(r.icon, '', { w: 42, h: 28, cls: 'uic' }) : null, h('span', nm(r.name))))
+        : (r.key ? h('a.ilink', { href: `#/item/${r.key}` }, itemIcon(r, 28), h('span', nm(r.name))) : h('span.ilink.dead', r.icon ? img(r.icon, '', { w: 28, h: 28, cls: 'ic' }) : null, h('span', nm(r.name)))), // a key item with no page still shows its picture
       h('span.xprice', r.count > 1 ? `×${fmt.num(r.count)} · ` : '', r.rarity ? h('span.rar', r.rarity === 7 ? 'NV' : `${r.rarity}★`) : null, ' ', h('b.num', pct(r.chance))))));
     if (shown.length > 300) list.append(h('li.fine', `Showing 300 of ${fmt.num(shown.length)}. Search to find a specific unit.`));
   };
@@ -261,17 +272,27 @@ export async function bannerView(id) {
     h('header.bhero.ev',
       b.art ? banner(b.art, `${b.name} art`, { eager: true }) : h('div.unitstage', units.slice(0, 4).map(u => (u.icon ? img(u.icon, '', { w: 84, h: 57, cls: 'uic' }) : null))),
       h('div.bhero-info',
-        h('p.eyebrow', `Exvius Offline · ${b.tab} · ${b.groups.map(g => groupLabel(m, g)).join(', ')}`),
-        h('h1.name.sm', b.name),
-        h('div.chips.static', b.steps.length ? pill(`Step-up, ${b.steps.length} steps`, 'gold') : b.costs.map(costChip), b.steps.length && b.lapLimit ? pill(b.lapLimit === 1 ? 'one round' : `${b.lapLimit} rounds`, 'steel') : null,
+        h('p.eyebrow', `Exvius Offline · ${b.tab}`),
+        h('h1.name.sm', nm(b.name)),
+        h('div.chips.static', b.steps.length ? pill(`Step-up, ${b.steps.length} steps`, 'gold') : b.costs.map(c => [costChip(c), c.guarantee ? pill(`${c.draws > 1 ? `${c.draws}-draw` : 'Draw'}: guaranteed ${c.guarantee}`, 'nv') : null]), b.steps.length && b.lapLimit ? pill(b.lapLimit === 1 ? 'one round' : `${b.lapLimit} rounds`, 'steel') : null,
           b.dailyLimit ? pill(`${b.dailyLimit} per day`, 'steel') : null, b.weeklyLimit ? pill(`${b.weeklyLimit} per week`, 'steel') : null, b.purchaseLimit ? pill(`limit ${b.purchaseLimit}`, 'steel') : null),
-        b.release ? h('p.dim', `${b.release > '2025-10-31' ? 'Added to the offline app' : 'Original release'} ${fmt.date(b.release)}. Always open in the offline app.`) : h('p.dim', 'Always open in the offline app.'),
+        // what a pull gives besides the summon (Summon Coin, NV Exchange Ticket ...), linked like the costs (2026-12-17)
+        ...b.costs.filter(c => c.bonus?.length).map(c => h('p.sbonus', `With each ${c.draws > 1 ? `${c.draws}-draw` : 'draw'} (${c.label}): `, gifts(c.bonus))),
+        // a free 11-summon after N paid ones (v0.2.11)
+        b.free ? h('p.sbonus', h('b', `Free ${b.free.draws}-draw`), b.free.after ? ` after every ${b.free.after} paid ${b.costs.at(-1)?.draws || 11}-draws on this banner` : '',
+          b.free.guarantee ? `, guaranteed ${b.free.guarantee}` : '', b.free.bonus?.length ? ['. Also gives: ', gifts(b.free.bonus)] : '', '.') : null,
+        whereTrail(['Summon', b.groups.map(g => seasonLabel(g)).join(' or '), b.tab, b.name]),
+        h('p.dim', b.release ? `${b.release > '2025-10-31' ? 'Added to the offline app' : 'First ran'} ${fmt.date(b.release, true)} · always open in the offline app` : 'Always open in the offline app'),
         b.rateNotice ? h('p.basis', b.rateNotice) : null)),
     h('div.answers.compact', { role: 'list' },
+      quick('Summon tab', h('b.big', b.tab), b.groups.map(g => seasonLabel(g)).join(' or ')),
       quick('Pool size', h('b.big', fmt.num(b.pool.length)), b.mixed ? 'units and items' : 'units'),
       ...Object.entries(byRar).sort((a, c) => rarRank(c[0]) - rarRank(a[0])).slice(0, 4).map(([k, v]) => quick(`${k} total`, h('b.big', pct(v)), 'per draw'))),
+    // the same section menu as an event page
+    jumpBar([b.steps.length ? ['steps', 'Step-up'] : null, top ? ['odds', 'Odds'] : null, ['pool', 'Drop rates'], b.notes ? ['notes', 'Notes'] : null, ['sources', 'Sources']].filter(Boolean)),
     b.steps.length ? section('steps', 'Step-up', 'nv', h('ol.steps', b.steps.map(s => h('li.step', h('div.step-to', h('span', `Step ${s.step}`)),
-      h('div.mats', pill(s.label, 'gold'), pill(`${s.draws} draws`, 'steel'), s.guarantee ? pill(`Guaranteed ${s.guarantee}`, 'nv') : null))))) : null,
+      h('div.mats', pill(s.label, 'gold'), pill(`${s.draws} draws`, 'steel'), s.guarantee ? pill(`Guaranteed ${s.guarantee}`, 'nv') : null),
+      s.bonus?.length ? h('p.sbonus', 'Also gives: ', gifts(s.bonus)) : null)))) : null,
     top ? section('odds', `Odds for ${top.name}`, 'gold', why('The most likely unit on this banner. Open any unit for its own best banner.'), oddsCalc(top.chance, top.name, { plan })) : null,
     section('pool', 'Drop rates', 'cyan',
       why('Exactly what the offline app\'s Drop Rates screen shows: each reward\'s chance per draw. Guaranteed slots and step bonuses are listed above.'),
@@ -285,7 +306,10 @@ export async function bannerView(id) {
 // ways: [[type, where, detail]] for a unit the offline app's own lists don't cover (its own event units)
 export async function unitSection(uid, name, ways) {
   const [map, list, artMap, us, ui] = await Promise.all([load('data/offline/unit-banners.json'), bannerIndex(), summonArt(), load('data/offline/unit-sources.json'), unitIndex()]);
-  const mine = map?.[uid] || [];
+  // the unit's own featured summons first (Journey Seeker Bartz Featured Summon, 1%, came after ticket summons at 1.9%),
+  // then the rest by chance; `best` stays the highest chance (2026-12-17)
+  const all = map?.[uid] || [];
+  const mine = [...all.filter(x => x[2]), ...all.filter(x => !x[2])];
   const other = ways || us?.[uid] || [];
   const icon = ui.byId.get(uid)?.icon;
   const otherCards = other.length ? await moreCards(other, icon ? img(icon, '', { w: 84, h: 57, cls: 'uic' }) : null) : [];
@@ -294,10 +318,10 @@ export async function unitSection(uid, name, ways) {
   if (!mine.length) return h('div', section('eo-get', 'How to get', 'violet',
     why(other.length ? `${name} is not in any summon pool the offline app serves; it is given out these ways.` : story ? `${name} comes from the story or an event. The offline app keeps every quest, and every event stays open in its Vortex.` : `No source in the offline app is recorded for ${name}: it is not in any summon pool, free claim, shop or reward list.`),
     getGroup(null, otherCards, 6, 'ways')));
-  const best = mine[0], bestFile = await load(`data/offline/banners/${best[0]}.json`);
+  const best = all[0], bestFile = await load(`data/offline/banners/${best[0]}.json`);
   return h('div',
     section('eo-get', 'How to get', 'violet',
-      why(`Every banner in the offline app whose pool includes ${name}, best chance first (all always open in its Summon menu)${otherCards.length ? ', then the other ways it is given out' : ''}. Tap a card for its page.`),
+      why(`Every banner in the offline app whose pool includes ${name}: the ones that feature it first, then best chance first (all always open in its Summon menu)${otherCards.length ? ', then the other ways it is given out' : ''}. Tap a card for its page.`),
       getGroup(otherCards.length ? 'Summons' : null, mine.map(([bid, p]) => summonCard(bRow(bid), bid, p, artMap)), 4, 'banners'),
       getGroup('Other ways', otherCards, 6, 'ways')),
     section('eo-odds', 'Odds', 'gold', why(`On its best banner in the offline app (${bRow(best[0])?.name || best[0]}).`), oddsCalc(best[1], name, bestFile ? { plan: (await costPlan(bestFile)).stagesFor(best[1]) } : {})));
@@ -342,7 +366,7 @@ export async function eventsView() {
   const save = () => store.set('eo.events', st);
   const apply = () => {
     const q = st.q.trim().toLowerCase();
-    shown = d.events.filter(e => (!st.group || e.group === st.group) && (!q || (e.name || '').toLowerCase().includes(q)))
+    shown = d.events.filter(e => (!st.group || e.group === st.group) && (!q || both(e.name).includes(q)))
       .sort((a, b) => cmp(b.release || '', a.release || ''));
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} events${st.group ? ' in ' + (GROUP_LABEL[st.group] || st.group) : ''} · all always available`;
@@ -356,7 +380,7 @@ export async function eventsView() {
       // an event without a wiki page opens its offline page (Vortex banner and rewards)
       return h('a.ecard', { href: e.key ? `#/event/${e.key}` : `#/event/eo-${e.area}` },
         bannerImg(e.key ? artFor(e.key, o?.banner) : e.art || null, '', false, e.name, GROUP_LABEL[e.group] || e.group),
-        h('span.ecard-b', h('span.ecard-t', e.name),
+        h('span.ecard-b', h('span.ecard-t', nm(e.name)),
           h('span.ecard-m', [GROUP_LABEL[e.group] || e.group, e.release ? `first ran ${fmt.date(e.release, true)}` : null].filter(Boolean).join(' · ')),
           h('span.ecard-p', openPill(e), o?.items ? pill(`${o.items} items`, 'gold') : e.items ? pill(`${e.items.length} items`, 'gold') : null)));
     }));
@@ -378,12 +402,18 @@ export async function eventsView() {
 export async function eventChip(key) {
   const d = await load('data/offline/events.json');
   const e = d?.events.find(x => x.key === key);
-  return e ? pill(`Exvius Offline: always open · ${GROUP_LABEL[e.group] || e.group}`, 'violet') : pill('Not in the Exvius Offline Vortex', 'steel');
+  return e ? pill('Exvius Offline: always open', 'violet') : pill('Not in the Exvius Offline Vortex', 'steel');
+}
+// the official event page's "How to get there" on the Offline side
+export async function eventTrail(key) {
+  const d = await load('data/offline/events.json');
+  const e = d?.events.find(x => x.key === key);
+  return e ? whereTrail(eventSteps(e), eventNote(e)) : null;
 }
 
 // "Always open", or for a time-limited event (archive "ends") its last day, then "Ended" once that day has passed
 const openPill = (e, group) => {
-  const tail = group ? ` · ${group}` : '';
+  const tail = group ? ` · ${group}` : ''; // (event pages leave the season to the trail)
   if (!e.ends) return pill(`Always open${tail}`, 'violet');
   const over = new Date(`${e.ends}T23:59:59`) < new Date();
   return pill(`${over ? 'Ended' : 'Open until'} ${fmt.date(e.ends)}${tail}`, over ? 'steel' : 'gold');
@@ -395,7 +425,7 @@ export async function bundlesSection() {
   if (!b?.length) return null;
   return section('bundles', `Bundles in Exvius Offline (${b.length})`, 'violet',
     why('Former cash bundles are bought with Lapis at the original 120-Lapis-per-$0.99 rate, rounded up and never below the Lapis they contain.'),
-    h('ul.xlist', fold(b.map(x => h('li.xrow', h('span.ilink.dead', h('span', x.name)),
+    h('ul.xlist', fold(b.map(x => h('li.xrow', h('span.ilink.dead', h('span', nm(x.name))),
       h('span.xprice', h('b.num', fmt.num(x.price)), ` ${x.currency}`, x.usd ? h('span.dim', ` (was $${x.usd})`) : null, x.limit ? h('span.dim', ` · ${x.limit}`) : null))), 10, 'bundles')));
 }
 
@@ -422,7 +452,7 @@ export async function unitQuick(uid, ways) {
   // event that gives it
   const pic = (label, href, name, extra, art) => h('div.qa.qa-pic', { class: art ? null : 'nopic' },
     art ? h(href ? 'a.qa-art' : 'span.qa-art', href ? { href, 'aria-hidden': 'true', tabindex: '-1' } : {}, art) : null,
-    h('div.qa-b', h('span.qa-l', label), h('span.qa-v', href ? h('a', { href }, name) : name), extra ? h('span.qa-x', extra) : null));
+    h('div.qa-b', h('span.qa-l', label), h('span.qa-v', href ? h('a', { href }, nm(name)) : name), extra ? h('span.qa-x', extra) : null));
   if (b) return h('div.answers', { role: 'list' },
     pic('Best offline banner', `#/banner/eo-${best[0]}`, b.name, `${b.tab} · always open`, summonBanner(b.art || artMap[`eo-${b.id}`]?.art, b.icons.split('|'))),
     quick('Chance per draw', h('b.big', pct(best[1])), 'on that banner'),
@@ -436,21 +466,21 @@ export async function unitQuick(uid, ways) {
 }
 
 /* ---------- an offline event with no page of ours (#/event/eo-<area>): its Vortex banner, details and rewards ---------- */
-const EO_LABEL = { standard: 'Permanent', permanent: 'Permanent', season1: 'Season 1', season2: 'Season 2', season3: 'Season 3', season4: 'Season 4', collaborations: 'Collab', other: 'Other events' };
 export async function eoEventView(area) {
   const [d, ii, ui, m] = await Promise.all([load('data/offline/events.json'), itemIndex(), unitIndex(), meta()]);
   const e = d?.events.find(x => x.area === area);
   if (!e) return notFound('event');
   if (e.key) { location.replace(`#/event/${e.key}`); return h('div.page'); } // it has a full page: go there
-  const group = EO_LABEL[e.group] || e.group;
+  const group = seasonLabel(e.group);
   const hero = h('header.bhero.ev',
     bannerImg(e.art || null, `${e.name} banner`, true, e.name, e.kind || group),
     h('div.bhero-info',
       h('p.eyebrow', ['Exvius Offline', e.kind].filter(Boolean).join(' · ')),
-      h('h1.name.sm', e.name),
-      h('div.chips.static', openPill(e, group), e.collab ? pill(e.collab, 'gold') : null),
-      e.release ? h('p.dim', `First ran ${fmt.date(e.release, true)}`) : null,
-      h('p.dim', 'In the offline app\'s Vortex. The original event has no page on the FFBE Wiki under this name, so this page is built from the offline app\'s own records.')));
+      h('h1.name.sm', nm(e.name)),
+      h('div.chips.static', openPill(e), e.collab ? pill(e.collab, 'gold') : null),
+      whereTrail(eventSteps(e), eventNote(e)),
+      h('p.dim', e.release ? `First ran ${fmt.date(e.release, true)} · ${e.ends ? 'time-limited' : 'always open in the offline app'}` : 'Always open in the offline app'),
+      h('p.basis', 'The original event has no page on the FFBE Wiki under this name, so this page is built from the offline app\'s own records.')));
   const itemCards = (e.items || []).map(([k, type, n]) => {
     const it = ii.byKey.get(k);
     return getCard({ tag: type, tone: MORE_TONE[type] || 'gold', href: `#/item/${k}`, title: it?.name || k,
@@ -462,7 +492,15 @@ export async function eoEventView(area) {
       art: plateArt(r?.icon ? img(r.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, r?.name || u) });
   });
   const any = itemCards.length || unitCards.length;
-  const detail = e.detail ? eoSections(await eoDetail(e.area)) : [];
+  const det = e.detail ? await eoDetail(e.area) : null;
+  const detail = det ? eoSections(det) : [];
+  // the same row of figures as a summon or official event page
+  const answers = h('div.answers.compact', { role: 'list' },
+    quick('Vortex tab', h('b.big', e.where?.[0] || '–'), e.where?.slice(1).join(' › ') || 'not recorded'),
+    quick('Season', h('b.big', group), e.kind || 'event'),
+    det?.battles?.length ? quick('Battles', h('b.big', fmt.num(det.battles.length)), 'with their own rewards') : null,
+    det?.raid?.milestones?.length ? quick('Score rewards', h('b.big', fmt.num(det.raid.milestones.length)), det.raid.coin ? `and ${det.raid.coin.name || 'a raid coin'}` : 'milestones') : null,
+    (e.items?.length || e.units?.length) ? quick('Rewards', h('b.big', fmt.num((e.items?.length || 0) + (e.units?.length || 0))), 'items and units') : null);
   const panels = evenPanels([detail,
     detail.length && !any ? null : section('rewards', 'Rewards', 'gold',
       why(any ? 'What the offline app records this event giving. Tap a card for its page.' : 'The offline app records no item or unit rewards for this event beyond its quests\' usual drops.'),
@@ -471,7 +509,7 @@ export async function eoEventView(area) {
     section('sources', 'Where this data comes from', 'steel',
       h('p.ab-t', `Exvius Offline ${m?.appVersion || ''} (event_archive.json and its reward tables). Banner from the offline app's own Vortex art.`),
       e.source ? h('p.hero-acts', h('a.btn.sm.extbtn', { href: e.source, target: '_blank', rel: 'noopener' }, 'Event page the offline app used', h('span.ext', { 'aria-hidden': 'true' }, '↗'))) : null)]);
-  return h('div.page.entity.even', hero,
+  return h('div.page.entity.even', hero, answers,
     detail.length ? jumpBar(panels.order([...detail.map(s => [s.id, { 'eo-raid': 'Raid', 'eo-battles': 'Battles', 'eo-score': 'Score rewards' }[s.id]]), any ? ['rewards', 'Rewards'] : null, ['sources', 'Sources']].filter(Boolean))) : null,
     panels.rows);
 }
@@ -479,13 +517,13 @@ export async function eoEventView(area) {
 /* ---------- Exvius Offline event detail: battles, raid rules and score rewards (tools/eo-detail.mjs) ---------- */
 // a reward as a link to its page, with its picture: item, recipe (its crafted item), unit, offline-only unit, vision card
 // the offline archive's event groups, as the filter and cards name them
-const GROUP_LABEL = { standard: 'Permanent', permanent: 'Permanent', season1: 'Season 1', season2: 'Season 2', season3: 'Season 3', season4: 'Season 4', collaborations: 'Collab', other: 'Other events' };
+const GROUP_LABEL = SEASON;
 // where a reward or shop offer links: its item, unit (or offline-only unit) or vision card page
 const eoHref = x => (x.k === 'i' || x.k === 'r' || (x.k === 'x' && x.id) ? `#/item/${x.id}` : x.k === 'u' ? `#/unit/${x.id}` : x.k === 'eu' ? `#/unit/eo-${x.id}` : x.k === 'v' ? `#/vc/${x.id}` : null);
 function eoReward(x) {
   const pic = x.k === 'l' ? img(G.cfg.currency.premium.icon, '', { w: 24, h: 24 }) : x.icon
     ? img(x.icon, '', x.k === 'u' ? { w: 42, h: 28 } : x.k === 'v' ? { w: 21, h: 28, cls: 'ic' } : { w: 24, h: 24, cls: 'ic' }) : null;
-  const text = h('span', x.name, x.n > 1 ? h('b.num', ` ×${fmt.num(x.n)}`) : '', x.pct != null ? h('span.dim', ` ${x.pct}%`) : '');
+  const text = h('span', nm(x.name), x.n > 1 ? h('b.num', ` ×${fmt.num(x.n)}`) : '', x.pct != null ? h('span.dim', ` ${x.pct}%`) : '');
   const href = eoHref(x); // x with an id: an offline-only item's page (eo-…)
   return href ? h('a.ilink.rw', { href }, pic, text) : h('span.ilink.rw', pic, text);
 }
@@ -507,7 +545,7 @@ export async function eoShopView(slug) {
     : x.icon ? img(x.icon, '', x.k === 'u' ? { w: 72, h: 48, cls: 'uic' } : x.k === 'v' ? { w: 36, h: 48, cls: 'ic vcic' } : { w: 48, h: 48, cls: 'ic' }) : null);
   const tile = x => h(href(x) ? 'a.xtile' : 'span.xtile', href(x) ? { href: href(x) } : {},
     h('span.xtile-ic', pic(x), x.n > 1 ? h('b.xtile-q', `×${fmt.num(x.n)}`) : null),
-    h('span.xtile-n', x.name),
+    h('span.xtile-n', nm(x.name)),
     h('span.xtile-m', [kindOf(x).replace(/s$/, ''), x.limit ? `Limit ${fmt.num(x.limit)}` : null].filter(Boolean).join(' · ')),
     h('span.xtile-p', curIcon(18), h('b.num', fmt.num(x.price))));
   let at = 0;
@@ -522,13 +560,13 @@ export async function eoShopView(slug) {
   const strip = cur ? h('div.xcur', curIcon(40),
     h('div.xcur-t',
       h('p.xcur-l', 'Shop currency'),
-      cur.id ? h('a.xcur-n', { href: `#/item/${cur.id}` }, cur.name) : h('b.xcur-n', cur.name),
+      cur.id ? h('a.xcur-n', { href: `#/item/${cur.id}` }, cur.name) : h('b.xcur-n', nm(cur.name)),
       h('p.xcur-d', `A permanent shop in the Exvius Offline app. Each price is per purchase${cur.name ? ` in ${cur.name}` : ''}, and Limit is how many times you can buy it${d.resetMonths ? ` (the limits reset every ${d.resetMonths} months)` : ''}.`))) : null;
   return h('div.page.entity',
     h('header.bhero.ev', h('div.shop-ic', curIcon(96)),
       h('div.bhero-info',
         h('p.eyebrow', 'Exchange shop · Exvius Offline'),
-        h('h1.name.sm', d.name),
+        h('h1.name.sm', nm(d.name)),
         cur?.id ? h('p', h('a.ilink', { href: `#/item/${cur.id}` }, curIcon(28), h('span', `How to earn ${cur.name}`))) : null)),
     h('div.answers.compact', { role: 'list' },
       quick('Offers', h('b.big', fmt.num(d.products.length)), cats.map(([k]) => k).join(', ')),
@@ -581,17 +619,20 @@ export async function eoItemView(key) {
   const unitGet = unitRows.map(x => getCard({ tag: x.how, tone: 'green', href: `#/unit/eo-${x.uid}`,
     art: plateArt(uIcon(x.uid) ? img(uIcon(x.uid), '', { w: 42, h: 28, cls: 'uic' }) : null, x.unit), title: x.unit,
     meta: x.how === 'Trust reward' ? 'Given when this unit reaches 100% trust (TMR)' : 'This unit\'s super trust reward (STMR)' }));
-  const gets = [getGroup('Events', eventCards, 6, 'events'), getGroup('Shops', shopCardsGet, 6, 'shops'), getGroup('Summons', summonGet, 4, 'banners'), getGroup('Units', unitGet, 6, 'units')].filter(Boolean);
+  // the other ways the build found (event exchanges, summon bonuses: item-sources under its eo- key, 2026-12-17)
+  const moreRows = (await load('data/offline/item-sources.json'))?.[`eo-${key}`]?.more || [];
+  const moreGet = moreRows.length ? await moreCards(moreRows, pic(48)) : [];
+  const gets = [getGroup('Events', eventCards, 6, 'events'), getGroup('Shops', shopCardsGet, 6, 'shops'), getGroup('Summons', summonGet, 4, 'banners'), getGroup('Units', unitGet, 6, 'units'), getGroup('Other ways', moreGet, 6, 'ways')].filter(Boolean);
   const uses = [getGroup('Summons it pays for', useBanners, 6, 'banners'), getGroup('Shops paid in it', useShops, 6, 'shops')].filter(Boolean);
-  const nGet = d.get.events.length + d.get.shops.length + d.get.banners.length + unitRows.length;
+  const nGet = d.get.events.length + d.get.shops.length + d.get.banners.length + unitRows.length + moreRows.length;
   return h('div.page.entity.item-page',
     h('header.hero.item', { 'data-tone': 'steel' },
       h('div.hero-stage.item', h('div.hero-glow', { 'aria-hidden': 'true' }), d.icon ? img(d.icon, d.name, { cls: 'item-ic', w: 69, h: 69, eager: true }) : pic(96)),
       h('div.hero-info',
         h('p.eyebrow', `${(d.kind || 'item').replace(/^./, c => c.toUpperCase())}${d.offlineOnly ? ' · Exvius Offline only' : ''}`),
-        h('h1.name', d.name),
+        h('h1.name', nm(d.name)),
         d.offlineOnly ? h('div.chips.static', pill('Only in Exvius Offline', 'violet', { title: 'An item the offline app added; the original game data has no record of it' })) : null,
-        d.descLong || d.desc ? h('blockquote.desc', d.descLong || d.desc) : null)),
+        d.descLong || d.desc ? gameDesc('blockquote.desc', d.key, d.descLong || d.desc) : null)),
     h('div.answers.compact', { role: 'list' },
       quick('Ways to get', h('b.big', fmt.num(nGet)), [byArea.size ? `${byArea.size} event${byArea.size > 1 ? 's' : ''}` : null, d.get.shops.length ? `${d.get.shops.length} shop${d.get.shops.length > 1 ? 's' : ''}` : null, unitRows.length ? `${unitRows.length} unit${unitRows.length > 1 ? 's' : ''}` : null, d.get.banners.length ? `${d.get.banners.length} summon${d.get.banners.length > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ') || 'none recorded'),
       uses.length ? quick('Used for', h('b.big', fmt.num(d.use.shops.length + d.use.banners.length)), [d.use.banners.length ? `${d.use.banners.length} summon${d.use.banners.length > 1 ? 's' : ''}` : null, d.use.shops.length ? `${d.use.shops.length} shop${d.use.shops.length > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')) : null),
@@ -616,7 +657,7 @@ function eoSections(d, { onWiki = false, ids = 'eo' } = {}) {
     h('p.small', [b.energy ? `${b.energy} energy` : null, b.waves ? `${b.waves} battle${b.waves > 1 ? 's' : ''}` : null, b.gil ? `${fmt.num(b.gil)} gil` : null, b.exp ? `${fmt.num(b.exp)} unit EXP` : null].filter(Boolean).join(' · ') || null),
     raid?.after?.[b.id] ? h('p.small.dim', `Opens after you clear ${names[raid.after[b.id]] || 'the battle before'}.`) : null,
     b.bosses.length ? h('p.small', h('span.dim', b.bosses.some(x => x.boss) ? 'Boss: ' : 'Enemies: '),
-      b.bosses.map((x, i) => [i ? ', ' : '', h('b', x.name), x.level > 1 ? ` Lv ${x.level}` : '', x.hp ? h('span.dim', ` · ${bigNum(x.hp)} HP`) : ''])) : null,
+      b.bosses.map((x, i) => [i ? ', ' : '', h('b', nm(x.name)), x.level > 1 ? ` Lv ${x.level}` : '', x.hp ? h('span.dim', ` · ${bigNum(x.hp)} HP`) : ''])) : null,
     (() => {
       const rows = [
         raid?.eligible?.[b.id]?.length ? h('li.evm-note', h('span.evm-t', 'Party needed (one of)'), h('span.evm-r', raid.eligible[b.id].map(eoReward))) : null,
@@ -653,12 +694,3 @@ export async function eventSections(key) {
   return { secs, nav: secs.map(s => [s.id, label[s.id] || 'Exvius Offline']) };
 }
 
-// the Units list on the Exvius Offline side: the units only the offline app has, above the rest
-export async function offlineOnlyUnits() {
-  const list = await eoUnits();
-  if (!list.length) return null;
-  return h('section.eo-only', { 'aria-label': 'Units only in Exvius Offline' },
-    h('h2.sub', `Only in Exvius Offline (${list.length})`),
-    h('div.eo-only-row', list.map(u => h('a.itile', { href: `#/unit/${u.id}`, 'data-tone': 'violet' },
-      u.icon ? img(u.icon, '', { w: 42, h: 28, cls: 'uic' }) : h('span.ph-ic', { 'data-tone': 'violet', 'aria-hidden': 'true' }), h('span.itile-n', u.name), h('span.itile-m', `${u.rarity} · added by the fan project`)))));
-}

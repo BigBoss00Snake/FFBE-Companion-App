@@ -1,0 +1,22 @@
+{
+  "id": "exvius-offline",
+  "title": "Exvius Offline",
+  "cat": "This site",
+  "level": "Beginner",
+  "summary": "What the fan project Exvius Offline is, how it differs from the original game, and how this site follows it.",
+  "tags": ["offline", "exvius offline", "eo", "fan project", "save", "private server", "season", "mailbox"],
+  "body": [
+    { "h": "What it is" },
+    { "p": "**Exvius Offline** is a fan project by Elvlin that keeps FFBE playable after the official servers closed (Global on 30 October 2024, Japan on 31 October 2025). It runs the original game on your own device, with its own server built from the game's data. It is not an official Square Enix product." },
+    { "p": "This site has two sides: **Official** (the game as it was) and **Exvius Offline** (what the offline app has today). Switch with the toggle at the top. Each side keeps its own box, favourites and filters." },
+    { "h": "How it differs from the original game" },
+    { "ul": ["Every event in the Vortex is always open, and you choose which era you see with a **season** dropdown (Season 1 to Season 5, and Collaborations).", "The Summon screen has a season dropdown too, and each summon keeps its own rates, guarantees, bonus rewards and step-ups.", "Some units, items and summons exist only in the offline app (for example Christmas Thief Xon). This site marks them EO.", "Former cash bundles are sold for Lapis, and quest Lapis can be earned again by replaying stages.", "Some units can be claimed once from the **mailbox** (88 of them). The Collection's Sets show them under \"Free in the mailbox\"."] },
+    { "h": "Finding an event or a summon" },
+    { "p": "Every event and summon page on the Offline side has a **How to get there** box with the steps: for example Vortex → Season 5 → Nemeses → Raids → Heavenly Capital Assault. The Vortex's tabs are Events, Enhance, Special, Nemeses and Chronicle." },
+    { "h": "Your save" },
+    { "p": "You can import your Exvius Offline save on the Account page. The site then knows your units, their gear and your items: My Box, the Collection and the Team Builder use it. The save is only read in your browser, never changed and never uploaded." },
+    { "tip": "After an Exvius Offline update, the site's Offline side is rebuilt from the new release, so new summons, shops and rewards appear here with their sources." }
+  ],
+  "links": [["Account and save import", "#/account"], ["Collection: sets", "#/box?view=sets"], ["Events", "#/events"]],
+  "sources": ["site:Exvius Offline release notes (v0.2.7 to v0.2.11) and its data, as built into this site"]
+}

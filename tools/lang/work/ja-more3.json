@@ -1,0 +1,23 @@
+{
+ "Every unit from S to F. The kit score is read from each unit's abilities at its best form: its damage, how well it tanks, heals and supports, and how many of those jobs it does. Later units carry bigger numbers, so \"All units\" puts Japan's newest units on top; \"Global units\" ranks Global's roster, as the community lists do. Tap a unit for its page; hold or hover for its scores.": "全ユニットのSからFまでの評価です。性能スコアは、最も強い形態のアビリティから読み取っています：ダメージ、タンク・回復・サポートとしての働き、こなせる役割の数。後に登場したユニットほど数値が大きいため、「全ユニット」では日本版の最新ユニットが上位になります。「グローバル版のユニット」は、コミュニティのリストと同じくグローバル版のユニットだけで順位を付けています。タップするとユニットのページが開き、長押しまたはカーソルを合わせるとスコアが表示されます。",
+ "Show all {0} ways": "入手方法{0}件をすべて表示",
+ "Show all {0} places": "場所{0}件をすべて表示",
+ "Show all {0} offers": "商品{0}件をすべて表示",
+ "Magic evasion": "魔法回避",
+ "step {0}": "ステップ{0}",
+ "{0} pulls": "{0}回",
+ "{0} sprite": "{0}のスプライト",
+ "level {0} ({1} levels)": "レベル{0}（{1}段階）",
+ "Convert a base NV unit in exchange for {0} fragments and {1} pearl.": "初期NVユニットを欠片{0}個と珠{1}個に変換。",
+ "Convert a base NV unit in exchange for {0} fragments and {1} pearls.": "初期NVユニットを欠片{0}個と珠{1}個に変換。",
+ "Convert a {0}★ unit in exchange for {1} fragments and {2} pearls.": "{0}★ユニットを欠片{1}個と珠{2}個に変換。",
+ "fire": "火",
+ "ice": "氷",
+ "lightning": "雷",
+ "water": "水",
+ "wind": "風",
+ "earth": "土",
+ "light": "光",
+ "dark": "闇",
+ "evocation": "召喚"
+}

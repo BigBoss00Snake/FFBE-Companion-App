@@ -3,6 +3,7 @@
 import { load, h, fmt, store, img, onInput } from './core.js';
 import { why, pill, filterSheet } from './views.js';
 import { itemIcon } from './items.js';
+import { nm, both } from './i18n.js';
 
 const RANKS = ['S', 'A', 'B', 'C', 'D'];
 // each rank is its own framed panel, its gem in the rank badge's colour (owner, 2026-12-10: each rank in its own box,
@@ -36,23 +37,23 @@ export async function expeditionsView() {
   let nShown = 0; // for the filter sheet's "Show N expeditions"
   const apply = () => {
     const q = st.q.trim().toLowerCase();
-    const shown = d.list.filter(x => (!st.rank || x.rank === st.rank) && (!st.reward || x.reward.type === st.reward) && (!q || x.name.toLowerCase().includes(q) || (x.reward.name || '').toLowerCase().includes(q)));
+    const shown = d.list.filter(x => (!st.rank || x.rank === st.rank) && (!st.reward || x.reward.type === st.reward) && (!q || both(x.name).includes(q) || (x.reward.name || '').toLowerCase().includes(q)));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(d.list.length)} expeditions`;
     nShown = shown.length;
     list.replaceChildren(...RANKS.filter(r => shown.some(x => x.rank === r)).map(r => rankBox(r, shown.filter(x => x.rank === r).length,
       h('ul.rowlist', shown.filter(x => x.rank === r).map(x => h('li.exrow',
         h('span.exr', { 'data-r': x.rank }, x.rank),
         h('div.ex-b',
-          h('p.ex-t', x.name),
+          h('p.ex-t', nm(x.name)),
           h('p.get-m', [`${fmt.num(x.cost)} cost`, time(x), `${x.units} unit${x.units > 1 ? 's' : ''}`, x.relics ? `${x.relics} relic${x.relics > 1 ? 's' : ''}` : null, x.required ? `needs ${x.required}` : null].filter(Boolean).join(' · ')),
           h('div.pills',
             x.unitBonus ? pill(`+${x.unitBonus.bonus}% with ${x.unitBonus.value} units`, 'cyan') : null,
             x.statBonus.length ? pill(`Stat bonus: ${x.statBonus.join('/')}`, 'steel') : null,
             x.itemBonus.map(b => pill(`+${b.bonus}% with ${b.n} ${b.name}`, 'violet', { icon: b.icon })))),
         h('div.ex-rw',
-          x.reward.item ? h('a.ilink', { href: `#/item/${x.reward.item}` }, itemIcon({ icon: x.reward.icon }, 28), h('span', x.reward.name))
-            : x.reward.unit ? h('a.ilink', { href: `#/unit/${x.reward.unit}${x.reward.form ? `?form=${encodeURIComponent(x.reward.form)}` : ''}` }, rewardPic(x), h('span', x.reward.name))
-            : h('span.ilink.dead', rewardPic(x) || h('span.xt', TYPES[x.reward.type] || x.reward.type), h('span', x.reward.name)),
+          x.reward.item ? h('a.ilink', { href: `#/item/${x.reward.item}` }, itemIcon({ icon: x.reward.icon }, 28), h('span', nm(x.reward.name)))
+            : x.reward.unit ? h('a.ilink', { href: `#/unit/${x.reward.unit}${x.reward.form ? `?form=${encodeURIComponent(x.reward.form)}` : ''}` }, rewardPic(x), h('span', nm(x.reward.name)))
+            : h('span.ilink.dead', rewardPic(x) || h('span.xt', TYPES[x.reward.type] || x.reward.type), h('span', nm(x.reward.name))),
           x.reward.n > 1 ? h('b.num', ` ×${fmt.num(x.reward.n)}`) : null)))))));
     if (!shown.length) list.append(h('div.empty', h('p', 'No expedition matches these filters.')));
   };

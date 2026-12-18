@@ -12,20 +12,23 @@ import * as EX from './expeditions.js';
 import * as TM from './team.js';
 import * as SV from './save.js';
 import { applyLook } from './look.js';
+import { LANG, LANGS, setLang, initLang, tr } from './i18n.js';
 
 const routes = {
   '': V.homeView, home: V.homeView,
-  units: U.unitsView, // (the ?form= / ?ex= / ?shift= options reach the unit page: links from Expeditions and My Box open an exact form, and a
+  handbook: (id) => import('./handbook.js').then(m => m.handbookView(id)), // guides to the game (owner, 2026-12-17)
+  units: U.unitsView, tiers: (id, q) => import('./tiers.js').then(m => m.tiersView(id, q)), // the Tier List, opened from the Units page // (the ?form= / ?ex= / ?shift= options reach the unit page: links from Expeditions and My Box open an exact form, and a
   // reload keeps the form the switch wrote into the address; until 2026-12-10 this route dropped them)
   unit: (id, q) => U.unitView(id, q), // every unit, the ones only Exvius Offline has (eo-<id>) included: one template
   items: I.itemsView, item: id => (String(id).startsWith('eo-') ? O.eoItemView(id.slice(3)) : I.itemView(id)), // eo-: an item only Exvius Offline has
   banners: () => (O.isOffline() ? O.bannersView() : U.bannersView()),
   banner: id => (id.startsWith('eo-') ? O.bannerView(id.slice(3)) : U.bannerView(id)),
   events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: id => (id.startsWith('eo-') ? O.eoEventView(id.slice(3)) : EV.eventView(id)), shops: EV.shopsView, shop: id => (String(id).startsWith('eo-') ? O.eoShopView(id.slice(3)) : EV.shopView(id)), about: V.aboutView,
+  skills: () => import('./skills.js').then(m => m.skillsView()), skill: name => import('./skills.js').then(m => m.skillView(name)), // every skill and who has it (owner, 2026-12-18)
   visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, account: SV.campaignView, campaign: SV.campaignView, // Campaign was renamed Account; old links still work
 };
 // which nav tab lights up for each route
-const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', item: 'items', items: 'items', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'account', account: 'account' };
+const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', tiers: 'units', item: 'items', items: 'items', skill: 'skills', skills: 'skills', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', handbook: 'handbook', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'account', account: 'account' };
 
 const NS = 'http://www.w3.org/2000/svg';
 function glyph(name) {
@@ -108,7 +111,7 @@ async function route() {
   const inMore = !!document.querySelector('.more-sheet a[aria-current]');
   document.querySelector('.nav-more')?.classList.toggle('cur', inMore);
   const h1 = node.querySelector('h1');
-  document.title = `${h1 && name ? h1.textContent + ' · ' : ''}${G.cfg.short} Companion`;
+  document.title = `${h1 && name ? h1.textContent + ' · ' : ''}${G.cfg.short} ${tr('Companion')}`;
 }
 
 /* ---------- the Account button (top right, Offline side): the profile icon you chose, and a menu of its sections ---------- */
@@ -124,6 +127,18 @@ function accountButton() {
   addEventListener('keydown', e => { if (e.key === 'Escape' && !acctMenu.hidden) { acctMenu.hidden = true; acctBtn.setAttribute('aria-expanded', 'false'); acctBtn.focus(); } });
   addEventListener('account-icon', drawAccountButton);
   return h('div.acct-wrap', { 'data-only': 'offline' }, acctBtn, acctMenu);
+}
+/* ---------- the language, between the search and the Official / Offline switch (owner, 2026-12-18) ----------
+   A globe with the language's letters; the menu names each language in itself, so it can be found from any of them. */
+function langButton() {
+  const globe = document.createElementNS(NS, 'svg'); globe.setAttribute('viewBox', '0 0 24 24'); globe.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c5 5 5 13 0 18 M12 3c-5 5-5 13 0 18'); globe.append(path);
+  const menu = h('div.lang-menu', { role: 'menu', hidden: true, 'data-notr': '' }, LANGS.map(([id, own]) => h('button', { type: 'button', role: 'menuitemradio', lang: id, 'aria-checked': String(id === LANG), onclick() { if (id !== LANG) setLang(id); else close(); } }, own)));
+  const btn = h('button.lang-btn', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Language', title: 'Language', onclick(e) { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('[aria-checked="true"]')?.focus(); } }, globe, h('span', { 'data-notr': '' }, LANGS.find(l => l[0] === LANG)[2]));
+  const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.lang-wrap')) close(); });
+  addEventListener('keydown', e => { if (menu.hidden) return; if (e.key === 'Escape') { close(); btn.focus(); } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const l = [...menu.children], i = l.indexOf(document.activeElement); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); } });
+  return h('div.lang-wrap', btn, menu);
 }
 async function drawAccountButton() {
   if (!acctBtn || !O.isOffline()) return; // hidden on the Official side: don't load the unit list just for it
@@ -145,6 +160,7 @@ function shell() {
       c.logo ? img(c.logo.mark, c.name, { w: c.logo.markSize[0], h: c.logo.markSize[1], eager: true, cls: 'brand-logo' }) : img(c.logoIcon, '', { w: 56, h: 38, eager: true }),
       h('span.brand-t', c.logo ? null : h('span.brand-1', c.short), h('span.brand-2', 'Companion'))),
     V.searchBox('header'),
+    langButton(),
     O.modeToggle(),
     accountButton(),
     // the badge follows the side: Archive for the official game, Active (or Ended) for the Offline fan project
@@ -194,6 +210,7 @@ function shell() {
 
 async function start() {
   await bootGame();
+  await initLang(G.base); // the words come before the first page is drawn
   SV.migrateSplit(); // saves imported before the Official / Offline split move to the Offline side
   applyLook(); // the reader's backgrounds, before the theme paints the default ones
   // theme tokens + fonts are per game

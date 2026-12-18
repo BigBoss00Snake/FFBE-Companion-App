@@ -46,6 +46,7 @@
     "Shop": "assets/icons/i106200100.webp",
     "Trust Coin shop": "assets/icons/i106200100.webp"
   },
+  "kindIcons": { "item": "assets/img/nav-items.webp", "equip": "assets/img/equip-sword.webp", "materia": "assets/icons/m504030030.webp", "currency": "assets/img/icon-trust-coin.webp" },
   "recipeIcons": {
     "_about": "The game's recipe-book icons (cdn dump: recipe_item / weapon / armor / accessary / skill), shown beside a recipe that has no book record of its own, by the kind of thing it crafts.",
     "item": "assets/icons/cdn-recipe_item.png",
@@ -417,6 +418,7 @@
       "icon": "assets/img/nav-items.webp",
       "phone": true
     },
+    { "route": "skills", "label": "Skills", "icon": "assets/icons/cdn-ability_54.png" },
     {
       "route": "visioncards",
       "label": "Vision Cards",
@@ -454,6 +456,11 @@
       "label": "Team Builder",
       "short": "Team",
       "icon": "assets/icons/cdn-ability_92.png"
+    },
+    {
+      "route": "handbook",
+      "label": "Handbook",
+      "icon": "assets/icons/i292000100.webp"
     },
     {
       "route": "about",
@@ -529,7 +536,7 @@
     },
     "levels": [
       "None",
-      "Light",
+      "Low",
       "Solid",
       "Strong"
     ],
@@ -920,7 +927,9 @@
       "Levels: Light, Solid, Strong. For example mitigation of 30% or more is Solid and 50% or more Strong; party ATK/MAG buffs of 100% are Solid and 200% Strong; breaks of 55% are Solid and 75% Strong; a full physical cover is Strong.",
       "Damage power (0–100) blends the strongest damage skill times casts a turn (45%), when the unit came out (40%: power crept up over the years) and whether the wiki lists damage as its job (15 points). Chain boosts, gear and espers are not counted, so it is a rough guide, not a ranking.",
       "An event's needs come from its wiki page: the boss infobox (race, element and status resistances, break notes, HP) and the boss's listed attacks (physical or magic, single or party-wide, ailments, dispels, instant KO). Events without listed attacks get a general set of needs.",
-      "Auto-pick tries every unit in your box for each slot, keeps the best, then swaps slots until no single swap helps. It never puts two units with the same name in one party. The friend is chosen from every unit in the game, and again whenever the party, the event or the goal changes, unless you picked one yourself. First what the party still lacks for the fight; then, among the units that fill it equally well, the one that hits hardest here with your party: against this boss's weaknesses, chaining with one of your hitters, with an element your party weakens the enemy to (or the other way round), and with your leader's boost."
+      "Auto-pick tries every unit in your box for each slot, keeps the best, then swaps slots until no single swap helps. Two copies of one unit can both be picked when you have them and they serve the fight better together (the same unit always chains with itself), unless the quest forbids it. The friend is chosen from every unit in the game, and again whenever the party, the event or the goal changes, unless you picked one yourself. First what the party still lacks for the fight; then, among the units that fill it equally well, the one that hits hardest here with your party: against this boss's weaknesses, chaining with one of your hitters, with an element your party weakens the enemy to (or the other way round), and with your leader's boost.",
+      "Who can join: the rule comes from the game's own tables (only some units, only one series or category, ★3 starters, a unit that must be there, no two of the same unit). Auto-pick, the pickers and the friend keep to it, and the rule says when the friend counts too.",
+      "Gear: for each unit's job the builder tries every weapon kind it can hold, a shield, and two weapons when it can dual wield, then improves every slot in turn until nothing better is left. Damage is ATK² (or MAG²) with killers for the boss's race, the elements it is weak to or resists, and, for physical damage, weapon variance; two weapons count once each for abilities but not for a Limit Burst. Tanks are built for HP with DEF or SPR and resistance to the boss's elements, healers for SPR. Damage dealers choose first, and a piece one unit wears is gone for the next. Abilities that gear grants, morale and effects that depend on the battle are not weighed."
     ]
   },
   "box": {

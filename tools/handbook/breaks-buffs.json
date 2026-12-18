@@ -1,0 +1,106 @@
+{
+ "id": "breaks-buffs",
+ "title": "Buffs, breaks and imperils",
+ "cat": "Battle",
+ "level": "Intermediate",
+ "summary": "Learn how buffs raise your stats, how breaks and imperils weaken enemies, which effects stack and which overwrite each other, and what the break gauge is.",
+ "tags": [
+  "buff",
+  "debuff",
+  "break",
+  "stat break",
+  "imperil",
+  "resistance break",
+  "break gauge",
+  "stagger",
+  "stacking",
+  "overwrite",
+  "passive buff",
+  "ATK buff",
+  "DEF break"
+ ],
+ "body": [
+  {
+   "h": "Buffs: raising your stats"
+  },
+  {
+   "p": "A **buff** raises a unit's stat for some turns. Buffs are applied to the unit's base stats only, not to equipment. The formula is: (base stats x buffs) + equipment stats. Stat pots add to the base stats, so buffs also multiply them. The exception is abilities like Doublehand, which add a percentage to equipment stats."
+  },
+  {
+   "p": "There are two kinds of buff, and they stack differently."
+  },
+  {
+   "ul": [
+    "**Active buffs** (cast in battle) of the same type do not stack. The stronger one overwrites the weaker one. If your unit has an auto-buff ability, it is also temporarily overwritten by a stronger buff of the same kind.",
+    "**Passive buffs** (from gear and abilities) stack additively. Two ATK +10% passives give ATK +20%. The hard cap is +400% (+600% for an NV+ unit). This cap only counts passive buffs, and an active buff can raise the total further."
+   ]
+  },
+  {
+   "h": "Breaks: lowering enemy stats"
+  },
+  {
+   "p": "A **break** lowers an enemy's ATK, DEF, MAG or SPR by a percentage. In the damage formula, the enemy's DEF (or SPR) becomes: base DEF x (100 - (DEF Break - Buff)) / 100. Lower DEF means more damage from your physical attacks. Lower SPR means more damage from your magic."
+  },
+  {
+   "p": "Breaks follow the same overwrite rule as buffs. Active effects of the same type do not stack: the stronger one replaces the weaker one. Example: Power Break (ATK -15%) will not stack with Full Break (ATK/DEF/MAG/SPR -30%), but it does work together with Armor Break (DEF -15%)."
+  },
+  {
+   "p": "A unit can carry a buff and a debuff of the same type at once. A +50% buff and a -30% debuff add up to +20%."
+  },
+  {
+   "p": "**Disease**, a status ailment, lowers base stats by 10% and stacks with Break abilities."
+  },
+  {
+   "h": "Imperils: lowering elemental resistance"
+  },
+  {
+   "p": "An **imperil** lowers an enemy's resistance to elements. For example, the ability Imperil lowers resistance to all elements by 100% for 4 turns on one enemy. It is a green magic ability, costs 20 MP, and is learned by units such as Bartz and Marie. Some espers, such as Diabolos, Ramuh and Shiva, also give it."
+  },
+  {
+   "ul": [
+    "Imperils do not stack. If an enemy has several, only the strongest works, no matter which came first.",
+    "An imperil adds to the enemy's own resistance and to area effects. A Green Slime with -50% fire resist ends at -90% after Anti-Element.",
+    "An imperil placed on your turn lasts the stated number of enemy turns, then ends at the start of the next enemy turn. So a 1-turn imperil works on the turn you cast it and on your next turn. The same is true for other enemy debuffs placed on your turn, such as stat breaks."
+   ]
+  },
+  {
+   "p": "To see how a lower resistance changes damage, see the damage guide: damage = initial damage x (1 - resistance), and negative resistance means more damage."
+  },
+  {
+   "h": "The break gauge"
+  },
+  {
+   "p": "Some enemies have a **break gauge**, a separate bar below HP. When it is emptied, the enemy is staggered. It is temporarily weaker (lower stats and/or resistances) until it recovers after a set time."
+  },
+  {
+   "ul": [
+    "Physical, magic, fixed, hybrid and evoke damage fill the gauge. Esper summons, damage over time and bare-handed attacks do not.",
+    "Unit stats, number of hits and chaining do not change how much gauge damage you do.",
+    "A normal attack, jump or auto-cast attack deals 1x break damage. Counters deal 0.1x.",
+    "Break damage depends on the weapon type and the number of attacks. Each attack uses up to 2 weapons plus any booster skill. In a multi-hit combo, each later hit does 80% of the previous break damage (reset by multi-cast or dual wield).",
+    "Dual wielding doubles the break damage of a cast. With two of the same weapon type at 100 each, two casts single wielding give 200. Dual wielding gives 400."
+   ]
+  },
+  {
+   "p": "The lowest break damage for a weapon type is usually 5, and values change from trial to trial."
+  },
+  {
+   "tip": "Put your break and imperil on the turn before your big attacks. Both last only a few turns, and a stronger effect of the same type replaces a weaker one."
+  }
+ ],
+ "links": [
+  [
+   "Units list",
+   "#/units"
+  ],
+  [
+   "Team Builder",
+   "#/team"
+  ]
+ ],
+ "sources": [
+  "Azure Pearl",
+  "Mechanics",
+  "Imperil"
+ ]
+}

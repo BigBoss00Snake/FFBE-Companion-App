@@ -22,6 +22,7 @@ import { eventIndex, eventArt, artFor } from './events.js';
 import { isOffline, setMode, scoped } from './offline.js';
 import { bitOn } from './esperboard.js';
 import { lookPanel, lookPicker } from './look.js';
+import { nm, both } from './i18n.js';
 
 const cfg = () => G.cfg.save || {};
 // "2 of 18 nodes": learned on a save's board, of the nodes its star rank has (data/espers.json: "1,2|3,4|5", a group per star)
@@ -438,7 +439,7 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
     const u = UI.byId.get(id);
     return h('button.cp-icon-opt', { type: 'button', role: 'radio', 'aria-checked': String(id === current), title: `${u.name} (${u.rarity})`, onclick() { pickIcon(id); } },
       // the rarity tells same-name units apart (three Rains, a Global and a Japan Vagrant Knight Rain)
-      img(u.icon, '', { w: 56, h: 38 }), h('span.cp-icon-n', u.name), h('span.cp-icon-r', u.maxRarity && u.maxRarity !== u.rarity ? `${u.rarity} → ${u.maxRarity}` : u.rarity, u.server === 'JP' ? ' · JP' : ''));
+      img(u.icon, '', { w: 56, h: 38 }), h('span.cp-icon-n', nm(u.name)), h('span.cp-icon-r', u.maxRarity && u.maxRarity !== u.rarity ? `${u.rarity} → ${u.maxRarity}` : u.rarity, u.server === 'JP' ? ' · JP' : ''));
   };
   const found = h('div.cp-iconrow', { role: 'radiogroup', 'aria-label': 'Search results' });
   const iconSearch = h('input.search-in.local.cp-iconfind', { type: 'search', placeholder: 'Search every unit', 'aria-label': 'Search every unit for a profile icon', autocomplete: 'off', enterkeyhint: 'search' });
@@ -533,7 +534,7 @@ async function partyPanel(acc, UI) {
     const { u, f, label } = x;
     const tag = label + (x.ex ? ' EX' + x.ex : '');
     return h('a.ps-slot', { href: '#/unit/' + u.id + '?form=' + encodeURIComponent(label), title: u.name + ' · ' + tag },
-      standStage(u, f, label, { still: reduce }), h('span.ps-name', u.name), h('span.ps-form', tag));
+      standStage(u, f, label, { still: reduce }), h('span.ps-name', nm(u.name)), h('span.ps-form', tag));
   };
   const stages = [];
   for (const [i, p] of (acc.parties || []).entries()) {
@@ -570,7 +571,7 @@ async function myUnitsPanel(acc, UI, params) {
   const draw = () => {
     store.set(scoped('account.units'), st);
     const q = st.q.trim().toLowerCase();
-    const list = owned.map(o => ({ o, u: UI.byId.get(o.uid) })).filter(x => x.u && (!q || x.u.name.toLowerCase().includes(q)));
+    const list = owned.map(o => ({ o, u: UI.byId.get(o.uid) })).filter(x => x.u && (!q || both(x.u.name).includes(q)));
     list.sort(st.sort === 'level' ? (a, b) => b.o.lv - a.o.lv || cmp(a.u.name, b.u.name)
       : st.sort === 'name' ? (a, b) => cmp(a.u.name, b.u.name) || (FORM_RANK[b.o.f] || 0) - (FORM_RANK[a.o.f] || 0)
         : (a, b) => (FORM_RANK[b.o.f] || 0) - (FORM_RANK[a.o.f] || 0) || (b.o.ex || 0) - (a.o.ex || 0) || b.o.lv - a.o.lv || cmp(a.u.name, b.u.name));
@@ -579,7 +580,7 @@ async function myUnitsPanel(acc, UI, params) {
       const more = list.length > n ? h('button.more-btn', { type: 'button', onclick() { more.replaceWith(...batch(n + 120)); } }, 'Show ' + fmt.num(Math.min(120, list.length - n)) + ' more') : null;
       return [...list.slice(Math.max(0, n - 120), n).map(({ o, u }) => h('a.mu-tile', { href: `#/box/${o.uid}?c=s:${o.iid}`, 'data-f': o.f },
         u.icon ? img(u.icon, '', { w: 56, h: 38, cls: 'uic' }) : null,
-        h('span.mu-n', u.name), h('span.mu-f', h('b', o.f + (o.ex ? ' EX' + o.ex : '')), h('span.dim', ' Lv ' + o.lv)),
+        h('span.mu-n', nm(u.name)), h('span.mu-f', h('b', o.f + (o.ex ? ' EX' + o.ex : '')), h('span.dim', ' Lv ' + o.lv)),
         o.fav ? h('span.mu-fav', { title: 'Favourite in the game', 'aria-label': 'Favourite' }, '★') : null)), more].filter(Boolean);
     };
     grid.replaceChildren(...(list.length ? batch(120) : [h('p.dim', 'No unit matches.')]));
@@ -659,7 +660,7 @@ async function progressPanels(acc, C, tab) {
       const ev = a.key ? evRows.get(a.key) : null;
       const art = ev ? artFor(a.key, ev.banner) : null;
       const body = [art ? img(art, '', { w: 160, h: 60, cls: 'cp-area-art' }) : h('span.cp-area-art.ph', { 'aria-hidden': 'true' }),
-        h('span.cp-area-t', h('b', a.name), h('span.dim.small', ev ? ' ' + (ev.type || '') + (ev.start ? ' · ' + fmt.date(ev.start, true) : '') : '')),
+        h('span.cp-area-t', h('b', nm(a.name)), h('span.dim.small', ev ? ' ' + (ev.type || '') + (ev.start ? ' · ' + fmt.date(ev.start, true) : '') : '')),
         h('span.cp-area-n', fmt.num(a.n) + ' of ' + fmt.num(a.total), a.ch ? h('span.dim', ' · ' + fmt.num(a.ch) + ' challenges') : null),
         bar(a.n, a.total, a.n >= a.total ? 'green' : 'cyan')];
       return h('li', a.key ? h('a.cp-area', { href: '#/event/' + a.key }, body) : h('div.cp-area', body));
@@ -858,14 +859,14 @@ function worldPanel(x, done, chal, nx) {
     const holdsNext = nx && nx[3] === r;
     const body = h('div.cp-reg-b');
     const det = h('details.cp-reg', { open: holdsNext || null, ontoggle() { if (det.open && !body.childElementCount) body.append(...regionBody(r, done, chal, nx)); } },
-      h('summary.cp-reg-s', h('span.cp-reg-t', r.name), h('span.cp-reg-n', `${fmt.num(n)}/${fmt.num(t)}`, ct ? h('span.dim', ` · ${fmt.num(c)}/${fmt.num(ct)} ch.`) : null), bar(n, t, n === t ? 'green' : 'gold')),
+      h('summary.cp-reg-s', h('span.cp-reg-t', nm(r.name)), h('span.cp-reg-n', `${fmt.num(n)}/${fmt.num(t)}`, ct ? h('span.dim', ` · ${fmt.num(c)}/${fmt.num(ct)} ch.`) : null), bar(n, t, n === t ? 'green' : 'gold')),
       body);
     if (holdsNext) body.append(...regionBody(r, done, chal, nx));
     return det;
   });
   return h('div.cp-world',
     h('div.cp-world-h',
-      h('p.cp-world-t', w.name, w.jpName && w.jpName !== w.name ? h('span.dim.small', ` ${w.jpName}`) : null, w.jpOnly ? pill('Japan only', 'red') : null),
+      h('p.cp-world-t', nm(w.name), w.jpName && w.jpName !== w.name ? h('span.dim.small', ` ${w.jpName}`) : null, w.jpOnly ? pill('Japan only', 'red') : null),
       h('p.cp-world-n', h('b', `${pct(x.cleared, x.total)}%`), h('span.dim', ` · ${fmt.num(x.cleared)} of ${fmt.num(x.total)} missions · ${fmt.num(x.chDone)} of ${fmt.num(x.chTotal)} challenges`)),
       bar(x.cleared, x.total, x.cleared === x.total ? 'green' : 'gold')),
     regs);
@@ -873,7 +874,7 @@ function worldPanel(x, done, chal, nx) {
 
 function regionBody(r, done, chal, nx) {
   return r.subs.map(s => h('div.cp-sub',
-    r.subs.length > 1 || s.name !== r.name ? h('h3.sub', s.name) : null,
+    r.subs.length > 1 || s.name !== r.name ? h('h3.sub', nm(s.name)) : null,
     h('ul.cp-duns', s.d.map(d => {
       const n = d[2].filter(m => done.has(m[0])).length;
       return h('li.cp-dun', { 'data-state': n === d[2].length ? 'done' : n ? 'part' : 'none' },

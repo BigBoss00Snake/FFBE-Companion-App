@@ -7,6 +7,7 @@ import * as O from './offline.js';
 import { boxButton } from './box.js';
 import { animatedSprite, unitIndex } from './units.js';
 import { packEntries, unpackEntries } from './search-index.js';
+import { tr, nm, both } from './i18n.js';
 
 /* =========================================================
    Shared pieces
@@ -23,6 +24,15 @@ function section(id, title, tone, ...kids) {
 }
 const why = text => h('p.why', text);
 const pill = (text, tone = 'steel', o = {}) => h('span.pill', { 'data-tone': tone, title: o.title }, o.icon ? img(o.icon, '', { cls: 'pill-ic', w: 16, h: 16 }) : null, text);
+/* what kind of hit an ability or limit burst is (owner, 2026-12-17): physical red, magic blue, hybrid green, the colour of
+   a spell (White / Black / Green / Blue Magic) in place of the plain "Magic" tag, and the elements it deals, with icons */
+const HIT = { Physical: ['red', 'Deals physical damage (from ATK)'], Magic: ['blue', 'Deals magic damage (from MAG)'], Hybrid: ['green', 'Deals hybrid damage: half physical, half magic'], Evoke: ['gold', 'Deals evoke damage (from MAG and SPR)'] };
+const SCHOOL = { White: 'white', Black: 'black', Green: 'green', Blue: 'blue' };
+export const typePill = (sk, tone) => (sk.school ? pill(`${sk.school} Magic`, SCHOOL[sk.school] || 'violet', { title: `${sk.school} magic spell` }) : pill(sk.type, tone));
+export const hitTags = sk => [
+  sk.atk && HIT[sk.atk] ? pill(`${sk.atk} damage`, HIT[sk.atk][0], { title: HIT[sk.atk][1] }) : null,
+  ...(sk.el || []).map(e => pill(e, 'steel', { icon: G.cfg?.elements?.find(x => x.label === e || x.id === String(e).toLowerCase())?.icon, title: `${e} element` })),
+];
 const mtag = m => h('span.mtag', { 'data-tone': method(m).tone }, h('span', method(m).label));
 const inferred = note => h('span.inf', { title: note || 'Worked out from other facts, not stated directly by a source' }, 'Inferred');
 const stamp = (text, date) => h('p.stamp', h('span.stamp-dot', { 'aria-hidden': 'true' }), text, date ? ` · read ${fmt.date(date)}` : '');
@@ -60,7 +70,7 @@ function hitTimeline(name, ch) {
   });
   return h('div.hits', { role: 'img', 'aria-label': `${name}: ${ch.hits} hits from frame ${ch.start} to ${last}, every ${ch.step} frames` },
     h('div.hits-bar', ticks),
-    h('div.hits-cap', h('span', name), h('span', `${ch.hits} hits · every ${ch.step}f · ${ch.start}–${last}f`)));
+    h('div.hits-cap', h('span', nm(name)), h('span', `${ch.hits} hits · every ${ch.step}f · ${ch.start}–${last}f`)));
 }
 
 /* ---------- odds calculator: used on unit and banner pages ---------- */
@@ -124,13 +134,13 @@ function oddsCalc(p, who, o = {}) {
 function unitTile(u) {
   return h('a.tile', { href: `#/unit/${u.id}`, style: { '--el': `var(--el-${(u.elements || [])[0] || 'none'})` } },
     h('span.tile-ic', img(u.icon, '', { w: 56, h: 38 })),
-    h('span.tile-name', u.name),
+    h('span.tile-name', nm(u.name)),
     h('span.tile-meta', rarityMark(u.rarity), ' ', u.role));
 }
 function itemTile(it) {
   return h('a.tile', { href: `#/item/${it.id}` },
     h('span.tile-ic.sq', itemIcon(it, 56)),
-    h('span.tile-name', it.name),
+    h('span.tile-name', nm(it.name)),
     h('span.tile-meta', it.category || it.type));
 }
 
@@ -230,6 +240,16 @@ export function sideCol(...kids) {
 // A clicked link lights up at once and keeps the highlight while the page scrolls to it: sections at the
 // end of a page (Wiki, Sources) can never reach the scroll-spy band, so the spy alone would skip them.
 // Reaching the bottom of the page lights the last section that is on screen.
+/* "How to get there": where a page's event or summon sits in the offline app, step by step with arrows (owner,
+   2026-12-17: Vortex → Season 5 → Nemeses → Raids). steps: strings; the last is the page's own name. note: a line under it */
+export function whereTrail(steps, note) {
+  const list = steps.filter(Boolean);
+  if (list.length < 2) return null;
+  return h('nav.where', { 'aria-label': 'How to get there' },
+    h('span.where-h', 'How to get there'),
+    h('ol.where-l', list.map((s, i) => h('li.where-s', { 'data-end': i === list.length - 1 ? '1' : null, 'aria-current': i === list.length - 1 ? 'page' : null }, s))),
+    note ? h('p.where-n', note) : null);
+}
 function jumpBar(items) {
   let lockUntil = 0, cur = null;
   const mark = id => {
@@ -370,29 +390,104 @@ export async function homeView() {
   return h('div.page.home', hero, status, mine, start); // the pages are in the side bar (bottom bar on phones), not repeated here
 }
 
+/* ---------- suggestion lists (the site search and My Box's "Add a unit") ---------- */
+// One ARIA combobox for every suggestion list (2026-12-17). The list scrolls inside itself, as tall as the room left
+// above the phone keyboard (visualViewport), and never scrolls the page behind it. It closes on Escape, on a tap or
+// click outside and on leaving the page, never on blur: on phones the blur came first and closed the list as soon as
+// it was touched. Arrow keys move through the options, Enter opens the one marked (or calls onEnter).
+let comboN = 0;
+export function combo(input, list, { fill, onEnter, delay = 100 }) {
+  const id = list.id ||= `sg-${++comboN}`;
+  Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id }).forEach(([k, v]) => input.setAttribute(k, v));
+  list.setAttribute('role', 'listbox');
+  let opts = [], act = -1, t, seq = 0;
+  const vv = window.visualViewport;
+  const fit = () => {
+    if (list.hidden) return;
+    const r = input.getBoundingClientRect(), bottom = vv ? vv.offsetTop + vv.height : innerHeight;
+    list.style.setProperty('--sg-top', `${Math.round(r.bottom + 6)}px`);
+    list.style.maxHeight = `${Math.max(150, Math.min(560, Math.floor(bottom - r.bottom - 18)))}px`;
+  };
+  const mark = i => {
+    opts[act]?.classList.remove('act');
+    act = i;
+    const o = opts[act];
+    if (o) { o.classList.add('act'); input.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); }
+    else input.removeAttribute('aria-activedescendant');
+  };
+  const close = () => { if (list.hidden) return; list.hidden = true; input.setAttribute('aria-expanded', 'false'); mark(-1); };
+  const open = () => { list.hidden = false; input.setAttribute('aria-expanded', 'true'); fit(); };
+  const run = async () => {
+    const n = ++seq, q = input.value.trim();
+    const nodes = q ? await fill(q) : [];
+    if (n !== seq) return; // a later keystroke already answered
+    list.replaceChildren(...nodes);
+    list.scrollTop = 0;
+    opts = [...list.querySelectorAll('[role=option]')];
+    opts.forEach((o, i) => (o.id ||= `${id}-o${i}`));
+    act = -1; input.removeAttribute('aria-activedescendant');
+    if (opts.length && document.activeElement === input) open(); else close();
+  };
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, delay); });
+  input.addEventListener('focus', () => { if (opts.length && input.value.trim()) open(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!opts.length) return;
+      e.preventDefault();
+      if (list.hidden) open();
+      const d = e.key === 'ArrowDown' ? 1 : -1;
+      mark(act < 0 ? (d > 0 ? 0 : opts.length - 1) : (act + d + opts.length) % opts.length);
+    } else if (e.key === 'Enter') {
+      if (act >= 0 && !list.hidden) { e.preventDefault(); opts[act].click(); close(); }
+      else if (onEnter) { e.preventDefault(); close(); onEnter(input.value); }
+    } else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); close(); }
+  });
+  // a mouse press on the list keeps the focus in the box (a touch moves no focus until it is a tap)
+  list.addEventListener('mousedown', e => e.preventDefault());
+  list.addEventListener('click', e => { if (e.target.closest('[role=option]')) setTimeout(close); });
+  // page-wide listeners go away with the box (a page's own box is made again on every visit)
+  let seen = false; // made before it is put on the page: only a box that was on the page and left it lets go
+  const ac = new AbortController(), live = fn => e => { if (input.isConnected) { seen = true; fn(e); } else if (seen) ac.abort(); };
+  const on = { signal: ac.signal };
+  document.addEventListener('pointerdown', live(e => { if (!list.hidden && !list.contains(e.target) && e.target !== input) close(); }), on);
+  addEventListener('hashchange', live(close), on);
+  addEventListener('resize', live(fit), on);
+  vv?.addEventListener('resize', live(fit), on);
+  vv?.addEventListener('scroll', live(fit), on);
+  return { close, refresh: run };
+}
+
+const PLURAL = { Unit: 'Units', 'Vision Card': 'Vision Cards', Esper: 'Espers', Guide: 'Handbook guides', Item: 'Items', Banner: 'Banners', Event: 'Events', Quest: 'Quests' };
+const SG_CAP = { Unit: 40 }; // per kind in the suggestions; every unit of a name family fits (Rain has 21), the rest 8 each
+
 /* ---------- search box (home + header) ---------- */
 export function searchBox(where, value = '') {
   const input = h('input.search-in', { type: 'search', placeholder: 'Search units, items, vision cards, espers, events', 'aria-label': 'Search', enterkeyhint: 'search', autocomplete: 'off' });
   input.value = value;
-  const list = h('ul.suggest', { role: 'listbox', hidden: true });
-  let t;
-  input.addEventListener('input', () => {
-    clearTimeout(t);
-    t = setTimeout(async () => {
-      const res = search(await searchEntries(), input.value).slice(0, 6);
-      list.replaceChildren(...res.map(r => h('li', h('a', { href: r.entry.route, role: 'option' },
-        r.entry.icon ? img(r.entry.icon, '', { w: 28, h: 28 }) : null, h('span', r.entry.name), h('span.kind', r.entry.type)))));
-      list.hidden = !res.length || !input.value.trim();
-    }, 100);
+  const list = h('div.suggest', { hidden: true, 'aria-label': 'Suggestions' });
+  const go = q => { if (q.trim()) { location.hash = `#/search?q=${encodeURIComponent(q.trim())}`; input.blur(); } };
+  combo(input, list, {
+    onEnter: go,
+    async fill(q) {
+      const res = search(await searchEntries(), q);
+      if (!res.length) return [h('p.sg-none', 'Nothing matched. ', h('span.dim', 'Small typos are fine.'))];
+      // kinds in the order of their best result (search ranks units first on a tie), each with its count
+      const groups = new Map();
+      res.forEach(r => (groups.get(r.entry.type) || groups.set(r.entry.type, []).get(r.entry.type)).push(r));
+      let gi = 0;
+      return [...[...groups].map(([type, all]) => {
+        const hid = `${list.id}-g${gi++}`, shown = all.slice(0, SG_CAP[type] || 8);
+        return h('div.sg-g', { role: 'group', 'aria-labelledby': hid },
+          h('div.sg-h', { id: hid }, PLURAL[type] || type, h('span.count', all.length)),
+          shown.map(r => h('a.sg-o', { href: r.entry.route, role: 'option' },
+            r.entry.icon ? img(r.entry.icon, '', { w: 28, h: 28 }) : h('span.sg-ph'),
+            h('span.sg-n', nm(r.entry.name), r.entry.category ? h('span.sg-d', r.entry.category) : null))));
+      }), h('a.sg-all', { href: `#/search?q=${encodeURIComponent(q)}`, role: 'option' }, `See all ${res.length} result${res.length === 1 ? '' : 's'}`)];
+    },
   });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { location.hash = `#/search?q=${encodeURIComponent(input.value)}`; input.blur(); list.hidden = true; }
-    if (e.key === 'Escape') { list.hidden = true; }
-  });
-  input.addEventListener('blur', () => setTimeout(() => (list.hidden = true), 150));
   // a narrow box (the header on a phone in portrait) says just "Search", so the word is never cut off
   const LONG = input.placeholder;
-  new ResizeObserver(([e]) => { const w = e.contentRect.width; if (w) input.placeholder = w < 230 ? 'Search' : LONG; }).observe(input);
+  new ResizeObserver(([e]) => { const w = e.contentRect.width; if (w) input.placeholder = w < 230 ? tr('Search') : LONG; }).observe(input);
   return h('div.search', { 'data-where': where }, input, list);
 }
 
@@ -415,11 +510,19 @@ export async function searchView(q) {
     searchBox('page', q),
     h('p.status-line', { role: 'status' }, `${res.length} result${res.length === 1 ? '' : 's'} for "${q}"`,
       typo ? h('span.dim', ` (read as "${typo.readAs}")`) : null),
-    res.length ? Object.entries(groups).map(([type, list]) => h('div.sgroup',
-      h('h2.ghead', type, h('span.count', list.length)),
-      h('ul.rowlist', list.map(r => h('li', h('a.row', { href: r.entry.route },
-        r.entry.icon ? img(r.entry.icon, '', { w: 40, h: 40 }) : h('span.row-ph'), h('span.row-t', r.entry.name), h('span.kind', type)))))))
-      : h('div.empty', h('p', 'Nothing matched.'), h('p.dim', 'Search covers unit, item, banner and event names, roles, elements and tags. Small typos are fine.'),
+    // a link per kind on top; each kind shows its first 24 and the rest on request (2026-12-17: "ra" has 1,461)
+    res.length > 1 && Object.keys(groups).length > 1 ? h('nav.sg-jump', { 'aria-label': 'Kinds' }, Object.entries(groups).map(([type, list]) =>
+      h('a.try-chip', { href: `#sg-${type.replace(/\s/g, '-')}`, onclick(e) { e.preventDefault(); document.getElementById(`sg-${type.replace(/\s/g, '-')}`)?.scrollIntoView({ block: 'start' }); } },
+        `${PLURAL[type] || type} ${list.length}`))) : null,
+    res.length ? Object.entries(groups).map(([type, list]) => {
+      const row = r => h('li', h('a.row', { href: r.entry.route },
+        r.entry.icon ? img(r.entry.icon, '', { w: 40, h: 40 }) : h('span.row-ph'),
+        h('span.row-t', nm(r.entry.name), r.entry.category ? h('span.sg-d', r.entry.category) : null), h('span.kind', type)));
+      const ul = h('ul.rowlist', list.slice(0, 24).map(row));
+      const more = list.length > 24 ? h('button.btn.sm.sg-more', { type: 'button', onclick() { ul.append(...list.slice(24).map(row)); more.remove(); } }, `Show all ${list.length}`) : null;
+      return h('div.sgroup', { id: `sg-${type.replace(/\s/g, '-')}` }, h('h2.ghead', PLURAL[type] || type, h('span.count', list.length)), ul, more);
+    })
+      : h('div.empty', h('p', 'Nothing matched.'), h('p.dim', 'Search covers the names of units, vision cards, espers, items, events, quests and banners, nicknames, Japanese names, Limit Bursts, roles, elements and tags. Small typos are fine.'),
         h('p', h('a.btn.sm', { href: '#/units' }, 'Browse units'), ' ', h('a.btn.sm', { href: '#/items' }, 'Browse items'))));
 }
 
@@ -509,16 +612,24 @@ function remember(key) {
   store.set('recent', [key, ...r].slice(0, 12));
 }
 
-/* ---------- filter sheet: a Filters button, a row of the active filters, and a sheet of folding groups ----------
-   Cleaner than a wall of chips: the page shows only the search box, a Filters button with a count, and what is
-   active (each removable). The sheet (bottom sheet on phones, side drawer on wide screens) lists the groups under a
-   few headings; each group folds and says what it is set to, long groups get their own search box, and the footer
-   button shows how many results the filters leave. Changes apply at once; only its buttons, Escape or Back close it.
-   sections: [{ title, groups: [{ key, label, opts: () => [[value, text, icon?]], hint? }] }], or just a list of groups
+/* ---------- filter panel: a Filters button, a row of the active filters, and a panel in two sides ----------
+   The page shows only the search box, a Filters button with a count, and what is active (each removable). The panel (a
+   window in the middle on wide screens, a bottom sheet on phones) has its categories on the left, with how many are on in
+   each, and the choices of one category on the right; what is picked stays in a row on top (the owner's choice of four
+   designs, 2026-12-18). Changes apply at once; only its buttons, Escape or Back close it.
+   sections: [{ title, groups: [{ key, label, opts: () => [[value, text, icon?, count?]], hint? }] }], or just a list of groups
    (one section with no heading, for lists with few filters). A group with `inline: true` is a must-pick choice (it
-   can't be "Any"), shown as a menu in the page's bar (fs.menus) instead of in the sheet.
+   can't be "Any"), shown as a menu in the page's bar (fs.menus) instead of in the panel.
    st: the filter state (st[key] = value or null); onChange(key): re-filter; total(): how many results now;
+   A group with `multi: true` takes several choices at once: st[key] is a list, each one its own chip.
    o.noun: what is counted ("units"). Returns { button, bar, menus, sync, open }. */
+// the game's icon for an element or an ailment, when a choice is about one ("Fire resistance", "Blind", "Dark imperil")
+const FS_WORD = /^(?:resistance|element|imperil|attack|damage boost|imbue)?$/i;
+function choiceIcon(text) {
+  const [a, ...rest] = String(text).split(' '), tail = rest.join(' '); if (!FS_WORD.test(tail)) return null;
+  const same = x => x.label.slice(0, 5).toLowerCase() === a.slice(0, 5).toLowerCase();
+  return ((cfg().elements || []).find(same) || (/^(?:resistance)?$/i.test(tail) ? (cfg().ailments || []).find(same) : null))?.icon || null;
+}
 function filterSheet(sectionsIn, st, onChange, total, o = {}) {
   const sections = (sectionsIn[0]?.key ? [{ title: '', groups: sectionsIn }] : sectionsIn)
     .map(s => ({ ...s, groups: s.groups.filter(Boolean) }));
@@ -526,14 +637,18 @@ function filterSheet(sectionsIn, st, onChange, total, o = {}) {
   for (const s of sections) s.groups = s.groups.filter(g => !g.inline);
   const groups = sections.flatMap(s => s.groups);
   const noun = o.noun || 'results';
-  const textOf = g => { const v = st[g.key]; return v == null || v === '' ? null : ((g.opts().find(x => x[0] === v) || [, v])[1]); };
-  const activeCount = () => groups.filter(g => textOf(g) != null).length;
+  const nameOf = (g, v) => (g.opts().find(x => x[0] === v) || [, v])[1];
+  const chosen = g => { const v = st[g.key]; return g.multi ? (Array.isArray(v) ? v : []) : v == null || v === '' ? [] : [v]; };
+  const plain = (g, v) => g.names?.(v) ?? nameOf(g, v);
+  const textOf = g => { const l = chosen(g); return l.length ? l.map(v => plain(g, v)).join(', ') : null; };
+  const activeCount = () => groups.reduce((n, g) => n + chosen(g).length, 0);
+  const take = (g, v) => { st[g.key] = g.multi ? (chosen(g).length > 1 ? chosen(g).filter(x => x !== v) : null) : null; changed(g.key); };
   const badge = h('span.fs-badge');
   const button = h('button.btn.sm.fs-btn', { type: 'button', 'aria-haspopup': 'dialog', onclick: () => open() },
     h('span.fs-ic', { 'aria-hidden': 'true' }), 'Filters', badge);
   const bar = h('div.fs-active', { 'aria-label': 'Active filters' });
-  let dlg = null, foot = null, bodyEl = null;
-  const openGroups = new Set(), findText = new Map(); // kept while the sheet redraws after each tap
+  let dlg = null, foot = null, topEl = null, leftEl = null, rightEl = null, at = null; // at: the category shown
+  const findText = new Map(); // kept while the panel redraws after each tap
   const changed = key => { onChange(key); sync(); };
   const clearAll = () => { for (const g of groups) st[g.key] = null; changed(null); };
   // must-pick choices as menus for the page's bar
@@ -550,55 +665,58 @@ function filterSheet(sectionsIn, st, onChange, total, o = {}) {
     badge.hidden = !n;
     button.setAttribute('aria-label', n ? `Filters, ${n} on` : 'Filters');
     // (replaceChildren prints null as text, so the optional Clear all is added only when it exists)
-    bar.replaceChildren(...groups.filter(g => textOf(g) != null).map(g => h('button.chip.fs-on', { type: 'button', 'aria-label': `Remove ${g.label}: ${textOf(g)}`, onclick() { st[g.key] = null; changed(g.key); } },
-      h('span.fs-on-l', g.label), textOf(g), h('span.fs-x', { 'aria-hidden': 'true' }, '×'))),
+    bar.replaceChildren(...groups.flatMap(g => chosen(g).map(v => h('button.chip.fs-on', { type: 'button', 'aria-label': `Remove ${g.label}: ${plain(g, v)}`, onclick() { take(g, v); } },
+      h('span.fs-on-l', g.label), plain(g, v), h('span.fs-x', { 'aria-hidden': 'true' }, '×')))),
       ...(n > 1 ? [h('button.linkbtn', { type: 'button', onclick: clearAll }, 'Clear all')] : []));
     bar.hidden = !n;
     if (dlg?.open) drawSheet();
   }
-  const groupEl = g => {
-    const opts = g.opts();
-    if (!opts.length) return null;
-    const cur = st[g.key], txt = textOf(g);
-    const isOpen = openGroups.has(g.key);
-    const find = opts.length > 16 ? h('input.search-in.local.fs-find', { type: 'search', placeholder: `Find ${g.label.toLowerCase()}`, 'aria-label': `Find ${g.label}`, autocomplete: 'off', value: findText.get(g.key) || '' }) : null;
-    const chips = h('div.fg-chips');
-    const drawChips = () => {
+  // the choices of one category: ticks where several can be on, rounds where only one can
+  function choices(g) {
+    const opts = g.opts(), icons = opts.some(([, t, ic]) => ic || choiceIcon(t)), cur = chosen(g), list = h('div.fs-opts', { role: g.multi ? 'group' : 'radiogroup', 'aria-label': g.label });
+    const find = opts.length > 16 ? h('input.search-in.local.fs-find', { type: 'search', placeholder: `Find in ${g.label.toLowerCase()}`, 'aria-label': `Find in ${g.label}`, autocomplete: 'off', value: findText.get(g.key) || '' }) : null;
+    const fill = () => {
       if (find) findText.set(g.key, find.value);
       const q = (find?.value || '').trim().toLowerCase();
-      chips.replaceChildren(...opts.filter(([v, t]) => !q || String(t).toLowerCase().includes(q) || v === cur).map(([v, t, ic]) => h('button.chip', { type: 'button', 'aria-pressed': String(cur === v), onclick() {
-        st[g.key] = cur === v ? null : v; changed(g.key);
-      } }, ic ? img(ic, '', { w: 20, h: 20 }) : null, t)));
-      if (!chips.children.length) chips.append(h('p.dim.small', 'Nothing matches.'));
+      list.replaceChildren(...opts.filter(([v, t]) => !q || both(String(t)).includes(q) || cur.includes(v)).map(([v, t, ic, n]) => {
+        const on = cur.includes(v), pic = ic || choiceIcon(t);
+        return h('button.fs-o', { type: 'button', role: g.multi ? 'checkbox' : 'radio', 'aria-checked': String(on), onclick() { if (on) take(g, v); else { st[g.key] = g.multi ? [...chosen(g), v] : v; changed(g.key); } } },
+          h('i', { 'aria-hidden': 'true' }), pic ? img(pic, '', { w: 22, h: 22 }) : icons ? h('span.fs-noic', { 'aria-hidden': 'true' }) : null, h('span', t), n != null ? h('small', fmt.num(n)) : null);
+      }));
+      if (!list.children.length) list.append(h('p.dim.small', 'Nothing matches.'));
     };
-    find?.addEventListener('input', drawChips);
-    drawChips();
-    const d = h('details.fs-g', { open: isOpen || null, 'data-set': txt != null ? '1' : null },
-      h('summary', h('span.fs-g-l', g.label), h('span.fs-g-v', txt ?? 'Any')),
-      h('div.fs-g-b', g.hint ? h('p.dim.small', g.hint) : null, find, chips));
-    d.addEventListener('toggle', () => { d.open ? openGroups.add(g.key) : openGroups.delete(g.key); });
-    return d;
-  };
+    find?.addEventListener('input', fill);
+    fill();
+    return [h('h3.fs-rt', g.label), g.hint ? h('p.fs-hint', g.hint) : g.multi ? h('p.fs-hint', 'Tick several to find those that have all of them.') : null, find, list].filter(Boolean);
+  }
+  let shownKey = null;
   function drawSheet() {
-    const keepScroll = bodyEl.scrollTop;
-    bodyEl.replaceChildren(...sections.map(s => {
-      const els = s.groups.map(groupEl).filter(Boolean);
-      return els.length ? h('section.fs-sec', s.title ? h('h3.fs-sec-t', s.title) : null, els) : null;
-    }).filter(Boolean));
-    bodyEl.scrollTop = keepScroll;
-    const n = total();
+    const live = sections.map(s => ({ title: s.title, groups: s.groups.filter(g => g.opts().length) })).filter(s => s.groups.length), all = live.flatMap(s => s.groups);
+    if (!all.some(g => g.key === at)) at = (all.find(g => chosen(g).length) || all[0])?.key ?? null;
+    const n = activeCount(), focus = document.activeElement?.closest?.('.fs-side, .fs-right') ? document.activeElement.textContent : null;
+    topEl.replaceChildren(...(n ? all.flatMap(g => chosen(g).map(v => h('button.fs-pick', { type: 'button', 'aria-label': `Remove ${g.label}: ${plain(g, v)}`, onclick() { take(g, v); } }, h('span.fs-on-l', g.label), plain(g, v), h('span.fs-x', { 'aria-hidden': 'true' }, '×')))) : [h('span.fs-none', 'Nothing picked yet.')]));
+    leftEl.parentNode.classList.toggle('one', all.length < 2);
+    const sideTop = leftEl.scrollTop, rightTop = rightEl.querySelector('.fs-opts')?.scrollTop || 0;
+    leftEl.replaceChildren(...live.flatMap(s => [s.title && live.length > 1 ? h('p.fs-sec-t', s.title) : null, ...s.groups.map(g => { const k = chosen(g).length;
+      return h('button.fs-cat', { type: 'button', 'aria-pressed': String(g.key === at), onclick() { at = g.key; drawSheet(); } }, h('span', g.label), k ? h('em', { 'aria-label': `, ${k} on` }, String(k)) : null); })]).filter(Boolean));
+    leftEl.scrollTop = sideTop;
+    const g = all.find(x => x.key === at);
+    rightEl.replaceChildren(...(g ? choices(g) : []));
+    if (shownKey === at) rightEl.querySelector('.fs-opts').scrollTop = rightTop; // the list stays put while ticking
+    shownKey = at;
+    if (focus) [...dlg.querySelectorAll('.fs-side button, .fs-right button')].find(x => x.textContent === focus)?.focus({ preventScroll: true }); // a keyboard keeps its place
+    const r = total();
     foot.replaceChildren(
-      h('button.btn.sm', { type: 'button', disabled: !activeCount() || null, onclick: clearAll }, 'Clear all'),
-      h('button.btn.sm.gold', { type: 'button', onclick() { dlg.close(); } }, n ? `Show ${fmt.num(n)} ${noun}` : `No ${noun} match`));
+      h('button.btn.sm', { type: 'button', disabled: !n || null, onclick: clearAll }, 'Clear all'),
+      h('button.btn.sm.gold', { type: 'button', onclick() { dlg.close(); } }, r ? `Show ${fmt.num(r)} ${noun}` : 'Nothing matches'));
   }
   function open() {
-    // groups that are set start open, so what is on is visible at once
-    for (const g of groups) if (textOf(g) != null) openGroups.add(g.key);
-    bodyEl = h('div.fs-body');
+    const on = groups.find(g => chosen(g).length); if (on && !groups.some(g => g.key === at && chosen(g).length)) at = on.key; // what is on is seen first
+    topEl = h('div.fs-top', { 'aria-label': 'Picked' }); leftEl = h('div.fs-side', { role: 'group', 'aria-label': 'Categories' }); rightEl = h('div.fs-right'); shownKey = null;
     foot = h('div.fs-foot');
     dlg = h('dialog.fsheet', { 'aria-labelledby': 'fs-title' },
       h('div.fs-head', h('h2.fs-title#fs-title', 'Filters'), h('button.fs-close', { type: 'button', 'aria-label': 'Close filters', onclick() { dlg.close(); } }, '×')),
-      bodyEl, foot);
+      topEl, h('div.fs-two', leftEl, rightEl), foot);
     dlg.addEventListener('close', () => { dlg.remove(); dlg = null; button.focus(); });
     closeBeside(dlg); // (owner, 2026-12-12)
     document.body.append(dlg);

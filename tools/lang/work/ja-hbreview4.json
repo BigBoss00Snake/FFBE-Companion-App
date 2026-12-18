@@ -1,0 +1,26 @@
+{
+ "Each battle the enemy picks one of four AI patterns and keeps it the whole fight: Offensive (27%), Recovery (27%), Auxiliary (26%), Aggressive (20%). In all of them the AI always uses a Limit Burst when it is available.": [
+  "バトルごとに、敵は4つのAIパターンのうち1つを選び、バトルが終わるまで変えません：攻撃型（27%）、回復型（27%）、補助型（26%）、積極型（20%）。どのパターンでも、AIはリミットバーストが使えるときは必ず使います。",
+  "battle = バトル"
+ ],
+ "Each **Clash of Wills** event has one hard boss with 99 levels of difficulty, split into echelons. You start in the lowest echelon and unlock higher ones as you win. Each fight costs one Clash of Wills orb. You gain one orb per hour, up to a maximum of ten.": [
+  "各**Clash of Wills**イベントには、99段階の難易度を持つ強力なボスが1体おり、階層に分かれています。最も低い階層から始め、勝つたびに上の階層が解放されます。1回のバトルでClash of Willsオーブを1個消費します。オーブは1時間に1個ずつ増え、最大10個までです。",
+  "battle = バトル"
+ ],
+ "Every unit belongs to several **categories**. They come from the game series (for example \"FFBE\"), the element (for example \"Fire\"), the combat role (for example \"Attacker\") and other groups. A unit can have different categories in its Brave Shift form. The unit page lists the categories.": [
+  "すべてのユニットは複数の**カテゴリ**に属します。カテゴリは、作品（例：「FFBE」）、属性（例：「火」）、バトルでの役割（例：「アタッカー」）、その他のグループから決まります。ブレイブシフト形態では、ユニットのカテゴリが変わることがあります。ユニットページにカテゴリが載っています。",
+  "battle = バトル"
+ ],
+ "Some battles only allow units from certain categories. If a Brave Shift unit has the right category in only one form, set it to that form to start the fight. You can switch it to the other form during the battle.": [
+  "一部のバトルでは、特定のカテゴリのユニットしか使えません。ブレイブシフトするユニットが片方の形態にしか必要なカテゴリを持たない場合は、バトル開始時にその形態にしてください。バトル中にもう一方の形態へ切り替えることもできます。",
+  "battle = バトル"
+ ],
+ "Check which ailments the enemy uses before the fight. One piece of gear that nullifies the main ailment is often better than carrying cures.": [
+  "バトル前に敵が使う状態異常を確認してください。主要な状態異常を無効にする装備1つのほうが、治療手段を持ち歩くより良いことがよくあります。",
+  "battle = バトル"
+ ],
+ "Battle": [
+  "バトル",
+  "battle = バトル"
+ ]
+}

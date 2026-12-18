@@ -29,7 +29,8 @@ export function nodesOn(d, mode, rank = 3) {
 }
 // what those nodes add: to the esper's own stats and resistances, and "all stats gained from espers" in percent
 const FROM_ESPER = /^Increase all stats gained from espers by (\d+)%$/;
-export const esperBoost = text => +(FROM_ESPER.exec(text)?.[1] || 0);
+// name: an esper, so lines about that one only ("all stats gained from Shiva") count for it
+export const esperBoost = (text, name) => +(FROM_ESPER.exec(text)?.[1] || 0) + (name ? +((/^Increase all stats gained from (.+?) by (\d+)%/.exec(text) || [])[1]?.toLowerCase() === name.toLowerCase() ? /(\d+)%/.exec(text)[1] : 0) : 0);
 export function boardGives(nodes) {
   const g = { stats: {}, resist: {}, boost: 0, sp: 0, open: 0 };
   for (const n of nodes) {

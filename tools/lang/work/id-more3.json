@@ -1,0 +1,23 @@
+{
+ "Every unit from S to F. The kit score is read from each unit's abilities at its best form: its damage, how well it tanks, heals and supports, and how many of those jobs it does. Later units carry bigger numbers, so \"All units\" puts Japan's newest units on top; \"Global units\" ranks Global's roster, as the community lists do. Tap a unit for its page; hold or hover for its scores.": "Semua unit dari S sampai F. Skor kit dibaca dari ability tiap unit di form terbaiknya: damage-nya, seberapa baik ia menjadi tank, memulihkan, dan mendukung, serta berapa banyak peran yang dijalankannya. Unit yang lebih baru punya angka lebih besar, jadi \"Semua unit\" menempatkan unit terbaru Jepang di atas; \"Unit Global\" memberi peringkat pada unit Global, seperti daftar komunitas. Ketuk unit untuk membuka halamannya; tahan atau arahkan kursor untuk melihat skornya.",
+ "Show all {0} ways": "Tampilkan semua {0} cara",
+ "Show all {0} places": "Tampilkan semua {0} tempat",
+ "Show all {0} offers": "Tampilkan semua {0} penawaran",
+ "Magic evasion": "Menghindari serangan magic",
+ "step {0}": "tingkat {0}",
+ "{0} pulls": "{0} pull",
+ "{0} sprite": "Sprite {0}",
+ "level {0} ({1} levels)": "level {0} ({1} level)",
+ "Convert a base NV unit in exchange for {0} fragments and {1} pearl.": "Ubah unit awal NV menjadi {0} fragmen dan {1} mutiara.",
+ "Convert a base NV unit in exchange for {0} fragments and {1} pearls.": "Ubah unit awal NV menjadi {0} fragmen dan {1} mutiara.",
+ "Convert a {0}★ unit in exchange for {1} fragments and {2} pearls.": "Ubah unit {0}★ menjadi {1} fragmen dan {2} mutiara.",
+ "fire": "api",
+ "ice": "es",
+ "lightning": "petir",
+ "water": "air",
+ "wind": "angin",
+ "earth": "tanah",
+ "light": "cahaya",
+ "dark": "kegelapan",
+ "evocation": "pemanggilan"
+}

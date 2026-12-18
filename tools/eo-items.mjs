@@ -224,6 +224,36 @@ for (const it of items.values()) {
   index.rows[it.key] = [it.name, it.kind, it.icon];
 }
 write(path.join(OFF, 'eo-items.json'), index);
+
+/* ---------- unit fragments the offline app numbers itself ----------
+   The offline app sells and gives many fragments under ids of its own ("Rhus -Ultimate Summon- Fragment" is
+   eo-i882000313; the game's own is i250037600), so the game's fragment page showed none of its shops (owner,
+   2026-12-17). Each such fragment is joined to the game's fragment of the same unit (its name is the unit's name +
+   " Fragment"; the unit's awakening names the game's fragment) and its shops, quest rewards and other ways are added to
+   the game fragment's offline sources. Its own page stays. Rows already there are not added twice. */
+const DATA = path.join(OFF, '..');
+const uIdx = read(path.join(DATA, 'units.json')), byUnitName = new Map();
+for (const [id, r] of Object.entries(uIdx.rows)) (byUnitName.get(r[0]) || byUnitName.set(r[0], []).get(r[0])).push(id);
+const fragOfUnit = uid => { try { const u = read(path.join(DATA, 'units', `${uid}.json`)); for (const a of u.awaken || []) for (const n of a.needs || []) if (n.key && /^i25\d+$/.test(n.key) && /Fragment|の欠片/.test(n.name || '')) return n.key; } catch {} return null; };
+const src2 = read(srcPath);
+let fragJoined = 0, fragRows = 0;
+const addRows = (list, rows) => { const seen = new Set(list.map(x => JSON.stringify(x))); for (const r of rows) { const k = JSON.stringify(r); if (!seen.has(k)) { list.push(r); seen.add(k); fragRows++; } } };
+for (const f of fs.readdirSync(path.join(OFF, 'items'))) {
+  const d = read(path.join(OFF, 'items', f));
+  const m = /^(.+) Fragment$/.exec(d.name || '');
+  // a name can be the unit, its Brave Shift form and a story copy: fine when they all lead to one fragment
+  const keys = m ? [...new Set((byUnitName.get(m[1]) || []).map(fragOfUnit).filter(Boolean))] : [];
+  const site = keys.length === 1 ? keys[0] : null;
+  if (!site || `eo-${site}` === d.key) continue;
+  const to = (src2[site] ??= {});
+  const shops = (d.get?.shops || []).map(x => ({ shop: x.shop, currency: null, currencyName: x.currency?.name || null, price: x.price, limit: x.limit, count: x.n, resetMonths: null, currencyIcon: x.currency?.icon || null, currencyPage: x.currency?.page || null }));
+  const more = [...(src2[d.key]?.more || []), ...(d.get?.events || []).map(e => ['Quest reward', e.event, e.how, e.n])];
+  if (shops.length) addRows(to.shops ??= [], shops);
+  if (more.length) addRows(to.more ??= [], more);
+  if (shops.length || more.length) { to.alias = d.key; fragJoined++; }
+}
+write(srcPath, src2);
+console.log('offline-numbered unit fragments joined to the game fragment:', fragJoined, '· rows added', fragRows);
 const kinds = {}; for (const it of items.values()) kinds[it.kind] = (kinds[it.kind] || 0) + 1;
 console.log('offline-only item pages', items.size, kinds, '· without a picture', [...items.values()].filter(x => !x.icon).length,
   '· without a description', [...items.values()].filter(x => !x.desc).length, '· item-sources shop rows linked', srcTouched, '· banner costs named', costsNamed, '· original-game battle rewards linked', battleRows, '· trust rewards of offline-only units linked', trustLinked);

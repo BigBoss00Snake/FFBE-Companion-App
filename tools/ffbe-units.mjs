@@ -8,7 +8,7 @@
 // Run `node tools/ffbe-items.mjs fetch events build` first: this reuses its caches and the item index.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { skillLines } from './skill-text.mjs';
+import { skillLines, lbLines, learnWords, hitOf, iconOf } from './skill-text.mjs';
 import { feetReader } from './unit-feet.mjs';
 import { clean, parseSchedule } from './ffbe-items.mjs';
 import { fixYears } from './schedule-years.mjs';
@@ -170,6 +170,8 @@ async function model() {
     D[s] = {};
     for (const f of ['units', 'skills_ability', 'skills_magic', 'skills_passive', 'limitbursts', 'leader_skills', 'equipment', 'currency_exchange', 'enhancements', 'unit_latent_skills']) D[s][f] = await dm(s, f);
   }
+  // the datamine's own one-weapon wording, for the lines it leaves as "Error: unexpected value" (skill-text.mjs)
+  learnWords(...['gl', 'jp'].flatMap(s => ['skills_ability', 'skills_magic', 'skills_passive', 'limitbursts'].map(f => D[s][f])));
   const W = await readJson(path.join(CACHE, 'wiki', 'units.json'));
   const sched = fixYears((await readJson(path.join(CACHE, 'wiki', 'update-schedule.json')))['Update Schedule']).text;
   const byName = parseUnitList(W.unitList);
@@ -358,6 +360,10 @@ async function cmdBuild() {
   for (const f of await fs.readdir(outDir)) if (/^\d+\.json$/.test(f)) await fs.rm(path.join(outDir, f));
   // each record remembers which server's data it came from, so the abilities it names are looked up there too
   const from = new Map();
+  // an ability that only unlocks or uses another ("Unlock Shadow Self (918496) on turn 1"): the hit is that one's
+  const hitDeep = (s, sk) => { const h = hitDeep0(s, sk), ic = iconOf(sk); return { ...h, ...(ic ? { ic } : {}) }; }; // a wrapper ("Unlock X") keeps its own picture
+  const hitDeep0 = (s, sk) => { const own = hitOf(sk); if (own.atk || own.school) return own; const id = (sk.effects || []).flat(2).map(x => /^(?:Unlock|Use) [^()]*\((\d{5,})\) (?:once|on turn)/.exec(String(x))?.[1]).find(Boolean); const inner = id && skillOf(s, id); return inner ? hitOf(inner) : own; };
+  const lbRow = x => (x ? { name: x.name, ...hitOf(x), min: lbLines(x, 'min'), max: lbLines(x, 'max'), hits: x.attack_count?.[0] ?? null } : null);
   const skillOf = (s, id) => { const r = D[s].skills_ability[id] || D[s].skills_passive[id] || D[s].skills_magic[id] || D.gl.skills_ability[id] || D.gl.skills_passive[id] || D.gl.skills_magic[id] || null; if (r && !from.has(r)) from.set(r, [s, !!(D[s].skills_passive[id] || D.gl.skills_passive[id])]); return r; };
   // the effect lines, with the abilities a line only names written out (tools/skill-text.mjs)
   const effects = sk => { const [s, passive] = from.get(sk) || ['gl', false]; return skillLines(sk, id => skillOf(s, id), { passive }); };
@@ -386,13 +392,15 @@ async function cmdBuild() {
       const steps = [];
       for (let e = base, k = 1; e && k <= 4; e = byOld.get(e.x.skill_id_new), k++) {
         const sk = skillOf(e.s, e.x.skill_id_new);
-        steps.push({ plus: k, name: sk?.name || e.x.name, effects: effects(sk), gil: e.x.cost?.gil || 0, needs: matsOf(e.x.cost?.materials) });
+        steps.push({ plus: k, name: sk?.name || e.x.name, ...(iconOf(sk) ? { ic: iconOf(sk) } : {}), effects: effects(sk), gil: e.x.cost?.gil || 0, needs: matsOf(e.x.cost?.materials) });
       }
       const from = skillOf(base.s, base.x.skill_id_old);
-      return { skill: from?.name || base.x.strings?.names?.[0] || base.x.name, steps };
+      // type and was: the skill before its first step, for a unit whose own list doesn't have it (tools/ffbe-skills.mjs)
+      const kindIs = k => D[base.s]?.[k]?.[base.x.skill_id_old] || D.gl[k]?.[base.x.skill_id_old] || D.jp[k]?.[base.x.skill_id_old];
+      return { skill: from?.name || base.x.strings?.names?.[0] || base.x.name, type: kindIs('skills_passive') ? 'Passive' : kindIs('skills_magic') ? 'Magic' : 'Active', was: effects(from), steps };
     }).sort((a, b) => a.skill.localeCompare(b.skill));
   };
-  const latentOf = (uid, skillOf, effects) => [...(latentBy.get(uid)?.values() || [])].map(({ s, x }) => { const sk = skillOf(s, x.skill_id); return { name: sk?.name || `Latent skill ${x.skill_id}`, effects: effects(sk), ep: x.ep_cost || 0, gil: x.gil_cost || 0 }; });
+  const latentOf = (uid, skillOf, effects) => [...(latentBy.get(uid)?.values() || [])].map(({ s, x }) => { const sk = skillOf(s, x.skill_id); return { name: sk?.name || `Latent skill ${x.skill_id}`, ...(iconOf(sk) ? { ic: iconOf(sk) } : {}), effects: effects(sk), ep: x.ep_cost || 0, gil: x.gil_cost || 0 }; });
   const curatedUnits = new Set((await fs.readdir(path.join(DATA, 'curated-units')).catch(() => [])).map(f => f.replace(/\.json$/, '')));
   // wiki unit pages: Global ones (`pages` step) and the "/JP" ones the wiki step already cached
   const wikiPages = { ...(W.jp || {}), ...(await readJson(path.join(CACHE, 'wiki', 'unit-pages.json')).catch(() => ({}))) };
@@ -449,7 +457,7 @@ async function cmdBuild() {
     const leaderSk = leader?.skills?.map(id => skillOf(s, id)).filter(Boolean) || [];
     const seen = new Set();
     const skills = (v.skills || []).map(x => ({ x, sk: skillOf(s, x.id) })).filter(({ x, sk }) => sk && !seen.has(sk.name + x.rarity) && seen.add(sk.name + x.rarity))
-      .map(({ x, sk }) => ({ name: sk.name, type: D[s].skills_passive[x.id] || D.gl.skills_passive[x.id] ? 'Passive' : D[s].skills_magic[x.id] || D.gl.skills_magic[x.id] ? 'Magic' : 'Active', rarity: x.rarity, level: x.level, mp: sk.cost?.MP || null, effects: effects(sk) }));
+      .map(({ x, sk }) => ({ name: sk.name, type: D[s].skills_passive[x.id] || D.gl.skills_passive[x.id] ? 'Passive' : D[s].skills_magic[x.id] || D.gl.skills_magic[x.id] ? 'Magic' : 'Active', rarity: x.rarity, level: x.level, mp: sk.cost?.MP || null, ...hitDeep(s, sk), effects: effects(sk) }));
     const tr = (t, label) => { if (!Array.isArray(t)) return null; const r = itemRow(`${PREFIX[t[0]] || 'i'}${t[1]}`); return r ? { ...r, kind: label } : { key: null, name: `${t[0]} ${t[1]}`, kind: label }; };
     const awaken = [];
     entries.forEach(([eid, e], i) => {
@@ -460,7 +468,7 @@ async function cmdBuild() {
     const pots = Object.fromEntries(Object.entries(top.stats || {}).map(([k, a]) => [k, Array.isArray(a) ? a[2] : null]));
     /* every form the unit can take, for the page's star switch: its own sprite, idle animation, stats, LB,
        resistances and, on NV forms, the three EX steps (each adds to the stats and can unlock skills) */
-    const lbOf = id => { const x = id ? (D[s].limitbursts[id] || D.gl.limitbursts[id]) : null; return x ? { name: x.name, min: (x.min_level || []).flat().filter(y => typeof y === 'string'), max: (x.max_level || []).flat().filter(y => typeof y === 'string'), hits: x.attack_count?.[0] ?? null } : null; };
+    const lbOf = id => lbRow(id ? (D[s].limitbursts[id] || D.gl.limitbursts[id]) : null);
     const leaderOf = id => { const x = id ? (D[s].leader_skills[id] || D.gl.leader_skills[id]) : null; const sk = x?.skills?.map(k => skillOf(s, k)).filter(Boolean) || []; return sk.length ? sk[0].name : null; };
     const forms = entries.map(([eid, e], i) => ({
       id: eid, label: label(e, i), rarity: e.rarity || null,
@@ -509,7 +517,7 @@ async function cmdBuild() {
       shiftOf: baseId && U.has(baseId) ? baseId : null,
       // the other way round: this normal form's Brave Shift form (the unit page's Normal / Brave Shift switch)
       shift: [...shiftOf].find(([sid, nid]) => nid === u.uid && U.has(sid))?.[0] || null,
-      lb: lb ? { name: lb.name, min: (lb.min_level || []).flat().filter(x => typeof x === 'string'), max: (lb.max_level || []).flat().filter(x => typeof x === 'string'), hits: lb.attack_count?.[0] ?? null } : null,
+      lb: lbRow(lb),
       skills: skills.slice(0, 80),
       forms, lbs,
       enhancements: enhancementsOf(u.uid, skillOf, effects),
@@ -543,6 +551,61 @@ async function cmdBuild() {
     await fs.writeFile(path.join(bDir, `${b.key}.json`), JSON.stringify({ key: b.key, name, nameInferred: true, server: b.server, date: b.date, until: b.until, art: b.art, featured: feat, alongside: along, curated: !!b.curated }));
   }
   await writeJson(path.join(DATA, 'summons-index.json'), { fields: ['name', 'server', 'date', 'until', 'art', 'units', 'rarities', 'curated', 'icons', 'sprites'], rows: bRows });
+
+  /* ---------- what a unit spends, named on the item's page ----------
+     ffbe-items.mjs fills an item's use.awaken from the datamines; a unit whose awakening or EX steps it can't see there
+     (34 unit fragments, e.g. Tegmine's or Oracle of Legend Snovlinka's, 2026-12-17) is added here from the unit's
+     own steps. Only to lists below their cap, so a material hundreds of units use (Transcension Pearl) is left as it
+     is, and a second run adds nothing. tools/check-links.mjs checks every unit fragment names its unit. */
+  {
+    const itemsDir = path.join(DATA, 'items');
+    const spend = new Map();
+    for (const u of U.values()) {
+      const d = JSON.parse(await fs.readFile(path.join(outDir, `${u.uid}.json`), 'utf8'));
+      for (const a of d.awaken || []) for (const n of a.needs || []) if (n.key) {
+        if (!spend.has(n.key)) spend.set(n.key, []);
+        if (!spend.get(n.key).some(x => x.uid === u.uid)) spend.get(n.key).push({ unit: d.name, uid: u.uid, from: `${a.from} → ${a.to}`, n: n.n });
+      }
+    }
+    let added = 0;
+    for (const [key, list] of spend) {
+      const p = path.join(itemsDir, `${key}.json`);
+      if (!(await exists(p))) continue;
+      const it = JSON.parse(await fs.readFile(p, 'utf8'));
+      const aw = it.use?.awaken;
+      if (!Array.isArray(aw) || aw.length >= 80) continue;
+      let dirty = false;
+      for (const x of list) if (aw.length < 80 && !aw.some(y => y.uid === x.uid)) { aw.push(x); it.use.awakenTotal = (it.use.awakenTotal || 0) + 1; dirty = true; added++; }
+      if (dirty) await fs.writeFile(p, JSON.stringify(it));
+    }
+    log(`items named by the units that spend them: ${added} added`);
+  }
+  /* ---------- a unit fragment's fragment conversion ----------
+     The game turns a spare copy of a unit into its fragments; no datamine record says so, so no fragment page said how
+     to get it (owner, 2026-12-17: Sword of Innovation Rhus Fragment). The amounts are the wiki's ("Fragment Conversion"
+     on each fragment page; Altema says the same for Japan): a unit that starts at NV gives 50 fragments and 1
+     Transcension Pearl; one that starts at 5★ gives 25 + 1 for a 5★ or 6★ copy, 50 + 2 for 7★, 50 + 4 for NV. Units that
+     start lower are left out: the wiki notes that some of them can't be converted. Written fresh on every run. */
+  {
+    const itemsDir = path.join(DATA, 'items');
+    const RULES = { NV: [['NV', 50, 1]], '5★': [['5★ or 6★', 25, 1], ['7★', 50, 2], ['NV', 50, 4]] };
+    let n = 0;
+    for (const f of await fs.readdir(itemsDir)) {
+      const p = path.join(itemsDir, f), it = JSON.parse(await fs.readFile(p, 'utf8'));
+      if (it.category !== 'Awakening material' || !/Fragment|の欠片/.test(it.name) || !it.get) continue;
+      const uids = [...new Set((it.use?.awaken || []).map(x => x.uid))];
+      let rows = [];
+      if (uids.length === 1 && (await exists(path.join(outDir, `${uids[0]}.json`)))) {
+        const d = JSON.parse(await fs.readFile(path.join(outDir, `${uids[0]}.json`), 'utf8'));
+        rows = (RULES[d.rarity] || []).map(([copy, k, pearls]) => ({ uid: uids[0], unit: d.name, copy, n: k, pearls }));
+      }
+      const before = JSON.stringify(it.get.convert || []);
+      if (rows.length) it.get.convert = rows; else delete it.get.convert;
+      if (JSON.stringify(it.get.convert || []) !== before) await fs.writeFile(p, JSON.stringify(it));
+      if (rows.length) n++;
+    }
+    log(`unit fragments with their fragment conversion: ${n}`);
+  }
   const withB = [...U.values()].filter(u => u.banners.length).length;
   log(`wiki fills: ${shiftOf.size} Brave Shift links, ${fromWiki.dates} release dates from the normal form, ${fromWiki.leader} leader skills, ${fromWiki.skills} skill texts`);
   log('units', U.size, '· with banners', withB, '· with shops', [...U.values()].filter(u => u.shops.length).length, '· banners', B.size, '· archived art', archived.length);

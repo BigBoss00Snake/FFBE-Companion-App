@@ -1,0 +1,10 @@
+{
+ "**Passive buffs** (from gear and abilities) stack additively. Two ATK +10% passives give ATK +20%. The hard cap is +400% (+600% for an NV+ unit). This cap only counts passive buffs, and an active buff can raise the total further.": [
+  "**パッシブ強化**（装備やアビリティによるもの）は加算で重複します。攻撃+10%のパッシブが2つあれば、攻撃+20%になります。上限は+400%（NV+ユニットは+600%）です。この上限はパッシブ強化だけが対象で、アクティブ強化で合計をさらに上げられます。",
+  "new limit"
+ ],
+ "Buffs apply to base stats only, not to equipment: stats = (base x buffs) + equipment. Passive buffs add together and hard cap at +400% (+600% for an NV+ unit). Active buffs can go beyond that.": [
+  "強化は基本ステータスにのみ適用され、装備には適用されません：ステータス = (基本 × 強化) + 装備。パッシブ強化は加算され、上限は+400%（NV+ユニットは+600%）です。アクティブ強化はそれを超えられます。",
+  "new limit"
+ ]
+}

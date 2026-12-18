@@ -1,0 +1,10 @@
+{
+ "**Passive buffs** (from gear and abilities) stack additively. Two ATK +10% passives give ATK +20%. The hard cap is +400% (+600% for an NV+ unit). This cap only counts passive buffs, and an active buff can raise the total further.": [
+  "**Buff pasif** (dari perlengkapan dan ability) bertumpuk secara penjumlahan. Dua pasif ATK +10% memberi ATK +20%. Batas mutlaknya +400% (+600% untuk unit NV+). Batas ini hanya menghitung buff pasif, dan buff aktif bisa menaikkan totalnya lebih jauh.",
+  "new limit"
+ ],
+ "Buffs apply to base stats only, not to equipment: stats = (base x buffs) + equipment. Passive buffs add together and hard cap at +400% (+600% for an NV+ unit). Active buffs can go beyond that.": [
+  "Buff hanya berlaku pada stat dasar, bukan perlengkapan: stat = (dasar x buff) + perlengkapan. Buff pasif dijumlahkan dan dibatasi mutlak di +400% (+600% untuk unit NV+). Buff aktif bisa melampauinya.",
+  "new limit"
+ ]
+}
