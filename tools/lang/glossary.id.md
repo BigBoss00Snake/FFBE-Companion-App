@@ -30,6 +30,7 @@ Source of the terms: the official Indonesian texts of the Global version. "(site
 | weapon, shield, head, body | senjata, perisai, kepala, badan |
 | equipment, gear | perlengkapan; "equipment ATK" ATK perlengkapan; equip gunakan; unequip lepas |
 | one-handed, two-handed weapon | senjata satu tangan, senjata dua tangan; dual wield memakai 2 senjata |
+| True Doublehand / True Dual Wield | Dua Tangan Sejati (official) / Senjata Ganda Sejati (our choice, after Senjata Ganda) |
 | materia | materia |
 | ability, skill | ability; as a general word skill; passive pasif; magic magic |
 | unit | unit |

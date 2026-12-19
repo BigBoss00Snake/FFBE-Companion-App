@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.2",
+    "date": "2026-12-19",
+    "changes": [
+      "Vision Cards: search and filter by effect, such as resistances, killers, LB damage and true dual wield, strongest first.",
+      "Items: filters for one- and two-handed weapons and for True Doublehand and True Dual Wield by stat, found by the names players use (\"double hand\", \"2h\", \"tdw\").",
+      "Unit stats count every flat bonus of vision cards that give two kinds at once."
+    ]
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-18",
     "changes": [

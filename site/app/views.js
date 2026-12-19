@@ -1,6 +1,6 @@
 // views.js: page builders. They read labels, rarities, methods and rates from
 // game.json, so the same views serve any gacha game dropped into games/<id>/.
-import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, toast, edgeFade, search, appVersion, banner, closeBeside } from './core.js';
+import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, cmp, toast, edgeFade, search, appVersion, banner, closeBeside } from './core.js';
 import { lookPicker } from './look.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
@@ -8,6 +8,7 @@ import { boxButton } from './box.js';
 import { animatedSprite, unitIndex } from './units.js';
 import { packEntries, unpackEntries } from './search-index.js';
 import { tr, nm, both } from './i18n.js';
+import { suggest, amount, shownFx, ONE } from './itemfx.js';
 
 /* =========================================================
    Shared pieces
@@ -612,6 +613,18 @@ function remember(key) {
   store.set('recent', [key, ...r].slice(0, 12));
 }
 
+/* ---------- by effect: shared by the Items, Skills and Vision Cards pages (data and search: itemfx.js) ---------- */
+// one group of effects for the filter panel, with how many have each
+const fxGroup = (X, g, label, hint) => (X ? { key: g, label, multi: true, hint, opts: () => { const l = X.tags.filter(t => t.g === g && t.count); return (g === 'fx' || g === 'cast' ? l.sort((x, y) => cmp(x.label, y.label)) : l).map(t => [t.label, t.label, null, t.count]); } } : null);
+// effects to add as a filter while typing: "fire" offers Fire resistance, Fire element, Fire attack…
+function fxHints(box, X, st, pick) {
+  const s = X && st.q ? suggest(X, st.q).filter(t => !(st[t.g] || []).includes?.(t.label)) : [];
+  box.hidden = !s.length;
+  box.replaceChildren(...(s.length ? [h('span.ihints-l', 'Filter by effect:'), ...s.map(t => h('button.chip', { type: 'button', onclick() { st[t.g] = ONE.has(t.g) ? t.label : [...(st[t.g] || []), t.label]; st.q = ''; pick(); } }, `+ ${tr(t.label)}`, h('span.dim', ` ${fmt.num(t.count)}`)))] : []));
+}
+// what a tile was found by, with the amounts
+const fxLines = (X, key, ids, cls = 'span.itile-fx') => { const own = X?.by.get(key), l = own ? shownFx(X, own, ids).slice(0, 4) : []; return l.length ? h(cls, l.map(id => h('span', X.tags[id].label, ' ', h('b', amount(X.tags[id], own.get(id)))))) : null; };
+
 /* ---------- filter panel: a Filters button, a row of the active filters, and a panel in two sides ----------
    The page shows only the search box, a Filters button with a count, and what is active (each removable). The panel (a
    window in the middle on wide screens, a bottom sheet on phones) has its categories on the left, with how many are on in
@@ -781,4 +794,4 @@ function getGroup(title, cards, n = 6, noun = 'more') {
   return list.length ? h('div.htg-grp.htg-cards', title ? h('h3.sub.htg-h', title) : null, h('ul.gets', fold(list, n, noun))) : null;
 }
 
-export { kitH, section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterSheet, getCard, plateArt, getGroup, secPair };
+export { kitH, section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterSheet, fxGroup, fxHints, fxLines, getCard, plateArt, getGroup, secPair };

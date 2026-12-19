@@ -46,15 +46,18 @@ export function vcLine(text) {
   let t = String(text).trim(), who = null;
   const b = /^\[([^\]]+)\]\s*/.exec(t);
   if (b) { if (/cooldown|per battle|available on turn/i.test(b[1])) return null; who = b[1]; t = t.slice(b[0].length); }
-  t = t.replace(/\bstatic /, '')
+  t = t.replace(/\bstatic /g, '') // both of "static HP (1000) and static ATK (500)" (2026-12-19: only the first, so 12 bonuses were never counted)
     .replace(/when single wielding any weapon with or without shield$/, 'when armed with a single weapon')
     .replace(/when single wielding any weapon$/, 'when armed with a single weapon (and no shield)')
     .replace(/when dual wielding\]?$/, 'when armed with two weapons')
     .replace(/when equipped with an? (fist|clothes|dagger)$/, (_, x) => `when equipped with a ${WEAR[x]}`)
+    .replace(/^Enable dual wielding of one-handed weapons$/, 'Enable unit to equip two one-handed weapons')
     .replace(/^Increase all elements resistance \((\d+)%\)/, 'Increase resistance to all elements by $1%')
-    .replace(/^Increase ([a-z, ]+?) resistance \((\d+)%\)/, (s, l, n) => { const els = l.split(/, | and /).map(x => x.trim()); return els.every(e => new RegExp(`^(${ELS})$`, 'i').test(e)) ? `Increase resistance to ${els.map(cap).join(', ')} by ${n}%` : s; });
+    .replace(/^Increase ([a-z, ]+?) resistance \((\d+)%\)/, (s, l, n) => { const els = l.split(/, and |, | and /).map(x => x.trim()); return els.every(e => new RegExp(`^(${ELS})$`, 'i').test(e)) ? `Increase resistance to ${els.map(cap).join(', ')} by ${n}%` : s; });
   return { who, t };
 }
+// the same for a whole ability: one line can hold two amounts ("… light resistance (30%) and fire … resistance (20%)")
+export const vcParts = text => { const m = /^(\[[^\]]+\]\s*)?(Increase [a-z, ]+ resistance \(\d+%\)) and ([a-z, ]+ resistance \(\d+%\))$/.exec(String(text).trim()); return (m ? [`${m[1] || ''}${m[2]}`, `${m[1] || ''}Increase ${m[3]}`] : [text]).map(vcLine).filter(Boolean); };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const ROLE_CAT = { 'physical attacker': 'attacker', 'magic attacker': 'mage', debuffer: 'breaker', support: 'support', healer: 'healer', 'physical tank': 'physical tank', 'magic tank': 'magic tank' };
 // does a vision card's "who" fit this unit? cats: its category names (data/party-rules.json), lower case. null: can't tell

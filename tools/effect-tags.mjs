@@ -1,15 +1,16 @@
 // effect-tags.mjs: reads the game's effect lines into short tags with amounts ("Fire resistance" 50%, "Dragon killer", "Fire attack"),
-// for the search and the filters of the Items page (ffbe-itemtags.mjs) and the Skills page (ffbe-skills.mjs).
+// for the search and the filters of the Items and Vision Cards pages (ffbe-itemtags.mjs) and the Skills page (ffbe-skills.mjs).
 //   const T = tagger(); T.start(); T.passive(line) / T.active(line) -> was it understood; T.finish() -> "tag:amount tag tag:amount*"
-//   T.onlySome(true): what follows only works for some units.   T.tags: [[group, label, unit, other words people type]]
-import { parseLine } from '../site/app/fx.js';
+//   T.onlySome('whom'): what follows only works for those units (''/false: for everyone).   T.vision(line, active): a vision card's line.
+//    T.tags: [[group, label, unit, other words people type]]
+import { parseLine, vcParts } from '../site/app/fx.js';
 
 const ELS = ['Fire', 'Ice', 'Lightning', 'Water', 'Wind', 'Earth', 'Light', 'Dark'], STATS = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'];
 const AILS = ['Poison', 'Blind', 'Sleep', 'Silence', 'Paralysis', 'Confusion', 'Disease', 'Petrify', 'Death', 'Charm', 'Stop', 'Berserk'];
 const AIL_OF = { Paralyze: 'Paralysis', Paralysis: 'Paralysis', Confuse: 'Confusion', Petrification: 'Petrify', Instant: 'Death', KO: 'Death' }, ail = s => AIL_OF[s] || s;
 const RACES = { Beasts: 'Beast', Avians: 'Bird', Aquatics: 'Aquatic', Demons: 'Demon', Humans: 'Human', Machinas: 'Machine', Dragons: 'Dragon', Fairies: 'Fairy', Insects: 'Insect', Stones: 'Stone', Plants: 'Plant', Reapers: 'Undead' };
 const RACE_WORDS = { Avians: 'avian', Aquatics: 'aquan', Machinas: 'machina', Fairies: 'spirit', Insects: 'bug', Reapers: 'reaper' };
-const groups = [['elres', 'Element resistance'], ['ailres', 'Status resistance'], ['stat', 'Stat bonus'], ['gearstat', 'Equipment stat boost'], ['killer', 'Killers'], ['el', 'Weapon element'], ['fx', 'Passive effects'], ['cast', 'Abilities it gives']];
+const groups = [['elres', 'Element resistance'], ['ailres', 'Status resistance'], ['stat', 'Stat bonus'], ['gearstat', 'Doublehand & dual wield'], ['hand', 'One- or two-handed'], ['killer', 'Killers'], ['el', 'Weapon element'], ['fx', 'Passive effects'], ['cast', 'Abilities it gives']];
 function cap(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
 const PASSIVE = [
   [/^Enable unit to equip two one-handed/, 'Dual wield', '', 'two weapons|dw|equip two weapons'],
@@ -71,13 +72,19 @@ for (const e of ELS) tag('elres', `${e} resistance`, '%', `${e} resist|${e} res|
 for (const a of AILS) tag('ailres', `${a} resistance`, '%', `${a} resist|${a} res|resist ${a}|${a} immunity${a === 'Confusion' ? '|confuse resistance' : a === 'Paralysis' ? '|paralyze resistance' : ''}`);
 for (const s of STATS) tag('stat', `${s} bonus`, '%', `${s} %|${s} up|${s} boost`);
 for (const s of STATS) tag('stat', `${s} bonus (flat)`, '', `flat ${s}|static ${s}`);
-for (const s of STATS) tag('gearstat', `Equipment ${s}, one weapon`, '%', `doublehand|true doublehand|tdh|tdw one weapon ${s}`.replace('|tdw one weapon', '|single weapon'));
-for (const s of STATS) tag('gearstat', `Equipment ${s}, two weapons`, '%', `true dual wield|tdw|two weapons ${s}`);
+// the names players use (a reader's request, 2026-12-19). Each also answers to its names with the stat: "tdw atk"
+const named = (l, s) => (s ? `${l}|equipment` : l).split('|').flatMap(x => (s ? [`${x} ${s}`, `${s} ${x}`] : [x])).join('|');
+const TDH = 'true doublehand|true double hand|doublehand|double hand|double handed|tdh|single wield|single wielding|one weapon|single weapon', TDW = 'true dual wield|true dual wielding|tdw|two weapons';
+for (const s of [null, ...STATS]) tag('gearstat', `True Doublehand: ${s || 'any stat'}`, '%', named(TDH, s));
+for (const s of [null, ...STATS]) tag('gearstat', `True Dual Wield: ${s || 'any stat'}`, '%', named(TDW, s));
+tag('hand', 'One-handed weapon', '', 'one handed|one hand|onehanded|single hand|single handed|singlehanded|1 handed|1 hand|1h');
+tag('hand', 'Two-handed weapon', '', 'two handed|two hand|twohanded|double handed|double hand|dual handed|dual hand|2 handed|2 hand|2h');
 for (const [r, l] of Object.entries(RACES)) tag('killer', `${l} killer`, '%', `${l} slayer|damage against ${r}|${r} killer${RACE_WORDS[r] ? `|${RACE_WORDS[r]} killer` : ''}`);
 for (const e of ELS) tag('el', `${e} element`, '', `${e} weapon`);
 let got = new Map();
-  let only = false; // reading a bonus that only some units get
-  const add = (id, v = 0, cond = false) => { const o = got.get(id) || { v: 0, c: 0, u: 0 }; if (only) o.u = Math.max(o.u, v || 1e-9); else if (cond) o.c = Math.max(o.c, v || 1e-9); else { o.v += v; o.always = true; } got.set(id, o); };
+  let only = ''; // reading a bonus that only some units get: which
+  const add = (id, v = 0, cond = false) => { const o = got.get(id) || { v: 0, c: 0, u: 0 }; const most = (k, key) => { const b = (o[`${k}By`] ??= {}); b[key] = cond === true ? Math.max(b[key] || 0, v || 1e-9) : (b[key] || 0) + (v || 1e-9); o[k] = Math.max(...Object.values(b)); }; // the same condition adds up; "with a sword", "with an axe" are one or the other
+    if (only) most('u', `${only}|${cond || ''}`); else if (cond) most('c', cond); else { o.v += v; o.always = true; } got.set(id, o); };
   const E = (g, e, v, c) => add(at.get(`${g}|${e}`), v, c);
   const fx = (label, v = 0, unit = '', also = '', c = false) => add(tag('fx', label, unit, also), v, c), cast = (label, v = 0, unit = '', also = '') => { const id = tag('cast', label, unit, also), o = got.get(id) || { v: 0, c: 0, always: true }; o.v = Math.max(o.v, v); got.set(id, o); };
   /* passives: always on while worn */
@@ -86,16 +93,16 @@ let got = new Map();
     if (/^Grant '|^No effect/.test(t)) return true;
     const p = parseLine(t);
     if (p && !/for \w+ turns?/.test(t)) {
-      const c = !!p.cond && !/weapon/.test(p.cond), cs = !!p.cond;
+      const cs = p.cond || false, c = cs && !/^armed with (?:two weapons|a single weapon(?: \(and no shield\))?)$/.test(cs) ? cs : false; // "a single axe" is a condition, "a single weapon" is what the tag says
       for (const x of p.mods) { const v = x.pct ?? x.flat ?? x.boost; if (v <= 0) continue;
-        if (x.boost != null) E('gearstat', `Equipment ${x.stat}, ${/two weapons/.test(p.cond || '') ? 'two weapons' : 'one weapon'}`, v, c); else E('stat', `${x.stat} bonus${x.pct != null ? '' : ' (flat)'}`, v, cs); }
+        if (x.boost != null) E('gearstat', `${/two weapons/.test(p.cond || '') ? 'True Dual Wield' : 'True Doublehand'}: ${x.stat}`, v, c); else E('stat', `${x.stat} bonus${x.pct != null ? '' : ' (flat)'}`, v, cs); }
       for (const x of p.res) E('elres', `${x.el} resistance`, x.v, cs);
       return true;
     }
     if ((m = /^(Increase|Reduce) (physical|magic|physical and magic) damage against (.+?) (?:by (\d+)%|\((\d+))/.exec(t)) && m[1] === 'Increase' && !/turn|ally|allies/.test(t)) { let n = 0; for (const r of Object.keys(RACES)) if (m[3].includes(r)) { E('killer', `${RACES[r]} killer`, +(m[4] || m[5]), / when /.test(t)); n++; } if (n) return true; }
     if ((m = /^Increase resistance to all status effects by (\d+)%/.exec(t)) || (m = /^Increase (?:all status|status ailment)[^%]*?(\d+)%/.exec(t))) { for (const a of AILS.slice(0, 8)) E('ailres', `${a} resistance`, +m[1], /turn/.test(t)); return true; }
     if ((m = /^Increase resistance to (.+?) by (\d+)%/.exec(t)) || (m = /^Increase ([A-Z]\w+) resistance by (\d+)%/.exec(t))) { let n = 0; for (const w of m[1].split(/, | and /)) if (AILS.includes(ail(w.trim()))) { E('ailres', `${ail(w.trim())} resistance`, +m[2], / for \w+ turn/.test(t)); n++; } if (n) return true; }
-    for (const [re, label, unit, also] of PASSIVE) if ((m = re.exec(t))) { fx(typeof label === 'function' ? label(m) : label, +(m.groups?.n || 0), unit || '', typeof also === 'function' ? also(m) : also || '', / when /.test(t)); return true; }
+    for (const [re, label, unit, also] of PASSIVE) if ((m = re.exec(t))) { fx(typeof label === 'function' ? label(m) : label, +(m.groups?.n || m.groups?.k || 0), unit || '', typeof also === 'function' ? also(m) : also || '', / when /.test(t)); return true; }
     return false;
   };
   /* what an ability, a spell or a used item does */
@@ -119,9 +126,27 @@ let got = new Map();
     for (const [re, label, also] of ACTIVE) if ((m = re.exec(t))) { cast(typeof label === 'function' ? label(m) : label, 0, '', also || ''); yes(); }
     return ok;
   };
-  const start = () => { got = new Map(); only = false; };
-  const finish = () => [...got].filter(([id, o]) => !(tags[id][0] === 'elres' || tags[id][0] === 'ailres') || o.v > 0 || (!o.v && (o.c > 0 || o.u > 0)))
+  // a vision card's line, in the words the item lines use
+  const VC = [[/^Increase LB damage \((\d+)%\)/, 'Increase LB damage by $1%'], [/^Increase physical evasion \((\d+)%\)/, '$1% chance of evading physical attacks'], [/^Increase magic evasion \((\d+)%\)/, '$1% chance of evading magic attacks'],
+    [/^Decrease MP used \((\d+)%\)/, 'Reduce MP consumption by $1%'], [/^Increase jump damage \((\d+)%\)/, 'Increase damage dealt by jump attacks by $1%'], [/^Increase LB gauge fill rate \((\d+)%\)/, 'Increase the limit burst gauge fill rate by $1%'],
+    [/^Increase (?:evoke damage|EVO MAG) \((\d+)%\)/, 'Increase all summoning damage by $1%'], [/^Increase LB gauge \(([\d.]+)(?:-[\d.]+)?\) per turn/, 'Increase LB gauge by $1 per turn'], [/^Increase resistance to all status ailments \((\d+)%\)/, 'Increase resistance to all status effects by $1%'],
+    [/^Increase resistance to ([a-z]+) \((\d+)%\)/, (_, a, n) => `Increase resistance to ${cap(a)} by ${n}%`], [/^Increase (esper|[A-Z][\w ]+?)'s bonus stats \((\d+)%\)/, (_, e, n) => `Increase all stats gained from ${e === 'esper' ? 'espers' : e} by ${n}%`],
+    [/^Increase chance of being targeted \((\d+)%\)/, 'Increase chance of being targeted by $1%'], [/^Increase chain modifier for (\w+) chain /, 'Increase the speed at which $1 chains stack '], [/^Mitigate /, 'Reduce '], [/^Increase experience gained from battles/, 'Increase EXP gained from battles'], [/^Auto-cast (.+?) at the start of a battle.*$/, 'Cast $1 at the start of a battle'], [/^Auto-cast (.+?) every turn:?$/, 'Cast $1 at the start of each turn'],
+    [/^Decrease ([a-z, ]+) resistance \((\d+)%\) for/, (x, l, n) => (l.split(/, | and /).every(e => ELS.includes(cap(e))) ? `Reduce resistance to ${l.split(/, | and /).map(cap).join(', ')} by ${n}% for` : x)],
+    [/^Increase ([a-z, ]+) (physical|magic) damage \(/, (x, l, k) => (l.split(/, | and /).every(e => ELS.includes(cap(e))) ? `Increase ${l.split(/, | and /).map(cap).join(', ')} ${k} damage (` : x)],
+    [/ damage against ([a-z, ]+) \(/, (_, l) => ` damage against ${l.replace(/[a-z]+/g, w => (w === 'and' ? w : cap(w)))} (`]];
+  const vision = (text, act) => {
+    if (/^(?:\[[^\]]+\]\s*)?(?:\[\d+ turns? cooldown|Cost: |Hits: |\d+\. )/.test(text) || !text.trim()) return true; // how it is used, not what it does
+    const parts = vcParts(text); let ok = true; act ||= / for \d+ turns?\b/.test(text);
+    for (const { who, t } of parts) { only = who || ''; const x = VC.reduce((s, [a, b]) => s.replace(a, b), t); if (x && !(act ? active(x) || passive(x) : passive(x) || active(x))) ok = false; }
+    only = ''; return ok;
+  };
+  const start = () => { got = new Map(); only = ''; };
+  const finish = () => { // "any stat": the best of the six
+    for (const f of ['True Doublehand', 'True Dual Wield']) { const l = STATS.map(s => got.get(at.get(`gearstat|${f}: ${s}`))).filter(Boolean); if (!l.length) continue;
+      const max = (k, x) => Math.max(0, ...x.map(o => o[k] || 0)), al = l.filter(o => o.always); got.set(at.get(`gearstat|${f}: any stat`), { v: max('v', al), c: max('c', l), u: max('u', l), always: al.length > 0 }); }
+    return [...got].filter(([id, o]) => !(tags[id][0] === 'elres' || tags[id][0] === 'ailres') || o.v > 0 || (!o.v && (o.c > 0 || o.u > 0)))
     .map(([id, o]) => { const n = x => (x > 1e-6 ? x : 0); return o.always ? [id, n(o.v), ''] : o.c > 0 ? [id, n(o.c), '*'] : [id, n(o.u), '!']; })
-    .sort((a, b) => a[0] - b[0]).map(([id, v, c]) => `${id}${v ? `:${+v.toFixed(1)}` : ''}${c}`).join(' ');
-  return { tags, groups, start, finish, passive, active, E, fx, cast, ail, cap, onlySome: v => { only = v; } };
+    .sort((a, b) => a[0] - b[0]).map(([id, v, c]) => `${id}${v ? `:${+v.toFixed(1)}` : ''}${c}`).join(' '); };
+  return { tags, groups, start, finish, passive, active, vision, E, fx, cast, ail, cap, onlySome: v => { only = v || ''; } };
 }

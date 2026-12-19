@@ -30,6 +30,8 @@ Source of the terms: the Japan version of the game (ability, item and dungeon ta
 | weapon, shield, head, body | 武器, 盾, 頭, 体 |
 | equipment, gear | 装備; "equipment ATK" (the stat from gear) 武具攻撃 |
 | two-handed (doublehand) / dual wield | 両手持ち / 二刀流 |
+| one-handed weapon / two-handed weapon | 片手武器 / 両手持ち武器 |
+| True Doublehand / True Dual Wield | 真・両手持ち (the game: 真・りょうてもち) / 真・二刀流 (our choice: the game has no name for it) |
 | materia | マテリア |
 | ability, skill | アビリティ; as a general word for all (site) スキル; magic 魔法; passive パッシブ |
 | unit | ユニット |

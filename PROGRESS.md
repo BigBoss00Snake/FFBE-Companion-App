@@ -1067,3 +1067,27 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - **Effect lines, both languages:** one example of every kind read. Fixed: the comma in "turn 1, 5-turn cooldown" (10,600 lines), counter lines that kept "an attack … (max 5 / turn)" in English, lines that lost their first half ("Gain 2-cast of innate green magic …, and Sanitizer skills […]"), "Gain Quadra-cast", "next turn", series groups ("[FFVII units]"), dari / untuk / pada. Coverage 97.7%.
 - **Checks in every build:** `lang-check.mjs` and `fx-cover.mjs` for both languages; fx-cover now also fails on English left inside a line and on doubled marks.
 - **Vault:** health check (lint) done; a missed session filed; see its Log.
+
+**Released: v1.1.1 (build 14), 2026-12-18**, at the owner's request: commit 08827ea4, tag v1.1.1. The change list went from 30 lines to 6 (also in Japanese and Indonesian).
+- **Found before the push:** `check.mjs tabs` caught the page shrinking and growing back when Equipment or Materia was pressed on Items (4 of 524 presses). Items and Skills now fill the list to its old height in one step; 56 presses on both pages, none jump. Skills is in the standard tab list. The full 13-page run was not repeated after the fix.
+- **Checked after the push:** both workflows passed; release page with APK, web zip, Docker file and checksums; live site on 9 routes in Firefox and Chromium and the language switch, without an error; `:1.1.1` and `:latest` are the same image; APK signed with the same key as 1.1.0.
+- **Workflow tools (after the release, not pushed):** the 12 GitHub Actions raised to their newest major versions (all on Node 24). Gradle's v6 uses `cache-provider: basic`, because its default cache is closed source with its own terms. actionlint: no errors; every input we use still exists. The release workflow itself is only proven by the next release: watch that run.
+- **Translation tools compared** on 60 of our texts (Argos, mcp-local-translate, Hy-MT3): vault, Wiki/Languages/Translation Tools Compared.
+- From here on a new entry goes on top of site/changelog.json.
+
+## Phase 95: draft tool for translations, clean-up (2026-12-18, not pushed)
+- **`tools/lang-draft.mjs`:** drafts with a local model, glossary and similar reviewed texts; `bench` scores it on 60 fixed texts (`tools/lang/bench/sample.json`). Measured: README, "Languages".
+- **`tools/ui-tests/`:** three browser tests kept from the temp folder.
+- **Cleaned:** all backups made before v1.1.1, previews, mock-ups, troubleshooting pictures, one-off files in `tools/cache` (attack-fit experiments, old logs). Recycle Bin, not erased.
+- **Kept on purpose:** everything in `tools/cache` that a build reads, with all four Exvius Offline releases: `check-links.mjs` compares the previous one to find new fields, `ffbe-save.mjs` and `ffbe-units.mjs` read ids and names from every one.
+
+## Phase 96: vision cards by effect; one- and two-handed, Doublehand and dual wield (2026-12-19, done, not released)
+- **Asked for:** filters on Vision Cards like those of Items, and a reader's suggestion: filter everything a unit can wear by key words (resistances, double hand, true dual wield %). "Double hand" and "single hand" found hardly any weapons.
+- **Why:** only "doublehand" in one word was known, and how many hands a weapon takes was in no tag. Now "double hand" 18 → 939, "single hand" 1 → 1,384, "two-handed sword" 0 → 198; "tdw atk" no longer brings pieces that boost only MAG.
+- **Items:** button "Equippable" (equipment and materia), filter "One- or two-handed", boosts named True Doublehand / True Dual Wield per stat and "any stat"; suggestions know the other names; a line under the count leads to the vision cards that do the same. Ticks saved by an older version are renamed.
+- **Vision Cards:** search and seven effect filters, amounts on the tiles, strongest first, sorting. 1 effect line of about 1,500 not read (great sword imperil).
+- **Faults found on the way:** stats left out flat bonuses on 12 card lines ("static HP (1000) and static ATK (500)": only the first "static" was taken away), one card's second resistance amount and one card's dual wield; on the Skills page, vision card passives such as "Increase LB damage (25%)" were filed as buffs for a few turns.
+- **Shared:** fxGroup, fxHints, fxLines (views.js), finder (itemfx.js) for Items, Skills and Vision Cards. New tests in check-search.mjs, both ways against the cards' and weapons' own records.
+- Backup: `../Backups/2026-12-19 before weapon hands and vision card filters/`.
+
+**Released: v1.1.2, 2026-12-19**, at the owner's request, with the 12 GitHub Actions on their newest major versions (first run of the raised release workflow).

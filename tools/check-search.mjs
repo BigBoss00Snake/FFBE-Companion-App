@@ -81,6 +81,23 @@ if (ms > 60) fails.push(`one search takes ${ms.toFixed(0)} ms on average (limit 
   const both = find('fire resistance water resistance'); if (!both.length || both.some(r => !fire.includes(r))) fails.push('items "fire resistance water resistance": not a part of "fire resistance"');
   const ls = find('light shield fire res'); if (!ls.length || ls.some(r => r.type !== 'Light Shield')) fails.push('items "light shield fire res": another type came through');
   for (const [q, name] of [['dual wield', 'Genji Glove'], ['genji glove', 'Genji Glove'], ['potion', 'Potion'], ['tdh', 'Mallet of Chronos'], ['dragon slayer', 'Astraeus Arm+'], ['fir', 'Fire Resistance +20%']]) if (!find(q).some(r => r.name === name)) fails.push(`items "${q}": no ${name}`);
+  // one- and two-handed weapons, and the weapon boosts by the names players use (a reader, 2026-12-19: "double hand" found 18)
+  const hands = k => J(`items/${k}.json`).equip?.twoHanded, weapons = all.filter(r => ix.rows[r.key][2] === 'Weapon'), two = weapons.filter(r => hands(r.key)), keys = l => new Set(l.map(r => r.key));
+  for (const [qs, want] of [[['two-handed', '2h', 'double handed', 'dual handed'], two], [['one-handed', 'single hand', '1h'], weapons.filter(r => !hands(r.key))]]) for (const q of qs) { const got = keys(find(q)), miss = want.filter(r => !got.has(r.key)); if (!want.length || miss.length) fails.push(`items "${q}": ${miss.length} of ${want.length} weapons missing`); }
+  const dh = keys(find('double hand')), tdh = find('tdh'); if (two.some(r => !dh.has(r.key)) || tdh.some(r => !dh.has(r.key))) fails.push('items "double hand": not every two-handed weapon and every True Doublehand boost');
+  if (tdh.length !== find('true double hand').length || tdh.length < 400) fails.push(`items "tdh": ${tdh.length}`);
+  for (const r of find('true dual wield atk')) if (!/equipment [^"]*ATK[^"]* when armed with two weapons/.test(body(r.key))) fails.push(`items "true dual wield atk": ${r.name} has no such boost`);
+}
+
+// the Vision Cards page, by effect (data/visioncard-tags.json): each result against the card's own text, both ways
+{
+  const { readTags, finder } = await import('../site/app/itemfx.js'), J = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')), X = readTags(J('visioncard-tags.json')), ids = Object.keys(J('visioncards.json').rows);
+  const text = new Map(ids.map(id => [id, (J(`visioncards/${id}.json`).skills || []).flatMap(s => s.effects || [])]));
+  for (const [q, re] of [['fire resistance', /^(?!.*(?:Decrease|Reduce)).*(?:\bfire\b.*resistance|resistance to [^%]*\bFire\b|all elements)/i], ['lb damage', /Increase LB damage/], ['tdw', /equipment .*(?:dual wielding|two weapons)/], ['tdh', /equipment .*(?:single wielding|armed with a single)/], ['dragon killer', /damage against[^(%]*dragon/i]]) {
+    const F = finder(X, { q }, []), got = new Set(ids.filter(id => F.test(id, '')));
+    const want = ids.filter(id => text.get(id).some(t => re.test(t) && !/ for \d+ turns?/.test(t))), miss = want.filter(id => !got.has(id)), extra = [...got].filter(id => !want.includes(id));
+    if (!want.length || miss.length || extra.length) fails.push(`vision cards "${q}": ${got.size} found, ${want.length} have it; missing ${miss.slice(0, 4)}, extra ${extra.slice(0, 4)}`);
+  }
 }
 
 // the Skills page (data/skills.json, data/skills/): everyone listed under a skill really has it, and nobody with it is left out

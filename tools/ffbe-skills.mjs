@@ -7,7 +7,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { tagger } from './effect-tags.mjs';
-import { vcLine } from '../site/app/fx.js';
 import { skillBucket, BUCKETS } from '../site/app/skillkey.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), DATA = path.join(ROOT, 'site', 'games', 'ffbe', 'data'), V = process.argv.includes('-v');
@@ -74,7 +73,7 @@ for (const [name, vs] of [...skills].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
   for (const { v, fx } of all.flatMap(v => [{ v, fx: v.fx }, ...(v.up || []).map(x => ({ v, fx: x.fx }))])) {
     T.start(); const passive = v.k === 'p' || v.k === 'd' || v.k === 't';
     const vc = Object.keys(v.by).every(k => k === 'v');
-    for (const t0 of fx) { const t = vc ? vcLine(t0)?.t : t0; if (!t) continue; if (!(passive ? T.passive(t) || T.active(t) : T.active(t) || T.passive(t))) { const k = t.replace(/\d+(\.\d+)?/g, 'N'), o = missed.get(k) || [0, t, name]; o[0]++; missed.set(k, o); } }
+    for (const t of fx) { if (!t) continue; if (!(vc ? T.vision(t, !passive) : passive ? T.passive(t) || T.active(t) : T.active(t) || T.passive(t))) { const k = t.replace(/\d+(\.\d+)?/g, 'N'), o = missed.get(k) || [0, t, name]; o[0]++; missed.set(k, o); } }
     for (const x of T.finish().split(' ').filter(Boolean)) { const id = parseInt(x, 10), n = parseFloat(x.split(':')[1]) || 0, c = /[*!]$/.exec(x)?.[0] || '', o = best.get(id); if (!o || n > o[0]) best.set(id, [n, c]); }
   }
   const who = k => new Set(all.flatMap(v => (v.by[k] || []).map(x => (k === 'u' ? ui.shiftOf?.[x[0]] || x[0] : x[0])))).size, // a Brave Shift form is its unit's other side

@@ -23,7 +23,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Read version and build
         id: v
@@ -44,15 +44,15 @@ jobs:
       - name: Web build (zip)
         run: cd site && zip -qr "../dist/ffbe-companion-web-${{ steps.v.outputs.name }}.zip" .
 
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Docker image (push to ghcr.io)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true
@@ -77,13 +77,14 @@ jobs:
             | gzip -6 > "dist/ffbe-companion-docker-${{ steps.v.outputs.name }}.tar.gz"
           docker image rm ffbe-companion:latest ffbe-companion:${{ steps.v.outputs.version }} >/dev/null
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.10.2'
+          cache-provider: basic   # the open-source cache; v6's default one is closed source with its own terms
       - name: Android app (APK)
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -113,7 +114,7 @@ jobs:
             | sed -e "/{{CHANGES}}/{r $RUNNER_TEMP/changes.md" -e "d}" > dist/notes.md
           cat dist/notes.md
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.v.outputs.tag }}
           name: FFBE Companion v${{ steps.v.outputs.version }}

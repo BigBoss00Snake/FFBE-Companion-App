@@ -40,7 +40,7 @@ console.log(`gear.json: ${Object.keys(out.e).length} equipment, ${Object.keys(ou
    e: { id: [type, [line numbers], elements, variance, how] }   m: { id: [[lines], how, limit group] }
    v: { id: [[HP MP ATK DEF MAG SPR at its top level], [[line, who number]...], how] }   W: the "who" texts of vision cards; R: who a line works for, where it isn't everyone
    how adds up: 1 Trust Master reward, 2 Super Trust, 4 another source in the original game, 8 a source in Exvius Offline; 0: none known */
-import { readFx, vcLine } from '../site/app/fx.js';
+import { readFx, vcParts } from '../site/app/fx.js';
 {
   const L = [], at = new Map(), W = [], wAt = new Map();
   const line = t => { if (!readFx(t)) return -1; if (!at.has(t)) { at.set(t, L.length); L.push(t); } return at.get(t); };
@@ -68,7 +68,7 @@ import { readFx, vcLine } from '../site/app/fx.js';
   const S = ['HP', 'MP', 'ATK', 'DEF', 'MAG', 'SPR'], vdir = path.join(DATA, 'visioncards');
   for (const f of (await fs.readdir(vdir)).sort()) {
     const d = JSON.parse(await fs.readFile(path.join(vdir, f), 'utf8')), st = S.map(k => (d.stats || []).filter(s => s.k === k).reduce((n, s) => n + (+s.max || 0), 0));
-    const lines = (d.skills || []).flatMap(s => s.effects || []).map(vcLine).filter(Boolean).map(l => [line(l.t), who(l.who)]).filter(x => x[0] >= 0);
+    const lines = (d.skills || []).flatMap(s => s.effects || []).flatMap(t => vcParts(t)).map(l => [line(l.t), who(l.who)]).filter(x => x[0] >= 0);
     fx.v[d.id] = [st, lines, (d.get || []).length || d.acquisition ? 4 : 0];
   }
   const out2 = JSON.stringify(fx);

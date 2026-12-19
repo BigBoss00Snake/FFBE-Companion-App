@@ -1,0 +1,362 @@
+[
+ {
+  "t": "label",
+  "en": "Builds and stats",
+  "id": "Build dan stat",
+  "ja": "ビルドとステータス"
+ },
+ {
+  "t": "label",
+  "en": "Back to your save",
+  "id": "Sudah kembali ke isi save-mu",
+  "ja": "セーブデータの状態に戻しました"
+ },
+ {
+  "t": "label",
+  "en": "Login streak",
+  "id": "Login beruntun",
+  "ja": "連続ログイン"
+ },
+ {
+  "t": "label",
+  "en": "import it again",
+  "id": "impor lagi",
+  "ja": "もう一度インポート"
+ },
+ {
+  "t": "label",
+  "en": "Weak",
+  "id": "Lemah terhadap",
+  "ja": "弱点"
+ },
+ {
+  "t": "label",
+  "en": "Bow",
+  "id": "Busur",
+  "ja": "弓"
+ },
+ {
+  "t": "label",
+  "en": "10+1 multi",
+  "id": "Multi 10+1",
+  "ja": "10+1連"
+ },
+ {
+  "t": "label",
+  "en": "Handbook",
+  "id": "Buku Panduan",
+  "ja": "ハンドブック"
+ },
+ {
+  "t": "label",
+  "en": "What it is for",
+  "id": "Gunanya",
+  "ja": "用途"
+ },
+ {
+  "t": "label",
+  "en": "Cost",
+  "id": "Biaya",
+  "ja": "費用"
+ },
+ {
+  "t": "label",
+  "en": "Search results",
+  "id": "Hasil pencarian",
+  "ja": "検索結果"
+ },
+ {
+  "t": "label",
+  "en": "up next",
+  "id": "berikutnya",
+  "ja": "（次）"
+ },
+ {
+  "t": "label",
+  "en": "Pick units from",
+  "id": "Pilih unit dari",
+  "ja": "ユニットの選択元"
+ },
+ {
+  "t": "label",
+  "en": "· can KO outright",
+  "id": "· bisa langsung membuat K.O.",
+  "ja": "・一撃で戦闘不能にすることがある"
+ },
+ {
+  "t": "label",
+  "en": "Still",
+  "id": "Statis",
+  "ja": "静止"
+ },
+ {
+  "t": "label",
+  "en": "chance in",
+  "id": "peluang dalam",
+  "ja": "の確率で出る召喚回数："
+ },
+ {
+  "t": "label",
+  "en": "Consumable",
+  "id": "Barang habis pakai",
+  "ja": "消費アイテム"
+ },
+ {
+  "t": "label",
+  "en": "Fairy killer",
+  "id": "Killer peri",
+  "ja": "精霊系キラー"
+ },
+ {
+  "t": "label",
+  "en": "Summons any esper",
+  "id": "Memanggil esper mana pun",
+  "ja": "任意の幻獣を召喚"
+ },
+ {
+  "t": "label",
+  "en": "Black magicite",
+  "id": "Magilit hitam",
+  "ja": "黒の魔石"
+ },
+ {
+  "t": "placeholder",
+  "en": "{0} → {1} · each copy can sit at its own rarity",
+  "id": "{0} → {1} · tiap salinan bisa punya rarity sendiri",
+  "ja": "{0} → {1}・コピーごとにレアリティを変えられます"
+ },
+ {
+  "t": "placeholder",
+  "en": "Only what was out by {0} (Japan).",
+  "id": "Hanya yang sudah rilis hingga {0} (Jepang).",
+  "ja": "{0}までに登場したもののみ（日本版）。"
+ },
+ {
+  "t": "placeholder",
+  "en": "A unit with {0} at {1} Lv {2} gets",
+  "id": "Unit dengan {0} di {1} Lv {2} mendapat",
+  "ja": "{1} Lv{2}の{0}を持つユニットが得る値"
+ },
+ {
+  "t": "placeholder",
+  "en": "{0}: borrowed from another event in the series",
+  "id": "{0}: dipinjam dari event lain dalam seri yang sama",
+  "ja": "{0}：同じシリーズの別のイベントから借用"
+ },
+ {
+  "t": "placeholder",
+  "en": "Exvius Offline gives {0}: {1}. Tap the unit for each one.",
+  "id": "Exvius Offline memberikan {0}: {1}. Ketuk unit untuk melihat tiap-tiapnya.",
+  "ja": "Exvius Offlineは{0}を配布します：{1}。各ユニットをタップすると詳細を確認できます。"
+ },
+ {
+  "t": "placeholder",
+  "en": "Could not start: {0}. Serve this folder over http (see README), not file://.",
+  "id": "Tidak bisa memulai: {0}. Sajikan folder ini lewat http (lihat README), bukan file://.",
+  "ja": "起動できませんでした：{0}。このフォルダはfile://ではなくhttpで配信してください（READMEを参照）。"
+ },
+ {
+  "t": "placeholder",
+  "en": "This summon can be done {0} times: {1} in all.",
+  "id": "Summon ini bisa dilakukan {0} kali: total {1}.",
+  "ja": "この召喚は{0}回できます：合計{1}。"
+ },
+ {
+  "t": "placeholder",
+  "en": "{0} events in {1} · all always available",
+  "id": "{0} event di {1} · semuanya selalu tersedia",
+  "ja": "{1}のイベント{0}件・すべて常時開催"
+ },
+ {
+  "t": "placeholder",
+  "en": "No source of {0} is recorded in the offline app's files.",
+  "id": "Tidak ada sumber {0} yang tercatat di file aplikasi offline.",
+  "ja": "オフラインアプリのファイルに{0}の入手先は記録されていません。"
+ },
+ {
+  "t": "placeholder",
+  "en": "My box's {0} copies are removed and replaced by your save's {1}. Use Export box on the My Box page first if you want to keep them.",
+  "id": "{0} salinan di Kotak Saya dihapus dan diganti dengan {1} milik save-mu. Gunakan Ekspor kotak di halaman Kotak Saya lebih dulu jika ingin menyimpannya.",
+  "ja": "マイボックスの{0}体が削除され、セーブデータの{1}体に置き換わります。残したい場合は、先にマイボックスページの「ボックスをエクスポート」を使ってください。"
+ },
+ {
+  "t": "placeholder",
+  "en": "Slot {0}: {1} {2}. Change or remove.",
+  "id": "Slot {0}: {1} {2}. Ganti atau hapus.",
+  "ja": "枠{0}：{1} {2}。変更または外す。"
+ },
+ {
+  "t": "placeholder",
+  "en": "Picked {0} units and a friend with their gear · {1} need levelling (see Getting the team ready)",
+  "id": "Terpilih {0} unit dan satu teman beserta perlengkapannya · {1} perlu dinaikkan levelnya (lihat Menyiapkan tim)",
+  "ja": "ユニット{0}体とフレンドを装備つきで選びました・{1}体はレベル上げが必要です（「チームの準備」を参照）"
+ },
+ {
+  "t": "placeholder",
+  "en": "Damage power {0} of 100 (a rough guide) · {1}",
+  "id": "Kekuatan damage {0} dari 100 (perkiraan kasar) · {1}",
+  "ja": "ダメージ力 {0}/100（おおよその目安）・{1}"
+ },
+ {
+  "t": "placeholder",
+  "en": "{0} unit has no stats in the data.",
+  "id": "{0} unit tidak punya stat di data.",
+  "ja": "{0}体のユニットはデータにステータスがありません。"
+ },
+ {
+  "t": "placeholder",
+  "en": "Kit score {0} (rank {1} of {2}), best as –",
+  "id": "Skor kit {0} (peringkat {1} dari {2}), terbaik sebagai –",
+  "ja": "性能スコア{0}（{2}体中{1}位）、最適な役割：–"
+ },
+ {
+  "t": "placeholder",
+  "en": "{0} · opened {1} · end date not recorded · {2} other featured",
+  "id": "{0} · dibuka {1} · tanggal berakhir tidak tercatat · {2} unggulan lain",
+  "ja": "{0}・開始{1}・終了日の記録なし・ほかのピックアップ{2}体"
+ },
+ {
+  "t": "placeholder",
+  "en": "{0} chance of at least one {1} in {2} pulls",
+  "id": "Peluang {0} untuk mendapat setidaknya satu {1} dalam {2} pull",
+  "ja": "{2}回の召喚で{1}が1体以上出る確率：{0}"
+ },
+ {
+  "t": "placeholder",
+  "en": "Defeat the earth dummy's party within {0} turns",
+  "id": "Kalahkan party dummy tanah dalam {0} giliran",
+  "ja": "「土のダミー」戦を{0}ターン以内でクリア"
+ },
+ {
+  "t": "placeholder",
+  "en": "The wiki says {0}; its skills say which kind",
+  "id": "Wiki menyebut {0}; jenisnya ditentukan dari skill-nya",
+  "ja": "Wikiの記載は「{0}」のみで、種類はスキルから判断しています"
+ },
+ {
+  "t": "placeholder",
+  "en": "Convert a base NV unit in exchange for {0} fragments and {1} pearls.",
+  "id": "Ubah unit awal NV menjadi {0} fragmen dan {1} mutiara.",
+  "ja": "初期NVユニットを欠片{0}個と珠{1}個に変換。"
+ },
+ {
+  "t": "sentence",
+  "en": "Search above to add a unit, or copy your save's units in with the buttons under From your save.",
+  "id": "Cari di atas untuk menambah unit, atau salin unit dari save-mu dengan tombol di bawah \"Dari save-mu\".",
+  "ja": "上の検索でユニットを追加するか、「セーブデータから」のボタンでセーブデータのユニットをコピーします。"
+ },
+ {
+  "t": "sentence",
+  "en": "You own nothing that matches. Switch off \"Only what I own\" to see everything.",
+  "id": "Tidak ada milikmu yang cocok. Matikan \"Hanya milik saya\" untuk melihat semuanya.",
+  "ja": "一致する所持品がありません。すべて表示するには「所持しているもののみ」をオフにします。"
+ },
+ {
+  "t": "sentence",
+  "en": "Rates the event listed. \"In 10\" is the chance of at least one over 10 tries.",
+  "id": "Rate yang dicantumkan event. \"Dalam 10\" adalah peluang mendapat minimal satu dalam 10 percobaan.",
+  "ja": "イベントが公表した確率です。「10回で」は、10回挑戦して少なくとも1個出る確率です。"
+ },
+ {
+  "t": "sentence",
+  "en": "A fan adaptation of BF Companion (Nervequakes/BF-Companion) for FFBE. All credit for its layout, design and intuitive approach goes to the BF Companion project and team.",
+  "id": "Adaptasi buatan penggemar dari BF Companion (Nervequakes/BF-Companion) untuk FFBE. Semua kredit atas tata letak, desain, dan pendekatannya yang intuitif diberikan kepada proyek dan tim BF Companion.",
+  "ja": "BF Companion（Nervequakes/BF-Companion）をFFBE向けに翻案したファン作品です。レイアウト、デザイン、直感的な操作性の功績はすべてBF Companionのプロジェクトとチームに帰属します。"
+ },
+ {
+  "t": "sentence",
+  "en": "Cuts the damage every ally takes, also from party-wide hits that ignore cover.",
+  "id": "Mengurangi damage yang diterima setiap teman, termasuk dari serangan ke seluruh party yang mengabaikan perlindungan teman.",
+  "ja": "味方全員が受けるダメージを減らします。かばうを無視する全体攻撃も対象です。"
+ },
+ {
+  "t": "sentence",
+  "en": "Every item, with how to get it in Exvius Offline. EO marks items with an offline shop, summon or reward. Search by name, or by what an item does.",
+  "id": "Semua item, beserta cara mendapatkannya di Exvius Offline. EO menandai item yang punya toko, summon, atau hadiah offline. Cari berdasarkan nama, atau berdasarkan fungsi item.",
+  "ja": "すべてのアイテムと、Exvius Offlineでの入手方法を掲載しています。EOは、オフライン版のショップ・召喚・報酬で入手できるアイテムの印です。名前またはアイテムの効果で検索できます。"
+ },
+ {
+  "t": "sentence",
+  "en": "Behind your party in the Team Builder and behind your parties on the Account page.",
+  "id": "Di belakang party-mu di Penyusun Tim dan di belakang party-mu di halaman Akun.",
+  "ja": "パーティ編成のパーティの背面と、アカウントページのパーティの背面です。"
+ },
+ {
+  "t": "sentence",
+  "en": "What the offline app records this event giving. Tap a card for its page.",
+  "id": "Hadiah dari event ini menurut catatan aplikasi offline. Ketuk kartu untuk membuka halamannya.",
+  "ja": "オフラインアプリが記録しているこのイベントの入手内容です。カードをタップするとそのページを開きます。"
+ },
+ {
+  "t": "sentence",
+  "en": "Add and update: save units My box doesn't have are added, and copies made from the save are updated. Nothing else changes.",
+  "id": "Tambah dan perbarui: unit save yang belum ada di Kotak Saya ditambahkan, dan salinan yang dibuat dari save diperbarui. Hal lain tidak berubah.",
+  "ja": "追加と更新：マイボックスにないセーブデータのユニットを追加し、セーブデータから作られたコピーを更新します。それ以外は変わりません。"
+ },
+ {
+  "t": "sentence",
+  "en": "Your account (profile, parties and progress) and the save's units are removed from this app, with the changes you made to them. Units in your own box (\"My box\") stay.",
+  "id": "Akunmu (profil, party, dan progres) dan unit dari save dihapus dari aplikasi ini, beserta perubahan yang kamu buat padanya. Unit di kotakmu sendiri (\"Kotak Saya\") tetap ada.",
+  "ja": "アカウント（プロフィール、パーティ、進行状況）とセーブデータのユニットが、それらに加えた変更とともにこのアプリから削除されます。自分のボックス（「マイボックス」）のユニットは残ります。"
+ },
+ {
+  "t": "sentence",
+  "en": "<0> Each box below is one of them: whose it is, what it does, and everyone who has that one.",
+  "id": "<0> Setiap kotak di bawah adalah salah satunya: milik siapa, fungsinya, dan semua yang memilikinya.",
+  "ja": "<0>下の各ボックスがそのひとつで、持ち主、効果、同じものを持つすべての所持者を示します。"
+ },
+ {
+  "t": "sentence",
+  "en": "Boss data from the event's wiki page. The wiki does not list every attack, and the game may have changed a fight later: treat this as a starting point. Who can join comes from the game's own rules.",
+  "id": "Data boss dari halaman wiki event. Wiki tidak mencantumkan setiap serangan, dan game mungkin mengubah pertarungannya belakangan: anggap ini sebagai titik awal. Aturan siapa yang boleh ikut berasal dari game sendiri.",
+  "ja": "ボスのデータはイベントのWikiページより。Wikiはすべての攻撃を載せているわけではなく、ゲームが後からバトルを変更した可能性もあります：出発点としてお使いください。参加できるユニットはゲーム自身のルールによります。"
+ },
+ {
+  "t": "sentence",
+  "en": "The unit you set as party leader gives its leader skill to the party (in FFBE only NV forms have one). Choose the leader:",
+  "id": "Unit yang kamu jadikan leader party memberikan leader skill-nya kepada party (di FFBE hanya form NV yang memilikinya). Pilih leader:",
+  "ja": "パーティのリーダーに設定したユニットは、そのリーダースキルをパーティに与えます（FFBEではNV形態のみが持ちます）。リーダーを選んでください："
+ },
+ {
+  "t": "sentence",
+  "en": "The game data has no English text for this effect: the wording is from the unit's wiki page",
+  "id": "Data game tidak punya teks bahasa Inggris untuk efek ini: kata-katanya dari halaman wiki unit",
+  "ja": "この効果にゲームデータの英語テキストはありません：表記はユニットのWikiページより"
+ },
+ {
+  "t": "sentence",
+  "en": "Search covers the names of units, vision cards, espers, items, events, quests and banners, nicknames, Japanese names, Limit Bursts, roles, elements and tags. Small typos are fine.",
+  "id": "Pencarian mencakup nama unit, kartu vision, esper, item, event, quest, dan banner, nama panggilan, nama Jepang, Limit Burst, peran, elemen, dan tag. Salah ketik kecil tidak masalah.",
+  "ja": "検索対象は、ユニット、ビジョンカード、幻獣、アイテム、イベント、クエスト、ピックアップ召喚の名前、ニックネーム、日本語名、リミットバースト、役割、属性、タグです。多少の誤字は問題ありません。"
+ },
+ {
+  "t": "sentence",
+  "en": "Art, ability text and how-to-obtain notes from the FFBE Wiki; stats, levels and sources from the aEnigmatic datamines.",
+  "id": "Gambar, teks ability, dan catatan cara mendapatkan dari FFBE Wiki; stat, level, dan sumber dari datamine aEnigmatic.",
+  "ja": "アート、アビリティのテキスト、入手方法のメモはFFBE Wikiより。ステータス、レベル、入手先はaEnigmaticのデータマインより。"
+ },
+ {
+  "t": "sentence",
+  "en": "The companion's own code is released under the MIT licence (LICENSE). That licence does not cover the game's names, characters, art or data, which belong to their owners.",
+  "id": "Kode companion ini dirilis di bawah lisensi MIT (LICENSE). Lisensi itu tidak mencakup nama, karakter, karya seni, atau data game, yang dimiliki pemiliknya masing-masing.",
+  "ja": "コンパニオン自身のコードはMITライセンス（LICENSE）で公開されています。このライセンスは、ゲームの名称、キャラクター、アート、データには適用されません。それらは各権利者に帰属します。"
+ },
+ {
+  "t": "sentence",
+  "en": "Rates the game listed in an event's reward table. Each row is one draw or chest; \"in 10\" is the chance of at least one over 10 tries.",
+  "id": "Rate yang dicantumkan game di tabel hadiah event. Setiap baris adalah satu kali pengambilan atau peti; \"dalam 10\" adalah peluang mendapat setidaknya satu dalam 10 percobaan.",
+  "ja": "ゲーム内のイベント報酬表に記載された確率です。1行が1回の抽選または宝箱で、「10回中」は10回のうち少なくとも1回当たる確率です。"
+ },
+ {
+  "t": "sentence",
+  "en": "The steps that raise a unit past its base rarity: normal awakening, 7★ with a Unit's Prism, Neo Vision, and EX levels with fragments and pearls.",
+  "id": "Langkah-langkah yang menaikkan unit melewati rarity dasarnya: kebangkitan biasa, 7★ dengan Prisma Unit, Neo Vision, dan level EX dengan fragmen dan mutiara.",
+  "ja": "ユニットを基本レアリティより上げる段階を解説します：通常の覚醒、ユニットの輝源による7★、Neo Vision、欠片と珠によるEXレベル。"
+ },
+ {
+  "t": "sentence",
+  "en": "Learn how ability materia work, and how the weapon-style passives Dual Wield, Doublehand and True Doublehand change your damage.",
+  "id": "Pelajari cara kerja materia ability, dan bagaimana pasif gaya senjata Senjata Ganda, Dua Tangan, dan Dua Tangan Sejati mengubah damage-mu.",
+  "ja": "アビリティマテリアの仕組みと、武器スタイルのパッシブである二刀流、両手持ち、真・両手持ちがダメージにどう影響するかを解説します。"
+ }
+]

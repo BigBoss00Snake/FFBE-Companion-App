@@ -3,10 +3,11 @@
 // Data: data/skills.json (the list) and data/skills/<nn>.json (who), from tools/ffbe-skills.mjs. Searching and filtering by
 // effect is the Items page's (itemfx.js).
 import { G, load, rows, h, img, rich, fmt, store, cmp, endless, onInput } from './core.js';
-import { why, pill, typePill, hitTags, fold, notFound, filterSheet } from './views.js';
-import { readTags, matcher, suggest, amount, strength, norm } from './itemfx.js';
+import { why, pill, typePill, hitTags, fold, notFound, filterSheet, fxGroup, fxHints } from './views.js';
+import { readTags, finder, knownTicks, shownFx, amount, strength, norm } from './itemfx.js';
 import { skillBucket, skillHref } from './skillkey.js';
 import { rulesData, reqSay } from './partyrules.js';
+import { DH_HINT } from './visioncards.js';
 import { nm, both } from './i18n.js';
 
 const KIND = { a: ['Abilities', 'Ability', 'blue'], m: ['Magic', 'Magic', 'violet'], p: ['Passives', 'Passive', 'green'], l: ['Limit Bursts', 'Limit Burst', 'gold'], t: ['Latent', 'Latent ability', 'violet'], d: ['Leader skills', 'Leader skill', 'nv'] };
@@ -32,19 +33,18 @@ export async function skillsView() {
   const tabs = h('div.itabs', { role: 'group', 'aria-label': 'Kind' }), subs = h('div.fg-chips.isubs', { role: 'group', 'aria-label': 'Who has it' }), hints = h('div.ihints');
   let shown = [], drawn = 0, showIds = () => [];
   const save = () => store.set('skills.filter', st), BATCH = 80;
-  const ticked = () => FX_GROUPS.flatMap(g => (Array.isArray(st[g]) ? st[g] : []).map(l => X.find(g, l))).filter(Boolean);
+  knownTicks(X, st, FX_GROUPS);
 
   const apply = () => {
-    const q = st.q.trim(), want = ticked(), test = q ? matcher(X, q) : null, hits = new Map(), w = WHO.findIndex(x => x[0] === st.who), nq = norm(q);
+    const F = finder(X, st, FX_GROUPS), hits = new Map(), w = WHO.findIndex(x => x[0] === st.who), nq = norm(st.q);
     shown = list.filter(s => {
       if ((st.kind && !s.kinds.includes(st.kind)) || (w >= 0 && !s.who[w])) return false;
-      if (want.length) { const own = X.by.get(s.key); if (!own || !want.every(t => own.has(t.id))) return false; }
-      if (!test) return true;
-      const m = test(s.key, s.text); if (m) hits.set(s, m);
+      if (!F.on) return true;
+      const m = F.test(s.key, s.text); if (m) hits.set(s, m);
       return !!m;
     });
-    const base = want.map(t => t.id), byFx = base.length > 0 || [...hits.values()].some(m => m.ids.length);
-    showIds = s => [...new Set([...base, ...(hits.get(s)?.ids || [])])];
+    const byFx = [...hits.values()].some(m => m.ids.length);
+    showIds = s => hits.get(s)?.ids || [];
     if (st.sort === 'name') shown.sort((a, b) => cmp(a.name.replace(/^[^\p{L}\p{N}]+/u, ''), b.name.replace(/^[^\p{L}\p{N}]+/u, '')));
     else { // the name itself, names that start with it, names that have it; then the strongest effect; then the most widely held
       const rank = new Map(shown.map(s => { const n = norm(nm(s.name)); return [s, [!nq ? 0 : n === nq ? 3 : n.startsWith(nq) ? 2 : n.includes(nq) ? 1 : 0, byFx ? strength(X, s.key, showIds(s)) : 0]]; }));
@@ -52,14 +52,14 @@ export async function skillsView() {
     }
     const was = grid.offsetHeight; grid.replaceChildren(); drawn = 0; more();
     while (drawn < shown.length && grid.offsetHeight < was && drawn < BATCH * 4) more(); // as tall as before in one step: no jump (2026-12-18)
-    recheck(); drawTabs(); drawHints();
+    recheck(); drawTabs(); fxHints(hints, X, st, () => { input.value = st.q; save(); apply(); fp.sync(); });
     count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} skills`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null, st.sort === 'auto' ? h('span.dim', byFx ? ' · strongest effect first' : ' · most widely held first') : null].filter(Boolean));
     if (!shown.length) grid.append(h('div.empty', h('p', 'No skill matches.'), h('p.dim', 'Clear a filter or try a shorter search.')));
   };
   const more = () => {
     const next = shown.slice(drawn, drawn + BATCH); drawn += next.length;
     grid.append(...next.map(s => {
-      const own = X.by.get(s.key), hit = own ? showIds(s).filter(id => own.has(id)) : [], ids = [...new Set([...hit, ...(own ? own.keys() : [])])].slice(0, 4);
+      const own = X.by.get(s.key), hit = own ? shownFx(X, own, showIds(s)) : [], ids = own ? [...new Set([...hit, ...shownFx(X, own, [...own.keys()])])].slice(0, 4) : [];
       return h('a.skc', { href: skillHref(s.name) }, img(icon(s.ic, s.kinds), '', { w: 40, h: 40, cls: 'ic' }),
         h('span.skc-t', h('b.skc-n', nm(s.name)), h('span.skc-k', [...s.kinds].map(k => pill(KIND[k][1], KIND[k][2])))),
         ids.length ? h('span.skc-fx', ids.map(id => h('span', { 'data-hit': hit.includes(id) ? '1' : null }, X.tags[id].label, ' ', h('b', (a => (a && s.range ? `up to ${a.replace(/^\+/, '')}` : a))(amount(X.tags[id], own.get(id))))))) : null,
@@ -73,13 +73,7 @@ export async function skillsView() {
     tabs.replaceChildren(...[[null, 'All', list.length], ...kinds].map(([k, l, n]) => h('button.itab', { type: 'button', 'aria-pressed': String((st.kind || null) === k), onclick() { st.kind = k; save(); apply(); } }, h('b', l), h('span', fmt.num(n)))));
     subs.replaceChildren(h('span.ihints-l', 'Who has it:'), ...[[null, 'Anyone'], ...WHO].map(([k, l]) => h('button.chip', { type: 'button', 'aria-pressed': String((st.who || null) === k), onclick() { st.who = k; save(); apply(); } }, l)));
   };
-  const drawHints = () => {
-    const s = st.q ? suggest(X, st.q).filter(t => !(st[t.g] || []).includes?.(t.label)) : [];
-    hints.hidden = !s.length;
-    hints.replaceChildren(...(s.length ? [h('span.ihints-l', 'Filter by effect:'), ...s.map(t => h('button.chip', { type: 'button', onclick() { st[t.g] = [...(st[t.g] || []), t.label]; st.q = ''; input.value = ''; save(); apply(); fp.sync(); } }, `+ ${t.label}`, h('span.dim', ` ${fmt.num(t.count)}`)))] : []));
-  };
-  const fxGroup = (g, label) => ({ key: g, label, multi: true, opts: () => { const l = X.tags.filter(t => t.g === g && t.count); return (g === 'fx' || g === 'cast' ? l.sort((x, y) => cmp(x.label, y.label)) : l).map(t => [t.label, t.label, null, t.count]); } });
-  const fp = filterSheet([{ title: 'What it does', groups: [fxGroup('cast', 'When used'), fxGroup('fx', 'Always on'), fxGroup('elres', 'Element resistance'), fxGroup('ailres', 'Status resistance'), fxGroup('killer', 'Killers'), fxGroup('stat', 'Stat bonus'), fxGroup('gearstat', 'Equipment stat boost')] }],
+  const fp = filterSheet([{ title: 'What it does', groups: [fxGroup(X, 'cast', 'When used'), fxGroup(X, 'fx', 'Always on'), fxGroup(X, 'elres', 'Element resistance'), fxGroup(X, 'ailres', 'Status resistance'), fxGroup(X, 'killer', 'Killers'), fxGroup(X, 'stat', 'Stat bonus'), fxGroup(X, 'gearstat', 'Doublehand & dual wield', DH_HINT)] }],
     st, () => { save(); apply(); }, () => shown.length, { noun: 'skills' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Name or effect: dual wield, fire imperil, cover, reraise…', 'aria-label': 'Search skills by name or effect', value: st.q, enterkeyhint: 'search' });
   onInput(input, () => { st.q = input.value; save(); apply(); });

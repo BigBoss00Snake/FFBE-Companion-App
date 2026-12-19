@@ -8,7 +8,7 @@
 // (a weapon type, one or two weapons, unarmed, a named item) is checked; anything else ("when HP drops below") is
 // listed as not counted.
 import { G, load, STATS } from './core.js';
-import { parseLine, condTest, vcLine, whoFits, readMore, AILMENTS } from './fx.js';
+import { parseLine, condTest, vcParts, whoFits, readMore, AILMENTS } from './fx.js';
 import { rulesData, reqOk } from './partyrules.js';
 import { nodesOn, boardGives, esperBoost, esperStat, unitShare } from './esperboard.js';
 
@@ -65,7 +65,7 @@ export function unitLines(u, copy, cap, upMap) {
   return lines;
 }
 // a vision card's passives at its level: [{ src, who, t }] (who: the units a line works for, null for everyone)
-export const vcLines = (vc, lv) => (vc.skills || []).filter(x => (x.level || 1) <= lv).flatMap(x => (x.effects || []).map(t => vcLine(t)).filter(Boolean).map(l => ({ src: `${vc.name} (${x.name})`, ...l })));
+export const vcLines = (vc, lv) => (vc.skills || []).filter(x => (x.level || 1) <= lv).flatMap(x => (x.effects || []).flatMap(t => vcParts(t)).map(l => ({ src: `${vc.name} (${x.name})`, ...l })));
 
 /**
  * compute({ u, f, copy, build, cap, items: Map key -> item file, esper: file, vc: file, upMap })

@@ -202,7 +202,10 @@ What each page shows, and where it comes from:
 | Other sources (chests, monster drops, exploration, towns) | wiki "How to obtain" / `{{#invoke:Data}}` | places only: FFBE never published these rates |
 
 ### Searching items by what they do (2026-12-18)
-- `tools/ffbe-itemtags.mjs` (build step `itemtags`, after the texts are final) reads every effect line into `data/item-tags.json`: 192 tags in eight groups (element and status resistance, killers, stat bonuses, equipment boosts, weapon element, passive effects, abilities), each with its amount. `*` marks an amount that needs a condition, `!` one only some units get. `-v` lists the lines it couldn't read.
+- `tools/ffbe-itemtags.mjs` (build step `itemtags`, after the texts are final) reads every effect line into `data/item-tags.json`: 215 tags in nine groups (element and status resistance, killers, stat bonuses, equipment boosts, weapon element, passive effects, abilities), each with its amount. `*` marks an amount that needs a condition, `!` one only some units get. `-v` lists the lines it couldn't read.
+- **Vision cards** (2026-12-19): the same step writes `data/visioncard-tags.json` from every ability of a card, at its last level. `T.vision()` in `effect-tags.mjs` puts a card's wording into the items' wording first (`vcParts` in `fx.js`).
+- **Doublehand and dual wield:** `True Doublehand: ATK` is any boost for holding one weapon, `True Dual Wield: ATK` for two, and `: any stat` is the best of the six. A boost that asks for one kind of weapon ("a single axe", "a one-handed weapon") counts as having a condition. `hand` says how many hands a weapon takes.
+- **Adding up:** amounts under the same condition, or for the same units, are added; different ones are not (the best counts).
 - `site/app/itemfx.js` (no page, tested by `tools/check-search.mjs`) turns "light shield fire resistance" into a type and a tag; the tag's other names ("fire res", "tdh", "dodge") are in the builder. `filterSheet` groups can take `multi: true`.
 - **Who a bonus is for:** one piece in six grants a passive that only works for some units. `grants[].req` and `gear.json` name them the same way ("u:" units, "g:" gender, "r:" a rule in `party-rules.json` → `items`); `partyrules.js` `reqOk` / `reqSay` read it for the item page, the stats and the gear picker. Four rules are in no table we have: their bonus isn't counted, and the page says so.
 
@@ -407,6 +410,9 @@ The globe in the header: English (default), Japanese, Bahasa Indonesia. The choi
 
 - **Rules and glossaries:** `tools/lang/RULES.md`, `glossary.ja.md`, `glossary.id.md`. Terms come from the game's own texts; the ones that are our choice are marked.
 - **After changing a text in the code:** `node tools/lang-extract.mjs` lists the app's texts, `node tools/lang-check.mjs <l>` says what is missing and checks placeholders, numbers, names and glossary.
+- **Drafts without using a plan:** `node tools/lang-draft.mjs <l> <texts.json>` asks a local model (Hy-MT3 7B, Apache 2.0) with the glossary and the five most similar reviewed texts. Start it with `docker run -d --rm --name hy-mt3 -p 127.0.0.1:8090:8080 -v "<model folder>:/m:ro" ghcr.io/ggml-org/llama.cpp:server -m /m/Hy-MT3-7B-Q4_K_M.gguf --jinja -c 4096 --host 0.0.0.0 --port 8080`. Drafts are never final: review every one.
+- **Fixed test of 60 texts:** `node tools/lang-draft.mjs <l> bench [label|placeholder|sentence]`. Closeness on 2026-12-18, Indonesian / Japanese: placeholders 84 / 64, sentences 79 / 66, no marks broken.
+- **Browser tests:** `tools/ui-tests/` (language switch, weapon enhancements, screenshots), run in the Playwright image on the site's Docker network.
 - **Effect lines:** `node tools/fx-cover.mjs <l> 40 20` shows the coverage, the commonest lines not covered and samples.
 - **What pages still say in English:** `tools/lang-crawl.py` in the Playwright image opens every kind of page, then `node tools/lang-todo.mjs <l> <file>` takes out the names that never had an official form.
 - **A new language:** one line in `LANGS` (i18n.js), a glossary, `site/lang/<l>.json`, a column in `fx-lines.js`, dates and numbers in `core.js`. The Global data also has Traditional Chinese, Korean, French, German, Spanish and Thai names.
