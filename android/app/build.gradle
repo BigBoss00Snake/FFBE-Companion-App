@@ -11,37 +11,37 @@ def ver = new JsonSlurper().parse(new File(siteDir, 'version.json'))
 def ks = System.getenv('FFBE_KEYSTORE_FILE')
 
 android {
-    namespace 'io.github.bigboss00snake.ffbecompanion'
-    compileSdk 35
+    namespace = 'io.github.bigboss00snake.ffbecompanion'
+    compileSdk = 35
     defaultConfig {
-        applicationId 'io.github.bigboss00snake.ffbecompanion'
-        minSdk 29   // Android 10+: older versions no longer get security patches
-        targetSdk 35
-        versionCode ver.build as int
-        versionName ver.version as String
+        applicationId = 'io.github.bigboss00snake.ffbecompanion'
+        minSdk = 29   // Android 10+: older versions no longer get security patches
+        targetSdk = 35
+        versionCode = ver.build as int
+        versionName = ver.version as String
         // the repository the update check asks for its latest release (CI passes its own; this is the default)
         buildConfigField 'String', 'UPDATE_REPO', '"' + (System.getenv('GITHUB_REPOSITORY') ?: 'BigBoss00Snake/FFBE-Companion-App') + '"'
     }
-    buildFeatures { buildConfig true }
+    buildFeatures { buildConfig = true }
     signingConfigs {
         release {
             if (ks) {
-                storeFile file(ks)
-                storePassword System.getenv('FFBE_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('FFBE_KEY_ALIAS') ?: 'ffbe-companion'
-                keyPassword System.getenv('FFBE_KEYSTORE_PASSWORD')
+                storeFile = file(ks)
+                storePassword = System.getenv('FFBE_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('FFBE_KEY_ALIAS') ?: 'ffbe-companion'
+                keyPassword = System.getenv('FFBE_KEYSTORE_PASSWORD')
             }
         }
     }
     buildTypes {
         release {
-            minifyEnabled false
-            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled = false
+            signingConfig = ks ? signingConfigs.release : signingConfigs.debug
         }
     }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // keep every site file (the default pattern drops folders that start with "_")
-    androidResources { ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~' }
+    androidResources { ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~' }
     sourceSets { main { assets.srcDirs += layout.buildDirectory.dir('site-assets').get().asFile } }
 }
 

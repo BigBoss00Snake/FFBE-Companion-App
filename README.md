@@ -522,7 +522,7 @@ Android signing: the release workflow signs with the repository secrets `ANDROID
 `ANDROID_KEYSTORE_PASSWORD` (key alias `ffbe-companion`). Every release must use the same key, or installed copies can't
 update. Without the secrets the APK is debug-signed. The Android project is in `android/` (a WebView serving the bundled
 site through `WebViewAssetLoader`; no internet permission). Build it yourself with `gradle -p android assembleRelease`
-(Gradle 8.10, Android SDK 35, Java 17).
+(Gradle 9.9.4, Android plugin 9.5.3, Android SDK 35, Java 17; raise Gradle and the plugin together).
 
 ## Security
 

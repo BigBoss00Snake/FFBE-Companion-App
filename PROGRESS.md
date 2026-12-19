@@ -1091,3 +1091,14 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - Backup: `../Backups/2026-12-19 before weapon hands and vision card filters/`.
 
 **Released: v1.1.2, 2026-12-19**, at the owner's request, with the 12 GitHub Actions on their newest major versions (first run of the raised release workflow).
+- **Checked after the push:** commit 5d5c4caae, tag v1.1.2. Both workflows passed on the raised actions, so those are proven now. APK signed with the same key as 1.1.1 and its checksum right; `:1.1.2` and `:latest` are the same image; live site on 9 routes and two searches in Firefox 1536 and Chromium 390, without an error.
+- **Open:** GitHub's one notice: Gradle 8.10.2 (release.yml) is out of date. It goes together with the Android plugin (8.7.3 in android/build.gradle): raise both at once, with a test build and an install over the old app.
+- From here on a new entry goes on top of site/changelog.json.
+
+## Phase 97: Gradle 9 and the Android plugin 9 (2026-12-19, done; used from the next release on)
+- Gradle 8.10.2 → 9.9.4 (release.yml), Android plugin 8.7.3 → 9.5.3 (android/build.gradle). The plugin's notes ask for Gradle 9.6+, Java 17, build tools 36. `name = value` in app/build.gradle: the form without "=" goes away in Gradle 10. minSdk, targetSdk, compileSdk and the two libraries are unchanged.
+- **Compared** with a build of the same files by the old tools: all 56,916 site files identical; manifest, permissions, version and signing scheme the same. Only compiled code and library metadata differ.
+- **Test app** for the phone: `../Android test app/FFBE-TEST-gradle9.apk` ("FFBE TEST", its own app id, installs beside the real one).
+- One deprecation notice is left, from inside the Android plugin itself (Configuration.setVisible, until Gradle 11).
+- Backup: `../Backups/2026-12-19 before Gradle 9/`.
+- **Phone test by the owner:** the test app works. Pushed without a release. The next release is the first one GitHub builds with these versions: watch that run, and compare the signing key with 1.1.2.

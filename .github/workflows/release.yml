@@ -83,7 +83,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '9.9.4'   # goes with the Android plugin in android/build.gradle: raise both together
           cache-provider: basic   # the open-source cache; v6's default one is closed source with its own terms
       - name: Android app (APK)
         env:
