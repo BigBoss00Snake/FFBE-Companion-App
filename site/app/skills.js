@@ -2,7 +2,7 @@
 // passives, Limit Bursts, latent abilities and leader skills, and what equipment, materia, espers and vision cards give.
 // Data: data/skills.json (the list) and data/skills/<nn>.json (who), from tools/ffbe-skills.mjs. Searching and filtering by
 // effect is the Items page's (itemfx.js).
-import { G, load, rows, h, img, rich, fmt, store, cmp, endless, onInput } from './core.js';
+import { G, load, rows, h, img, rich, fmt, store, cmp, endless, onInput, once } from './core.js';
 import { why, pill, typePill, hitTags, fold, notFound, filterSheet, fxGroup, fxHints } from './views.js';
 import { readTags, finder, knownTicks, shownFx, amount, strength, norm } from './itemfx.js';
 import { skillBucket, skillHref } from './skillkey.js';
@@ -17,8 +17,7 @@ const MANY = { unit: 'units', 'piece of equipment': 'pieces of equipment', mater
 const icon = (n, k = '') => (n ? `assets/icons/cdn-${/^\d+$/.test(n) ? `ability_${n}` : n}.png` : k.includes('l') ? 'assets/img/lb.webp' : k.includes('m') ? 'assets/img/icon-magic-attacker.webp' : 'assets/img/ability-54.webp');
 const whoLine = c => WHO.map(([, , w], i) => (c[i] ? `${fmt.num(c[i])} ${c[i] === 1 ? w : MANY[w]}` : null)).filter(Boolean).join(' · ');
 
-let dataP;
-const data = () => (dataP ??= load('data/skills.json').then(d => {
+const data = once(() => load('data/skills.json').then(d => {
   if (!d) return null;
   const list = d.rows.map(([name, kinds, ic, , who, vs, range], i) => ({ key: String(i), name, kinds, ic, who, vs, range, total: who.reduce((a, b) => a + b, 0), text: norm(`${both(name)} ${[...kinds].map(k => d.kinds[k]).join(' ')}`) }));
   return { list, X: readTags({ groups: d.groups, tags: d.tags, rows: Object.fromEntries(d.rows.map((r, i) => [i, r[3]]).filter(r => r[1])), names: {} }), by: new Map(list.map(s => [s.name, s])) };

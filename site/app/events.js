@@ -1,6 +1,6 @@
 // events.js: event banners (Global + Japan) and exchange shops, both linked to the items they give.
 // Data: data/events-index.json + data/events/<key>.json, data/shops.json (built by tools/ffbe-items.mjs).
-import { G, load, rows, h, img, fmt, store, cmp, endless, onInput, banner } from './core.js';
+import { G, load, rows, h, img, fmt, store, cmp, endless, onInput, banner, once } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterSheet, getCard, plateArt } from './views.js';
 import { itemIndex, itemIcon } from './items.js';
 import * as O from './offline.js';
@@ -16,19 +16,17 @@ export const KIND = {
 const ORDER = ['shop', 'rates', 'reward', 'drop', 'chest'];
 const serverLabel = s => (s === 'JP' ? 'Japan' : 'Global');
 
-let evIdxP, shopIdxP;
-export const eventIndex = () => (evIdxP ??= load('data/events-index.json').then(ix => rows(ix)));
+export const eventIndex = once(() => load('data/events-index.json').then(ix => rows(ix)));
 // series art for events whose own page had no banner (data/event-art.json, built by ffbe-extras)
-let evArtP;
 let EVART = {};
 // loaded on first use (after the game folder is known), then kept for synchronous lookups
-export const eventArt = () => (evArtP ??= load('data/event-art.json').then(m => (EVART = m || {})));
+export const eventArt = once(() => load('data/event-art.json').then(m => (EVART = m || {})));
 // an event's banner: its own, else its series' banner (flagged so the card can say so)
 export const artFor = (key, own) => own || EVART[key]?.art || null;
 const seriesPill = (key, own) => (own || !EVART[key] ? null
   : EVART[key].game ? pill('In-game list banner', 'steel', { title: `From ${EVART[key].from}` })
     : pill('Series banner', 'steel', { title: `${EVART[key].series}: borrowed from another event in the series` }));
-export const shopIndex = () => (shopIdxP ??= load('data/shops.json').then(ix => rows(ix)));
+export const shopIndex = once(() => load('data/shops.json').then(ix => rows(ix)));
 
 // the event's own banner, or a title plate in the game's menu style when the wiki kept no art
 export function bannerImg(src, alt, eager, title, sub) {

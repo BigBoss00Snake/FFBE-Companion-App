@@ -1,15 +1,14 @@
 // visioncards.js: every Vision Card (Global + Japan) with its art, stats, abilities and where it came from.
 // Data: data/visioncards.json + data/visioncards/<id>.json (built by tools/ffbe-extras.mjs), and data/visioncard-tags.json,
 // what each card does (tools/ffbe-itemtags.mjs; searching by it: itemfx.js).
-import { load, rows, h, img, rich, fmt, store, cmp, STATS, onInput } from './core.js';
+import { load, rows, h, img, rich, fmt, store, cmp, STATS, onInput, once } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterSheet, fxGroup, fxHints, fxLines, getCard, plateArt, getGroup, sideCol } from './views.js';
 import { shopCards } from './events.js';
 import { isOffline } from './offline.js';
 import { nm, both, LANG } from './i18n.js';
 import { readTags, finder, knownTicks, strength, norm } from './itemfx.js';
 
-let idxP;
-export const vcIndex = () => (idxP ??= load('data/visioncards.json').then(ix => rows(ix)));
+export const vcIndex = once(() => load('data/visioncards.json').then(ix => rows(ix)));
 const KINDS = { summon: 'Summon pools', shop: 'Exchange shops', quest: 'Quest rewards', awaken: 'Unit awakening' };
 const srvPill = s => (s === 'EO' ? pill('Only in Exvius Offline', 'violet') : pill(s === 'JP' ? 'Japan' : 'Global', s === 'JP' ? 'red' : 'blue'));
 // cards only Exvius Offline has are listed and picked on its side only
@@ -25,8 +24,7 @@ export function vcArt(r, w = 96, eager) {
    ========================================================= */
 const FX_GROUPS = ['elres', 'gearstat', 'ailres', 'killer', 'stat', 'fx', 'cast'];
 export const DH_HINT = 'True Doublehand: more from your equipment while the unit holds one weapon. True Dual Wield: the same with two weapons.';
-let tagsP;
-const vcTags = () => (tagsP ??= load('data/visioncard-tags.json').then(T => (T ? readTags(T) : null)));
+const vcTags = once(() => load('data/visioncard-tags.json').then(T => (T ? readTags(T) : null)));
 const texts = new WeakMap(), textOf = v => { let t = texts.get(v); if (!t) texts.set(v, t = norm(both(v.name))); return t; };
 // how many cards do what is ticked and typed on the Items page (its weapon filters have no card: 0)
 export async function vcCount(st) {

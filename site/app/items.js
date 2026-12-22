@@ -1,7 +1,7 @@
 // items.js: the item / equipment / materia browser and the generic item page.
 // Data comes from tools/ffbe-items.mjs (index: data/items.json, detail: data/items/<key>.json).
 // Hand-written pages (data/curated/*.json) are merged in by the build and drawn on top.
-import { gameDesc, G, load, rows, h, img, rich, fmt, odds, store, cmp, endless, onInput } from './core.js';
+import { gameDesc, G, load, rows, h, img, rich, fmt, odds, store, cmp, endless, onInput, once } from './core.js';
 import { section, why, pill, typePill, hitTags, mtag, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, unitTile, filterSheet, fxGroup, fxHints, fxLines, getCard, plateArt, getGroup, sideCol } from './views.js';
 import { eventArt, eventIndex, shopIndex, bannerImg, shopCards, eventCards, artFor } from './events.js';
 import * as O from './offline.js';
@@ -18,14 +18,11 @@ const CAT_TONE = {
   Consumable: 'red', Weapon: 'red', Armor: 'blue', Accessory: 'cyan', Materia: 'green', Other: 'steel',
 };
 
-let indexP;
-export function itemIndex() {
-  return (indexP ??= load('data/items.json').then(ix => {
-    const list = rows(ix);
-    const byKey = new Map(list.map(r => [r.key = r.id, r]));
-    return { list, byKey };
-  }));
-}
+export const itemIndex = once(() => load('data/items.json').then(ix => {
+  const list = rows(ix);
+  const byKey = new Map(list.map(r => [r.key = r.id, r]));
+  return { list, byKey };
+}));
 
 /* ---------- icons: the game's own art, or a tinted crystal when the wiki had none ---------- */
 export function itemIcon(r, size = 40) {
@@ -51,8 +48,7 @@ const serverPill = s => (s === 'JP' ? pill('JP only', 'red', { title: 'Only rele
    ========================================================= */
 const texts = new WeakMap(); // each item's name and type, normalised once rather than on every keystroke
 const textOf = r => { let t = texts.get(r); if (!t) texts.set(r, t = norm(both(r.name, r.type, r.category))); return t; };
-let tagsP;
-const itemTags = () => (tagsP ??= load('data/item-tags.json').then(T => (T ? readTags(T) : null)));
+const itemTags = once(() => load('data/item-tags.json').then(T => (T ? readTags(T) : null)));
 const FX_GROUPS = ['elres', 'ailres', 'killer', 'stat', 'gearstat', 'hand', 'el', 'fx', 'cast'];
 const isKind = (r, k) => !k || r.kind === k || (k === 'gear' && (r.kind === 'equip' || r.kind === 'materia')); // 'gear': all a unit can wear
 export async function itemsView() {

@@ -12,7 +12,7 @@
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
 //   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level, board, open, sp }], parties: [{ name, active, members }],
 //   cleared: { m: [mission ids], c: { mission id: [challenge numbers] } }, counters: { KEY: n }, trophies }
-import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search, cmp, onInput, unitFile } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search, cmp, onInput, unitFile, localDay } from './core.js';
 import { section, why, quick, pill } from './views.js';
 import { FORM_RANK } from './stats.js';
 import { migrateSaveCopies, resetAllSave, copySaveToBox } from './copies.js';
@@ -239,7 +239,7 @@ async function applySave(files, prev) {
   const box = { copies: acc.owned.length, units: new Set(acc.owned.map(o => o.uid)).size, vcs: Object.keys(acc.vcs || {}).length };
   const now = new Date().toISOString();
   const account = { v: 1, ...acc, importedAt: prev?.importedAt || now, ...(prev ? { refreshedAt: now } : {}), reader: await readerStamp() };
-  store.set(scoped('account'), account);
+  if (!store.set(scoped('account'), account)) throw new Error('This browser has no room to keep the save. Export your box to a file, remove what you no longer need, and import it again.');
   // the Team Builder opens on the party that was active in the game
   const act = account.parties.findIndex(p => p.active);
   if (account.parties.length && !prev) store.set(scoped('team.fromSave'), act >= 0 ? act : 0);
@@ -274,7 +274,9 @@ export function refreshSave() {
   if (!isOffline() || !cfg().adapter) return Promise.resolve(false);
   return (refreshP ??= (async () => {
     const prev = readAccount();
-    if (!prev || prev.reader === await readerStamp()) return false;
+    if (!prev) return false;
+    if (!(await appVersion())) { refreshP = null; return false; } // the version didn't load (offline): nothing to compare with, asked again later
+    if (prev.reader === await readerStamp()) return false;
     const files = await keptFiles();
     if (!files?.size) {
       // imported by v1.0.9 or earlier: nothing kept to read again. Ask once for one more import.
@@ -351,7 +353,7 @@ export function importPanel(onDone) {
       if (pick === 'mirror' || pick === 'linked') {
         if (pick === 'mirror' && mine && !await ask({ title: 'Replace My box?', text: `My box's ${fmt.num(mine)} copies are removed and replaced by your save's ${fmt.num(box.copies)}. Use Export box on the My Box page first if you want to keep them.`, yes: 'Replace My box', no: 'Cancel' })) { onDone?.(account); return; }
         const r = copySaveToBox(pick);
-        toast(`My box: ${fmt.num(r.added)} added${r.updated ? `, ${fmt.num(r.updated)} updated` : ''}`);
+        if (r.ok) toast(`My box: ${fmt.num(r.added)} added${r.updated ? `, ${fmt.num(r.updated)} updated` : ''}`);
       }
       onDone?.(account);
     } catch (e) {
@@ -411,9 +413,10 @@ export async function campaignView(_, params) {
   let tab = TABS.some(t => t[0] === params?.get?.('tab')) ? params.get('tab') : 'party';
   const page = h('div.page.cppage');
   const setTab = t => { tab = t; history.replaceState(null, '', '#/account' + (t === 'party' ? '' : '?tab=' + t)); draw(); window.scrollTo(0, 0); };
+  let drawN = 0;
   const draw = async () => {
-    const acc = readAccount();
-    page.replaceChildren(...(await accountPage(acc, C, UI, tab, setTab, draw, params)).flat(Infinity).filter(Boolean));
+    const me = ++drawN, acc = readAccount(), kids = await accountPage(acc, C, UI, tab, setTab, draw, params);
+    if (me === drawN) page.replaceChildren(...kids.flat(Infinity).filter(Boolean)); // else another tab was pressed while this one loaded
   };
   await draw();
   return page;
@@ -683,7 +686,7 @@ function savePanel(acc, redraw) {
         h('p.status-h', h('span.status-dot', { 'aria-hidden': 'true' }), 'Import your save again'),
         h('p', 'This save was imported by v1.0.9 or earlier. Import it once more (Import a newer save, below) to fix units that were missing or at the wrong star, such as the Lost Nation units and Brave Shift forms. After that, future updates refresh it by themselves.')) : null,
       acc.verified ? h('p.ab-t', pill('Verified export', 'green'), ' campaign.json matched the size and SHA-256 checksum recorded in the export\'s manifest, so it is exactly the file Exvius Offline wrote.') : null,
-      h('p.ab-t', 'Imported ' + fmt.date(acc.importedAt.slice(0, 10)) + (acc.build ? ' from game build ' + acc.build : '') + '. ',
+      h('p.ab-t', 'Imported ' + fmt.date(localDay(acc.importedAt)) + (acc.build ? ' from game build ' + acc.build : '') + '. ',
         fmt.num(acc.units.length) + ' unit copies and ' + fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0)) + ' vision cards are in ', h('a', { href: '#/box' }, 'My Box'),
         ' under "From your save". The save file itself is only read: changes you make to these units are kept in this app beside it, never written to the save, and never exported. Importing a newer save replaces the save\'s units and keeps your changes.'),
       acc.parties?.some(p => p.members.some(m => m && !m.fid)) ? h('p.ab-t', h('b', 'Tip: '), 'import your save again to show every party member at its exact form (NV, NV+ and so on) and to place units this companion has since learned to read.') : null,

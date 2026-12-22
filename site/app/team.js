@@ -4,7 +4,7 @@
 // Data: data/team-units.json, data/team/<id>.json, data/team-events.json, data/team-events/<key>.json
 // (tools/<game>-team.mjs). Words, roles and goals come from game.json "team"; nothing here reads skill text.
 // The address carries the whole team (u=, fr=, ev=, d=, goal=, pool=), so a link reopens it.
-import { G, load, rows, h, img, fmt, store, toast, search, cmp, STATS, onInput, put, unitFile, closeBeside, lightUp, holdPressed } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, search, cmp, STATS, onInput, put, unitFile, closeBeside, lightUp, holdPressed, once, localDay } from './core.js';
 import { section, why, pill, jumpBar } from './views.js';
 import { readBox } from './box.js';
 import { saveCopies, boxCopies, updateCopy, ownedUnitIds, ownedItems, buildsOf } from './copies.js';
@@ -31,9 +31,7 @@ const TYPES = Object.keys(TYPE_FAMS);
 /* =========================================================
    Data: role profiles, decoded on first use
    ========================================================= */
-let dataP;
-function teamData() {
-  return (dataP ??= Promise.all([load('data/team-units.json'), unitIndex(), rulesData()]).then(([tu, ui, PR]) => {
+const teamData = once(() => Promise.all([load('data/team-units.json'), unitIndex(), rulesData()]).then(([tu, ui, PR]) => {
     if (!tu) return null;
     const FAM = tu.families;
     const kv = s => Object.fromEntries((s || '').split(',').filter(Boolean).map(x => { const [k, v] = x.split(':'); return [k, +v]; }));
@@ -53,7 +51,6 @@ function teamData() {
     const best5 = STATS.map((s, i) => Object.keys(tu.rows).map(id => { const p = profiles(id); return p[p.length - 1].stats?.[i] || 0; }).sort((a, b) => b - a).slice(0, 6).reduce((a, b) => a + b, 0));
     return { tu, ui, PR, profiles, best5, shift: new Set(tu.shift || []) };
   }));
-}
 // a box copy -> the profile tier it uses ('7', 'NV2', 'all')
 function tierOf(copy, profs) {
   const all = profs.flatMap(p => p.tiers);
@@ -102,7 +99,10 @@ export async function teamView() {
   const box = readBox();
   const qs = new URLSearchParams(location.hash.split('?')[1] || '');
   const last = store.get(scoped('team.last'), {});
-  const pick = k => (qs.has(k) ? qs.get(k) : last[k]);
+  // a link with a team in it is the whole state: what it leaves out is empty there, not the reader's own (2026-12-22: a shared
+  // team came with the reader's own event and friend). A link to an event opens that event's own first stage, not the last one's
+  const linked = qs.has('u');
+  const pick = k => (qs.has(k) ? qs.get(k) : linked || (k === 'd' && qs.has('ev')) ? null : last[k]);
 
   /* ---------- state ---------- */
   const parseM = (s, o) => { const [id, tier, pin] = String(s || '').split('~'); return id ? member(D, id, tier, { ...o, pin: pin === '1' }) : null; };
@@ -111,14 +111,14 @@ export async function teamView() {
   const st = {
     slots: Array.from({ length: T.slots }, (_, i) => parseM((pick('u') || '').split(',')[i])),
     friend: parseF(pick('fr'), pick('fa')),
-    ev: pick('ev') || null, d: pick('d') != null ? +pick('d') : null,
+    ev: pick('ev') || null, d: /^\d+$/.test(pick('d') ?? '') ? +pick('d') : null,
     goal: T.goals.some(g => g.id === pick('goal')) ? pick('goal') : T.goals[0].id,
     pool: ['save', 'box', 'all'].includes(pick('pool')) ? pick('pool') : null,
     fillFriend: pick('ff') !== '0',
     gear: ['own', 'all', 'no'].includes(pick('gear')) ? pick('gear') : null, // auto-pick also equips: from what you own, from everything, or not at all
     cap: pick('cap') === '1', // only what was out when the event was released
     // the party leader (a slot, 0-4), whose leader skill the party gets; null = the first member with a leader skill
-    lead: /^[0-9]$/.test(pick('ld') || '') ? +pick('ld') : null,
+    lead: /^[0-9]$/.test(pick('ld') ?? '') ? +pick('ld') : null,
   };
   // where auto-pick and the picker look first: your save's units, then My box, then every unit
   const SAVE = saveCopies(), hasSave = SAVE.length > 0;
@@ -647,7 +647,7 @@ export async function teamView() {
       gone ? h('li.tsv-gone', h('span', `"${gone.name}" deleted`), h('button.linkbtn', { type: 'button', onclick() { const was = gone.was; gone = null; setTeams(was); } }, 'Undo')) : null,
       found.map(({ t, us }) => h('li.tsv-r', { 'data-on': t.id === savedId ? '1' : null },
         h('button.tsv-b', { type: 'button', title: `Load into ${partyName(at.i)}`, onclick() { popEl?.close(); loadTeam(t); } },
-          h('span.tsv-n', h('b', t.name), h('span.dim', [forOf(t), fmt.date(new Date(t.at).toISOString().slice(0, 10), true)].filter(Boolean).join(' · '))),
+          h('span.tsv-n', h('b', t.name), h('span.dim', [forOf(t), fmt.date(localDay(t.at), true)].filter(Boolean).join(' · '))),
           h('span.tsv-u', us.map((u, k) => (u ? h('span', { class: k === T.slots ? 'fr' : null, title: `${u.name}${k === T.slots ? ' (friend)' : ''}` }, img(u.icon, u.name, { w: 42, h: 28, cls: 'uic' })) : k < T.slots ? h('span.none', { 'aria-hidden': 'true' }) : null)))),
         h('button.tsv-x', { type: 'button', title: 'Rename', 'aria-label': `Rename ${t.name}`, async onclick() { const n = await askTeamName(t.name); if (n) setTeams(readTeams().map(x => (x.id === t.id ? { ...x, name: n } : x))); } }, '✎'),
         h('button.tsv-x', { type: 'button', title: 'Delete', 'aria-label': `Delete ${t.name}`, onclick() { const was = readTeams(); gone = { name: t.name, was }; setTeams(was.filter(x => x.id !== t.id)); } }, '×'))),
@@ -740,7 +740,7 @@ export async function teamView() {
     if (full.length && !pool.length) { toast(`None of your units may join this quest. ${r.say} Pick from Every unit to plan for it.`); return; }
     if (!pool.length) { toast(st.pool === 'save' ? 'Your save has no units this companion knows.' : 'My box is empty: add units in My Box, or auto-pick from Every unit.'); return; }
     const needs = needsNow(), c = ctx(needs);
-    const before = { slots: st.slots.slice(), friend: st.friend };
+    const before = { slots: st.slots.slice(), friend: st.friend, lead: st.lead };
     // a unit the quest asks for goes in first and stays; a kept unit that may not join leaves its slot
     const slots = st.slots.map(m => (m?.pin && !bars(m) ? m : null)), asked = [], lacking = [];
     for (const need of r?.need || []) {
@@ -759,7 +759,7 @@ export async function teamView() {
     await draw();
     if (st.gear !== 'no') await runGear({ quiet: true });
     const lowLv = st.slots.filter(m => m?.cp && (m.cp.lv || 999) < levelCapOf(m.cp.f)).length;
-    undoToast(`Picked ${st.slots.filter(Boolean).length} units${st.friend && !before.friend ? ' and a friend' : ''}${st.gear !== 'no' ? ' with their gear' : ''}${lacking.length ? ` · you don't have ${lacking.join(', ')}, which this quest asks for` : ''}${lowLv ? ` · ${lowLv} need levelling (see Getting the team ready)` : ''}`, () => { st.slots = before.slots; st.friend = before.friend; draw(); });
+    undoToast(`Picked ${st.slots.filter(Boolean).length} units${st.friend && !before.friend ? ' and a friend' : ''}${st.gear !== 'no' ? ' with their gear' : ''}${lacking.length ? ` · you don't have ${lacking.join(', ')}, which this quest asks for` : ''}${lowLv ? ` · ${lowLv} need levelling (see Getting the team ready)` : ''}`, () => { st.slots = before.slots; st.friend = before.friend; st.lead = before.lead; draw(); });
   }
   function undoToast(msg, undo) {
     document.querySelectorAll('.toast.undo').forEach(t => t.remove());
@@ -785,8 +785,9 @@ export async function teamView() {
     if (isF) sheetDrawn = JSON.stringify([st.friend.cp, st.friend.builds]);
     const body = h('div.tsheet-body');
     const head = h('div.bd-head');
+    let sheetN = 0;
     const drawSheet = async () => {
-      const m = cur();
+      const me = ++sheetN, m = cur();
       const mine = [...saveCopies(), ...boxCopies()].filter(c => c.uid === m.id);
       put(head, img(m.u.icon, '', { w: 56, h: 38, cls: 'uic' }), h('div', h('p.bd-t', nm(m.name)), h('p.dim.small', `${isF ? 'Friend unit' : `Slot ${i + 1}`} · ${m.src === 'save' ? 'from your save' : m.src === 'box' ? 'from My box' : m.owned ? 'a plan (you own this unit)' : 'a plan (not owned)'}`)));
       const which = h('div.fgroup', { role: 'group', 'aria-label': 'Which copy' }, h('span.fg-l', 'Which copy'),
@@ -813,6 +814,7 @@ export async function teamView() {
       };
       const { copyEditor } = await import('./boxunit.js');
       const editor = await copyEditor(m.u.forms ? m.u : await load(unitFile(m.id)), target, { owned: ownedItems(), compact: true, outBy: capOn() ? CAP : null });
+      if (me !== sheetN) return; // another copy was picked while this one loaded
       const brings = h('details.tsheet-roles', h('summary', 'What it brings to a team'), h('div', h('p.dim.small', 'Reading its skills…')));
       brings.addEventListener('toggle', () => { if (brings.open) bringsList(cur()).then(n => put(brings.lastChild, n)); }, { once: true });
       const lock = h('label.tlock', h('input', { type: 'checkbox', role: 'switch', checked: m.pin || null, onchange(e) { const x = cur(); x.pin = e.target.checked; if (isF) x.auto = !x.pin; drawFoot(); draw(); } }),
@@ -826,7 +828,7 @@ export async function teamView() {
       return h('button.btn.sm.gold', { type: 'button', onclick() {
         const nb = jclone(m.builds[m.b || 0]);
         updateCopy(m.ck, x => {
-          for (const k of ['f', 'ex', 'lv', 'pots', 'doors']) { if (m.cp[k] != null) x[k] = jclone(m.cp[k]); else delete x[k]; }
+          for (const k of ['f', 'fid', 'ex', 'lv', 'pots', 'doors']) { if (m.cp[k] != null) x[k] = jclone(m.cp[k]); else delete x[k]; }
           x.builds = buildsOf(x);
           const j = x.builds.findIndex(y => y.n === nb.n);
           if (j >= 0) x.builds[j] = nb; else x.builds.push(nb);
@@ -964,6 +966,7 @@ export async function teamView() {
   }
   async function drawEventPicker() {
     const idx = await evIndex();
+    if (EV) return; // an event was chosen while the list loaded
     const input = h('input.search-in.local', { type: 'search', placeholder: `Search ${fmt.num(idx.length)} events and quests`, 'aria-label': 'Search events', value: evQuery.q, autocomplete: 'off', enterkeyhint: 'search' });
     const list = h('ul.tevlist');
     const fill = () => {

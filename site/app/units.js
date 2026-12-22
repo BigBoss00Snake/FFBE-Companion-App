@@ -2,7 +2,7 @@
 // Data: data/units.json + data/units/<id>.json, data/summons-index.json + data/summons/<key>.json
 // (built by tools/ffbe-units.mjs). Every unit and every summon has the same page (since 2026-12-12 without exceptions: Eithne
 // and her summon had hand-written ones).
-import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless, onInput, put, unitFile, banner, swapStage, lightUp } from './core.js';
+import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless, onInput, put, unitFile, banner, swapStage, lightUp, once } from './core.js';
 import { skillHref } from './skillkey.js';
 import { lookPicker } from './look.js';
 import * as V from './views.js';
@@ -17,12 +17,11 @@ const cfg = () => G.cfg;
 const srv = s => (s === 'JP' ? 'Japan' : 'Global');
 const srvPill = s => (s === 'EO' ? pill('Only in Exvius Offline', 'violet') : pill(srv(s), s === 'JP' ? 'red' : 'blue'));
 
-let unitIdxP, bannerIdxP;
 // kit tags (tools/ffbe-kit.mjs) come as numbers into the index's kitTags list ("group|value"): turned back into text here.
 // Brave Shift forms (ix.shiftOf: shift id -> its unit) stay in byId and keep their pages, but lists use `listed`, which
 // leaves them out: a unit appears once, and its page's Normal / Brave Shift switch shows the other side.
 // byId also has the units only Exvius Offline has (id eo-<id>), so favourites, recently viewed and My Box know them.
-export const unitIndex = () => (unitIdxP ??= Promise.all([load('data/units.json'), eoUnits()]).then(([ix, eo]) => {
+export const unitIndex = once(() => Promise.all([load('data/units.json'), eoUnits()]).then(([ix, eo]) => {
   const K = ix?.kitTags || []; // ix is null if units.json failed to load: an empty index, so pages say "not found" instead of stopping
   const list = rows(ix);
   for (const u of list) { u.kit = (u.kit || []).map(i => K[i]).filter(Boolean); u.shiftOf = ix?.shiftOf?.[u.id] || null; }
@@ -77,7 +76,7 @@ export function enhSection(list) {
         st.effects.length ? h('ul.effects', st.effects.map(x => h('li', rich(x)))) : null,
         h('div.mats', st.needs.map(matChip), gilChip(st.gil))))))), 6, 'enhancements')));
 }
-export const bannerIndex = () => (bannerIdxP ??= load('data/summons-index.json').then(ix => rows(ix)));
+export const bannerIndex = once(() => load('data/summons-index.json').then(ix => rows(ix)));
 
 /* ---------- rates by date: the wiki's summon history (game.json summon.eras) ---------- */
 export function rateFor(date, rarity) {

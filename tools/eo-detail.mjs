@@ -107,6 +107,7 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
       ...(Object.keys(resOf(r.hn42BL3Q)).length ? { res: resOf(r.hn42BL3Q) } : {}), ...(racesOf(r.a9qg8vnP).length ? { races: racesOf(r.a9qg8vnP) } : {}),
       ...stealOf(r) }));
   };
+  const tips = JSON.parse(await fs.readFile(path.join(import.meta.dirname, 'eo-battle-tips.json'), 'utf8')).battles; // hand-written, from the release notes
   const battleOf = mid => {
     const m = missionMst.get(mid);
     const name = tMission.get(mid) || m?.G4L0YIB2 || null;
@@ -120,7 +121,7 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
     const bosses = bossesOf(mid);
     if (!m && !ch.length && !bosses.length) return null;
     return { id: mid, name, diff: m ? +m['52KBR9qV'] || null : null, energy: m ? +m.B6kyCQ9M || 0 : null, waves: m ? +m['8xi6Xvyk'] || null : null,
-      gil: m ? +m['7UR4J2SE'] || 0 : null, exp: m ? +m.B6H34Mea || 0 : null, challenges: ch, bosses };
+      gil: m ? +m['7UR4J2SE'] || 0 : null, exp: m ? +m.B6H34Mea || 0 : null, challenges: ch, bosses, ...(tips[mid] ? { tips: tips[mid] } : {}) };
   };
   const raidOf = e => {
     const r = raids.get(String(e.area)); if (!r) return null;

@@ -66,7 +66,7 @@ export const TEMPLATES = {
   eoEvent: {
     label: 'Exvius Offline event', page: r => `event/eo-${r.area}`, side: 'offline', files: /^data\/offline\/events\/[^/]+\.json$/,
     fields: { area: '!str', name: '!str', battles: 'arr', raid: 'obj|null' },
-    of: { battles: { id: 'str', name: 'str|null', diff: 'num|null', energy: 'num|null', waves: 'num|null', gil: 'num|null', exp: 'num|null', challenges: 'arr', bosses: 'arr' } },
+    of: { battles: { id: 'str', name: 'str|null', diff: 'num|null', energy: 'num|null', waves: 'num|null', gil: 'num|null', exp: 'num|null', challenges: 'arr', bosses: 'arr', tips: '*any' } },
   },
   summon: {
     label: 'summon', page: r => `banner/${r.key}`, files: /^data\/summons\/[^/]+\.json$/,
@@ -76,7 +76,7 @@ export const TEMPLATES = {
   eoSummon: {
     label: 'Exvius Offline summon', page: r => `banner/eo-${r.id}`, side: 'offline', files: /^data\/offline\/banners\/[^/]+\.json$/,
     fields: { ...named, tab: '!str', groups: 'arr', release: '?str|null', art: '?str|null', costs: '!arr', steps: 'arr', dailyLimit: 'num|null', weeklyLimit: 'num|null', purchaseLimit: 'num|null', lapLimit: 'num|null',
-      rateNotice: 'any|null', notes: 'str|null', provenance: 'any|null', source: 'str|null', approx: 'bool', mixed: 'bool', featured: 'arr', pool: '?arr', free: '*any' },
+      rateNotice: 'any|null', notes: 'str|null', provenance: 'any|null', source: 'str|null', approx: 'bool', mixed: 'bool', featured: 'arr', pool: '?arr', free: '*any', inside: '*any', parts: '*any' },
     of: { costs: { label: '!str', draws: 'num', bonus: '*any', guarantee: '*any' }, steps: { step: 'num', label: '!str', draws: 'num', guarantee: 'any|null', bonus: '*any' }, pool: { t: '!str', uid: '*str', name: 'str|null', icon: 'str|null', rarity: '*num', count: 'num', chance: 'num', key: '*any' } },
   },
   eoShop: {

@@ -1,0 +1,2 @@
+# Tests from the review of 2026-12-22: most failed on v1.1.3 (the address and Home tests were not proven on the old code). They need a save export (campaign.json, manifest.json) mounted on /save.
+#   docker run --rm --network container:ffbe-companion -v <this folder>:/p:ro -v <save>/campaign.json:/save/campaign.json:ro -v <save>/manifest.json:/save/manifest.json:ro -v <out>:/out ffbe-pw python -B /p/<name>.py

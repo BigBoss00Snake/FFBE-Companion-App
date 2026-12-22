@@ -78,7 +78,8 @@ async function route() {
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
   // the id is everything after the route name, so ids that contain "/" survive; ?query options go to the view
   const [name = '', ...rest] = path.split('/');
-  const id = decodeURIComponent(rest.join('/'));
+  let id = rest.join('/');
+  try { id = decodeURIComponent(id); } catch { /* a link cut in the middle of a %xx: taken as it is */ }
   const params = new URLSearchParams(qs || '');
   main.setAttribute('aria-busy', 'true');
   // pages that show banners wait for the table that lines them up (asked for at the start), so no banner moves after it is drawn
@@ -86,7 +87,7 @@ async function route() {
   let node;
   try {
     if (name === 'search') node = await V.searchView(params.get('q') || '');
-    else if (routes[name]) node = await routes[name](id, params);
+    else if (Object.hasOwn(routes, name)) node = await routes[name](id, params);
     else node = V.notFound();
   } catch (e) {
     console.error(e);

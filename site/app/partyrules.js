@@ -3,8 +3,7 @@
 // units and vision cards Dark Visions Abyss bars. Plain functions once loaded; the Team Builder asks them everywhere a unit is chosen.
 import { load } from './core.js';
 
-let P;
-export const rulesData = () => (P ??= load('data/party-rules.json'));
+export const rulesData = () => load('data/party-rules.json');
 export const ruleOf = (D, id) => (id && D?.rules?.[id]) || null;
 
 // rank: the star the member is at (7 for Neo Vision), for the units whose categories grow with their stars

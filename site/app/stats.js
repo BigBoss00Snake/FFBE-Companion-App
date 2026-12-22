@@ -7,7 +7,7 @@
 // EX, with its enhancements), its equipment and its materia. A condition the page can check against the gear
 // (a weapon type, one or two weapons, unarmed, a named item) is checked; anything else ("when HP drops below") is
 // listed as not counted.
-import { G, load, STATS } from './core.js';
+import { G, load, STATS, once } from './core.js';
 import { parseLine, condTest, vcParts, whoFits, readMore, AILMENTS } from './fx.js';
 import { rulesData, reqOk } from './partyrules.js';
 import { nodesOn, boardGives, esperBoost, esperStat, unitShare } from './esperboard.js';
@@ -238,8 +238,7 @@ export async function loadBuild(build) {
   return { items: new Map(files.filter(([, d]) => d)), esper, vc, catsOf, rules, enh };
 }
 /* ---------- weapon enhancements (Steel Castle Melfikya): { list, byId, forWeapon(id, type) } ---------- */
-let enhP;
-export const weaponEnh = () => (enhP ??= load('data/weapon-enh.json').then(d => {
+export const weaponEnh = once(() => load('data/weapon-enh.json').then(d => {
   if (!d?.list) return null;
   const byId = new Map(d.list.map(e => [e.id, e]));
   // what can go on one weapon: its own first, then its type's, then the common ones
@@ -247,8 +246,7 @@ export const weaponEnh = () => (enhP ??= load('data/weapon-enh.json').then(d => 
   return { slots: d.slots || 3, list: d.list, byId, forWeapon };
 }).catch(() => null));
 // a unit's category names, lower case ("FFBE S1", "Dark", "Physical Tank"), as the game's category filter has them
-let catsP;
-export const unitCats = () => (catsP ??= load('data/party-rules.json').then(d => {
+export const unitCats = once(() => load('data/party-rules.json').then(d => {
   const memo = new Map();
   return id => { if (!memo.has(id)) memo.set(id, new Set((d?.units?.[id]?.[1] || '').split(',').map(c => (d?.cats?.[c] || '').toLowerCase()).filter(Boolean))); return memo.get(id); };
 }).catch(() => () => new Set()));

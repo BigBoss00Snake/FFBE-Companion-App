@@ -1,6 +1,6 @@
 // views.js: page builders. They read labels, rarities, methods and rates from
 // game.json, so the same views serve any gacha game dropped into games/<id>/.
-import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, cmp, toast, edgeFade, search, appVersion, banner, closeBeside } from './core.js';
+import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, cmp, toast, edgeFade, search, appVersion, banner, closeBeside, once } from './core.js';
 import { lookPicker } from './look.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
@@ -145,6 +145,11 @@ function itemTile(it) {
     h('span.tile-name', nm(it.name)),
     h('span.tile-meta', it.category || it.type));
 }
+
+// an esper or a vision card among the recently viewed
+const smallTile = (kind, r) => h('a.tile', { href: `#/${kind}/${r.id}` },
+  h('span.tile-ic.sq', img(kind === 'vc' ? r.icon : r.thumb, '', kind === 'vc' ? { w: 42, h: 56 } : { w: 56, h: 56 })),
+  h('span.tile-name', nm(r.name)), h('span.tile-meta', kind === 'vc' ? 'Vision Card' : 'Esper'));
 
 // a heading inside the Abilities panel: a tinted band with a coloured edge, unlike the panel's own heading (owner,
 // 2026-12-11: "Limit Burst and All abilities" looked like another Abilities heading). kind: lb (gold), leader (orange), all (blue)
@@ -380,14 +385,17 @@ export async function homeView() {
     h('h2.sh', h('span.gem', { 'aria-hidden': 'true' }), h('span.sh-t', 'Start here')),
     h('div.start-row', units.slice(0, 4).map(unitTile), featured.map(itemTile)));
 
-  const mine = (favs.length || recent.length) ? h('div.start',
+  // espers and vision cards you looked at too (their pages were remembered but never shown: after a few of them the heading
+  // stood over an empty row, 2026-12-22); their lists are only read when one is there
+  const picks = favs.length ? favs : recent, has = kind => picks.some(k => k.startsWith(`${kind}:`));
+  const small = Object.fromEntries(await Promise.all([['esper', 'espers'], ['vc', 'visioncards']].map(async ([k, f]) => [k, new Map(has(k) ? rows(await load(`data/${f}.json`)).map(r => [r.id, r]) : [])])));
+  const tiles = picks.map(k => {
+    const [kind, id] = k.split(':'), u = kind === 'unit' && unitById.get(id), it = kind === 'item' && byKey.get(id), s = small[kind]?.get(id);
+    return u ? unitTile(u) : it ? itemTile(it) : s ? smallTile(kind, s) : null;
+  }).filter(Boolean);
+  const mine = tiles.length ? h('div.start',
     h('h2.sh', h('span.gem', { 'aria-hidden': 'true' }), h('span.sh-t', favs.length ? 'Your favourites' : 'Recently viewed')),
-    h('div.start-row', (favs.length ? favs : recent).map(k => {
-      const [kind, id] = k.split(':');
-      const u = kind === 'unit' ? unitById.get(id) : null;
-      const it = kind === 'item' ? byKey.get(id) : null;
-      return u ? unitTile(u) : it ? itemTile(it) : null;
-    }))) : null;
+    h('div.start-row', tiles)) : null;
 
   return h('div.page.home', hero, status, mine, start); // the pages are in the side bar (bottom bar on phones), not repeated here
 }
@@ -493,14 +501,11 @@ export function searchBox(where, value = '') {
   return h('div.search', { 'data-where': where }, input, list);
 }
 
-let entriesP;
 // data/search.json (tools/ffbe-search.mjs); built here from the six indexes only when that file is missing
-export function searchEntries() {
-  return (entriesP ??= load('data/search.json')
-    .then(p => p || Promise.all(['units', 'items', 'summons-index', 'events-index', 'visioncards', 'espers'].map(f => load(`data/${f}.json`)))
-      .then(([ui, ii, bi, ev, vi, ei]) => packEntries({ ui, ii, bi, ev, vi, ei })))
-    .then(p => unpackEntries(p, cfg().currency.premium.icon)));
-}
+export const searchEntries = once(() => load('data/search.json')
+  .then(p => p || Promise.all(['units', 'items', 'summons-index', 'events-index', 'visioncards', 'espers'].map(f => load(`data/${f}.json`)))
+    .then(([ui, ii, bi, ev, vi, ei]) => packEntries({ ui, ii, bi, ev, vi, ei })))
+  .then(p => unpackEntries(p, cfg().currency.premium.icon)));
 
 export async function searchView(q) {
   const res = search(await searchEntries(), q);

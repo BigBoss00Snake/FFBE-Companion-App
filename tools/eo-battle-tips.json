@@ -1,0 +1,16 @@
+{
+  "_about": "How to beat a battle, by quest id: only what the Exvius Offline release notes say. Read by eo-detail.mjs.",
+  "battles": {
+    "91301201": [
+      "The Lapis is paid again every time you clear it."
+    ],
+    "91301202": [
+      "The Lapis is paid again every time you clear it."
+    ],
+    "91301203": [
+      "Urobolus: guard with the marked ally or dispel Focus Power to stop the follow-up attack. Urobolus then takes 25% more damage for one turn.",
+      "Ouroboros: deal physical damage after Alpha and magic damage after Omega to halve the power of Alpha and Omega.",
+      "The Lapis is paid again every time you clear it."
+    ]
+  }
+}

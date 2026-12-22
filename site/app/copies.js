@@ -147,26 +147,26 @@ const boxFromSave = s => ({ f: s.f, fid: s.fid, ex: s.ex, lv: s.lv, lb: s.lb, po
  *      'missing': adds the save copies of units the box doesn't have at all;
  *      'linked': updates the app copies made from a save copy (from) with that copy's current state, and adds save
  *                copies not in the box yet.
- * Returns { added, updated }.
+ * Returns { added, updated, ok }; ok is false when the browser had no room to keep it.
  */
 export function copySaveToBox(mode, only) {
   const save = saveCopies().filter(s => !only || only.includes(s.key));
   const b = ensureIds(mode === 'mirror' ? { ...readBox(), units: {}, added: { ...readBox().added } } : readBox());
   let added = 0, updated = 0;
-  const linked = new Map();
-  for (const [uid, list] of Object.entries(b.units)) for (const c of list) if (c.from) linked.set(c.from, { uid, c });
+  const linked = new Map(), had = new Set(Object.keys(b.units).filter(id => b.units[id].length)); // had: before anything is added, so every copy of a new unit comes in
+  // the copy made first is the one that follows the save; a duplicate of it is a plan of the reader's
+  for (const [uid, list] of Object.entries(b.units)) for (const c of list) if (c.from && !linked.has(c.from)) linked.set(c.from, { uid, c });
   for (const s of save) {
-    if (mode === 'missing' && b.units[s.uid]?.length) continue;
+    if (mode === 'missing' && had.has(s.uid)) continue;
     const was = linked.get(s.iid);
-    if (was && mode !== 'missing') { Object.assign(was.c, clone(boxFromSave(s))); delete was.c.eq; delete was.c.mat; updated++; continue; }
+    if (was && mode !== 'missing') { for (const [k, v] of Object.entries(boxFromSave(s))) if (v === undefined) delete was.c[k]; else was.c[k] = clone(v); delete was.c.eq; delete was.c.mat; updated++; continue; }
     if (was) continue;
     (b.units[s.uid] ??= []).push({ id: newId(), ...clone(boxFromSave(s)) });
     b.added[`u:${s.uid}`] ??= Date.now();
     added++;
   }
   for (const list of Object.values(b.units)) for (const c of list) for (const k of Object.keys(c)) if (c[k] === undefined) delete c[k];
-  writeBox(b);
-  return { added, updated };
+  return { added, updated, ok: writeBox(b) };
 }
 
 /* ---------- what the reader owns ---------- */

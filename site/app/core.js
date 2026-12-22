@@ -10,13 +10,26 @@ export const G = { id: null, base: '', cfg: null };
 /* ---------- data loading ---------- */
 // One shared promise per file (memoised). no-cache: the browser revalidates, so an
 // unchanged file costs a quick 304. A failed fetch resolves to null and the page
-// shows an empty state instead of crashing.
+// shows an empty state instead of crashing. Only a file that isn't there (404) stays null: a download that failed is
+// forgotten and asked for again next time (until 2026-12-22 one lost connection made a page "not here" until a reload).
 const files = {};
+let lost = 0; // downloads that failed
 export function load(path) {
   return (files[path] ??= fetch(G.base + path, { cache: 'no-cache' })
-    .then(r => (r.ok ? r.json() : null))
+    .then(r => { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(`${r.status} ${path}`); })
     .then(d => fill(path, d)) // every field its page reads is there, also in a new record that lacks some (template.js)
-    .catch(() => null));
+    .catch(() => { lost++; delete files[path]; return null; }));
+}
+// something made once from loaded files and kept (an index, a table): made again when a download it needed had failed
+export function once(make) {
+  let kept = null;
+  return () => {
+    if (kept) return kept;
+    const was = lost, p = Promise.resolve().then(make);
+    const drop = () => { if (kept === p) kept = null; };
+    kept = p; p.then(() => { if (lost !== was) drop(); }, drop);
+    return p;
+  };
 }
 
 export async function bootGame() {
@@ -35,12 +48,12 @@ export const asset = p => (p ? G.base + p : '');
 
 // this build's version and build number (site/version.json, written by tools/release.mjs)
 let verP;
-export const appVersion = () => (verP ??= fetch('version.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null));
+export const appVersion = () => (verP ??= fetch('version.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(v => { if (!v) verP = null; return v; }));
 export const versionLabel = v => (v ? `v${v.version}` : ''); // the build number stays inside the app (Android needs it), not on screen
 // what changed in each version, newest first: [{ version, date, changes: [...] }] (site/changelog.json; the release
 // workflow copies the same bullets into the GitHub release notes, which the Android update prompt shows)
 let logP;
-export const changelog = () => (logP ??= fetch('changelog.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).catch(() => []));
+export const changelog = () => (logP ??= fetch('changelog.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(l => { if (!l) logP = null; return l || []; }));
 
 // Index files store each record as a positional array ("fields" names the slots).
 // That keeps the always-loaded files small once a game has thousands of entries.
@@ -60,10 +73,17 @@ export const store = {
     try { const v = localStorage.getItem(`${G.id}:${k}`); return v == null ? d : JSON.parse(v); }
     catch { return d; }
   },
+  // false when it could not be kept. A full storage is said once (it was silent until 2026-12-22: a copied box could be lost
+  // while the page said it was there); a browser that keeps nothing at all (private mode) stays quiet
   set(k, v) {
-    try { localStorage.setItem(`${G.id}:${k}`, JSON.stringify(v)); } catch { /* private mode */ }
+    try { localStorage.setItem(`${G.id}:${k}`, JSON.stringify(v)); return true; }
+    catch (e) {
+      if (/quota/i.test(e?.name || '') && !fullSaid) { fullSaid = true; ask({ title: 'Not saved: this browser\'s storage is full', text: 'Your last change could not be kept. Export your box to a file first, then remove saved teams or box copies you no longer need.' }); }
+      return false;
+    }
   },
 };
+let fullSaid = false;
 
 /* ---------- DOM builder ---------- */
 // h('a.btn.blue', {href:'#/x'}, 'text', child). Text always goes in as text nodes,
@@ -113,8 +133,8 @@ export function img(src, alt = '', o = {}) {
    the boxes around it (owner, 2026-12-12). data/art-box.json (tools/<game>-art-box.py) says where the picture sits in each
    file, and the image is zoomed to exactly that part: in lists inside an 8:3 frame, elsewhere (--ar) at its own shape.
    Without the table, or for a file it doesn't know, the image shows as it is. */
-let boxT, boxP;
-export const artBoxes = () => (boxP ??= load('data/art-box.json').then(t => (boxT = t)));
+let boxT;
+export const artBoxes = once(() => load('data/art-box.json').then(t => (boxT = t)));
 const FRAME = 8 / 3;
 // the transform and clip that make the box [l, t, r, b] of a w x h picture fill a frame of the given shape (width 1)
 function zoomTo([w, hh, l, t, r, b], shape) {
@@ -176,6 +196,8 @@ function enNum(n) {
 }
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// the reader's own calendar day of a moment, "2026-12-22" (toISOString gives London's: an evening in America read as tomorrow)
+export const localDay = t => { const d = new Date(t); return Number.isNaN(+d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const fmt = {
   date(iso, short) {
     if (!iso) return '';

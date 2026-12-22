@@ -2,7 +2,7 @@
 // Code, pages and data: network first, so an update shows on the next load; the last copy is used offline.
 // Art and fonts: cache first (their file names change when the picture does). Nothing is precached beyond
 // the engine, so the cache holds only what this device has opened.
-const VERSION = 'b16';
+const VERSION = 'b17';
 const CODE = `companion-code-${VERSION}`, ART = `companion-art-${VERSION}`;
 const ENGINE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'app/app.css', 'app/box.js', 'app/boxunit.js', 'app/collection.js', 'app/copies.js', 'app/core.js', 'app/esperboard.js', 'app/espers.js', 'app/events.js', 'app/expeditions.js', 'app/fx-lang.js', 'app/fx-lines.js', 'app/fx.js', 'app/gearpick.js', 'app/gearview.js', 'app/handbook.js', 'app/i18n-key.js', 'app/i18n.js', 'app/itemfx.js', 'app/items.js', 'app/look.js', 'app/main.js', 'app/offline.js', 'app/partyrules.js', 'app/release.js', 'app/save.js', 'app/search-index.js', 'app/skillkey.js', 'app/skills.js', 'app/stats.js', 'app/team.js', 'app/teamscore.js', 'app/template.js', 'app/tiers.js', 'app/units.js', 'app/views.js', 'app/visioncards.js',
   'games/index.json'];
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
       const hit = await c.match(req);
       if (hit) return hit;
       const res = await fetch(req);
-      if (res.ok) c.put(req, res.clone());
+      if (res.ok && !/text\/html/.test(res.headers.get('content-type') || '')) c.put(req, res.clone()); // never a page a server sent instead of a missing picture
       return res;
     }));
     return;
@@ -36,6 +36,7 @@ self.addEventListener('fetch', e => {
     try {
       const res = await fetch(req);
       if (res.ok) c.put(req, res.clone());
+      else if (res.status >= 500) { const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' }); if (hit) return hit; } // the server is in trouble: the last good copy
       return res;
     } catch (err) {
       const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' });

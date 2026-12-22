@@ -1,0 +1,22 @@
+{
+ "Not saved: this browser's storage is full": "保存できませんでした：このブラウザの保存容量がいっぱいです",
+ "Your last change could not be kept. Export your box to a file first, then remove saved teams or box copies you no longer need.": "最後の変更を保存できませんでした。まずボックスをファイルにエクスポートし、そのあと不要な保存済みパーティやボックスのコピーを削除してください。",
+ "This browser has no room to keep the save. Export your box to a file, remove what you no longer need, and import it again.": "このブラウザにはセーブデータを保存する空きがありません。ボックスをファイルにエクスポートし、不要なものを削除してから、もう一度インポートしてください。",
+ "My Box: a box exported to a file and imported again keeps its builds, enhancements and link to your save.": "マイボックス：ファイルにエクスポートしたボックスをインポートし直しても、ビルド、アビリティ覚醒、セーブデータとのつながりが残ります。",
+ "My Box: adding new units from your save brings in every copy, and updating clears what a copy no longer has.": "マイボックス：セーブデータから新しいユニットを追加すると、すべてのコピーが入ります。更新すると、コピーからなくなった内容も消えます。",
+ "Team Builder: shared links open only that team, event links open the right difficulty, and saving a changed star keeps the right form.": "パーティ編成：共有リンクはそのパーティだけを開き、イベントのリンクは正しい難易度を開きます。★を変えて保存しても、正しい形態のままです。",
+ "Gear: stats and auto-pick now count Charm and Stop resistance, Esper damage and more vision card conditions.": "装備：ステータスと自動選択が、魅了・ストップ耐性、幻獣ダメージ、ビジョンカードの条件をより多く計算に入れるようになりました。",
+ "Home: espers and vision cards you looked at show under Recently viewed.": "ホーム：見た幻獣とビジョンカードも「最近見たもの」に表示されます。",
+ "A page that failed to load after a lost connection loads on the next visit, and the app says so when the browser's storage is full.": "通信が切れて読み込めなかったページは、次に開いたときに読み込まれます。ブラウザの保存容量がいっぱいのときは、アプリが知らせます。",
+ "Exvius Offline v0.2.13, data r57: 171 step-ups and ticket summons now say which summon they open from, and the Deus battles have tips.": "Exvius Offline v0.2.13（データr57）：ステップアップ召喚とチケット召喚171件に、どの召喚の中から開くかを表示し、デウスのバトルに攻略のヒントを追加しました。",
+ "You choose the summon banners: the Summon menu groups every banner by Permanent, Season 1 to 5 and Collab.": "召喚は自分で選べます：召喚メニューは、すべての召喚を恒常、シーズン1〜5、コラボに分けています。",
+ "Every event is always available from the Vortex filter (All events, Permanent, Season 1 to 5, Collab, Other events).": "すべてのイベントは、次元の狭間のフィルター（すべてのイベント、恒常、シーズン1〜5、コラボ、その他のイベント）からいつでも利用できます。",
+ "Exvius Offline release notes (v0.2.7 to v0.2.13) and its data, as built into this site": "Exvius Offlineの更新情報（v0.2.7〜v0.2.13）と、このサイトに組み込んだデータ",
+ "The Summon menu doesn't list this one by itself.": "召喚メニューには単独では表示されません。",
+ "Opens from inside <0>.": "<0>の中から開きます。",
+ "Also inside this summon: ": "この召喚の中にあるもの：",
+ "What the offline app's Summon menu offers: pick a season like the dropdown at the top of Summon, then a tab. Step-ups and ticket summons that open from inside another summon are listed too. Every banner is always open. Rates are the offline app's own tables.": "オフラインアプリの召喚メニューの内容です。アプリの召喚画面上部のドロップダウンと同じようにシーズンを選び、次にタブを選びます。別の召喚の中から開くステップアップ召喚やチケット召喚も一覧にあります。すべての召喚が常時開催されています。確率はオフラインアプリ独自のものです。",
+ "The Lapis is paid again every time you clear it.": "ラピスはクリアするたびにもらえます。",
+ "Urobolus: guard with the marked ally or dispel Focus Power to stop the follow-up attack. Urobolus then takes 25% more damage for one turn.": "ウロボルス：マークされた味方で防御するか、Focus Powerを解除すると、追撃を止められます。そのあと1ターンの間、ウロボルスが受けるダメージが25%増えます。",
+ "Ouroboros: deal physical damage after Alpha and magic damage after Omega to halve the power of Alpha and Omega.": "ウロボロス：Alphaのあとに物理ダメージ、Omegaのあとに魔法ダメージを与えると、AlphaとOmegaの威力が半分になります。"
+}

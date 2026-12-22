@@ -1,7 +1,7 @@
 // offline.js: the "Exvius Offline" view (fan project by Elvlin). A header toggle switches the whole
 // site between the official archive and what the offline app actually serves.
 // Data: data/offline/* (built by tools/ffbe-offline.mjs from a pinned commit of Elvlin/exvius-offline).
-import { gameDesc, G, load, rows, h, img, fmt, odds, store, cmp, endless, onInput, banner } from './core.js';
+import { gameDesc, G, load, rows, h, img, fmt, odds, store, cmp, endless, onInput, banner, once } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, notFound, oddsCalc, filterSheet, getCard, plateArt, getGroup, secPair, whereTrail } from './views.js';
 import { itemIcon, itemIndex } from './items.js';
 import { summonArt, summonBanner, unitIndex, eoUnits } from './units.js';
@@ -20,10 +20,9 @@ export const meta = () => load('data/offline/meta.json');
 export const scoped = k => (isOffline() ? `offline.${k}` : k);
 
 // which units and items Exvius Offline gives out (summon pools, or any other offline source)
-let reachP;
 // story and event units come with the quests and events, which the offline app keeps ("story")
 const STORY_RE = /story|event|reward|quartz|trial|quest/i;
-export const offlineReach = () => (reachP ??= Promise.all([...['unit-banners', 'unit-sources', 'item-sources'].map(f => load(`data/offline/${f}.json`)), unitIndex()])
+export const offlineReach = once(() => Promise.all([...['unit-banners', 'unit-sources', 'item-sources'].map(f => load(`data/offline/${f}.json`)), unitIndex()])
   .then(([ub, us, is, ui]) => ({ pool: new Set(Object.keys(ub || {})), other: new Set(Object.keys(us || {})), items: new Set(Object.keys(is || {})),
     story: new Set(ui.list.filter(u => STORY_RE.test(u.acquisition || '')).map(u => u.id)) })));
 
@@ -120,8 +119,7 @@ export async function modeStrip() {
 }
 
 const pct = p => (p >= 0.0995 ? `${(p * 100).toFixed(1)}%` : p >= 0.00995 ? `${(p * 100).toFixed(2)}%` : `${(p * 100).toFixed(3)}%`);
-let bIdxP;
-const bannerIndex = () => (bIdxP ??= load('data/offline/banners-index.json').then(ix => rows(ix)));
+const bannerIndex = once(() => load('data/offline/banners-index.json').then(ix => rows(ix)));
 const groupLabel = (m, id) => m?.groups.find(g => g.id === id)?.label || (id === 'other' ? 'Other' : id);
 // one name for every season the offline app's Vortex and Summon season dropdowns use (event and summon pages had two
 // lists, and neither had Season 5; owner, 2026-12-17)
@@ -172,14 +170,14 @@ export async function bannersView() {
   apply();
   return h('div.page',
     h('h1.page-title', 'Summon banners · Exvius Offline'),
-    why('What the offline app\'s Summon menu offers: pick a season like the dropdown at the top of Summon, then a tab. Every banner is always open. Rates are the offline app\'s own tables.'),
+    why('What the offline app\'s Summon menu offers: pick a season like the dropdown at the top of Summon, then a tab. Step-ups and ticket summons that open from inside another summon are listed too. Every banner is always open. Rates are the offline app\'s own tables.'),
     h('div.fbar.fs-bar', input, fp.button, ...fp.menus), fp.bar, count, grid, sentinel);
 }
 
 /* what pulls on a banner really cost, for the odds panel (views.js oddsCalc) and the quick answers: every banner takes one
    currency (Lapis, a ticket or coin, Friend Points) or is free; a step-up's steps have their own prices and pulls */
-let costPageP = null; // item name -> [its page, its picture]
-const costPages = () => (costPageP ??= Promise.all([load('data/offline/eo-items.json'), load('data/items.json')]).then(([eo, items]) => {
+// item name -> [its page, its picture]
+const costPages = once(() => Promise.all([load('data/offline/eo-items.json'), load('data/items.json')]).then(([eo, items]) => {
   const m = new Map();
   for (const [k, r] of Object.entries(items?.rows || {})) if (!m.has(r[0])) m.set(r[0], [k, r[4]]);
   for (const [k, r] of Object.entries(eo?.rows || {})) if (!m.has(r[0])) m.set(r[0], [k, r[2]]);
@@ -282,7 +280,10 @@ export async function bannerView(id) {
         // a free 11-summon after N paid ones (v0.2.11)
         b.free ? h('p.sbonus', h('b', `Free ${b.free.draws}-draw`), b.free.after ? ` after every ${b.free.after} paid ${b.costs.at(-1)?.draws || 11}-draws on this banner` : '',
           b.free.guarantee ? `, guaranteed ${b.free.guarantee}` : '', b.free.bonus?.length ? ['. Also gives: ', gifts(b.free.bonus)] : '', '.') : null,
-        whereTrail(['Summon', b.groups.map(g => seasonLabel(g)).join(' or '), b.tab, b.name]),
+        // a step-up or ticket that opens from inside another summon: that one is a step of the way (2026-12-22)
+        whereTrail(['Summon', b.groups.map(g => seasonLabel(g)).join(' or '), b.tab, ...(b.inside ? [nm(b.inside.name), b.inside.label || b.name] : [b.name])], b.inside ? 'The Summon menu doesn\'t list this one by itself.' : null),
+        b.inside ? h('p.sbonus', 'Opens from inside ', h('a', { href: `#/banner/eo-${b.inside.id}` }, nm(b.inside.name)), '.') : null,
+        b.parts?.length ? h('p.sbonus', 'Also inside this summon: ', b.parts.map((x, i) => [i ? ', ' : '', h('a', { href: `#/banner/eo-${x.id}` }, nm(x.name))])) : null,
         h('p.dim', b.release ? `${b.release > '2025-10-31' ? 'Added to the offline app' : 'First ran'} ${fmt.date(b.release, true)} · always open in the offline app` : 'Always open in the offline app'),
         b.rateNotice ? h('p.basis', b.rateNotice) : null)),
     h('div.answers.compact', { role: 'list' },
@@ -668,7 +669,8 @@ function eoSections(d, { onWiki = false, ids = 'eo' } = {}) {
         ...steals.map(([t, l]) => h('li.evm-note', h('span.evm-t', t), h('span.evm-r', l.map(eoReward)))),
         raid?.drops?.[b.id]?.length ? h('li.evm-note', h('span.evm-t', 'Clear drops'), h('span.evm-r', raid.drops[b.id].map(eoReward))) : null].filter(Boolean);
       return rows.length ? h('ol.evmiss', rows) : null;
-    })());
+    })(),
+    b.tips?.length ? h('ul.wl.evb-tips', b.tips.map(t => h('li', t))) : null); // from the offline app's release notes (tools/eo-battle-tips.json)
   const out = [];
   if (raid) out.push(section(`${ids}-raid`, T('Raid rules'), 'violet',
     why('How the offline app scores this raid. Each battle you clear adds its points; the score milestones below pay out as your total grows.'),

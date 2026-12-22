@@ -6,7 +6,7 @@
 // Each copy has a stable id and its own details (shown and edited on #/box/<uid>, boxunit.js): lv (absent = the form's
 // max level), pots and doors ([HP, MP, ATK, DEF, MAG, SPR]), lb, builds (named sets of gear, see copies.js) and b (the
 // build in use); a copy made from a save copy keeps that copy's id in from.
-import { G, load, rows, h, img, fmt, store, toast, search, ask, cmp } from './core.js';
+import { G, load, rows, h, img, fmt, store, toast, search, ask, cmp, localDay } from './core.js';
 import { eoUnits } from './units.js';
 import { why, quick, filterSheet, section, combo } from './views.js';
 import { isOffline, scoped } from './offline.js';
@@ -19,7 +19,8 @@ export function readBox() {
   const b = store.get(KEY(), null);
   return b && b.v === 1 ? { ...empty(), ...b } : empty();
 }
-export function writeBox(b) { store.set(KEY(), b); dispatchEvent(new CustomEvent('box-change')); }
+// false when the browser could not keep it (its storage is full: store.set says so)
+export function writeBox(b) { const ok = store.set(KEY(), b); dispatchEvent(new CustomEvent('box-change')); return ok; }
 
 /* ---------- forms a unit can be held at ---------- */
 // base..max stars; NV-capable units add NV and NV+ (NV copies also carry an EX level 0-3)
@@ -47,7 +48,7 @@ export function summary(list) {
 /* ---------- a box file from someone's Export: untrusted, so only known ids, forms and sane numbers are kept ---------- */
 const BOX_FORMS = new Set(['1★', '2★', '3★', '4★', '5★', '6★', '7★', 'NV', 'NV+']);
 // a copy's own details from a file: whole numbers in range and digit-only ids, nothing else
-const DIGITS = /^\d{1,12}$/;
+const DIGITS = /^\d{1,12}$/, COPY = /^\d{1,20}$/, BOX_ID = /^[a-z0-9]{6,40}$/, UNIT = /^(?:eo-)?\d{1,12}$/; // (a save's copy numbers have 13 digits)
 const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);
 const slotMap = o => { const r = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) if (/^[1-6]$/.test(k) && typeof v === 'string' && DIGITS.test(v)) r[k] = v; return Object.keys(r).length ? r : null; };
 const idList = a => { if (!Array.isArray(a)) return null; const m = a.slice(0, 6).map(v => (typeof v === 'string' && DIGITS.test(v) ? v : '')); while (m.length && !m.at(-1)) m.pop(); return m.length ? m : null; };
@@ -62,6 +63,7 @@ function cleanBuild(x, i) {
   for (const [k, e] of [['en', 'eq'], ['sen', 'seq']]) { const v = enhMap(x[k], out[e]); if (v) out[k] = v; }
   if (x.es && typeof x.es === 'object' && typeof x.es.id === 'string' && DIGITS.test(x.es.id)) out.es = { id: x.es.id, ...(int(x.es.r, 1, 9) ? { r: x.es.r } : {}), ...(int(x.es.lv, 1, 999) ? { lv: x.es.lv } : {}), ...([true, 'plan', 'save'].includes(x.es.board) ? { board: x.es.board } : {}) };
   if (typeof x.vc === 'string' && DIGITS.test(x.vc)) { out.vc = x.vc; if (int(x.vclv, 1, 999)) out.vclv = x.vclv; }
+  if (/^[PMTWHS]$/.test(x.job)) out.job = x.job; // the job auto-pick chose this gear for
   return out;
 }
 // a copy's own details from a file: whole numbers in range, digit-only ids and plain short names, nothing else
@@ -72,17 +74,21 @@ function cleanDetails(c) {
   for (const k of ['pots', 'doors']) if (Array.isArray(c[k]) && c[k].length === 6 && c[k].every(v => int(v, 0, 99999) != null) && c[k].some(Boolean)) out[k] = [...c[k]];
   // builds; a file from before builds has eq and mat on the copy: they become its first build
   const list = Array.isArray(c.builds) ? c.builds.slice(0, 30).map(cleanBuild).filter(Boolean) : [cleanBuild({ n: 'Build 1', eq: c.eq, mat: c.mat }, 0)];
-  if (list.length && (list.length > 1 || Object.keys(list[0]).length > 1)) { out.builds = list; if (int(c.b, 0, list.length - 1)) out.b = c.b; }
+  if (list.length && (list.length > 1 || Object.keys(list[0]).length > 1 || list[0].n !== 'Build 1')) { out.builds = list; if (int(c.b, 0, list.length - 1)) out.b = c.b; }
   if (typeof c.fid === 'string' && DIGITS.test(c.fid)) out.fid = c.fid;
-  if (typeof c.from === 'string' && DIGITS.test(c.from)) out.from = c.from;
+  // the save copy it was made from (dropped until 2026-12-22, so "Update My box" added every unit a second time), and its enhancements
+  if (typeof c.from === 'string' && COPY.test(c.from)) out.from = c.from;
+  if (Array.isArray(c.up)) { const up = c.up.filter(x => Array.isArray(x) && DIGITS.test(x[0]) && DIGITS.test(x[1])).slice(0, 40).map(x => [String(x[0]), String(x[1])]); if (up.length) out.up = up; }
   return out;
 }
 function cleanBoxFile(d, units, vcs) {
   if (!d || typeof d !== 'object' || d.v !== 1 || !d.units || typeof d.units !== 'object' || Array.isArray(d.units)) throw new Error('this is not a My Box export');
-  const out = { units: {}, vcs: {}, added: {} };
+  const out = { units: {}, vcs: {}, added: {} }, ids = new Set();
+  // a copy keeps its own id, so teams that use it still find it
+  const idOf = c => (typeof c.id === 'string' && BOX_ID.test(c.id) && !ids.has(c.id) ? (ids.add(c.id), { id: c.id }) : {});
   for (const [id, list] of Object.entries(d.units).slice(0, 20000)) {
-    if (!/^\d{1,12}$/.test(id) || !units.has(id) || !Array.isArray(list)) continue;
-    const copies = list.slice(0, 200).filter(c => c && BOX_FORMS.has(c.f)).map(c => ({ f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 && (c.f === 'NV' || c.f === 'NV+') ? { ex: c.ex } : {}), ...cleanDetails(c) }));
+    if (!UNIT.test(id) || !units.has(id) || !Array.isArray(list)) continue;
+    const copies = list.slice(0, 200).filter(c => c && BOX_FORMS.has(c.f)).map(c => ({ ...idOf(c), f: c.f, ...(Number.isInteger(c.ex) && c.ex >= 1 && c.ex <= 3 && (c.f === 'NV' || c.f === 'NV+') ? { ex: c.ex } : {}), ...cleanDetails(c) }));
     if (copies.length) { out.units[id] = copies; out.added[`u:${id}`] = Number.isFinite(d.added?.[`u:${id}`]) ? d.added[`u:${id}`] : Date.now(); }
   }
   for (const [id, n] of Object.entries(d.vcs && typeof d.vcs === 'object' ? d.vcs : {}).slice(0, 20000)) {
@@ -107,7 +113,7 @@ export function openUnitEditor(u, onDone) {
   const draw = () => {
     listEl.replaceChildren(...(copies.length ? copies.map((c, i) => h('li.copy',
       h('span.copy-n', `#${i + 1}`),
-      h('div.copy-forms', { role: 'group', 'aria-label': `Copy ${i + 1} rarity` }, forms.map(f => h('button.chip.sm', { type: 'button', 'aria-pressed': String(c.f === f), onclick() { c.f = f; if (!isNV(f)) delete c.ex; save(); draw(); } }, f))),
+      h('div.copy-forms', { role: 'group', 'aria-label': `Copy ${i + 1} rarity` }, forms.map(f => h('button.chip.sm', { type: 'button', 'aria-pressed': String(c.f === f), onclick() { c.f = f; delete c.fid; if (!isNV(f)) delete c.ex; if (c.lv >= (G.cfg.box?.levelCap?.[f] || 120)) delete c.lv; save(); draw(); } }, f))),
       isNV(c.f) ? h('div.copy-ex', { role: 'group', 'aria-label': `Copy ${i + 1} EX level` }, h('span.dim.small', 'EX'),
         [0, 1, 2, 3].map(x => h('button.chip.sm', { type: 'button', 'aria-pressed': String((c.ex || 0) === x), onclick() { c.ex = x || undefined; if (!x) delete c.ex; save(); draw(); } }, String(x)))) : null,
       h('button.copy-x', { type: 'button', 'aria-label': `Remove copy ${i + 1}`, onclick() { copies.splice(i, 1); save(); draw(); } }, '×'),
@@ -241,7 +247,8 @@ export async function boxView(id, params) {
       const d = cleanBoxFile(JSON.parse(await f.text()), units, vcs);
       const cur = readBox();
       const merged = { ...cur, units: { ...cur.units, ...d.units }, vcs: { ...cur.vcs, ...d.vcs }, added: { ...cur.added, ...d.added } };
-      writeBox(merged); toast(`Imported ${Object.keys(d.units).length} units`); draw();
+      if (!writeBox(merged)) return;
+      toast(`Imported ${Object.keys(d.units).length} units`); draw();
     } catch (e) { toast(`Could not import: ${e.message}`); }
     file.value = '';
   } });
@@ -262,7 +269,7 @@ export async function boxView(id, params) {
     isOffline() ? h('a.btn.sm.gold', { href: '#/account?tab=save', 'aria-label': 'Import a game save' }, lab('Import a game save', 'Game save')) : null,
     h('a.btn.sm', { href: '#/team', 'aria-label': 'Build a team' }, lab('Build a team', 'Team')),
     h('button.btn.sm', { type: 'button', 'aria-label': 'Export box', onclick() {
-      const name = `${G.id}-${isOffline() ? 'offline-' : ''}box-${new Date().toISOString().slice(0, 10)}.json`;
+      const name = `${G.id}-${isOffline() ? 'offline-' : ''}box-${localDay(Date.now())}.json`;
       // the Android app saves to Downloads through its bridge (a WebView can't download blob links)
       if (window.AndroidBridge?.saveFile) { toast(window.AndroidBridge.saveFile(name, JSON.stringify(readBox(), null, 1))); return; }
       const blob = new Blob([JSON.stringify(readBox(), null, 1)], { type: 'application/json' });
@@ -282,6 +289,7 @@ export async function boxView(id, params) {
     const run = async (mode, title, text, yes) => {
       if (!await ask({ title, text, yes, no: 'Cancel' })) return;
       const r = C.copySaveToBox(mode);
+      if (!r.ok) { draw(); return; }
       toast(`${fmt.num(r.added)} added${r.updated ? `, ${fmt.num(r.updated)} updated` : ''} in My box`);
       src = 'box'; store.set('box.src', 'box'); draw();
     };

@@ -242,6 +242,15 @@ async function cmdBuild() {
   const groups = index.groups.map(g => ({ id: g.id, label: g.label, ids: g.ids.map(String) }));
   const groupOf = {};
   for (const g of groups) for (const id of g.ids) (groupOf[id] ??= []).push(g.id);
+  // summons the Summon menu doesn't list: they open from inside another one (a tab of its step-ups, a ticket, its 11-summon).
+  // Until 2026-12-22 these 171 stood under "Other", a season the app doesn't have (Phantom Thief Xon's step-ups, v0.2.12)
+  const inside = {}, parts = {}, known = new Map(index.banners.map(b => [String(b.id), b.name]));
+  for (const p of index.banners) {
+    const add = (id, label) => { id = String(id); if (id === String(p.id) || groupOf[id] || !known.has(id) || inside[id]) return; inside[id] = { id: String(p.id), name: p.name, label }; (parts[p.id] ??= []).push({ id, name: known.get(id), label }); groupOf[id] = groupOf[String(p.id)]; };
+    for (const t of p.step_up_tracks || []) add(t.id, t.label || null);
+    for (const t of p.special_ticket_banners || []) add(t.id, t.label || null);
+    if (p.secondary_offer?.source_banner_id) add(p.secondary_offer.source_banner_id, null);
+  }
   const TAB = { pay: 'Rare Summon', free: 'Standard Summon', limited: 'Limited Time' };
   const outDir = path.join(DATA, 'offline', 'banners');
   await fs.rm(outDir, { recursive: true, force: true });
@@ -326,7 +335,7 @@ async function cmdBuild() {
     if (b.release > '2025-10-31') { const d = String(art || '').match(/_(20[12]\d)([01]\d)([0-3]\d)_/); if (d && `${d[1]}-${d[2]}-${d[3]}` <= '2025-10-31') b.release = `${d[1]}-${d[2]}-${d[3]}`; }
     bRows[b.id] = [b.name, tab, g.join(','), b.release || '', art, fIcons.join('|'), steps.length ? `${steps.length}-step summon, from ${(steps.find(s => s.label !== 'Free') || steps[0]).label}` : costs[0].label, approx ? 1 : 0, out.length, mixed ? 1 : 0];
     await fs.writeFile(path.join(outDir, `${b.id}.json`), JSON.stringify({
-      id: String(b.id), name: b.name, tab, groups: g, release: b.release || null, art, costs, steps, free,
+      id: String(b.id), name: b.name, tab, groups: g, ...(inside[b.id] ? { inside: inside[b.id] } : {}), ...(parts[b.id] ? { parts: parts[b.id] } : {}), release: b.release || null, art, costs, steps, free,
       dailyLimit: b.daily_limit || null, weeklyLimit: b.weekly_limit || null, purchaseLimit: b.purchase_limit || null, lapLimit: b.lap_limit || null,
       rateNotice: b.rate_notice || null, notes: full.notes || null, provenance: b.provenance || null, source: b.source || null,
       approx, mixed, featured: featured.map(id => ({ uid: unitIdx.rows[unitOfEntry[id] || id] ? unitOfEntry[id] || id : null, name: nameOf(id) })),
@@ -580,11 +589,11 @@ async function cmdBuild() {
   await writeJson(path.join(DATA, 'offline', 'meta.json'), {
     project: 'Exvius Offline', author: 'Elvlin', repo: `https://github.com/${REPO}`, commit: COMMIT, commitDate: PIN.date,
     appVersion: PIN.version, dataRevision: latest.revision, dataVersion: latest.version, license: 'Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author',
-    groups: groups.map(g => ({ id: g.id, label: g.label, count: g.ids.length })),
+    groups: groups.map(g => ({ id: g.id, label: g.label, count: Object.values(bRows).filter(r => r[2].split(',').includes(g.id)).length })).filter(g => g.count),
     rules: [
       'Lapis rewards for quest missions pay out again every time you replay the stage and meet the objective. Other first-clear rewards stay one-time.',
-      'You choose the summon banners: the Summon menu groups every banner by Permanent, Season 1 to 4 and Collab.',
-      'Every event is always available from the Vortex filter (All events, Permanent, Season 1 to 4, Collab, Other events).',
+      'You choose the summon banners: the Summon menu groups every banner by Permanent, Season 1 to 5 and Collab.',
+      'Every event is always available from the Vortex filter (All events, Permanent, Season 1 to 5, Collab, Other events).',
       'Raids are adjusted for solo play: shared raid progress is scaled to one player; bosses and personal point targets are unchanged.',
       'Former cash bundles cost Lapis, and there is a 2,000 Friend Points bundle for 100 Lapis. Daily login rewards use your local date.',
     ],

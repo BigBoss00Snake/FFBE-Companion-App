@@ -50,7 +50,8 @@ export function vcLine(text) {
     .replace(/when single wielding any weapon with or without shield$/, 'when armed with a single weapon')
     .replace(/when single wielding any weapon$/, 'when armed with a single weapon (and no shield)')
     .replace(/when dual wielding\]?$/, 'when armed with two weapons')
-    .replace(/when equipped with an? (fist|clothes|dagger)$/, (_, x) => `when equipped with a ${WEAR[x]}`)
+    .replace(/when equipped with (?:an? )?(fist|clothes|dagger)$/, (_, x) => `when equipped with a ${WEAR[x]}`)
+    .replace(/when single wielding ([a-z ,]+?) with or without shield$/, (_, l) => `when armed with a single ${l.replace(', or ', ' or ').replace(/\b(fist|dagger)\b/g, x => WEAR[x])}`)
     .replace(/^Enable dual wielding of one-handed weapons$/, 'Enable unit to equip two one-handed weapons')
     .replace(/^Increase all elements resistance \((\d+)%\)/, 'Increase resistance to all elements by $1%')
     .replace(/^Increase ([a-z, ]+?) resistance \((\d+)%\)/, (s, l, n) => { const els = l.split(/, and |, | and /).map(x => x.trim()); return els.every(e => new RegExp(`^(${ELS})$`, 'i').test(e)) ? `Increase resistance to ${els.map(cap).join(', ')} by ${n}%` : s; });
@@ -89,7 +90,7 @@ export function readFx(t) {
   }
   if ((m = /^Increase (physical|magic|physical and magic) damage against (.+?) (?:by (\d+)%|\((\d+)(?:\/\d+)*%\))(?: when (.+))?$/.exec(t))) {
     const k = {}, list = m[2].toLowerCase();
-    for (const r of RACES) if (list.includes(r.toLowerCase())) k[r] = +(m[3] || m[4]);
+    for (const r of RACES) if (list === 'all monster types' || list.includes(r.toLowerCase())) k[r] = +(m[3] || m[4]);
     if (!Object.keys(k).length) return null;
     return { cond: m[5] || null, ...(m[1] !== 'magic' ? { kp: k } : {}), ...(m[1] !== 'physical' ? { km: k } : {}) };
   }
@@ -121,9 +122,9 @@ function more(t0) {
   if ((m = /^Recover MP \((\d+(?:\.\d+)?)%\) per turn$/.exec(b))) return one('mpTurn', m[1]);
   if ((m = /^Reduce MP consumption by (\d+)%$/.exec(b))) return one('mpCost', m[1]);
   if ((m = /^Increase damage dealt by jump attacks by (\d+)%$/.exec(b))) return one('jump', m[1]);
-  if ((m = /^Increase all summoning damage by (\d+)%$/.exec(b))) return one('evoke', m[1]);
+  if ((m = /^Increase (?:all summoning|Esper summon) damage by (\d+)%$/.exec(b))) return one('evoke', m[1]);
   if ((m = /^Increase resistance to all status effects by (\d+)%$/.exec(b))) return AILMENTS.map(el => ({ k: 'ail', el, v: +m[1], cond }));
-  if ((m = /^Increase resistance to (.+?) by (\d+)%$/.exec(b)) || (m = /^Increase (.+?) resistance (?:by |\()(\d+)%\)?$/.exec(b))) { const l = m[1].split(/, | and /).map(ailName); return l.every(Boolean) ? l.map(el => ({ k: 'ail', el, v: +m[2], cond })) : null; }
+  if ((m = /^Increase resistance to (.+?) by (\d+)%$/.exec(b)) || (m = /^Increase (.+?) resistance (?:by |\()(\d+)%\)?(?: to caster)?$/.exec(b))) { const l = m[1].split(/, | and /).map(ailName); return l.every(Boolean) ? l.map(el => ({ k: 'ail', el, v: +m[2], cond })) : null; }
   const f = /damage against/.test(t) ? readFx(t) : null;
   if (f && (f.kp || f.km)) return [...new Set([...Object.keys(f.kp || {}), ...Object.keys(f.km || {})])].map(race => ({ k: 'kill', race, p: f.kp?.[race] || 0, m: f.km?.[race] || 0, cond: f.cond, over }));
   return null;
@@ -152,6 +153,7 @@ function make(cond) {
   if (c === 'armed with a single two-handed weapon') return g => one(g) && !!g.weapons[0].twoHanded;
   let m = /^armed with an? (fire|ice|lightning|water|wind|earth|light|dark) weapon$/.exec(c);
   if (m) return g => g.weapons.some(x => x.el.some(e => lc(e) === m[1]));
+  if ((m = /^equipped with a two-handed (.+)$/.exec(c)) && KNOWN_TYPES.has(m[1])) { const type = m[1]; return g => g.weapons.some(x => x.twoHanded && lc(x.type) === type); }
   m = /^armed with a single (.+?)( \(and no shield\))?$/.exec(c);
   if (m) { const types = m[1].split(/, | or /).map(t => t.trim()), bare = !!m[2]; return g => one(g) && types.includes(lc(g.weapons[0].type)) && !(bare && g.shield); }
   m = /^equipped with an? (.+)$/.exec(c);

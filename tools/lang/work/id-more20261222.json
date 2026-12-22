@@ -1,0 +1,22 @@
+{
+ "Not saved: this browser's storage is full": "Tidak tersimpan: penyimpanan browser ini penuh",
+ "Your last change could not be kept. Export your box to a file first, then remove saved teams or box copies you no longer need.": "Perubahan terakhirmu tidak bisa disimpan. Ekspor kotakmu ke file dulu, lalu hapus tim tersimpan atau salinan di kotak yang tidak kamu perlukan lagi.",
+ "This browser has no room to keep the save. Export your box to a file, remove what you no longer need, and import it again.": "Browser ini tidak punya ruang untuk menyimpan save. Ekspor kotakmu ke file, hapus yang tidak kamu perlukan lagi, lalu impor save itu sekali lagi.",
+ "My Box: a box exported to a file and imported again keeps its builds, enhancements and link to your save.": "Kotak Saya: kotak yang diekspor ke file lalu diimpor lagi tetap menyimpan build, penguatan, dan kaitannya dengan save-mu.",
+ "My Box: adding new units from your save brings in every copy, and updating clears what a copy no longer has.": "Kotak Saya: menambah unit baru dari save-mu membawa semua salinannya, dan memperbarui menghapus yang sudah tidak dimiliki salinan itu.",
+ "Team Builder: shared links open only that team, event links open the right difficulty, and saving a changed star keeps the right form.": "Penyusun Tim: tautan yang dibagikan hanya membuka tim itu, tautan event membuka tingkat kesulitan yang benar, dan bintang yang diubah tersimpan dengan form yang benar.",
+ "Gear: stats and auto-pick now count Charm and Stop resistance, Esper damage and more vision card conditions.": "Perlengkapan: stat dan pilih otomatis kini menghitung resistansi Charm dan Stop, damage Esper, dan lebih banyak syarat kartu vision.",
+ "Home: espers and vision cards you looked at show under Recently viewed.": "Beranda: esper dan kartu vision yang kamu lihat muncul di Baru dilihat.",
+ "A page that failed to load after a lost connection loads on the next visit, and the app says so when the browser's storage is full.": "Halaman yang gagal dimuat karena koneksi putus akan dimuat saat dibuka lagi, dan aplikasi memberi tahu jika penyimpanan browser penuh.",
+ "Exvius Offline v0.2.13, data r57: 171 step-ups and ticket summons now say which summon they open from, and the Deus battles have tips.": "Exvius Offline v0.2.13, data r57: 171 summon step-up dan tiket kini menyebut dibuka dari summon mana, dan pertarungan Deus punya tips.",
+ "You choose the summon banners: the Summon menu groups every banner by Permanent, Season 1 to 5 and Collab.": "Kamu memilih banner summon: menu Summon mengelompokkan setiap banner menurut Permanen, Season 1 sampai 5, dan Kolaborasi.",
+ "Every event is always available from the Vortex filter (All events, Permanent, Season 1 to 5, Collab, Other events).": "Setiap event selalu tersedia dari filter Vorteks (Semua event, Permanen, Season 1 sampai 5, Kolaborasi, Event lain).",
+ "Exvius Offline release notes (v0.2.7 to v0.2.13) and its data, as built into this site": "Catatan rilis Exvius Offline (v0.2.7 sampai v0.2.13) dan datanya, seperti yang dipakai situs ini",
+ "The Summon menu doesn't list this one by itself.": "Menu Summon tidak menampilkan yang ini secara terpisah.",
+ "Opens from inside <0>.": "Dibuka dari dalam <0>.",
+ "Also inside this summon: ": "Juga ada di dalam summon ini: ",
+ "What the offline app's Summon menu offers: pick a season like the dropdown at the top of Summon, then a tab. Step-ups and ticket summons that open from inside another summon are listed too. Every banner is always open. Rates are the offline app's own tables.": "Yang ditawarkan menu Summon aplikasi offline: pilih season seperti di dropdown di bagian atas Summon, lalu sebuah tab. Step-up dan summon tiket yang dibuka dari dalam summon lain juga ada di daftar. Setiap banner selalu terbuka. Rate adalah tabel milik aplikasi offline sendiri.",
+ "The Lapis is paid again every time you clear it.": "Lapis diberikan lagi setiap kali kamu menyelesaikannya.",
+ "Urobolus: guard with the marked ally or dispel Focus Power to stop the follow-up attack. Urobolus then takes 25% more damage for one turn.": "Urobolus: bertahan dengan sekutu yang ditandai atau hapus Focus Power untuk menghentikan serangan lanjutan. Setelah itu Urobolus menerima damage 25% lebih besar selama satu giliran.",
+ "Ouroboros: deal physical damage after Alpha and magic damage after Omega to halve the power of Alpha and Omega.": "Ouroboros: beri damage fisik setelah Alpha dan damage sihir setelah Omega untuk membagi dua kekuatan Alpha dan Omega."
+}

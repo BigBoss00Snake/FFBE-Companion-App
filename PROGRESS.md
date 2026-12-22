@@ -1129,3 +1129,22 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - [x] **Names:** Japan-only items take the offline app's English instead of our own translation.
 - [x] **Battle rewards and steals on item pages:** they stood on event pages only; 1,428 items had no offline source.
 - Backup: `../Backups/2026-12-21 before offline item ids/`.
+
+## Phase 100: Limit Burst elements on official units; v1.1.3 released (2026-12-22)
+- [x] **Asked for:** the official units page (the open point: Limit Bursts the offline app lets players switch), then publish.
+- [x] **What the choices are:** the same Limit Burst in other elements (Ultimate Power Rain's Celestial Explosion: fire, lightning, water or light). `tools/eo-lb-choice.mjs` (build step after save) writes forms[].lbEls for 43 units, 84 forms; the unit page says "In Exvius Offline: you can switch its element to …" (three languages). Left out: forms the offline data can't place (Kuja's 209003237).
+- [x] **Audit:** knew no offline-only units or items; fixed. What it still lists are the original game's long-known gaps.
+- [x] **Checks before release:** all records, search, gear, languages, links; 140 pages × 2 screens, 425 field removals, 576 tab presses, none jump; the save import in two browsers.
+
+**Released: v1.1.3 (build 16), 2026-12-22**, at the owner's request: commit a8ca1b146, tag v1.1.3. First release built with Gradle 9.9.4 and the Android plugin 9.5.3: both workflows passed. APK signed with the same key as 1.1.2 (certificate SHA-256 a37e9cb9…), versionCode 16, checksum right; `:1.1.3` and `:latest` the same image; live site on 10 routes in Firefox 1536 and Chromium 390 without an error.
+- From here on a new entry goes on top of site/changelog.json.
+
+## Phase 101: deep code review (2026-12-22, not released)
+- [x] **Asked for:** find and fix what earlier passes could not. All green checks before; the bugs were in what the checks don't do: a lost connection, a second copy, a round trip, two quick presses, another time zone.
+- [x] **My Box:** Export and Import lost builds, enhancements, the link to the save, copy ids (saved teams use them) and offline-only units; "Add new units" added one copy per unit (896 of 1,726); "Update" never cleared what the save copy lost; a changed star kept the old form id.
+- [x] **Team Builder:** a shared link mixed in the reader's own event and friend; an event link kept the last event's difficulty; the first slot as leader was forgotten; "Save to the unit" kept the old form id; Undo of auto-pick restores the leader.
+- [x] **Everywhere:** a failed download was remembered as "not here" until a reload (core.js load, once()); full storage was silent (store.set returns false and says so); slower tab or search results replaced newer ones; import dates were London's day (localDay); #/constructor and a cut %xx address; recently viewed espers and vision cards never showed.
+- [x] **Effects read (fx.js):** Charm and Stop resistance "to caster", Esper summon damage, "against all monster types", cards worn with clothes or an axe or fist, two-handed instruments. gear-fx.json rebuilt, twice the same.
+- [x] **Server:** nginx answers a missing file with 404 (was index.html with 200, which hid missing pictures); sw.js never keeps a page as a picture and uses its copy on a 5xx.
+- [x] **Tests kept:** tools/ui-tests/deep-review/ (most failed on v1.1.3; the address and Home tests were not proven on the old code). Changelog entry 1.1.4 on top, date empty; JA and ID done.
+- Backup: `../Backups/2026-12-22 before deep review/`.

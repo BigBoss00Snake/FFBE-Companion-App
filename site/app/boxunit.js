@@ -70,7 +70,7 @@ export async function boxUnitView(uid, params) {
           c.fav ? pill('★ Favourite', 'gold') : null),
         c.tr?.some(Boolean) ? h('p.ab-t', `Trust ${(c.tr[0] / 10).toFixed(c.tr[0] % 10 ? 1 : 0)}%${c.tr[1] ? ` · Super trust ${(c.tr[1] / 10).toFixed(c.tr[1] % 10 ? 1 : 0)}%` : ''}`) : null,
         h('p.bxu-links', h('a.btn.sm', { href: `#/unit/${u.id}?form=${encodeURIComponent(c.f)}${c.ex ? `&ex=${c.ex}` : ''}` }, 'Open unit page'),
-          isSave ? h('button.btn.sm', { type: 'button', onclick() { const r = copySaveToBox('linked', [c.key]); toast(r.added ? 'Copied to My box' : 'Your box copy was updated from the save'); drawTop(); } }, 'Copy to my box') : null,
+          isSave ? h('button.btn.sm', { type: 'button', onclick() { const r = copySaveToBox('linked', [c.key]); if (r.ok) toast(r.added ? 'Copied to My box' : 'Your box copy was updated from the save'); drawTop(); } }, 'Copy to my box') : null,
           isSave && c.edited ? h('button.btn.sm', { type: 'button', async onclick() {
             if (await ask({ title: 'Reset to your save?', text: `${u.name} goes back to exactly what your save has: star, level, pots and equipment. The changes and builds you made here are removed.`, yes: 'Reset to save', no: 'Cancel' })) { resetSaveCopy(c.iid); toast('Back to your save'); draw(); }
           } }, 'Reset to save') : null, footBtns),
@@ -409,14 +409,16 @@ function pickItem({ kind, title, hint, types, u, current, owned, gear, items, ou
         h('div.dlg-b', current ? h('button.btn.sm', { type: 'button', onclick() { result = ''; dlg.close(); } }, 'Empty slot') : null,
           h('button.btn.sm', { type: 'button', onclick() { dlg.close(); } }, 'Cancel'))));
     const IDX = { HP: 0, MP: 1, ATK: 2, DEF: 3, MAG: 4, SPR: 5 };
+    let drawN = 0;
     const draw = async () => {
-      const s = q.value.trim().toLowerCase();
+      const me = ++drawN, s = q.value.trim().toLowerCase();
       let hits = all.filter(r => (!only || have?.has(r.id)) && (!s || both(r.name).includes(s) || r.type.toLowerCase().includes(s) || (r.g?.[kind === 'equip' ? 8 : 2] || '').toLowerCase().includes(s)));
       hits.sort(sort === 'name' ? (a, b) => cmp(a.name, b.name)
         : IDX[sort] != null ? (a, b) => (b.g?.[IDX[sort]] || 0) - (a.g?.[IDX[sort]] || 0) || cmp(a.name, b.name)
           : (a, b) => (madeFor(b.g, u) - madeFor(a.g, u)) || ((have?.has(b.id) ? 1 : 0) - (have?.has(a.id) ? 1 : 0)) || (b.rarity || 0) - (a.rarity || 0) || cmp(a.name, b.name));
       hits = hits.slice(0, 80);
       const its = await Promise.all(hits.filter(r => !have?.has(r.id)).slice(0, 30).map(r => load('data/items/' + r.key + '.json').then(d => [r.key, d]).catch(() => [r.key, null])));
+      if (me !== drawN) return; // typed on meanwhile: the later search is the one to show
       const files = new Map(its);
       listEl.replaceChildren(...(hits.length ? hits.map(r => {
         const mine = have?.has(r.id), gl = r.g;

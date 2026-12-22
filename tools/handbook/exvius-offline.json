@@ -18,5 +18,5 @@
     { "tip": "After an Exvius Offline update, the site's Offline side is rebuilt from the new release, so new summons, shops and rewards appear here with their sources." }
   ],
   "links": [["Account and save import", "#/account"], ["Collection: sets", "#/box?view=sets"], ["Events", "#/events"]],
-  "sources": ["site:Exvius Offline release notes (v0.2.7 to v0.2.11) and its data, as built into this site"]
+  "sources": ["site:Exvius Offline release notes (v0.2.7 to v0.2.13) and its data, as built into this site"]
 }

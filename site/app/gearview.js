@@ -1,7 +1,7 @@
 // gearview.js: the gear auto-picker in the Team Builder (owner, 2026-12-17): the best equipment, materia, esper and vision card
 // for each party member's job, from what you own or from everything in the game, and where to get what you don't own.
 // The search is gearpick.js; a result is an ordinary build named "Auto-pick" beside the unit's own, which stay as they are.
-import { G, load, h, img, fmt, put, STATS, unitFile } from './core.js';
+import { G, load, h, img, fmt, put, STATS, unitFile, once } from './core.js';
 import { compute, loadBuild, unitLines, unitCats, passiveCap } from './stats.js';
 import { readFx } from './fx.js';
 import { readPool, bestGear, toBuild, evalGear, leftHandWhy, JOBS } from './gearpick.js';
@@ -16,8 +16,7 @@ export { JOBS };
 export const BUILD = 'Auto-pick';
 
 /* ---------- what there is to choose from ---------- */
-let baseP;
-const base = () => (baseP ??= Promise.all(['gear-fx', 'gear', 'items', 'visioncards', 'espers'].map(f => load(`data/${f}.json`))).then(async ([fx, gear, items, vcs, es]) => {
+const base = once(() => Promise.all(['gear-fx', 'gear', 'items', 'visioncards', 'espers'].map(f => load(`data/${f}.json`))).then(async ([fx, gear, items, vcs, es]) => {
   const files = (await Promise.all(Object.keys(es.rows).map(id => load(`data/espers/${id}.json`).catch(() => null)))).filter(Boolean);
   const sv = vcs.fields.indexOf('server'), eoVc = new Set(Object.keys(vcs.rows).filter(id => vcs.rows[id][sv] === 'EO')); // cards only Exvius Offline has
   return { pool: readPool({ fx, gear, items, vcs, espers: [] }), files, eoVc };

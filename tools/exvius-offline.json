@@ -4,8 +4,8 @@
   "commit": "23a029894aa7ae5d342acca747f27fb290edcc54",
   "version": "v0.2.13",
   "date": "2026-12-21",
-  "dataRevision": 56,
-  "unitTable": "F_UNIT_MST-r56.ndjson",
+  "dataRevision": 57,
+  "unitTable": "F_UNIT_MST-r57.ndjson",
   "tables": {
     "F_ABILITY_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
     "F_LEADER_SKILL_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
@@ -21,7 +21,7 @@
     "F_TEXT_MAGIC_EXPLAIN_SHORT.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.6/exvius-season5-data-r40.zip",
     "F_TEXT_MAGIC_NAME.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.6/exvius-season5-data-r40.zip",
     "F_TEXT_MATERIA_NAME.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
-    "F_TEXT_NV_UNIT_CLASS_UP.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
+    "F_TEXT_NV_UNIT_CLASS_UP.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r57.zip",
     "F_TEXT_UNITS_NAME.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
     "F_TEXT_VISION_CARD_NAME.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
     "F_UNIT_SERIES_LV_ACQUIRE_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
@@ -87,7 +87,8 @@
     "F_MATERIA_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
     "F_UNIT_CLASS_UP_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
     "F_VISION_CARD_LV_ACQUIRE_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
-    "F_VISION_CARD_ABILITY_ACT_COND_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip"
+    "F_VISION_CARD_ABILITY_ACT_COND_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
+    "F_TEXT_VISION_CARD_ABILITY_ACT_COND.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip"
   },
-  "unitTablePack": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip"
+  "unitTablePack": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r57.zip"
 }
