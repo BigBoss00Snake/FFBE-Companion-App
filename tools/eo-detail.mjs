@@ -10,6 +10,7 @@
 //                                                     layout as every other unit's file (written by eo-units.mjs)
 //   site/games/ffbe/data/offline/units-index.json     those units, for lists and search
 // Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author (Elvlin).
+import { offlineIds } from './eo-ids.mjs';
 import fs from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -61,12 +62,15 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
     const row = unitMst.get(id);
     if (!row) return null;
     offlineUnits.set(id, row);
-    return { k: 'eu', id, name: tUnit.get(id) || row.G4L0YIB2 || `Unit ${id}` };
+    const pic = `assets/units/icon-${id}.png`;
+    return { k: 'eu', id, name: tUnit.get(id) || row.G4L0YIB2 || `Unit ${id}`, ...(existsSync(path.join(DATA, '..', pic)) ? { icon: pic } : {}) };
   };
   // one reward (kind, id, count) as { k, id, name, icon, n }: k = i item page, u unit page, eu offline unit page, v vision card,
   // r recipe (its crafted item's page), l Lapis, g gil, x no page of ours (a key item; its wiki icon when there is one)
+  const ALIAS = offlineIds(ROOT);
   const reward = (kind, id, n = 1) => {
     kind = +kind; id = String(id); n = +n || 1;
+    id = ({ 20: ALIAS.i, 21: ALIAS.e, 22: ALIAS.m, 27: ALIAS.v }[kind])?.[id] || id; // the app's own number for something we have
     const item = (p, names) => { const k = `${p}${id}`; const r = itemIdx.rows[k]; const name = r?.[0] || names.get(id) || null; return name ? { k: r ? 'i' : 'x', id: r ? k : null, name, icon: r?.[4] || wikiIcons[name] || null, n } : null; };
     if (kind === 10) { const u = unitRef(id); return u && { ...u, n }; }
     if (kind === 27) { if (vcIdx.rows[id]) return { k: 'v', id, name: vcIdx.rows[id][0], icon: vcIdx.rows[id][2] || null, n }; const u = unitRef(id); return u && { ...u, n }; }
@@ -88,6 +92,11 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
   const RACE = { 1: 'Beasts', 2: 'Avians', 3: 'Aquatics', 4: 'Demons', 5: 'Humans', 6: 'Machinas', 7: 'Dragons', 8: 'Fairies', 9: 'Insects', 10: 'Stones', 11: 'Plants', 12: 'Reapers' }; // F_TRIBE_MST
   const resOf = s => { const o = {}; String(s || '').split(',').slice(0, 8).forEach((v, i) => { if (+v) o[ELS[i]] = +v; }); return o; };
   const racesOf = s => [...new Set(String(s || '').split(',').map(x => RACE[+x]).filter(Boolean))];
+  // what can be stolen (2026-12-21): 3frn4ILX the usual item, four slots that are nearly always the same; IRf10dwx the rare one
+  const stealOf = r => {
+    const list = s => rewardList([...new Set(String(s || '').split(','))].join(',')), usual = list(r['3frn4ILX']), rare = list(r.IRf10dwx);
+    return { ...(usual.length ? { steal: usual } : {}), ...(rare.length ? { stealRare: rare } : {}) };
+  };
   // the bosses of a battle from the offline app's encounter records: the monsters flagged as bosses, else the last wave's
   const bossesOf = mid => {
     const b = encounters[mid]?.bundle; if (!b) return [];
@@ -95,7 +104,8 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
     const flagged = (b.Bi6hVv34 || []).filter(r => r['3t7pZM5V'] === '1').map(r => r.xqartN26);
     const ids = flagged.length ? flagged : (b.bV34YIJQ || []).map(r => r.xqartN26);
     return [...new Set(ids)].map(id => stats.get(id)).filter(Boolean).map(r => ({ name: en(r.G4L0YIB2, tMonster.get(r.xqartN26)), level: +r['6Yc4RkdM'] || null, hp: +r.fh31sk7B || null, boss: flagged.includes(r.xqartN26),
-      ...(Object.keys(resOf(r.hn42BL3Q)).length ? { res: resOf(r.hn42BL3Q) } : {}), ...(racesOf(r.a9qg8vnP).length ? { races: racesOf(r.a9qg8vnP) } : {}) }));
+      ...(Object.keys(resOf(r.hn42BL3Q)).length ? { res: resOf(r.hn42BL3Q) } : {}), ...(racesOf(r.a9qg8vnP).length ? { races: racesOf(r.a9qg8vnP) } : {}),
+      ...stealOf(r) }));
   };
   const battleOf = mid => {
     const m = missionMst.get(mid);

@@ -53,7 +53,7 @@ export async function offlineGet(g) {
     rates: (g.rates || []).filter(r => names.has(String(r.page || '').toLowerCase())) };
 }
 // the kinds of non-summon offline sources, in the order a reader wants them
-const MORE_ORDER = ['Event', 'Free unit', 'Shop', 'Trust Coin shop', 'Clash of Wills', 'Fortuna', 'Login reward', 'Login streak', 'Exploration', 'Treasure chest'];
+const MORE_ORDER = ['Event', 'Quest reward', 'Free unit', 'Shop', 'Trust Coin shop', 'Clash of Wills', 'Fortuna', 'Login reward', 'Login streak', 'Exploration', 'Treasure chest', 'Summon bonus', 'Steal'];
 const MORE_TONE = { Event: 'red', 'Quest reward': 'red', 'Summon bonus': 'violet', 'Free unit': 'green', Shop: 'gold', 'Trust Coin shop': 'gold', 'Clash of Wills': 'red', Fortuna: 'nv', 'Login reward': 'cyan', 'Login streak': 'cyan', Exploration: 'green', 'Treasure chest': 'violet' };
 /* ---------- the offline app's own sources as "How to get" cards (unit and item pages) ----------
    rows: [type, where, detail, n] from unit-sources / item `more`. Shops become shop cards (linked to the shop page of
@@ -234,6 +234,7 @@ async function costPlan(b) {
     steps.length && rounds < Infinity ? `The step-up can be done ${rounds === 1 ? 'once' : rounds === 2 ? 'twice' : `${rounds} times`}: ${fmt.num(max)} pulls in all.` : null,
     one && rounds < Infinity ? `This summon can be done ${rounds === 1 ? 'once' : rounds === 2 ? 'twice' : `${rounds} times`}: ${many(max, 'pull')} in all.` : null,
     wait ? `It can be done ${wait[0] === 1 ? 'once' : `${wait[0]} times`} a ${wait[1]}.` : null].filter(Boolean).join(' ');
+  if (steps.length && rounds < Infinity) plan.after = 'When its rounds are used up, 5,000 Lapis opens it again at Step 1.'; // every step-up (the offline app's change list, v0.1.90 and v0.2.3)
   return plan;
 }
 export async function bannerView(id) {
@@ -522,7 +523,7 @@ const GROUP_LABEL = SEASON;
 const eoHref = x => (x.k === 'i' || x.k === 'r' || (x.k === 'x' && x.id) ? `#/item/${x.id}` : x.k === 'u' ? `#/unit/${x.id}` : x.k === 'eu' ? `#/unit/eo-${x.id}` : x.k === 'v' ? `#/vc/${x.id}` : null);
 function eoReward(x) {
   const pic = x.k === 'l' ? img(G.cfg.currency.premium.icon, '', { w: 24, h: 24 }) : x.icon
-    ? img(x.icon, '', x.k === 'u' ? { w: 42, h: 28 } : x.k === 'v' ? { w: 21, h: 28, cls: 'ic' } : { w: 24, h: 24, cls: 'ic' }) : null;
+    ? img(x.icon, '', x.k === 'u' || x.k === 'eu' ? { w: 42, h: 28 } : x.k === 'v' ? { w: 21, h: 28, cls: 'ic' } : { w: 24, h: 24, cls: 'ic' }) : null;
   const text = h('span', nm(x.name), x.n > 1 ? h('b.num', ` ×${fmt.num(x.n)}`) : '', x.pct != null ? h('span.dim', ` ${x.pct}%`) : '');
   const href = eoHref(x); // x with an id: an offline-only item's page (eo-…)
   return href ? h('a.ilink.rw', { href }, pic, text) : h('span.ilink.rw', pic, text);
@@ -592,11 +593,11 @@ export async function eoItemView(key) {
   const eventCards = [...byArea.values()].map(e => {
     const ev = e.eventKey ? evById.get(e.eventKey) : null;
     const art = e.art || (ev && artFor(ev.id, ev.banner));
-    const total = e.lines.reduce((a, x) => a + x.n, 0);
+    const total = e.lines.reduce((a, x) => a + (x.steal ? 0 : x.n), 0); // a steal is a chance, not part of what the event gives
     return getCard({ tag: 'Event', tone: 'red', href: e.eventKey ? `#/event/${e.eventKey}` : `#/event/eo-${e.area}`,
       art: art ? bannerImg(art, '') : plateArt(pic(48), e.event), title: e.event,
       meta: e.lines.length > 1 ? `${e.lines.length} rewards` : e.lines[0].how,
-      pills: [pill(`×${fmt.num(total)} in all`, 'gold')],
+      pills: total ? [pill(`×${fmt.num(total)} in all`, 'gold')] : [],
       extra: e.lines.length > 1 ? h('ul.eo-how', fold(e.lines.map(x => h('li', x.how, x.n > 1 ? h('b.num', ` ×${fmt.num(x.n)}`) : null)), 4, 'rewards')) : null });
   });
   const shopCardsGet = d.get.shops.map(s => getCard({ tag: 'Shop', tone: 'gold', href: `#/shop/eo-${s.slug}`,
@@ -644,7 +645,7 @@ export async function eoItemView(key) {
       'Name, description and every source from the offline app\'s own tables (item text, event, shop and summon records). The picture is the game\'s icon for it, or for its kind where the offline app drew a new one.'));
 }
 // raid HP runs to the hundreds of billions: 15B, 180B, 6.5M
-const bigNum = n => (n >= 1e9 ? `${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : fmt.num(n));
+const bigNum = n => (n >= 1e12 ? `${+(n / 1e12).toFixed(2)}T` : n >= 1e9 ? `${+(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : fmt.num(n));
 // the sections of an event's detail. On an official event page (onWiki) they sit next to the wiki's battles from the
 // original game, so their titles say which is which (owner, 2026-12-10: "Offline battles" and "Battles" were confusing)
 function eoSections(d, { onWiki = false, ids = 'eo' } = {}) {
@@ -659,9 +660,12 @@ function eoSections(d, { onWiki = false, ids = 'eo' } = {}) {
     b.bosses.length ? h('p.small', h('span.dim', b.bosses.some(x => x.boss) ? 'Boss: ' : 'Enemies: '),
       b.bosses.map((x, i) => [i ? ', ' : '', h('b', nm(x.name)), x.level > 1 ? ` Lv ${x.level}` : '', x.hp ? h('span.dim', ` · ${bigNum(x.hp)} HP`) : ''])) : null,
     (() => {
+      // what each boss can be robbed of; its name only where the battle has more than one (2026-12-21)
+      const steals = b.bosses.flatMap(x => [['Steal', x.steal], ['Rare steal', x.stealRare]].filter(([, l]) => l?.length).map(([t, l]) => [b.bosses.length > 1 ? [h('span', t), h('span.dim', ` · ${nm(x.name)}`)] : t, l]));
       const rows = [
         raid?.eligible?.[b.id]?.length ? h('li.evm-note', h('span.evm-t', 'Party needed (one of)'), h('span.evm-r', raid.eligible[b.id].map(eoReward))) : null,
         ...b.challenges.map(([t, r]) => h('li', h('span.evm-t', t), h('span.evm-r', r.length ? r.map(eoReward) : h('span.dim', 'no reward listed')))),
+        ...steals.map(([t, l]) => h('li.evm-note', h('span.evm-t', t), h('span.evm-r', l.map(eoReward)))),
         raid?.drops?.[b.id]?.length ? h('li.evm-note', h('span.evm-t', 'Clear drops'), h('span.evm-r', raid.drops[b.id].map(eoReward))) : null].filter(Boolean);
       return rows.length ? h('ol.evmiss', rows) : null;
     })());

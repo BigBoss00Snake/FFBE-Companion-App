@@ -157,9 +157,12 @@ async function cmdPull(tag) {
     run('python3', ['-I', 'tools/remote-zip.py', 'get', p.url, member, path.join(OFF, 'text', t)]);
     sources[t] = p.url;
   }
-  // Limit Burst levels, ability upgrades, EX steps and chain families, for the units only the offline app has (tools/eo-units.mjs)
-  for (const t of ['F_LIMITBURST_LV_MST.ndjson', 'F_SUBLIMATION_RECIPE_MST.ndjson', 'F_NV_EX_CLASS_UP_MST.ndjson', 'F_CHAIN_FAMILY_DETAIL_MST.ndjson',
-    'F_BEAST_BOARD_PIECE_MST.ndjson', 'F_BEAST_STATUS_MST.ndjson', 'F_BEAST_GROW_MST.ndjson', 'F_BEAST_CP_MST.ndjson' /* espers: tools/esper-board.mjs */]) {
+  // Limit Burst levels, ability upgrades, EX steps and chain families, for the units only the offline app has (tools/eo-units.mjs);
+  // NV+ costs, and its own vision cards' levels and conditions; and every other table this folder holds already: the equipment
+  // and materia tables stayed at content-r49 until 2026-12-21, so new gear had no description, stats or picture
+  const held = readdirSync(path.join(OFF, 'packs')).filter(n => /^F_.*_MST\.ndjson$/.test(n));
+  for (const t of new Set([...held, 'F_UNIT_CLASS_UP_MST.ndjson', 'F_VISION_CARD_LV_ACQUIRE_MST.ndjson', 'F_VISION_CARD_ABILITY_ACT_COND_MST.ndjson', 'F_LIMITBURST_LV_MST.ndjson', 'F_SUBLIMATION_RECIPE_MST.ndjson', 'F_NV_EX_CLASS_UP_MST.ndjson', 'F_CHAIN_FAMILY_DETAIL_MST.ndjson',
+    'F_BEAST_BOARD_PIECE_MST.ndjson', 'F_BEAST_STATUS_MST.ndjson', 'F_BEAST_GROW_MST.ndjson', 'F_BEAST_CP_MST.ndjson' /* espers: tools/esper-board.mjs */])) {
     const p = newest(`static/mst_decoded/${t}`), out = path.join(OFF, 'packs', t);
     if (p && (sources[t] !== p.url || !existsSync(out))) { run('python3', ['-I', 'tools/remote-zip.py', 'get', p.url, `static/mst_decoded/${t}`, out]); sources[t] = p.url; }
   }

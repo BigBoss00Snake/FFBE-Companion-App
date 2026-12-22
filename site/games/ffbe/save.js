@@ -44,17 +44,19 @@ export async function parse(files, map, tools) {
   if (s.roster.length > 20000 || (Array.isArray(s.vision_cards) && s.vision_cards.length > 20000)) throw new Error('This save holds far more than any real account could.');
 
   const U = map?.units || {};
+  // the offline app's own number for something this companion has -> ours (tools/eo-ids.mjs)
+  const ours = (k, id) => (id && map?.ids?.[k] && Object.prototype.hasOwnProperty.call(map.ids[k], id) ? map.ids[k][id] : id);
   const isNV = f => f === 'NV' || f === 'NV+';
   const known = id => (Object.prototype.hasOwnProperty.call(U, id) ? U[id] : null);
 
   /* ---------- units: one copy per roster entry, at the form it is at ---------- */
   const units = [], unknown = new Map(), byInstance = new Map(), unknownInst = new Map(), owned = [];
   // vision cards are equipped by their copy id (user_vc_id); the card itself is vc_id
-  const vcOfCopy = new Map(arr(s.vision_cards, 20000).filter(isObj).map(v => [instOf(v.user_vc_id), idOf(v.vc_id)]).filter(([a, b]) => a && b));
+  const vcOfCopy = new Map(arr(s.vision_cards, 20000).filter(isObj).map(v => [instOf(v.user_vc_id), ours('v', idOf(v.vc_id))]).filter(([a, b]) => a && b));
   const vcLevel = new Map(arr(s.vision_cards, 20000).filter(isObj).map(v => [instOf(v.user_vc_id), num(v.level, 999)]));
   const subl = isObj(s.exvius_sublimation) && isObj(s.exvius_sublimation.skills) ? s.exvius_sublimation.skills : {};
-  const gear = o => { const r = {}; if (isObj(o)) for (const [k, v] of Object.entries(o)) { const id = idOf(String(v)); if (/^[1-6]$/.test(k) && id && id !== '0') r[k] = id; } return r; };
-  const ids = a => arr(a, 6).map(v => idOf(String(v))).filter(v => v && v !== '0');
+  const gear = o => { const r = {}; if (isObj(o)) for (const [k, v] of Object.entries(o)) { const id = ours('e', idOf(String(v))); if (/^[1-6]$/.test(k) && id && id !== '0') r[k] = id; } return r; };
+  const ids = a => arr(a, 6).map(v => ours('m', idOf(String(v)))).filter(v => v && v !== '0');
   const six = a => { const v = arr(a, 6).map(x => num(x, 99999)); return v.some(Boolean) ? v : null; };
   for (const r of s.roster) {
     if (!isObj(r) || r.guest) continue;
@@ -92,7 +94,7 @@ export async function parse(files, map, tools) {
 
   /* ---------- vision cards (one entry per copy) and espers ---------- */
   const vcs = new Map();
-  for (const v of arr(s.vision_cards, 20000)) { const id = isObj(v) ? idOf(v.vc_id) : null; if (id) vcs.set(id, (vcs.get(id) || 0) + 1); }
+  for (const v of arr(s.vision_cards, 20000)) { const id = isObj(v) ? ours('v', idOf(v.vc_id)) : null; if (id) vcs.set(id, (vcs.get(id) || 0) + 1); }
   // board and board_unlocked: hex digits read from the left, one bit per node (esperboard.js); cp: SP not spent yet
   const bits = v => (typeof v === 'string' && /^[0-9a-f]{1,64}$/i.test(v) ? v.toLowerCase() : null);
   const espers = arr(s.beasts, 100).filter(isObj).map(b => ({ id: idOf(b.esper_id), rank: num(b.rarity, 9), level: num(b.level, 999), board: bits(b.board), open: bits(b.board_unlocked), sp: b.cp == null ? null : num(b.cp, 1e6) })).filter(b => b.id);
@@ -129,8 +131,8 @@ export async function parse(files, map, tools) {
   /* ---------- inventory: equipment (e) and materia (m) held, by id and count (for "Owned" in the build pickers) ---------- */
   const inv = { e: {}, m: {} };
   const invS = isObj(s.inventory) ? s.inventory : {};
-  for (const x of arr(invS.equipment, 20000)) { const id = isObj(x) ? idOf(String(x.item_id)) : null; if (id && num(x.count, 99999)) inv.e[id] = num(x.count, 99999); }
-  for (const x of arr(invS.items, 20000)) { const id = isObj(x) && x.item_type === 22 ? idOf(String(x.item_id)) : null; if (id && num(x.count, 99999)) inv.m[id] = num(x.count, 99999); }
+  for (const x of arr(invS.equipment, 20000)) { const id = isObj(x) ? ours('e', idOf(String(x.item_id))) : null; if (id && num(x.count, 99999)) inv.e[id] = Math.min(99999, (inv.e[id] || 0) + num(x.count, 99999)); }
+  for (const x of arr(invS.items, 20000)) { const id = isObj(x) && x.item_type === 22 ? ours('m', idOf(String(x.item_id))) : null; if (id && num(x.count, 99999)) inv.m[id] = Math.min(99999, (inv.m[id] || 0) + num(x.count, 99999)); }
 
   /* ---------- lifetime records: only the TOTAL_ and MAX_ counters, as numbers ---------- */
   const counters = {};

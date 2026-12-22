@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.3",
+    "date": "2026-12-22",
+    "changes": [
+      "Exvius Offline v0.2.13: Deus and Miang (Xenogears) with their boss battles, gear, fragments and vision cards.",
+      "Exvius Offline: battles list what can be stolen from each boss, and the United Forces and Final Fantasy I, II and III step-ups are in Season 4.",
+      "Units: 43 unit pages name the element their Limit Burst can be switched to in Exvius Offline.",
+      "Saves: every unit, card and piece of gear from a newer Exvius Offline save is recognised, and item pages list what its battles give."
+    ]
+  },
+  {
     "version": "1.1.2",
     "date": "2026-12-19",
     "changes": [

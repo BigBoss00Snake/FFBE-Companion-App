@@ -4,13 +4,16 @@
 import { load, rows, h, img, rich, fmt, store, cmp, STATS, onInput } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, remember, filterSheet, fxGroup, fxHints, fxLines, getCard, plateArt, getGroup, sideCol } from './views.js';
 import { shopCards } from './events.js';
+import { isOffline } from './offline.js';
 import { nm, both, LANG } from './i18n.js';
 import { readTags, finder, knownTicks, strength, norm } from './itemfx.js';
 
 let idxP;
 export const vcIndex = () => (idxP ??= load('data/visioncards.json').then(ix => rows(ix)));
 const KINDS = { summon: 'Summon pools', shop: 'Exchange shops', quest: 'Quest rewards', awaken: 'Unit awakening' };
-const srvPill = s => pill(s === 'JP' ? 'Japan' : 'Global', s === 'JP' ? 'red' : 'blue');
+const srvPill = s => (s === 'EO' ? pill('Only in Exvius Offline', 'violet') : pill(s === 'JP' ? 'Japan' : 'Global', s === 'JP' ? 'red' : 'blue'));
+// cards only Exvius Offline has are listed and picked on its side only
+const onSide = v => v.server !== 'EO' || isOffline();
 
 export function vcArt(r, w = 96, eager) {
   return r?.icon ? img(r.icon, '', { w, h: Math.round(w * 4 / 3), cls: 'vcart', eager })
@@ -30,17 +33,18 @@ export async function vcCount(st) {
   const [list, X] = await Promise.all([vcIndex(), vcTags()]); if (!X) return 0;
   for (const k of ['hand', 'el', 'type', 'cat']) if (st[k]?.length) return 0;
   if (FX_GROUPS.some(g => (st[g] || []).some?.(l => !X.find(g, l)?.count))) return 0;
-  const F = finder(X, st, FX_GROUPS); return F.on ? list.filter(v => F.test(v.id, textOf(v))?.ids.length).length : 0;
+  const F = finder(X, st, FX_GROUPS); return F.on ? list.filter(onSide).filter(v => F.test(v.id, textOf(v))?.ids.length).length : 0;
 }
 export async function vcsView() {
-  const [list, X] = await Promise.all([vcIndex(), vcTags()]);
+  const [all, X] = await Promise.all([vcIndex(), vcTags()]), list = all.filter(onSide), off = isOffline();
   const st = Object.assign({ server: null, kind: null, stat: null, unit: null, q: '', sort: 'auto' }, store.get('vc.filter', {}));
   if (!['auto', 'new', 'name'].includes(st.sort)) st.sort = 'auto';
   knownTicks(X, st, FX_GROUPS);
+  if (!off && st.server === 'EO') st.server = null; // a choice only the Offline side has
   const grid = h('div.vcgrid'), count = h('p.status-line', { role: 'status' }), hints = h('div.ihints');
   const save = () => store.set('vc.filter', st);
   let nShown = 0; // for the filter sheet's "Show N vision cards"
-  const newest = (a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || Number(b.id) - Number(a.id);
+  const newest = (a, b) => (a.server === b.server ? 0 : a.server === 'EO' ? -1 : b.server === 'EO' ? 1 : a.server === 'GL' ? -1 : 1) || Number(b.id) - Number(a.id);
   const apply = () => {
     const F = finder(X, st, FX_GROUPS), hits = new Map();
     const shown = list.filter(v => {
@@ -58,7 +62,7 @@ export async function vcsView() {
     grid.replaceChildren(...(shown.length ? shown.map(v => h('a.vctile', { href: `#/vc/${v.id}` },
       vcArt(v, 120),
       h('span.vct-n', nm(v.name)),
-      h('span.vct-m', v.top || 'No stat bonus', v.server === 'JP' ? h('b.jp', ' JP') : null),
+      h('span.vct-m', v.top || 'No stat bonus', v.server === 'JP' ? h('b.jp', ' JP') : v.server === 'EO' ? h('b.eo', ' EO') : null),
       fxLines(X, v.id, ids(v), 'span.itile-fx.vct-fx'))) : [h('div.empty', h('p', 'No vision card matches these filters.'), h('p.dim', 'Clear a filter or try a shorter search.'))]));
     fxHints(hints, X, st, () => { input.value = st.q; save(); apply(); fp.sync(); });
   };
@@ -70,7 +74,7 @@ export async function vcsView() {
       { key: 'stat', label: 'Main stat', opts: () => STATS.map(s => [s, s]) },
       { key: 'unit', label: 'Unit card', opts: () => [['yes', 'Tied to a unit'], ['no', 'General']] }] },
     { title: 'Where it comes from', groups: [
-      { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan only']] },
+      { key: 'server', label: 'Server', opts: () => [['GL', 'Global'], ['JP', 'Japan only'], ...(off ? [['EO', 'Only in Exvius Offline']] : [])] },
       { key: 'kind', label: 'Where from', opts: () => Object.entries(KINDS) }] },
   ], st, () => { save(); apply(); }, () => nShown, { noun: 'vision cards' });
   const input = h('input.search-in.local', { type: 'search', placeholder: 'Name or effect: fire resistance, LB damage, true dual wield…', 'aria-label': 'Search vision cards by name or effect', enterkeyhint: 'search' });
@@ -136,7 +140,7 @@ export async function vcView(id) {
   // currency, linked to the shop), then quest rewards and the wiki's notes
   const awakenCards = awaken.map(g => getCard({ tag: 'Unit awakening', tone: 'nv', href: g.uid ? `#/unit/${g.uid}` : null, title: g.unit,
     art: plateArt(g.icon ? img(g.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, g.unit),
-    badges: [pill(g.server === 'JP' ? 'Japan' : 'Global', g.server === 'JP' ? 'red' : 'blue')],
+    badges: [srvPill(g.server)],
     meta: `Awakening it to EX${g.step} gives the card${g.n > 1 ? ` ×${g.n}` : ''}` }));
   const shopCardsOut = await shopCards(shops.filter(g => g.shop).map(g => ({ shop: g.shop, shopName: g.shopName, price: g.price, amount: g.amount, server: g.server })));
   const anyWay = awakenCards.length || shopCardsOut.length || quests.length || d.how.length;

@@ -35,6 +35,7 @@ const unit = (u, id) => {
   const mine = new Map(); // this unit's version of each skill
   for (const s of u.skills || []) { const v = add(s.name, kindOf(s.type), s, 'u', [id, star(s.rarity), s.level || 0]); if (v) mine.set(s.name, v); }
   if (u.lb) add(u.lb.name, 'l', { ...u.lb, effects: u.lb.max?.length ? u.lb.max : u.lb.min }, 'u', [id, '', 0]);
+  for (const k of new Set((u.forms || []).flatMap(f => f.lbAlt || []))) { const l = u.lbs?.[k]; if (l) add(l.name, 'l', { ...l, effects: l.max?.length ? l.max : l.min }, 'u', [id, '', 0]); } // Limit Bursts it can switch to
   for (const e of u.enhancements || []) {
     const v = mine.get(e.skill) || add(e.skill, kindOf(e.type), { effects: e.was?.length ? e.was : e.steps?.[0]?.effects, ic: e.steps?.[0]?.ic }, 'u', [id, '', 0]);
     if (v) for (const st of e.steps || []) { const fx = (st.effects || []).filter(Boolean), sig = `${st.plus}|${fx.join('\n')}`; if (!fx.length) continue; if (!v.up.has(sig)) v.up.set(sig, { plus: st.plus, fx, u: new Set() }); v.up.get(sig).u.add(id); }

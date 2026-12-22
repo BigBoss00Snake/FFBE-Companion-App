@@ -1102,3 +1102,30 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - One deprecation notice is left, from inside the Android plugin itself (Configuration.setVisible, until Gradle 11).
 - Backup: `../Backups/2026-12-19 before Gradle 9/`.
 - **Phone test by the owner:** the test app works. Pushed without a release. The next release is the first one GitHub builds with these versions: watch that run, and compare the signing key with 1.1.2.
+
+## Phase 98: Exvius Offline v0.2.13 (data r56) (2026-12-21, not released)
+- [x] **Asked for:** everything from the new update, in the right places. v0.2.13 also holds v0.2.12. The two datamines have not changed (2024-09-02, 2025-10-03).
+- [x] **Compared** the old and new release table by table (68 tables), then the site's data before and after, file by file.
+- [x] **New:** Deus and Miang (NV, NV+, EX, trust rewards, fragments, pearls), "Xenogears: Deus" with 3 battles in True Series Boss Battles (event 9130), 2 vision cards, 8 item pages, Christmas Thief Xon's reworded abilities.
+- [x] **Moved:** the United Forces and Final Fantasy I, II, III Step-Ups from "Other" to Season 4 (190 summons). No event changed season or tab upstream.
+- [x] **Faults the update showed:**
+  - NV+ was taken for a Brave Shift: right for Xon only. `eo-units.mjs` now reads the unit table (I3SKJ4q0 shift, 5Mgpv8hJ 2 = NV+, PR2HIc71 Limit Burst), F_UNIT_CLASS_UP_MST (NV+ cost), leader skills, and the second Limit Burst a player can choose.
+  - Deus stood under FFIV (his title in the table); his series category is Xenogears.
+  - Vision cards only the offline app has were never built: `eo-cards.mjs`, 3 cards (Xon's since v0.2.6), listed on the Offline side only. Its other cards with their own numbers (883…) are ours under another English title.
+  - The equipment and materia tables were still content-r49's: the pull refreshes every table in `packs/` now.
+  - Pictures inside packs: `eo-art.py` (README). Event 9130 had no banner for the same reason.
+- [x] **Added:** what can be stolen from each boss (85 events, 348 battles) and as a source on item pages; the Vortex tab of 57 events the tree does not place (the archive's vortex_tab); a line that 5,000 Lapis reopens a finished step-up; the card an EX step gives; HP from 1,000 billion as 1.2T.
+- [x] **Japanese names:** 64 boss names carried "EX" from the raid's difficulty (デウスEX for Deus): taken off.
+- [x] **Page check** runs in three browsers at once.
+- **Known, not done:** the Limit Bursts players can choose are shown only for the offline app's own units (upstream lists more in change_limit_burst.json); a save's cards with 883… numbers are not matched to ours; per-party equipment and Chronicle boss HP are fixes inside the app, nothing on the site showed them.
+- Backup: `../Backups/2026-12-21 before Exvius Offline v0.2.13/`. Change list: 1.1.3 on top, no date yet.
+- **Checks:** 20,867 records follow their templates; search, gear, language and link checks good; 322 page openings on computer and phone without a problem; 196 tab presses, none jump; 58 UI tests in Firefox 1536 and Chromium 390 (also in Japanese).
+
+## Phase 99: second sweep with a player's newest save (2026-12-21, not released)
+- [x] **Asked for:** another sweep, with the save exported that day (1,726 units, 183 different cards, 10 parties).
+- [x] **The importer lost things without saying so:** 4 units, 7 cards, 11 pieces of equipment and 16 materia the offline app carries under numbers of its own. `tools/eo-ids.mjs` matches them by the original compendium number (column QLfe23bu), with type and stats as proof for gear and cards; units take the offline build's list (`tools/cache/offline/unit-ids.json`). All matched now.
+- [x] **The same table for the whole offline side:** 323 "offline-only" item pages were down to the 44 real ones; the other items were ours, with their sources split over two pages. `check.mjs` compares the list with the files now.
+- [x] **Traps in the numbers:** Christmas presents and Christmas Thief Xon's fragment carry Phantom Thief Xon's number; Global reused two of Japan's ids for other gear (Festival Robe+ and Cap+). Both left out. Every odd pair was read.
+- [x] **Names:** Japan-only items take the offline app's English instead of our own translation.
+- [x] **Battle rewards and steals on item pages:** they stood on event pages only; 1,428 items had no offline source.
+- Backup: `../Backups/2026-12-21 before offline item ids/`.

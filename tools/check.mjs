@@ -16,7 +16,7 @@
 // pages, tabs and broken use Docker: the running ffbe-companion container and the ffbe-pw image (Playwright).
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { TEMPLATES, spec, kindOf } from '../site/app/template.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), GAME = path.join(ROOT, 'site', 'games', 'ffbe'), DATA = path.join(GAME, 'data');
@@ -80,11 +80,11 @@ for (const [kind, m] of records) {
 
 /* ---------- lists and files name the same records ---------- */
 const ids = (f, pick = j => Object.keys(j.rows)) => { const j = read(f); if (!j) { bad('missing or not readable', `data/${f}`); return []; } return pick(j).map(String); };
-const eoUnitIds = () => Object.entries(read('offline/units-index.json')?.rows || {}).flatMap(([id, r]) => [id, ...String(r.at(-1)).split('|')]);
+const eoUnitIds = () => Object.entries(read('offline/units-index.json')?.rows || {}).flatMap(([id]) => [id, ...[records.get('unit').get(id)?.shift].filter(Boolean).map(x => x.replace(/^eo-/, ''))]); // a file each for the unit and its Brave Shift side; NV+ is a form in them
 for (const [kind, list, what] of [
   ['unit', [...ids('units.json'), ...eoUnitIds()], 'units.json'], ['item', ids('items.json'), 'items.json'], ['event', ids('events-index.json'), 'events-index.json'],
   ['summon', ids('summons-index.json'), 'summons-index.json'], ['eoSummon', ids('offline/banners-index.json'), 'offline/banners-index.json'], ['visionCard', ids('visioncards.json'), 'visioncards.json'],
-  ['esper', ids('espers.json'), 'espers.json'], ['teamEvent', ids('team-events.json'), 'team-events.json'],
+  ['esper', ids('espers.json'), 'espers.json'], ['eoItem', ids('offline/eo-items.json'), 'offline/eo-items.json'], ['teamEvent', ids('team-events.json'), 'team-events.json'],
   ['eoEvent', ids('offline/events.json', j => j.events.filter(e => e.detail).map(e => e.area)), 'offline/events.json'],
 ]) {
   const has = records.get(kind), L = new Set(list.map(x => x.replace(/^eo-/, '')));
@@ -136,20 +136,27 @@ for (const [kind, m] of records) for (const [id, r] of m) if (isNew(kind, id)) {
 }
 
 /* ---------- opening pages ---------- */
-function browser(list, title, script = 'check-pages', extra = []) {
-  fs.mkdirSync(CACHE, { recursive: true });
-  fs.writeFileSync(path.join(CACHE, `${script}.json`), JSON.stringify(list));
+async function browser(list, title, script = 'check-pages', extra = []) {
+  // the pages are independent of each other: three browsers share them (2026-12-21; the tab check stays one, it measures frame by frame)
+  const parts = script === 'check-pages' ? Math.min(3, Math.ceil(list.length / 20)) : 1;
   console.log(`${title}: ${list.length} pages …`);
   const win = p => p.replace(/\\/g, '/');
-  const r = spawnSync('docker', ['run', '--rm', '--network', 'container:ffbe-companion', '-e', 'HOME=/root', '-v', `${win(path.join(ROOT, 'tools'))}:/t:ro`, '-v', `${win(CACHE)}:/c`, ...extra, 'ffbe-pw', 'python', `/t/${script}.py`], { stdio: 'inherit', env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
-  if (r.error) { console.error('Docker is not running, or the ffbe-companion container or the ffbe-pw image is missing.'); return 1; }
-  return r.status;
+  const codes = await Promise.all(Array.from({ length: parts }, (_, n) => new Promise(done => {
+    const dir = parts > 1 ? path.join(CACHE, `check-part-${n}`) : CACHE;
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${script}.json`), JSON.stringify(list.filter((_, k) => k % parts === n)));
+    const r = spawn('docker', ['run', '--rm', '--network', 'container:ffbe-companion', '-e', 'HOME=/root', '-v', `${win(path.join(ROOT, 'tools'))}:/t:ro`, '-v', `${win(dir)}:/c`, ...extra, 'ffbe-pw', 'python', `/t/${script}.py`], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MSYS_NO_PATHCONV: '1' } }); let out = '';
+    for (const s of [r.stdout, r.stderr]) s.on('data', d => { if (parts > 1) out += d; else process.stdout.write(d); });
+    r.on('error', () => { console.error('Docker is not running, or the ffbe-companion container or the ffbe-pw image is missing.'); done(1); });
+    r.on('close', code => { if (parts > 1) console.log(`part ${n + 1} of ${parts}: ${out.trim()}`); done(code ?? 1); });
+  })));
+  return Math.max(...codes);
 }
 if (cmd === 'tabs') {
   const routes = process.argv.slice(3).filter(a => !a.startsWith('--old='));
   const old = process.argv.find(a => a.startsWith('--old='))?.slice(6); // a folder with earlier app files: does the check still find their faults?
   const all = routes.length ? routes : ['box/216000207', 'unit/100005905', 'unit/216000207', 'esper/1', 'team', 'team?ev=the-ambitious-engineer-and-the-darkening-cloud', 'units', 'items', 'skills', 'banners', 'events', 'expeditions', 'event/the-fleeting-fate-of-the-jumi', 'account'];
-  process.exit(browser(all.map(route => ({ route, side: 'official' })), 'Pressing tabs', 'check-tabs', old ? ['-e', 'OLD=1', '-v', `${path.resolve(old).replace(/\\/g, '/')}:/old:ro`] : []));
+  process.exit(await browser(all.map(route => ({ route, side: 'official' })), 'Pressing tabs', 'check-tabs', old ? ['-e', 'OLD=1', '-v', `${path.resolve(old).replace(/\\/g, '/')}:/old:ro`] : []));
 }
 if (cmd === 'pages') {
   const per = +process.argv[3] || 5, list = [];
@@ -162,7 +169,7 @@ if (cmd === 'pages') {
   }
   for (const x of fresh) put(x.kind, x.id, records.get(x.kind).get(x.id));
   for (const [kind, m] of records) { const l = [...m.values()]; for (let i = 0; i < per && l.length; i++) put(kind, '', l[Math.floor(Math.random() * l.length)]); }
-  process.exit(browser(list, 'Opening pages'));
+  process.exit(await browser(list, 'Opening pages'));
 }
 if (cmd === 'broken') {
   // the fullest record of each kind, so that every part of the page is there to fail
@@ -177,7 +184,7 @@ if (cmd === 'broken') {
     for (const [l, tpl] of Object.entries(T.of || {})) for (const k of Object.keys(tpl)) list.push({ kind, side, route, file, drop: k, of: l });
     for (const [w, tpl] of Object.entries(T.within || {})) for (const k of Object.keys(tpl)) list.push({ kind, side, route, file, drop: k, of: w });
   }
-  process.exit(browser(list, 'Taking fields away'));
+  process.exit(await browser(list, 'Taking fields away'));
 }
 
 /* ---------- the report ---------- */

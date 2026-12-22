@@ -37,6 +37,9 @@ const unitsJ = read('units.json'), units = rowsOf(unitsJ), unitIds = new Set(uni
 const shiftOf = unitsJ.shiftOf || {};
 const base = units.filter(u => !shiftOf[u.id]);
 const items = rowsOf(read('items.json')), itemIds = new Set(items.map(i => i.id));
+// the units and items only Exvius Offline has (eo-…) have pages of their own too (offline/units, offline/items; 2026-12-22)
+const eoU = read('offline/units-index.json').rows; for (const [id, r] of Object.entries(eoU)) for (const x of [id, ...String(r.at(-1)).split('|')]) unitIds.add(`eo-${x}`);
+for (const k of Object.keys(read('offline/eo-items.json').rows)) itemIds.add(k);
 const banners = rowsOf(read('summons-index.json')), bannerIds = new Set(banners.map(b => b.id));
 const events = rowsOf(read('events-index.json')), eventIds = new Set(events.map(e => e.id));
 const alias = read('event-alias.json') || {};

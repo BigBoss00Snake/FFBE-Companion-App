@@ -32,7 +32,7 @@ And it keeps track of your own account:
   with your parties.
 - **My Box** and the **Team Builder** also work by hand, with no save at all.
 
-Dataset: **11,684 items, equipment and materia** (Global + Japan-only) with exchange shops, quest rewards, crafting and published rates. Plus 1,895 units (summonable, story and event units), 780 summon banners, 360 vision cards, 21 espers and 102 expeditions (see below).
+Dataset: **11,684 items, equipment and materia** (Global + Japan-only) with exchange shops, quest rewards, crafting and published rates. Plus 1,895 units (summonable, story and event units), 780 summon banners, 360 vision cards (and 3 only Exvius Offline has), 21 espers and 102 expeditions (see below).
 
 > FFBE's servers are closed (Global on 30 Oct 2024, Japan on 31 Oct 2025), so the site works
 > as an archive. The engine itself doesn't care: set `status.state` to anything other than
@@ -140,6 +140,13 @@ release since the pinned one; the GitHub workflow that opened an issue, and so s
    ("Item 882000170"). It also lists, for a person to look at: units with no way to get them, title-case names in the
    release notes that aren't in the search index, and fields or records that are new upstream and that no build step
    reads (information the site doesn't show yet).
+   **Pictures of a new Exvius Offline release** (2026-12-21): its own units, cards, fragments and some event banners sit inside
+   `.cpk` packs, which the pull does not open. When a new record lacks a picture, look for the newest `unit*_common.cpk`,
+   `item*_common.cpk`, `visioncard*_common.cpk` and `native/en/sd/area/*.cpk` of the release in `tools/cache/offline/packs-index.json`,
+   fetch each with `remote-zip.py get` into `tools/cache/cdn/<release>/cpk/`, and in the `ffbe-ocr` image run:
+   `cpk_extract_all.py <cpk folder> <out folder> "<names>"`, `eo-art.py <out folder>` (puts each picture in its place and lists the
+   units to render), then `ffbe-anim.py tools/cache/cdn/anim-eo site/games/ffbe/assets/units/<idle|anim|battle> tools/cache/cdn/anim-ids-eo.txt <idle|standby> <webp|png>`
+   (idle webp, anim standby webp, battle standby png) and `ffbe-attack.py`. `node tools/build.mjs from offline` measures the rest.
 3. `node tools/check.mjs pages` opens every main page (lists, My Box empty and filled, Team Builder, Account) and the page of every new
    record, on a computer and a phone screen. Run it before every release too.
    `node tools/check.mjs tabs` presses the tabs, chips and menus of every kind of page and watches them frame by frame (about 15 minutes);

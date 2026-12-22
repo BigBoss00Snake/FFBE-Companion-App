@@ -3170,5 +3170,17 @@
  "True Dual Wield: SPR": "Senjata Ganda Sejati: SPR",
  "Vision Cards: search and filter by effect, such as resistances, killers, LB damage and true dual wield, strongest first.": "Kartu Vision: cari dan filter berdasarkan efek, seperti resistansi, killer, damage LB, dan senjata ganda sejati, dari yang terkuat.",
  "Items: filters for one- and two-handed weapons and for True Doublehand and True Dual Wield by stat, found by the names players use (\"double hand\", \"2h\", \"tdw\").": "Item: filter untuk senjata satu tangan dan dua tangan, serta Dua Tangan Sejati dan Senjata Ganda Sejati per stat. Bisa dicari dengan sebutan yang biasa dipakai pemain (\"double hand\", \"2h\", \"tdw\").",
- "Unit stats count every flat bonus of vision cards that give two kinds at once.": "Stat unit kini menghitung semua bonus tetap dari kartu vision yang memberi dua jenis sekaligus."
+ "Unit stats count every flat bonus of vision cards that give two kinds at once.": "Stat unit kini menghitung semua bonus tetap dari kartu vision yang memberi dua jenis sekaligus.",
+ "Steal": "Bisa dicuri",
+ "Rare steal": "Curian langka",
+ "Gives:": "Memberi:",
+ "You choose which one the unit uses: this, or the one below.": "Kamu memilih mana yang dipakai unit: yang ini, atau yang di bawah.",
+ "You choose which one the unit uses: this, or one of those below.": "Kamu memilih mana yang dipakai unit: yang ini, atau salah satu yang di bawah.",
+ "Exvius Offline v0.2.13: Deus and Miang (Xenogears) with their boss battles, gear, fragments and vision cards.": "Exvius Offline v0.2.13: Deus dan Miang (Xenogears) beserta battle boss, perlengkapan, fragmen, dan kartu vision mereka.",
+ "Exvius Offline: battles list what can be stolen from each boss, and the United Forces and Final Fantasy I, II and III step-ups are in Season 4.": "Exvius Offline: battle kini menampilkan apa yang bisa dicuri dari tiap boss, dan Summon Bertingkat United Forces serta Final Fantasy I, II, dan III kini ada di Season 4.",
+ "When its rounds are used up, 5,000 Lapis opens it again at Step 1.": "Setelah semua putarannya habis, 5.000 Lapis membukanya lagi dari Tingkat 1.",
+ "Saves: every unit, card and piece of gear from a newer Exvius Offline save is recognised, and item pages list what its battles give.": "Save: semua unit, kartu, dan perlengkapan dari save Exvius Offline yang lebih baru kini dikenali, dan halaman item mencantumkan hadiah battle-nya.",
+ "In Exvius Offline:": "Di Exvius Offline:",
+ "you can switch its element to {0}.": "kamu bisa mengganti elemennya menjadi {0}.",
+ "Units: 43 unit pages name the element their Limit Burst can be switched to in Exvius Offline.": "Unit: 43 halaman unit kini menyebutkan elemen yang bisa dipilih untuk Limit Burst-nya di Exvius Offline."
 }

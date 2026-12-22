@@ -7,6 +7,7 @@
 //
 // Run after ffbe-items.mjs (fetch, build), ffbe-units.mjs (build) and ffbe-offline.mjs (build):
 // it reads their caches and outputs (item index, summon index, offline banner index).
+import { offlineCards } from './eo-cards.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
@@ -377,6 +378,12 @@ async function cmdBuild() {
         ...(c.w ? [{ label: `FFBE Wiki: ${c.w.title}`, url: `https://exvius.fandom.com/wiki/${encodeURIComponent(c.w.title.replace(/ /g, '_'))}`, read: '2026-12-01' }] : []),
       ],
     });
+  }
+  // the offline app's own cards (8731990..: Christmas Thief Xon's, Deus's, Miang's), server "EO": shown on the Offline side only
+  // (2026-12-21). Its other cards with numbers of their own (883…) are the datamines' cards under another English title
+  for (const c of offlineCards(ROOT)) {
+    vcRows[c.id] = [c.name, 'EO', c.icon, c.acquisition || '', [...c.stats].sort((a, b) => b.max - a.max).slice(0, 2).map(x => `${x.k}+${x.max}`).join(' '), c.units.map(u => u.uid).join(','), [...new Set(c.get.map(g => g.kind))].join(','), c.maxLevel, c.skills.length];
+    await writeJson(path.join(vcDir, `${c.id}.json`), c);
   }
   await writeJson(path.join(DATA, 'visioncards.json'), { fields: ['name', 'server', 'icon', 'acquisition', 'top', 'units', 'kinds', 'maxLevel', 'skills'], rows: vcRows });
   log('vision cards', VC.size, '· with art', Object.values(vcRows).filter(r => r[2]).length, '· with wiki page', [...VC.values()].filter(c => c.w).length);

@@ -12,7 +12,7 @@ import path from 'node:path';
 
 export function iconResolver(ROOT) {
   const TXT = path.join(ROOT, 'tools', 'cache', 'offline', 'text');
-  const X = ['x-gl', 'x-jp'].map(d => path.join(ROOT, 'tools', 'cache', 'cdn', d));
+  const X = ['x-eo', 'x-gl', 'x-jp'].map(d => path.join(ROOT, 'tools', 'cache', 'cdn', d));
   const ICONS = path.join(ROOT, 'site', 'games', 'ffbe', 'assets', 'icons');
   const nd = f => { try { return fs.readFileSync(path.join(TXT, f), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)); } catch { return []; } };
   const have = X.map(d => new Set(fs.existsSync(d) ? fs.readdirSync(d) : []));

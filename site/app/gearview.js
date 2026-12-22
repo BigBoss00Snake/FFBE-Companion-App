@@ -19,7 +19,8 @@ export const BUILD = 'Auto-pick';
 let baseP;
 const base = () => (baseP ??= Promise.all(['gear-fx', 'gear', 'items', 'visioncards', 'espers'].map(f => load(`data/${f}.json`))).then(async ([fx, gear, items, vcs, es]) => {
   const files = (await Promise.all(Object.keys(es.rows).map(id => load(`data/espers/${id}.json`).catch(() => null)))).filter(Boolean);
-  return { pool: readPool({ fx, gear, items, vcs, espers: [] }), files };
+  const sv = vcs.fields.indexOf('server'), eoVc = new Set(Object.keys(vcs.rows).filter(id => vcs.rows[id][sv] === 'EO')); // cards only Exvius Offline has
+  return { pool: readPool({ fx, gear, items, vcs, espers: [] }), files, eoVc };
 }));
 function esperPiece(d, r, lv, board) {
   const R = d.ranks[r - 1], nodes = nodesOn(d, board, r), gives = boardGives(nodes);
@@ -31,7 +32,7 @@ async function poolOf(mode, { cap = null, banVc = [] } = {}) {
   const B = await base(), own = ownedCounts(), bar = new Set(banVc), off = isOffline();
   const known = x => (off ? x.how & 11 : x.how); // with a way to get it on this side: a trust reward, or a source in the offline app
   const mine = k => x => (own?.[k].get(x.id) || 0) > 0;
-  const take = (l, k) => l.filter(x => (mode === 'own' ? mine(k)(x) : known(x) || (k === 'v' && x.how) || mine(k)(x)) && (!cap || (k === 'v' ? cap.vc(x.id) : cap.item(k, x.id))) && !(k === 'v' && bar.has(x.id)));
+  const take = (l, k) => l.filter(x => (mode === 'own' ? mine(k)(x) : known(x) || (k === 'v' && x.how) || mine(k)(x)) && (!cap || (k === 'v' ? cap.vc(x.id) : cap.item(k, x.id))) && !(k === 'v' && (bar.has(x.id) || (!off && B.eoVc.has(x.id)))));
   const es = B.files.map(d => {
     const o = own?.es.get(String(d.id)), most = Math.min(d.ranks?.length || 0, cap ? cap.esper(String(d.id)) : 9);
     if (mode === 'own') return o && most ? esperPiece(d, Math.min(most, o.rank || 1), o.rank <= most ? o.level : null, o.board ? 'save' : undefined) : null;

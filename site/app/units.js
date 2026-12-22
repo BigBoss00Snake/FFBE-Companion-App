@@ -11,7 +11,7 @@ import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
 import { shopCards } from './events.js';
-import { nm, both, asIs, LANG } from './i18n.js';
+import { nm, both, asIs, LANG, tr } from './i18n.js';
 
 const cfg = () => G.cfg;
 const srv = s => (s === 'JP' ? 'Japan' : 'Global');
@@ -558,8 +558,12 @@ export async function unitView(id, q = new URLSearchParams()) {
     } else put(formStats, h('p.dim', 'The game data has no stats for this form.'));
     // kit follows the form: its LB, and which abilities it has learned (a Brave Shift form shows its own list)
     const lb = (f && x.lbs?.[f.lbId]) || x.lb;
-    put(lbBox, lb ? [kitH('lb', 'Limit Burst'), h('div.lb.noicon', h('div', h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(lb.name), title: 'This Limit Burst on the Skills page' }, nm(lb.name)), pill('Limit Burst', 'gold'), ...hitTags(lb), lb.hits ? h('span.dim', ` ${lb.hits} hit${lb.hits === 1 ? '' : 's'}`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
-      h('p.sub', 'At max level'), h('ul.effects', (lb.max.length ? lb.max : lb.min).map(e => h('li', rich(e))))))] : null);
+    const lbEl = lb => h('div.lb.noicon', h('div', h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(lb.name), title: 'This Limit Burst on the Skills page' }, nm(lb.name)), pill('Limit Burst', 'gold'), ...hitTags(lb), lb.hits ? h('span.dim', ` ${lb.hits} hit${lb.hits === 1 ? '' : 's'}`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
+      h('p.sub', 'At max level'), h('ul.effects', (lb.max.length ? lb.max : lb.min).map(e => h('li', rich(e))))));
+    const others = (f?.lbAlt || []).map(k => x.lbs?.[k]).filter(Boolean); // Limit Bursts the player can switch to in the offline app
+    // the element the offline app lets a player switch it to (tools/eo-lb-choice.mjs): the same Limit Burst, another element
+    const els = f?.lbEls?.length > 1 ? f.lbEls : null;
+    put(lbBox, lb ? [kitH('lb', others.length ? 'Limit Bursts' : 'Limit Burst'), lbEl(lb), els ? h('p.fine', h('b', 'In Exvius Offline: '), `you can switch its element to ${els.slice(1).map(e => tr(e)).join(LANG === 'ja' ? '・' : ', ').replace(/, ([^,]*)$/, LANG === 'id' ? ' atau $1' : ' or $1')}.`) : null, others.length ? h('p.fine', `You choose which one the unit uses: this, or ${others.length === 1 ? 'the one' : 'one of those'} below.`) : null, ...others.map(lbEl)] : null);
     const ab = abListOf(x);
     if (abWrap.firstChild !== ab.list) put(abWrap, ab.list);
     let have = 0;
@@ -660,11 +664,13 @@ export async function unitView(id, q = new URLSearchParams()) {
   const stats = statsEl;
   const trust = u.trust.length ? section('trust', 'Trust rewards', 'green',
     h('ul.xlist', u.trust.map(t => h('li.xrow', t.key ? h('a.ilink', { href: `#/item/${t.key}` }, itemIcon(t, 28), h('span', nm(t.name))) : h('span', nm(t.name)), h('span.xprice', t.kind))))) : null;
+  const vcOf = u.awaken.some(a => a.gives) ? await load('data/visioncards.json') : null; // the vision card an EX step gives
   const awaken = u.awaken.length ? section('awaken', 'Awakening', 'cyan',
     h('ol.steps', u.awaken.map(a => h('li.step',
       h('div.step-to', h('span', a.from), h('span.arrow', '↓'), h('span', a.to)),
       h('div.mats', a.needs.map(n => n.key ? h('a.mat.link', { href: `#/item/${n.key}` }, itemIcon(n, 32), h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', nm(n.name))) : h('span.mat', h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', nm(n.name)))),
-        a.gil ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(a.gil)), h('span.mat-t', cfg().currency.soft.name)) : null))))) : null;
+        a.gil ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(a.gil)), h('span.mat-t', cfg().currency.soft.name)) : null),
+      (a.gives || []).filter(c => vcOf?.rows[c]).map(c => h('p.fine', h('b', 'Gives: '), h('a', { href: `#/vc/${c}` }, nm(vcOf.rows[c][0])))))))) : null;
   const equip = u.equip.length ? section('equip', 'Equipment', 'steel', h('div.kt-chips', u.equip.map(e => kitLink('equip', e))),
     h('p.fine', 'Tap a type for every unit that can equip it.')) : null;
 

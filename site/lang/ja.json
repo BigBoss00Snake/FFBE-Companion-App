@@ -2929,5 +2929,17 @@
  "True Dual Wield: SPR": "真・二刀流：精神",
  "Vision Cards: search and filter by effect, such as resistances, killers, LB damage and true dual wield, strongest first.": "ビジョンカード：耐性、キラー、LBダメージ、真・二刀流などの効果で検索と絞り込みができ、効果の強い順に並びます。",
  "Items: filters for one- and two-handed weapons and for True Doublehand and True Dual Wield by stat, found by the names players use (\"double hand\", \"2h\", \"tdw\").": "アイテム：片手武器と両手持ち武器、ステータスごとの真・両手持ちと真・二刀流で絞り込めます。「double hand」「2h」「tdw」など、プレイヤーがよく使う呼び方でも見つかります。",
- "Unit stats count every flat bonus of vision cards that give two kinds at once.": "ユニットのステータス：固定値のボーナスを2種類同時に持つビジョンカードも、すべて計算に含めるようになりました。"
+ "Unit stats count every flat bonus of vision cards that give two kinds at once.": "ユニットのステータス：固定値のボーナスを2種類同時に持つビジョンカードも、すべて計算に含めるようになりました。",
+ "Steal": "盗める",
+ "Rare steal": "まれに盗める",
+ "Gives:": "もらえるもの：",
+ "You choose which one the unit uses: this, or the one below.": "どちらを使うかは選べます：これ、または下のもの。",
+ "You choose which one the unit uses: this, or one of those below.": "どれを使うかは選べます：これ、または下のいずれか。",
+ "Exvius Offline v0.2.13: Deus and Miang (Xenogears) with their boss battles, gear, fragments and vision cards.": "Exvius Offline v0.2.13：デウスとミァン（ゼノギアス）と、そのボスバトル、装備、欠片、ビジョンカードに対応しました。",
+ "Exvius Offline: battles list what can be stolen from each boss, and the United Forces and Final Fantasy I, II and III step-ups are in Season 4.": "Exvius Offline：バトルに各ボスから盗めるものを表示し、United ForcesとFINAL FANTASY I・II・IIIのステップアップ召喚をシーズン4に移しました。",
+ "When its rounds are used up, 5,000 Lapis opens it again at Step 1.": "ラウンドを使い切ったあとは、5,000ラピスでステップ1からもう一度始められます。",
+ "Saves: every unit, card and piece of gear from a newer Exvius Offline save is recognised, and item pages list what its battles give.": "セーブ：新しいExvius Offlineのセーブに含まれるユニット、カード、装備をすべて認識し、アイテムのページにバトルの報酬を表示するようになりました。",
+ "In Exvius Offline:": "Exvius Offlineでは：",
+ "you can switch its element to {0}.": "属性を{0}に切り替えられます。",
+ "Units: 43 unit pages name the element their Limit Burst can be switched to in Exvius Offline.": "ユニット：Exvius Offlineでリミットバーストの属性を切り替えられるユニット43体のページに、その属性を表示しました。"
 }

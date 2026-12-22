@@ -29,7 +29,7 @@ export function packEntries({ ui, ii, bi, ev, vi, ei, eu, eoi, aliases = {}, ux 
   for (const q of quests) bossOf.set(q.key, [...(bossOf.get(q.key) || []), ...(q.bosses || [])]);
   const evKeys = new Set(Object.keys(ev?.rows || {}));
   const list = [
-    ...rows(vi).map(v => ['Vision Card', v.id, v.name, v.icon, ['vision card vc', v.acquisition, v.top, srv(v.server)]]),
+    ...rows(vi).map(v => ['Vision Card', v.id, v.name, v.icon, ['vision card vc', v.acquisition, v.top, v.server === 'EO' ? 'exvius offline offline only' : srv(v.server)], v.server === 'EO' ? EO : '']),
     ...rows(ei).map(e => ['Esper', e.id, e.name, e.thumb, ['esper', e.role, e.location]]),
     // the Handbook's guides (data/handbook.json): found by their title, tags and headings (2026-12-17)
     ...(hb?.guides || []).map(g => ['Guide', g.id, g.title, 'assets/icons/i292000100.webp', ['guide handbook', g.cat, g.level, ...(g.tags || []), ...(g.heads || [])], `Handbook · ${g.cat}`]),

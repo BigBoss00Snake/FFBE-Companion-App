@@ -18,6 +18,7 @@
 //      game's compendium id (field Z0EN6jSh), so both sides meet there;
 //   3. unit forms with the same compendium number: their limit burst, leader skill and trust rewards;
 //   4. Exvius Offline's own translations of battle labels.
+import { offlineIds } from './eo-ids.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -49,6 +50,9 @@ for (const [id, s] of Object.entries(dm('equipment'))) pair(s.name, en(T.eq[`MST
 for (const [id, s] of Object.entries(dm('materia'))) pair(s.name, en(T.ma[`MST_MATERIA_NAME_${id}`]));
 for (const [id, s] of Object.entries(dm('items'))) pair(s.name, en(T.it[`MST_ITEM_NAME_${id}`]) || en(T.imp[`MST_IMPORTANT_ITEM_NAME_${id}`]));
 for (const [id, s] of Object.entries(dm('vision_cards'))) pair(s.name, en(T.vc[`MST_VISION_CARD_NAME_${id}`]));
+
+// the same, where the offline app has it under a number of its own (tools/eo-ids.mjs): its English is what the player reads there
+{ const A = offlineIds(ROOT); for (const [k, f, t, key] of [['e', 'equipment', T.eq, 'MST_EQUIP_ITEM_NAME'], ['m', 'materia', T.ma, 'MST_MATERIA_NAME'], ['i', 'items', T.it, 'MST_ITEM_NAME'], ['v', 'vision_cards', T.vc, 'MST_VISION_CARD_NAME']]) { const D = dm(f); for (const [o, id] of Object.entries(A[k])) pair(D[id]?.name, en(t[`${key}_${o}`])); } }
 
 // 2. compendium ids: per compendium, the Japanese records and the Offline records, paired by name when one side has
 // a single name, else in id order when both sides have as many
@@ -348,6 +352,8 @@ console.log('most common Japanese left:', [...left].sort((a, b) => b[1] - a[1]).
   {
     const tx = n => { try { return text(n); } catch { return {}; } };
     const VN = tx('F_TEXT_VISION_CARD_NAME'), VD = tx('F_TEXT_VISION_CARD_EXPLAIN_LONG'), VB = tx('F_TEXT_VISION_CARD_BGM');
+    // the card under the app's own number (tools/eo-ids.mjs)
+    for (const [o, id] of Object.entries(offlineIds(ROOT).v)) for (const [m, k] of [[VN, 'MST_VISION_CARD_NAME'], [VD, 'MST_VISION_CARD_EXPLAIN_LONG'], [VB, 'MST_VISION_CARD_BGM_NAME']]) if (!en(m[`${k}_${id}`]) && en(m[`${k}_${o}`])) m[`${k}_${id}`] = m[`${k}_${o}`].replace(k === 'MST_VISION_CARD_NAME' ? /\s*(?:\(JP\)|JP)$/ : /$^/, '');
     const own = v => (v && unofficial[v] ? `${unofficial[v]} (${v})` : v);
     // Japanese outside brackets: "Revenge of the Fallen Kingdom (亡国の逆襲)" is already done. Testing for any Japanese
     // made a second run copy that English text into jpName (21 cards, found and repaired 2026-12-11)

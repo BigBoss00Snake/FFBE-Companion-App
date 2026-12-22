@@ -76,41 +76,66 @@ export function writeOfflineUnits(ROOT, families) {
 
   const out = path.join(DATA, 'offline', 'units'); rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
   const index = {};
-  for (const { ids, from } of families) {
-    const eo = ids.map(id => `eo-${id}`);
-    ids.forEach((id, i) => {
-      const r = mst.get(id), quad = Object.fromEntries(Object.entries(STAT).map(([k, s]) => [s, ints(r[k])]));
-      const ups = (exUps.get(r.JPW8Vs40) || []).sort((a, b) => a.f8vk4JrD - b.f8vk4JrD);
-      const label = +r['9fW0TePj'] === 7 && ups.length ? (+r.aU3o2D4t >= 130 ? 'NV+' : 'NV') : `${r['9fW0TePj']}★`; // EX steps exist only for NV units
-      const max = Object.fromEntries(KEYS.map(s => [s, quad[s][1]])), pots = Object.fromEntries(KEYS.map(s => [s, quad[s][2]]));
-      // a still that carries an aura the animations lack (Christmas Thief Xon's base form: 112px vs 92px) made the header
-      // reserve room for it (owner, 2026-12-11: "the top panel is a bit too high"): then the idle animation's first frame
-      const tall = (ground[`forms/${id}.png`]?.[1] || 0) > (ground[`idle/${id}.webp`]?.[1] || Infinity) * 1.1;
-      const still = tall && existsSync(path.join(UNITS, `forms/${id}-idle.png`)) ? `forms/${id}-idle.png` : `forms/${id}.png`;
-      const lb = skills.limitBurst(id), hits = frames(r.a9DvZ70c), res = { element: resist(r.hn42BL3Q), status: resist(r.D9Nb7jgd) };
-      const seen = new Set(), list = [], chain = new Set();
+  // The unit table says what each id of a family is (checked on ~1,200 official NV ids, 2026-12-21): I3SKJ4q0 1 = a Brave Shift
+  // form, 5Mgpv8hJ 2 = NV+, PR2HIc71 = its Limit Burst (NV and NV+ share one). Until then the second id was taken for the
+  // Brave Shift, right for Christmas Thief Xon only: Deus's NV+ stood there as his shift, Miang's four forms as four units.
+  const isShift = id => mst.get(id).I3SKJ4q0 === '1', isPlus = id => mst.get(id)['5Mgpv8hJ'] === '2';
+  const nvPlus = new Map(nd(path.join(PK, 'F_UNIT_CLASS_UP_MST.ndjson')).map(r => [r['3HriTp6B'], r])); // NV id -> its NV+ and the cost
+  const leaders = new Map(nd(path.join(TXT, 'F_LEADER_SKILL_MST.ndjson')).map(r => [r.Uv6Rj1b0, r.Ga5V42LZ]));
+  // Limit Bursts the player can choose between (the offline app's "change Limit Burst"): form id -> their ids
+  const lbChoice = json(path.join(ROOT, 'tools', 'cache', 'offline', pin.commit.slice(0, 12), 'source__server__content__change_limit_burst.json'))?.forms || {};
+  // the series: its game title; when nearly every unit of its series category (3……) has another title, that one. Deus carries
+  // FFIV's title and the Xenogears category, whose other units are all Xenogears
+  const ofCat = new Map(); for (const r of mst.values()) for (const c of String(r.GPUkhv72 || '').split(',')) if (/^3/.test(c)) { if (!ofCat.has(c)) ofCat.set(c, new Map()); ofCat.get(c).set(r.taQ69cIx, (ofCat.get(c).get(r.taQ69cIx) || 0) + 1); }
+  const originOf = r => {
+    for (const c of String(r.GPUkhv72 || '').split(',')) { const m = ofCat.get(c), t = m && winner(ofCat, c), n = m ? [...m.values()].reduce((a, b) => a + b, 0) : 0; if (t && n >= 10 && t !== r.taQ69cIx && winner(votes.origin, t)) return winner(votes.origin, t); }
+    return winner(votes.origin, r.taQ69cIx);
+  };
+  for (const { ids: all, from } of families) {
+    const order = l => l.sort((a, b) => isPlus(a) - isPlus(b) || a - b);
+    const normal = order(all.filter(id => !isShift(id))), shifted = order(all.filter(isShift));
+    const sides = normal.length ? [normal, shifted].filter(s => s.length) : [shifted], eo = sides.map(s => `eo-${s[0]}`);
+    sides.forEach((ids, i) => {
+      const id = ids[0], r = mst.get(id), chain = new Set(), lbs = {};
+      const upsOf = r => (exUps.get(r.JPW8Vs40) || []).sort((a, b) => a.f8vk4JrD - b.f8vk4JrD);
+      const labelOf = r => (+r['9fW0TePj'] === 7 && upsOf(r).length ? (r['5Mgpv8hJ'] === '2' ? 'NV+' : 'NV') : `${r['9fW0TePj']}★`); // EX steps exist only for NV units
+      const lbRec = k => { const l = skills.limitBurst(k); if (!l.name) return null; if (byTiming(l.frames || [])) chain.add(byTiming(l.frames)); return (lbs[k] = { name: l.name, min: l.min, max: l.max, hits: l.hits }); };
+      const leader = (() => { const a = leaders.get(r.Uv6Rj1b0); if (!a) return null; const s = skills.ability(a); return s.name && s.effects.length ? { name: s.name, effects: s.effects } : null; })();
+      const forms = ids.map(id => {
+        const r = mst.get(id), quad = Object.fromEntries(Object.entries(STAT).map(([k, s]) => [s, ints(r[k])]));
+        // a still that carries an aura the animations lack (Christmas Thief Xon's base form: 112px vs 92px) made the header
+        // reserve room for it (owner, 2026-12-11: "the top panel is a bit too high"): then the idle animation's first frame
+        const tall = (ground[`forms/${id}.png`]?.[1] || 0) > (ground[`idle/${id}.webp`]?.[1] || Infinity) * 1.1;
+        const still = tall && existsSync(path.join(UNITS, `forms/${id}-idle.png`)) ? `forms/${id}-idle.png` : `forms/${id}.png`;
+        const lbId = lbRec(r.PR2HIc71) ? r.PR2HIc71 : null, others = (lbChoice[id] || []).map(String).filter(k => k !== lbId && lbRec(k)), hits = frames(r.a9DvZ70c).length;
+        return { id, label: labelOf(r), rarity: +r['9fW0TePj'], still: at(still), anim: at(`anim/${id}.webp`), stillFoot: foot(still), animFoot: foot(`anim/${id}.webp`), idle: at(`idle/${id}.webp`), idleFoot: foot(`idle/${id}.webp`),
+          battle: at(`battle/${id}.png`), battleFoot: foot(`battle/${id}.png`), ...feet(id, still), stats: Object.fromEntries(KEYS.map(s => [s, quad[s].slice(0, 2)])), pots: Object.fromEntries(KEYS.map(s => [s, quad[s][2]])), lbId, ...(others.length ? { lbAlt: others } : {}),
+          leader: leader?.name || null, slots: +r['19ykfMgL'] || null, hits: hits || null, resist: { element: resist(r.hn42BL3Q), status: resist(r.D9Nb7jgd) },
+          ex: i ? [] : upsOf(r).map(x => Object.fromEntries(ints(x['3X2V5mxS']).map((v, n) => [KEYS[n], v]))) }; // a Brave Shift form uses its normal form's EX steps
+      });
+      const [f0] = forms, top = forms.at(-1), label = f0.label, hits = frames(r.a9DvZ70c), max = Object.fromEntries(KEYS.map(s => [s, f0.stats[s][1]]));
+      const seen = new Set(), list = [];
       for (const row of (acquire.get(r.woghJa61) || []).sort((a, b) => a['7wV3QZ80'] - b['7wV3QZ80'])) for (const [col, magic] of [['1Zsh27mS', false], ['i6kc1jN0', true]])
-        for (const sid of row[col].split(',').filter(Boolean)) {
+        for (const sid of (row[col] || '').split(',').filter(Boolean)) {
           if (seen.has(sid)) continue; seen.add(sid);
           for (const k of famOf.get(sid) || []) if (famName(k)) chain.add(famName(k));
           const a = skills.ability(sid);
           list.push({ name: a.name || `Ability ${sid}`, type: magic ? 'Magic' : a.type, rarity: +row.f8vk4JrD ? `NV+${row.f8vk4JrD}` : +r['9fW0TePj'], level: +row['7wV3QZ80'] || 1, mp: a.mp, effects: a.effects, from: a.from });
         }
-      if (byTiming(lb.frames || [])) chain.add(byTiming(lb.frames));
       // the game data's plain "Attacker" says which kind by its stats, as on other units
       const roles = [...new Set(r['27GkYdEu'].split(',').map(x => winner(votes.role, x)).filter(Boolean).map(x => (x === 'Attacker' ? (max.ATK >= max.MAG ? 'Physical Attacker' : 'Magic Attacker') : x === 'Mage' ? 'Magic Attacker' : x)))];
       const tr = (s, kind) => { const [k, tid] = String(s || '').split(':'); return tid ? { ...(+k === 22 ? itemRef('m', tid, materia) : itemRef('e', tid, equipNames)), kind } : null; };
-      const awaken = ups.map(x => ({ to: `EX${x.f8vk4JrD}`, from: label, gil: +x['7UR4J2SE'] || 0, needs: bundle(x.KCk8u0am) }));
-      const form = { id, label, rarity: +r['9fW0TePj'], still: at(still), anim: at(`anim/${id}.webp`), stillFoot: foot(still), animFoot: foot(`anim/${id}.webp`), idle: at(`idle/${id}.webp`), idleFoot: foot(`idle/${id}.webp`),
-        battle: at(`battle/${id}.png`), battleFoot: foot(`battle/${id}.png`), ...feet(id, still), stats: Object.fromEntries(KEYS.map(s => [s, quad[s].slice(0, 2)])), pots, lbId: lb.name ? id : null, leader: null, slots: +r['19ykfMgL'] || null, hits: hits.length || null,
-        resist: res, ex: i ? [] : ups.map(x => Object.fromEntries(ints(x['3X2V5mxS']).map((v, n) => [KEYS[n], v]))) }; // a Brave Shift form uses its normal form's EX steps
+      // NV+ first, then the EX steps from NV and from NV+, as on every other unit; a step that gives a vision card says so
+      const cards = x => String(x.dX6cor8j || '').split(',').map(s => s.split(':')).filter(s => s[0] === '27').map(s => s[1]);
+      const up = nvPlus.get(id), awaken = i ? [] : [...(up && ids.includes(up.t74crqAL) ? [{ to: 'NV+', from: label, gil: +up['7UR4J2SE'] || 0, needs: bundle(up.KCk8u0am) }] : []),
+        ...ids.flatMap((fid, n) => upsOf(mst.get(fid)).map(x => ({ to: `EX${x.f8vk4JrD}`, from: forms[n].label, gil: +x['7UR4J2SE'] || 0, needs: bundle(x.KCk8u0am), ...(cards(x).length ? { gives: cards(x) } : {}) })))];
       const u = {
-        id: eo[i], generated: true, only: 'eo', name: unitNames.get(id) || r.G4L0YIB2, nameJp: null, server: 'EO', rarity: label, maxRarity: label, roles, origin: winner(votes.origin, r.taQ69cIx), job: winner(votes.job, r.IWv3u1xX),
-        gender: winner(votes.gender, r.UbSL8C7i), acquisition: from.length ? 'Event reward' : null, limited: false, chain: [...chain].sort(), number: null, icon: at(`icon-${id}.png`), sprite: at(still), anim: at(`anim/${id}.webp`),
-        released: { GL: null, JP: null }, stats: [{ label, ...max }], pots, attackHits: hits.length ? { count: hits.length, frames: hits } : null, resist: res,
-        equip: r.yY7U9TsP.split(',').map(t => equipType[t]).filter(Boolean), leader: null, cats: [], shiftOf: i ? eo[0] : null, shift: i ? null : eo[1] || null,
-        lb: lb.name ? { name: lb.name, min: lb.min, max: lb.max, hits: lb.hits } : null, skills: list, forms: [form], lbs: lb.name ? { [id]: { name: lb.name, min: lb.min, max: lb.max, hits: lb.hits } } : {},
-        enhancements: skills.upgrades(ids), latent: [], trust: [tr(r['9mu4boy7'], 'Trust Master reward'), tr(r.C74EmZ1I, 'Super Trust Master reward')].filter(Boolean), awaken,
+        id: eo[i], generated: true, only: 'eo', name: unitNames.get(id) || r.G4L0YIB2, nameJp: null, server: 'EO', rarity: label, maxRarity: top.label, roles, origin: originOf(r), job: winner(votes.job, r.IWv3u1xX),
+        gender: winner(votes.gender, r.UbSL8C7i), acquisition: from.length ? 'Event reward' : null, limited: false, chain: [...chain].sort(), number: null, icon: at(`icon-${id}.png`), sprite: f0.still, anim: top.anim || f0.anim,
+        released: { GL: null, JP: null }, stats: forms.map(f => ({ label: f.label, ...Object.fromEntries(KEYS.map(s => [s, f.stats[s][1]])) })), pots: f0.pots, attackHits: hits.length ? { count: hits.length, frames: hits } : null, resist: f0.resist,
+        equip: r.yY7U9TsP.split(',').map(t => equipType[t]).filter(Boolean), leader, cats: [], shiftOf: i ? eo[0] : null, shift: i ? null : eo[1] || null,
+        lb: lbs[f0.lbId] || null, skills: list, forms, lbs,
+        enhancements: skills.upgrades(all), latent: [], trust: [tr(r['9mu4boy7'], 'Trust Master reward'), tr(r.C74EmZ1I, 'Super Trust Master reward')].filter(Boolean), awaken,
         banners: [], shops: [], related: i ? [eo[0]] : eo.slice(1), wikiRoles: [], roleSources: roles.map(tag => ({ tag, from: 'game' })),
         magicLevels: Object.fromEntries(ints(r['5VtY0SIU']).map((n, k) => [SCHOOLS[k], n]).filter(([, n]) => n > 0)), from,
         kit: null, // ffbe-kit.mjs fills this in
@@ -122,7 +147,7 @@ export function writeOfflineUnits(ROOT, families) {
       if (lacks.length) console.warn(`  ${u.name} (${id}): left empty, this build doesn't fill ${lacks.join(', ')}`);
       fill(`data/offline/units/${id}.json`, u);
       writeFileSync(path.join(out, `${id}.json`), JSON.stringify(u));
-      if (!i) index[id] = [u.name, u.rarity, u.maxRarity, roles[0] || '', roles.slice(1), u.origin || '', u.icon, u.sprite, 'EO', u.acquisition || '', ids.join('|')];
+      if (!i) index[id] = [u.name, u.rarity, u.maxRarity, roles[0] || '', roles.slice(1), u.origin || '', u.icon, u.sprite, 'EO', u.acquisition || '', all.join('|')];
     });
   }
   writeFileSync(path.join(DATA, 'offline', 'units-index.json'), JSON.stringify({ fields: ['name', 'rarity', 'maxRarity', 'role', 'tags', 'origin', 'icon', 'sprite', 'server', 'acquisition', 'formIds'], rows: index }));

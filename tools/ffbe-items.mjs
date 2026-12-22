@@ -9,6 +9,7 @@
 //
 // Run it in Docker (see README): everything it downloads is cached under tools/cache/,
 // so re-running "build" after a code change needs no network.
+import { offlineIds } from './eo-ids.mjs';
 import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -525,6 +526,8 @@ async function cmdBuild() {
   // rough translation can be spotted (owner, 2026-12-10: "still Japanese with no English")
   const eoText = n => { const m = new Map(); try { for (const l of readFileSync(path.join(CACHE, 'offline', 'text', `${n}.ndjson`), 'utf8').split('\n')) { if (!l.trim()) continue; const r = JSON.parse(l); const id = r.key.slice(r.key.lastIndexOf('_') + 1); if (!m.has(id)) m.set(id, r.v?.[0]); } } catch { /* no tables: names stay */ } return m; };
   const eoNames = { item: eoText('F_TEXT_ITEM_NAME'), equip: eoText('F_TEXT_ITEM_EQUIP_NAME'), materia: eoText('F_TEXT_MATERIA_NAME') };
+  // or under a number of the app's own (tools/eo-ids.mjs, 2026-12-21: 459 items, 161 equipment, 150 materia)
+  { const A = offlineIds(ROOT); for (const [k, n] of [['i', 'item'], ['e', 'equip'], ['m', 'materia']]) for (const [o, id] of Object.entries(A[k])) if (!eoNames[n].get(id) || CJK.test(eoNames[n].get(id))) eoNames[n].set(id, eoNames[n].get(o)); }
   let named = 0;
   for (const e of E.values()) {
     if (!CJK.test(e.name)) continue;

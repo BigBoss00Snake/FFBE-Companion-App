@@ -17,6 +17,7 @@ import { nodesOn } from './esperboard.js';
 import { waysLine } from './items.js';
 import { rulesData, reqOk } from './partyrules.js';
 import { nm, both } from './i18n.js';
+import { isOffline } from './offline.js';
 
 const cfg = () => G.cfg.box || {};
 export const levelCap = f => cfg().levelCap?.[f] || 120;
@@ -466,7 +467,7 @@ function pickEnh({ weapon, id, on, ENH }) {
 function pickOther({ kind, title, idx, owned, current, outBy }) {
   return new Promise(done => {
     const mineSet = kind === 'esper' ? new Set(owned?.espers?.keys() || []) : owned?.vcs || null;
-    const all = rows(idx).filter(r => !outBy || (kind === 'esper' ? outBy.esper(r.id) : outBy.vc(r.id))).map(r => ({ id: r.id, name: r.name, icon: kind === 'esper' ? r.thumb : r.icon, server: r.server, extra: kind === 'esper' ? `★${r.ranks} · ${r.role || ''}` : r.top || '' }))
+    const all = rows(idx).filter(r => r.server !== 'EO' || isOffline()).filter(r => !outBy || (kind === 'esper' ? outBy.esper(r.id) : outBy.vc(r.id))).map(r => ({ id: r.id, name: r.name, icon: kind === 'esper' ? r.thumb : r.icon, server: r.server, extra: kind === 'esper' ? `★${r.ranks} · ${r.role || ''}` : r.top || '' }))
       .sort((a, b) => ((mineSet?.has(b.id) ? 1 : 0) - (mineSet?.has(a.id) ? 1 : 0)) || cmp(a.name, b.name));
     const listEl = h('ul.bxu-plist', { role: 'listbox', 'aria-label': title });
     const q = h('input.search-in.local', { type: 'search', placeholder: `Search ${fmt.num(all.length)} ${kind === 'esper' ? 'espers' : 'vision cards'}`, 'aria-label': 'Search', autocomplete: 'off' });

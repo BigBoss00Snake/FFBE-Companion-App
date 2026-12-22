@@ -78,14 +78,15 @@ for (const f of fs.readdirSync(evDir)) {
   const p = path.join(evDir, f), d = read(p), ev = evByArea.get(String(d.area)) || {};
   const where = { area: String(d.area), event: d.name || ev.name, eventKey: ev.key || null, art: ev.art || null };
   let touched = false;
-  const give = (r, how) => {
+  const give = (r, how, steal) => {
     if (r?.k !== 'x' || !r.name) return;
     const it = rec(r.name, r.icon);
     if (!it) return;
     if (r.id !== it.key) { r.id = it.key; touched = true; }
-    it.get.events.push({ ...where, how, n: r.n || 1 });
+    it.get.events.push({ ...where, how, n: r.n || 1, ...(steal ? { steal: 1 } : {}) });
   };
   for (const b of d.battles || []) for (const [label, rewards] of b.challenges || []) for (const r of rewards || []) give(r, `${b.name}: ${label}`);
+  for (const b of d.battles || []) for (const x of b.bosses || []) { for (const r of x.steal || []) give(r, `${b.name}: steal from ${x.name}`, true); for (const r of x.stealRare || []) give(r, `${b.name}: steal from ${x.name} (rare)`, true); }
   for (const m of d.raid?.milestones || []) for (const r of m.rewards || []) give(r, `Score reward at ${m.points.toLocaleString('en-GB')} points`);
   if (d.raid?.coin) give(d.raid.coin, d.raid.coin.perCoin ? `Raid coin: 1 for every ${d.raid.coin.perCoin} points` : 'Raid coin');
   if (touched) write(p, d);
@@ -210,6 +211,7 @@ for (const f of fs.existsSync(ouDir) ? fs.readdirSync(ouDir) : []) {
 /* ---------- write the pages ---------- */
 const outDir = path.join(OFF, 'items');
 fs.mkdirSync(outDir, { recursive: true });
+for (const f of fs.readdirSync(outDir)) if (!items.has(f.replace(/\.json$/, ''))) fs.rmSync(path.join(outDir, f)); // pages of an earlier build that nothing gives any more, or that turned out to be ours (282 on 2026-12-21)
 const index = { fields: ['name', 'kind', 'icon'], rows: {} };
 for (const it of items.values()) {
   // one line per place: the same event or shop named once, with its counts kept apart
@@ -251,6 +253,27 @@ for (const f of fs.readdirSync(path.join(OFF, 'items'))) {
   if (shops.length) addRows(to.shops ??= [], shops);
   if (more.length) addRows(to.more ??= [], more);
   if (shops.length || more.length) { to.alias = d.key; fragJoined++; }
+}
+// what the offline app's battles give, on our own items' pages: one row per event, the newest first (2026-12-21: 1,428 items had
+// no offline source at all although an event page listed them). First-clear rewards are there already (ffbe-offline.mjs)
+{
+  const per = new Map(), KEEP = 24;
+  const put = (id, type, area, line, n) => { const k = `${id}|${type}|${area}`; const e = per.get(k) || { id, type, area, lines: [], n: 0 }; e.lines.push(line); e.n += n || 1; per.set(k, e); };
+  for (const f of fs.readdirSync(evDir)) {
+    const d = read(path.join(evDir, f)), area = String(d.area);
+    for (const b of d.battles || []) {
+      for (const [label, rs] of b.challenges || []) if (label !== 'First clear') for (const r of rs) if (r.k === 'i' && itemIdx.rows[r.id]) put(r.id, 'Quest reward', area, `${b.name}: ${label}`, r.n);
+      for (const x of b.bosses || []) for (const [l, rare] of [[x.steal, ''], [x.stealRare, ' (rare)']]) for (const r of l || []) if (r.k === 'i' && itemIdx.rows[r.id]) put(r.id, 'Steal', area, `${b.name}: from ${x.name}${rare}`, 1);
+    }
+  }
+  const byItem = Map.groupBy(per.values(), e => e.id); let n = 0;
+  for (const [id, l] of byItem) {
+    l.sort((a, b) => String(evByArea.get(b.area)?.release || '').localeCompare(String(evByArea.get(a.area)?.release || '')) || a.area.localeCompare(b.area));
+    // (a steal has no total: it is a chance)
+    const rows = l.slice(0, KEEP).map(e => [e.type, evByArea.get(e.area)?.name || e.area, e.lines[0] + (e.lines.length > 1 ? ` and ${e.lines.length - 1} more` : ''), e.type === 'Steal' ? 1 : e.n]);
+    addRows((src2[id] ??= {}).more ??= [], rows); n += rows.length;
+  }
+  console.log('battle rewards and steals on item pages:', byItem.size, 'items,', n, 'rows');
 }
 write(srcPath, src2);
 console.log('offline-numbered unit fragments joined to the game fragment:', fragJoined, '· rows added', fragRows);

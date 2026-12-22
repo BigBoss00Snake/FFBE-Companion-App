@@ -16,7 +16,9 @@ const clean = s => String(s || '').replace(/\u001a/g, '').replace(/<br\s*\/?>/gi
 
 /* every English name -> its names in the language, by how often that pairing is found (a name can have two) */
 const pairs = { ja: new Map(), id: new Map() };
-const add = (l, en, x, w = 1) => { en = clean(en); x = clean(x); if (!en || !x || en === x || CJK.test(en) || (l === 'ja' && !/[\u3040-\u30ff\u3400-\u9fff]|^[\x20-\x7e\uff01-\uff5e\u2013-\u2fff★【】]+$/.test(x))) return; const m = pairs[l].get(en) || new Map(); m.set(x, (m.get(x) || 0) + w); pairs[l].set(en, m); };
+// a boss's EX difficulty is "デウスEX" in Japanese and plain "Deus" in English: without the EX it is the boss's name (2026-12-21)
+const noEx = (en, ja) => (/EX$/.test(ja || '') && !/EX/i.test(en || '') ? ja.replace(/\s*EX$/, '') : ja);
+const add = (l, en, x, w = 1) => { if (l === 'ja') x = noEx(en, x); en = clean(en); x = clean(x); if (!en || !x || en === x || CJK.test(en) || (l === 'ja' && !/[\u3040-\u30ff\u3400-\u9fff]|^[\x20-\x7e\uff01-\uff5e\u2013-\u2fff★【】]+$/.test(x))) return; const m = pairs[l].get(en) || new Map(); m.set(x, (m.get(x) || 0) + w); pairs[l].set(en, m); };
 // Indonesian: the official strings
 const ID = 6;
 for (const f of ['units', 'items', 'equipment', 'materia', 'dungeons', 'worlds', 'expeditions', 'enhancements', 'summons']) for (const r of Object.values(dm('gl', f))) { const a = r?.strings?.names || r?.strings?.name || (Array.isArray(r?.names) ? r.names : null); if (a?.[0] && a[ID]) add('id', a[0], a[ID]); }

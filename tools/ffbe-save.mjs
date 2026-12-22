@@ -8,6 +8,7 @@
 // campaign.json  the story in game order (world > region > area > dungeon > mission, with each mission's
 //                challenge count) and the event areas of the Dimensional Vortex, linked to event pages.
 // Nothing here reads a save: saves are only ever read in the reader's browser.
+import { offlineIds } from './eo-ids.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -120,6 +121,13 @@ async function cmdBuild() {
     }
     log('save-map: Exvius Offline unit table', off.size, 'own ids,', named, 'matched to units here');
   }
+  // the ids the offline build matched by compendium number (tools/ffbe-offline.mjs), for those no name matched: "Moon-Guided
+  // Paladin Cecil" is our "Moonlit Guided Paladin Cecil" (four units of a player's save were unknown, 2026-12-21)
+  if (mstText) {
+    const by = await readJson(path.join(CACHE, 'offline', 'unit-ids.json'), {}), had = Object.keys(units).length;
+    for (const l of mstText.split('\n').filter(l => l.trim())) { const r = JSON.parse(l), id = r['3HriTp6B'], uid = by[id]; if (!uid || units[id] || !idx.rows[uid]) continue; units[id] = [uid, +r['9fW0TePj'] === 7 ? (r['5Mgpv8hJ'] === '2' ? 'NV+' : 'NV') : `${r['9fW0TePj']}★`]; }
+    log('save-map: matched by compendium number', Object.keys(units).length - had);
+  }
   // unit enhancements ("upgrades"): a save records each as old skill id -> new skill id. Name each new id and its step
   // (+1, +2: the order of the enhancements that share an old skill), for the Account page's "My units".
   // Upgrades chain: +1 turns the base skill into a new one, and +2 starts from +1's new skill. So the step of a new id
@@ -136,7 +144,7 @@ async function cmdBuild() {
   const step = (id, seen = 0) => (oldOf.has(id) && seen < 10 ? 1 + step(oldOf.get(id), seen + 1) : 0);
   for (const [n, name] of nameOf) up[n] = [name, step(n)];
   for (const [n, name, plus] of eoUps) up[n] = [name, plus];
-  await fs.writeFile(path.join(DATA, 'save-map.json'), JSON.stringify({ units, up }));
+  await fs.writeFile(path.join(DATA, 'save-map.json'), JSON.stringify({ units, up, ids: (({ e, m, v }) => ({ e, m, v }))(offlineIds(ROOT)) })); // ids: equipment (e), materia (m) and vision cards (v) under the app's own numbers
   log('save-map: upgrades named', Object.keys(up).length);
   log('save-map: forms', forms, '· units', Object.keys(idx.rows).length, '· aliases (NV+ and Japan ids)', aliases);
 

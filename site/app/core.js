@@ -195,6 +195,7 @@ export const fmt = {
   compact(n) {
     if (LANG === 'ja' && n >= 1e4) return n >= 1e8 ? `${+(n / 1e8).toFixed(1)}億` : `${+(n / 1e4).toFixed(1)}万`;
     if (LANG === 'id' && n >= 1e3) { const [d, u] = n >= 1e9 ? [1e9, 'M'] : n >= 1e6 ? [1e6, 'jt'] : [1e3, 'rb']; return `${String(+(n / d).toFixed(1)).replace('.', ',')} ${u}`; } // miliar, juta, ribu
+    if (n >= 1e12) return `${+(n / 1e12).toFixed(2)}T`;
     if (n >= 1e9) return `${+(n / 1e9).toFixed(1)}B`; // boss HP runs to billions: 3.6B, not 3600M
     if (n >= 1e6) return `${(n / 1e6).toFixed(n % 1e6 ? 1 : 0)}M`;
     if (n >= 1e3) return `${(n / 1e3).toFixed(n % 1e3 ? 1 : 0)}k`;

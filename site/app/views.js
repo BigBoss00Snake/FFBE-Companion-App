@@ -128,7 +128,8 @@ function oddsCalc(p, who, o = {}) {
       h('div.calc-ctl', out, top > 1 && !plan.once ? [range, h('div.calc-steps', step(-plan.jump), step(-1), step(1), step(plan.jump))] : null)),
     meter, sub),
     h('details.goals-wrap', { open: true }, h('summary', plan.stages ? 'Your chance as you go' : 'Pulls needed for each chance'), table),
-    h('p.fine', `Each pull is independent at ${fmt.pct(p)}. ${plan.note}`));
+    h('p.fine', `Each pull is independent at ${fmt.pct(p)}. ${plan.note}`),
+    plan.after ? h('p.fine', plan.after) : null);
 }
 
 /* ---------- small cards ---------- */

@@ -7,6 +7,7 @@
 //
 // Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author (Elvlin),
 // to help keep this companion's information up to date. Every page that uses them credits the project.
+import { offlineIds } from './eo-ids.mjs';
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -164,6 +165,8 @@ async function cmdBuild() {
       offIds[id] = site; unitOfEntry[id] = site; entryRarity[id] ??= +r['9fW0TePj'] || undefined;
     }
     log(`offline-only unit ids matched to site units by compendium: ${Object.keys(offIds).length}`);
+    // for the save importer (ffbe-save.mjs): until 2026-12-21 it did not know these, and a save's units were left out
+    await fs.writeFile(path.join(ROOT, 'tools', 'cache', 'offline', 'unit-ids.json'), JSON.stringify(offIds));
   }
   const label = {};
   for (const [k, v] of Object.entries(repair.labels || {})) label[k.replace('MST_UNIT_NAME_', '')] = v;
@@ -212,7 +215,8 @@ async function cmdBuild() {
     return { rows: out.filter(r => named(r.unit)), approx };
   }
   const KIND = { 10: 'unit', 20: 'i', 21: 'e', 22: 'm', 23: 'i' };
-  const itemKey = (kind, id) => { const p = KIND[kind]; if (!p || p === 'unit') return null; const k = `${p}${id}`; return itemIdx.rows[k] ? k : null; };
+  const ALIAS = offlineIds(ROOT); // the app's own numbers for things we have (tools/eo-ids.mjs)
+  const itemKey = (kind, id) => { const p = KIND[kind]; if (!p || p === 'unit') return null; const k = `${p}${(+kind !== 23 && ALIAS[p]?.[id]) || id}`; return itemIdx.rows[k] ? k : null; }; // (23: key items count on their own)
   // items only the offline app has (its exchange tickets, raid coins) are named by tools/eo-items.mjs, which runs later:
   // its last output names them here, and the next round of the build settles it ("FFV Special Exchange Ticket (May
   // 2025)" instead of "Item 882000170" under Journey Seeker Bartz's shop, 2026-12-17)
@@ -231,7 +235,7 @@ async function cmdBuild() {
     if (k === 'friend_point') return `${Number(c.amount).toLocaleString('en-US')} Friend Points`;
     if (k === 'free') return 'Free';
     const id = c.item_id || c.id;
-    return `${c.amount || 1} × ${itemIdx.rows[`i${id}`]?.[0] || `ticket ${id}`}`;
+    return `${c.amount || 1} × ${itemIdx.rows[itemKey(20, id)]?.[0] || `ticket ${id}`}`;
   };
 
   /* ---------- banners ---------- */
@@ -528,7 +532,9 @@ async function cmdBuild() {
     if (!key && manualByArea.has(String(e.area)) && !claimed.has(manualByArea.get(String(e.area)))) { key = manualByArea.get(String(e.area)); claimed.add(key); looseHits.push(`${e.name} → ${key} (approved link)`); }
     if (!key) { const l = byLoose.get(loose(e.name || e.banner_title || '')); if (l && !claimed.has(l)) { key = l; claimed.add(l); looseHits.push(`${e.name} → ${l}`); } }
     // ends: a time-limited event (v0.2.6's Twinkling Treant, 10-31 Dec 2026); every other Vortex event stays open
-    const where = whereOf(e.area);
+    // no folder in the tree: the archive's own tab (vortex_tab, 2026-12-21: 57 events). It agrees with the tree wherever both
+    // name one, except 0, which it also gives to events the tree has on other tabs
+    const inTree = whereOf(e.area), where = inTree.length ? inTree : e.vortex_tab > 0 && VORTEX_TABS[e.vortex_tab] ? [VORTEX_TABS[e.vortex_tab]] : [];
     const out = { area: e.area, name: e.name, group: e.group || 'other', release: e.release || null, ends: e.ends || null, kind: e.kind || null, collab: e.collaboration || null, key, ...(where.length ? { where } : {}) };
     // an event with no page of ours gets its own offline page: the Vortex banner (fetched from the data packs with
     // tools/remote-zip.py getmany, see README) and the rewards the offline app records for it

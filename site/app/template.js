@@ -22,10 +22,10 @@ export const TEMPLATES = {
       awaken: 'arr', banners: 'arr', shops: 'arr', related: 'arr', sources: '?arr', wikiRoles: 'arr', roleSources: 'arr', kit: '?obj|null', cats: 'arr', only: '*str', magicLevels: '*obj', from: '*arr' },
     of: {
       forms: { id: '!str', label: '!str', rarity: 'num', still: '?str|null', anim: '?str|null', stillFoot: 'num', animFoot: 'num|null', idle: '?str|null', idleFoot: 'num|null', battle: '?str|null', battleFoot: 'num|null',
-        x: '*obj', idleX: '*num', animX: '*num', battleX: '*num', stillX: '*num', stats: '?obj|null', pots: 'obj|null', lbId: 'any|null', leader: 'str|null', slots: 'num|null', hits: 'num|null', resist: 'obj', ex: 'arr' },
+        x: '*obj', idleX: '*num', animX: '*num', battleX: '*num', stillX: '*num', stats: '?obj|null', pots: 'obj|null', lbId: 'any|null', lbAlt: '*arr', lbEls: '*arr', leader: 'str|null', slots: 'num|null', hits: 'num|null', resist: 'obj', ex: 'arr' },
       skills: { name: '!str', type: 'str', rarity: 'any|null', level: 'num|null', mp: 'num|null', atk: '*str', school: '*str', el: '*arr', ic: '*str', effects: 'arr', from: '*str' },
       enhancements: { skill: '!str', steps: 'arr', id: '*str', type: '*str', was: '*arr' },
-      awaken: { to: '!str', from: 'str', gil: 'num', needs: 'arr' },
+      awaken: { to: '!str', from: 'str', gil: 'num', needs: 'arr', gives: '*arr' },
       trust: { key: 'str|null', name: '!str', icon: '?str|null', kind: 'str' },
       latent: { name: '!str', ic: '*str', effects: 'arr', ep: 'num|null', gil: 'num|null' },
       banners: { key: '!str', server: 'str', date: 'str', until: 'str|null', others: 'num', nvs: 'any|null' },
