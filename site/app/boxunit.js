@@ -293,7 +293,7 @@ function morePanel(r) {
     const x = M[k], rng = x.top !== x.total ? `${x.total}–${x.top}` : String(x.total), plus = unit && k !== 'evadeP' && k !== 'evadeM' ? '+' : '', full = x.cap && x.total >= x.cap;
     const past = x.cap && x.total > x.cap; // "750% / 300%": more than counts
     return tile(h('span', label), !x.total ? '–' : past ? `${rng}${unit} / ${x.cap}${unit}` : `${plus}${rng}${unit}`, !x.total ? 'none' : past ? 'over' : full ? 'full' : null, x.parts.length
-      ? [h('p.more-cap', x.cap ? [`Limit: ${x.cap}${unit}. `, x.total > x.cap ? `${x.total - x.cap}${unit} wasted.` : full ? 'Full.' : `${x.cap - x.total}${unit} left.`] : null, x.best && x.parts.length > 1 ? ' Only the highest counts: magic evasion does not add up.' : null), fromList(x.parts, y => `${plus}${y.v}${y.v2 ? `–${y.v2}` : ''}${unit}`)]
+      ? [h('p.more-cap', x.cap ? [`Limit: ${x.cap}${unit}. `, x.total > x.cap ? `${x.total - x.cap}${unit} wasted.` : full ? 'Full.' : `${x.cap - x.total}${unit} left.`] : null, x.best && x.parts.length > 1 ? h('span', ' Only the highest counts: magic evasion does not add up.') : null), fromList(x.parts, y => `${plus}${y.v}${y.v2 ? `–${y.v2}` : ''}${unit}`)]
       : h('p.dim.small', 'Nothing on this build gives it.'));
   });
   const kills = M.kill.map(x => tile(h('span', x.race), x.p.use === x.m.use ? `+${x.p.use}%` : [x.p.use, x.m.use].map((v, i) => (v ? `${i ? 'Magic' : 'Physical'} +${v}%` : null)).filter(Boolean).join(' · '), x.p.full || x.m.full ? 'full' : null,

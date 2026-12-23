@@ -1,4 +1,4 @@
-// i18n.js: the site in other languages (owner, 2026-12-18): English (the source), Japanese, Bahasa Indonesia.
+// i18n.js: the site in other languages (owner, 2026-12-18): English (the source), Japanese, Bahasa Indonesia, Spanish.
 // The code keeps its English; text is translated where it goes onto the page (core.js h() and put()), so a sentence is
 // translated whole, with its numbers, names and inner elements in place:
 //   site/lang/<l>.json                  the app's own words: { "Show all {0} units": "…{0}…", "On <0>." : "…<0>…" }
@@ -6,7 +6,7 @@
 //   data/lang/<l>/names.json            names from the game itself, official (tools/ffbe-lang.mjs)
 //   site/app/fx-lang.js, fx-lines.js     effect lines ("Increase ATK by 20%"), by rule
 // What has no translation stays in English. trMisses() lists those seen, for tools/lang-crawl.py.
-export const LANGS = [['en', 'English', 'EN'], ['ja', '日本語', 'JA'], ['id', 'Bahasa Indonesia', 'ID']];
+export const LANGS = [['en', 'English', 'EN'], ['ja', '日本語', 'JA'], ['id', 'Bahasa Indonesia', 'ID'], ['es', 'Español', 'ES']];
 export let LANG = 'en';
 const KEY = 'lang';
 try { const q = new URLSearchParams(location.search).get('lang'), v = q || localStorage.getItem(KEY); if (LANGS.some(l => l[0] === v)) LANG = v; } catch { /* private mode */ }
@@ -68,27 +68,29 @@ export function tr(s) {
 }
 // what a short pattern ("{0} of {1}", "for {0}") may take as its value: a number, a tag, or a text with a translation, so that it
 // never cuts a name in two ("Tower of Flames")
-const value = v => !LATIN.test(v) || /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(v) || /^[+\-×]?\d[\d.,/–-]*[%x★]?$/.test(v) || /^(?:<\d+>\s*)+$/.test(v) || find(v.trim(), 4) != null;
+const value = v => !LATIN.test(v) || /^\d{1,2} (?:de )?\p{L}+ (?:de )?\d{4}$/u.test(v) || /^[+\-×]?\d[\d.,/–-]*[%x★]?$/.test(v) || /^(?:<\d+>\s*)+$/.test(v) || find(v.trim(), 4) != null;
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const STAT = { ja: { ATK: '攻撃', DEF: '防御', MAG: '魔力', SPR: '精神' }, id: {} };
-const KIND = { ja: { Event: 'イベント', Quest: 'クエスト', Challenge: 'チャレンジ', Trial: '試練', Colosseum: 'コロシアム', Expedition: '遠征', 'Silver Chest': '銀の宝箱', Item: 'アイテム' }, id: { Event: 'Event', Quest: 'Quest', Challenge: 'Tantangan', Trial: 'Trial', Colosseum: 'Colosseum', Expedition: 'Ekspedisi', 'Silver Chest': 'Peti perak', Item: 'Item' } };
+export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const STAT = { ja: { ATK: '攻撃', DEF: '防御', MAG: '魔力', SPR: '精神' }, id: {}, es: { HP: 'VIT', MP: 'PM', ATK: 'ATQ', SPR: 'ESP' } };
+const KIND = { ja: { Event: 'イベント', Quest: 'クエスト', Challenge: 'チャレンジ', Trial: '試練', Colosseum: 'コロシアム', Expedition: '遠征', 'Silver Chest': '銀の宝箱', Item: 'アイテム' }, id: { Event: 'Event', Quest: 'Quest', Challenge: 'Tantangan', Trial: 'Trial', Colosseum: 'Colosseum', Expedition: 'Ekspedisi', 'Silver Chest': 'Peti perak', Item: 'Item' }, es: { Event: 'Evento', Quest: 'Misión', Challenge: 'Desafío', Trial: 'Prueba', Colosseum: 'Coliseo', Expedition: 'Expedición', 'Silver Chest': 'Cofre de plata', Item: 'Objeto' } };
 // texts put together by a rule: dates, stat lists, amounts, a name with a number or a date behind it
 function made(t, deep) {
   let m, x;
-  if ((m = /^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/.exec(t)) && MON.includes(m[1])) return LANG === 'ja' ? `${m[3]}年${MON.indexOf(m[1]) + 1}月${m[2]}日` : `${m[2]} ${BULAN[MON.indexOf(m[1])]} ${m[3]}`;
-  if ((m = /^(\d{4}) ([A-Z][a-z]{2})$/.exec(t)) && (x = MON.findIndex(n => n.startsWith(m[2]))) >= 0) return LANG === 'ja' ? `${m[1]}年${x + 1}月` : `${BULAN[x].slice(0, 3)} ${m[1]}`;
+  if ((m = /^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/.exec(t)) && MON.includes(m[1])) return LANG === 'ja' ? `${m[3]}年${MON.indexOf(m[1]) + 1}月${m[2]}日` : LANG === 'es' ? `${m[2]} de ${MESES[MON.indexOf(m[1])]} de ${m[3]}` : `${m[2]} ${BULAN[MON.indexOf(m[1])]} ${m[3]}`;
+  if ((m = /^(\d{4}) ([A-Z][a-z]{2})$/.exec(t)) && (x = MON.findIndex(n => n.startsWith(m[2]))) >= 0) return LANG === 'ja' ? `${m[1]}年${x + 1}月` : LANG === 'es' ? `${MESES[x].slice(0, 3)} ${m[1]}` : `${BULAN[x].slice(0, 3)} ${m[1]}`;
   if (/^(?:[A-Z][A-Za-z ]*? ?[+-]\d[\d,.]*%?(?:, | |$))+$/.test(t)) { // "ATK+130 MAG+130", "Fire +20%"
     let bad = false; const y = t.replace(/([A-Z][A-Za-z ]*?)( ?[+-]\d[\d,.]*%?)/g, (_, n, v) => { const w = STAT[LANG]?.[n] ?? (/^[A-Z]{2,3}$/.test(n) ? n : find(n, 4)); if (w == null) bad = true; return w + (LANG === 'ja' ? v.trim() : v); }); if (!bad) return y;
   }
-  if ((m = /^([\p{Lu}\d].*) (shop|sprite|per pull)$/u.exec(t))) { const n = find(m[1], 4) ?? m[1]; return LANG === 'ja' ? n + { shop: 'のショップ', sprite: 'のスプライト', 'per pull': '（1回あたり）' }[m[2]] : { shop: `Toko ${n}`, sprite: `Sprite ${n}`, 'per pull': `${n} per pull` }[m[2]]; }
+  if ((m = /^([\p{Lu}\d].*) (shop|sprite|per pull)$/u.exec(t))) { const n = find(m[1], 4) ?? m[1]; return LANG === 'ja' ? n + { shop: 'のショップ', sprite: 'のスプライト', 'per pull': '（1回あたり）' }[m[2]] : LANG === 'es' ? { shop: `Tienda de ${n}`, sprite: `Sprite de ${n}`, 'per pull': `${n} por tirada` }[m[2]] : { shop: `Toko ${n}`, sprite: `Sprite ${n}`, 'per pull': `${n} per pull` }[m[2]]; }
   if (deep > 3) return null;
-  if ((m = /^\((Event|Quest|Challenge|Trial|Colosseum|Expedition|Silver Chest|Item)\) (.+)$/.exec(t))) return `${LANG === 'ja' ? `（${KIND.ja[m[1]]}）` : `(${KIND.id[m[1]]}) `}${find(m[2], deep + 1) ?? m[2]}`; // where a thing comes from; the name stays when it has no official form
+  if ((m = /^\((Event|Quest|Challenge|Trial|Colosseum|Expedition|Silver Chest|Item)\) (.+)$/.exec(t))) return `${LANG === 'ja' ? `（${KIND.ja[m[1]]}）` : `(${KIND[LANG][m[1]]}) `}${find(m[2], deep + 1) ?? m[2]}`; // where a thing comes from; the name stays when it has no official form
   if ((m = /^(.+) \(([^()]+)\)$/.exec(t))) { const a = find(m[1], deep + 1), b = find(m[2], deep + 1); if (a != null && b != null) return LANG === 'ja' ? `${a}（${b}）` : `${a} (${b})`; } // "Metal Pipe (ATK +60%)": a source and its skill
-  if ((m = /^(.+) \((\d+) total\)$/.exec(t))) return `${find(m[1], deep + 1) ?? m[1]}${LANG === 'ja' ? `（全${m[2]}）` : ` (total ${m[2]})`}`;
+  if ((m = /^(.+) \((\d+) total\)$/.exec(t))) return `${find(m[1], deep + 1) ?? m[1]}${LANG === 'ja' ? `（全${m[2]}）` : LANG === 'es' ? ` (${m[2]} en total)` : ` (total ${m[2]})`}`;
   if ((m = /^([+×]?\d[\d,.]*(?: [×x])?) (.+)$/.exec(t)) && !/, | and | [·›] /.test(m[2]) && (x = find(m[2], deep + 1)) != null) return `${m[1]} ${x}`;
-  if ((m = /^(.+?)((?: \(\d[\d,]*\)| \[[\d/]+\]| \(\d+\/\d+(?:\/\d+)?\)| \d+\/\d+(?:\/\d+)?| Lv\. ?\d+| - \d+F| ×?\d+)+)$/.exec(t)) && (x = find(m[1], deep + 1)) != null) return x + m[2].replace('Lv. ', 'Lv');
+  if ((m = /^(.+?)((?: \(\d[\d,]*\)| \[[\d/]+\]| \(\d+\/\d+(?:\/\d+)?\)| \d+\/\d+(?:\/\d+)?| Lv\. ?\d+| - \d+F| ×?\d+)+)$/.exec(t)) && !/ [·›] /.test(m[1]) && (x = find(m[1], deep + 1)) != null) return x + m[2].replace('Lv. ', 'Lv');
   return null;
 }
+const andList = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${/^h?[ií](?!e)/i.test(l.at(-1)) ? 'e' : 'y'} ${l.at(-1)}`);
 // (a value in quotes is what the reader typed: it stays as typed)
 function find(t, deep) {
   const u = ui.get(t); if (u !== undefined) return u;
@@ -102,13 +104,13 @@ function find(t, deep) {
   if (/^– /.test(t)) { const x = find(t.slice(2), deep + 1); if (x != null) return `– ${x}`; }
   if (/^[·›] /.test(t)) { const x = find(t.slice(2), deep + 1); if (x != null) return (LANG === 'ja' && t[0] === '·' ? '・' : t.slice(0, 2)) + x; }
   if (/^[:.] /.test(t)) { const x = find(t.slice(2), deep + 1); if (x != null) return (LANG === 'ja' ? { ':': '：', '.': '。' }[t[0]] : t.slice(0, 2)) + x; }
-  if (t.includes(' and ') && t.length < 160) { const l = t.split(/, | and /), x = l.map(p => (LATIN.test(p) ? find(p, 4) : p)); if (x.every(v => v != null)) return LANG === 'ja' ? x.join('、') : x.length > 2 ? `${x.slice(0, -1).join(', ')}, dan ${x.at(-1)}` : x.join(' dan '); }
+  if (t.includes(' and ') && t.length < 160) { const l = t.split(/, | and /), x = l.map(p => (LATIN.test(p) ? find(p, 4) : p)); if (x.every(v => v != null)) return LANG === 'ja' ? x.join('、') : LANG === 'es' ? andList(x) : x.length > 2 ? `${x.slice(0, -1).join(', ')}, dan ${x.at(-1)}` : x.join(' dan '); }
   if (t.includes(' & ')) { const l = t.split(' & '), x = l.map(p => (LATIN.test(p) ? find(p, deep + 1) : p)); if (x.some(v => v != null)) return x.map((v, i) => v ?? l[i]).join(LANG === 'ja' ? '＆' : ' & '); } // a banner's units
   if (t.includes(', ')) { const l = t.split(', '), x = l.map(p => (LATIN.test(p) ? find(p, deep + 1) : p)); if (x.every(v => v != null)) return x.join(LANG === 'ja' ? '、' : ', '); }
   return null;
 }
 // a value inside a sentence: what the reader typed stays as typed (it stands in quotes)
-const part = v => (LATIN.test(v) ? tr(v) : LANG === 'id' && /^[+-]?\d{1,3}(?:,\d{3})+$/.test(v) ? v.replace(/,/g, '.') : v); // 2,000 is 2.000 in Indonesian
+const part = v => (LATIN.test(v) ? tr(v) : (LANG === 'id' || LANG === 'es') && /^[+-]?\d{1,3}(?:,\d{3})+$/.test(v) ? v.replace(/,/g, '.') : v); // 2,000 is 2.000 in Indonesian and Spanish
 
 /* ---------- a sentence with elements in it ---------- */
 // kids: strings and nodes, in order -> the same, translated as one sentence and in the language's order

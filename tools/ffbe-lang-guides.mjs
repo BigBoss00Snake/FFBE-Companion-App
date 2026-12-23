@@ -12,7 +12,7 @@ function through(g, fn) {
   const all = x => (typeof x === 'string' ? (worded(x) ? fn(x) : x) : Array.isArray(x) ? x.map(all) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, all(v)])) : x);
   return { ...g, title: fn(g.title), summary: fn(g.summary), tags: (g.tags || []).map(fn), body: all(g.body), links: (g.links || []).map(([t, u]) => [fn(t), u]) };
 }
-const LANGS = ['ja', 'id'], file = l => path.join(ROOT, 'tools', 'lang', `handbook.${l}.json`), T = Object.fromEntries(LANGS.map(l => [l, fs.existsSync(file(l)) ? J(file(l)) : {}]));
+const LANGS = ['ja', 'id', 'es'], file = l => path.join(ROOT, 'tools', 'lang', `handbook.${l}.json`), T = Object.fromEntries(LANGS.map(l => [l, fs.existsSync(file(l)) ? J(file(l)) : {}]));
 if (process.argv.includes('--list')) {
   const list = new Map(); for (const c of index.cats) { list.set(c.id, 'section name'); list.set(c.blurb, 'section'); }
   for (const g of guides) through(g, s => { if (!list.has(s)) list.set(s, g.id); return s; });

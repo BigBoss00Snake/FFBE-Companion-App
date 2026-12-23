@@ -406,16 +406,17 @@ docker run --rm -v "%CD%:/work" -w /work node:22-alpine node --max-old-space-siz
 Guides to the game's systems (chaining, damage, pots, awakening, crafting…), with a search, "Continue reading", recommended guides and category tabs; guides are also in the main search ("Handbook guides"). Each guide is a reviewed JSON file in `tools/handbook/<id>.json` (`_meta.json`: categories, recommended, start-here). `tools/ffbe-handbook.mjs` (build step "handbook", before "search") checks them (shape, site links, sources in `tools/cache/wiki/handbook-sources.json`, and every number of a wiki-based guide must appear in its sources) and writes `data/handbook.json` + `data/handbook/<id>.json`. Adding a guide: fetch its wiki pages into handbook-sources.json, write the JSON, run the step. The page is `site/app/handbook.js`.
 
 ## Languages (2026-12-18)
-The globe in the header: English (default), Japanese, Bahasa Indonesia. The choice is kept in the browser; `?lang=ja` opens a language directly. The code stays in English; text is translated where it goes onto the page (`site/app/i18n.js`, called by `h()` and `put()` in `core.js`). What has no translation stays in English.
+The globe in the header: English (default), Japanese, Bahasa Indonesia, Spanish. The choice is kept in the browser; `?lang=ja` opens a language directly. The code stays in English; text is translated where it goes onto the page (`site/app/i18n.js`, called by `h()` and `put()` in `core.js`). What has no translation stays in English.
 
 | What | Where | Made by |
 |---|---|---|
 | The app's own words | `site/lang/<l>.json`: `{ "Show {0} units": "…{0}…" }`, `{0}` a value, `<0>` an element in the sentence | written and reviewed; `tools/lang/work` → `node tools/lang-merge.mjs <l>` |
-| Names and item descriptions | `data/lang/<l>/names.json`, `desc/` | `tools/ffbe-lang.mjs`, official texts only: the Japan game's tables, the Global game's own Indonesian |
+| Names and item descriptions | `data/lang/<l>/names.json`, `desc/` | `tools/ffbe-lang.mjs`, official texts only: the Japan game's tables, the Global game's own Indonesian and Spanish |
 | Effect lines ("Increase ATK by 20% …") | `site/app/fx-lines.js` (sentences), `fx-lang.js` (reader) | by rule; a line with an unknown part stays whole in English |
 | Handbook | `tools/lang/handbook.<l>.json` → `data/lang/<l>/handbook/` | `tools/ffbe-lang-guides.mjs` |
 
-- **Rules and glossaries:** `tools/lang/RULES.md`, `glossary.ja.md`, `glossary.id.md`. Terms come from the game's own texts; the ones that are our choice are marked.
+- **Rules and glossaries:** `tools/lang/RULES.md`, `glossary.ja.md`, `glossary.id.md`, `glossary.es.md`. Terms come from the game's own texts; the ones that are our choice are marked.
+- **What the game holds:** the Global "strings" lists have English, Chinese, Korean, French, German, Spanish, Indonesian and Thai. There is no Italian, in the game or in Exvius Offline (whose own tables are English only): Italian would need a glossary of our own.
 - **After changing a text in the code:** `node tools/lang-extract.mjs` lists the app's texts, `node tools/lang-check.mjs <l>` says what is missing and checks placeholders, numbers, names and glossary.
 - **Drafts without using a plan:** `node tools/lang-draft.mjs <l> <texts.json>` asks a local model (Hy-MT3 7B, Apache 2.0) with the glossary and the five most similar reviewed texts. Start it with `docker run -d --rm --name hy-mt3 -p 127.0.0.1:8090:8080 -v "<model folder>:/m:ro" ghcr.io/ggml-org/llama.cpp:server -m /m/Hy-MT3-7B-Q4_K_M.gguf --jinja -c 4096 --host 0.0.0.0 --port 8080`. Drafts are never final: review every one.
 - **Fixed test of 60 texts:** `node tools/lang-draft.mjs <l> bench [label|placeholder|sentence]`. Closeness on 2026-12-18, Indonesian / Japanese: placeholders 84 / 64, sentences 79 / 66, no marks broken.

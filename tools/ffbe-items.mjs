@@ -13,6 +13,7 @@ import { offlineIds } from './eo-ids.mjs';
 import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { fixDays } from './schedule-years.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'tools', 'cache');
@@ -764,7 +765,7 @@ async function cmdBuild() {
   /* ---------- 6b. events (Global + Japan) and the items they gave ---------- */
   const evJp = await readJson(path.join(CACHE, 'wiki', 'events-jp.json')).catch(() => ({}));
   const schedWt = (await readJson(path.join(CACHE, 'wiki', 'update-schedule.json')).catch(() => ({})))['Update Schedule'] || '';
-  const schedule = parseSchedule(schedWt);
+  const schedule = parseSchedule(fixDays(schedWt).text);
   const bannerFiles = await readJson(path.join(CACHE, 'banners.json')).catch(() => ({}));
   const EV = new Map();
   for (const [title, wt] of [...Object.entries(wikiEvents), ...Object.entries(evJp)]) {

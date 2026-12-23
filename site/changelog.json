@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.1.5",
+    "date": "2026-12-23",
+    "changes": [
+      "Languages: Spanish. The pages and the Handbook are translated, and names, descriptions and effects use the game's own Spanish where it has one.",
+      "My Box: the note that magic evasion does not add up shows in every language.",
+      "The esper pages (how to unlock each esper, its story and its evocation) are now translated in every language.",
+      "Corrected the dates of two Japan banners and their events; one now shows its original artwork."
+    ]
+  },
+  {
     "version": "1.1.4",
     "date": "2026-12-22",
     "changes": [

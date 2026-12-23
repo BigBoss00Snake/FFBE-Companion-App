@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), [l, what, kind] = process.argv.slice(2);
-const NAMES = { id: 'Indonesian', ja: 'Japanese' }, URL_ = process.env.LLM_URL || 'http://127.0.0.1:8090';
+const NAMES = { id: 'Indonesian', ja: 'Japanese', es: 'Spanish (Spain), addressing the reader as tú' }, URL_ = process.env.LLM_URL || 'http://127.0.0.1:8090';
 if (!l || !what) { console.error('usage: node tools/lang-draft.mjs <l> <texts.json | bench [kind]>'); process.exit(1); }
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const marks = s => (s.match(/\{\d+\}|<\d+>/g) || []).sort().join(' ');
@@ -50,11 +50,13 @@ const ask = async (en, pairs) => {
 const numbers = s => (s.replace(/\{\d+\}|<\d+>/g, '').match(/\d+/g) || []).sort().join();
 const fault = (en, x) => (marks(x) !== marks(en) ? 'placeholders' : numbers(x) !== numbers(en) ? 'numbers' : /(.{2,12}?)\1{4,}/.test(x) ? 'repeats itself' : x === en && words(en).size > 2 ? 'left in English' : '');
 const out = {}, flagged = []; let again = 0;
-for (const en of texts) {
+const one = async en => {
   let x = await ask(en, [...alike(en), ...termsIn(en)]), f = fault(en, x);
   if (f) { again++; const y = await ask(en, termsIn(en)); if (!fault(en, y)) { x = y; f = ''; } } // the examples misled it: once more without them
   out[en] = x; if (f) flagged.push(`${f}: ${en.slice(0, 90)}\n     => ${x.slice(0, 120)}`);
-}
+};
+// as many at a time as the server has places for (llama.cpp -np; LLM_JOBS)
+{ const wait = [...texts]; await Promise.all(Array.from({ length: +process.env.LLM_JOBS || 1 }, async () => { while (wait.length) await one(wait.shift()); })); }
 console.log(`${l}: ${texts.length} drafts, ${again} asked twice, ${flagged.length} to look at first`); flagged.forEach(x => console.log('  ' + x));
 if (!bench) { const to = what.replace(/\.json$/, '') + `.${l}.draft.json`; fs.writeFileSync(to, JSON.stringify(out, null, 1)); console.log('written:', to, '(drafts: review every one)'); } else {
   // closeness to the reviewed text: shared runs of 1 to 6 letters, 0 to 100 (as chrF). A direction, not a grade.

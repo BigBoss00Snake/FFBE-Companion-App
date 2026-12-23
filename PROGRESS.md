@@ -1139,7 +1139,7 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 **Released: v1.1.3 (build 16), 2026-12-22**, at the owner's request: commit a8ca1b146, tag v1.1.3. First release built with Gradle 9.9.4 and the Android plugin 9.5.3: both workflows passed. APK signed with the same key as 1.1.2 (certificate SHA-256 a37e9cb9…), versionCode 16, checksum right; `:1.1.3` and `:latest` the same image; live site on 10 routes in Firefox 1536 and Chromium 390 without an error.
 - From here on a new entry goes on top of site/changelog.json.
 
-## Phase 101: deep code review (2026-12-22, not released)
+## Phase 101: deep code review (2026-12-22, released in v1.1.4)
 - [x] **Asked for:** find and fix what earlier passes could not. All green checks before; the bugs were in what the checks don't do: a lost connection, a second copy, a round trip, two quick presses, another time zone.
 - [x] **My Box:** Export and Import lost builds, enhancements, the link to the save, copy ids (saved teams use them) and offline-only units; "Add new units" added one copy per unit (896 of 1,726); "Update" never cleared what the save copy lost; a changed star kept the old form id.
 - [x] **Team Builder:** a shared link mixed in the reader's own event and friend; an event link kept the last event's difficulty; the first slot as leader was forgotten; "Save to the unit" kept the old form id; Undo of auto-pick restores the leader.
@@ -1148,3 +1148,26 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - [x] **Server:** nginx answers a missing file with 404 (was index.html with 200, which hid missing pictures); sw.js never keeps a page as a picture and uses its copy on a 5xx.
 - [x] **Tests kept:** tools/ui-tests/deep-review/ (most failed on v1.1.3; the address and Home tests were not proven on the old code). Changelog entry 1.1.4 on top, date empty; JA and ID done.
 - Backup: `../Backups/2026-12-22 before deep review/`.
+
+## Phase 102: v0.2.13 checked again line by line; data r57; v1.1.4 released (2026-12-22)
+- [x] **Asked for:** make sure everything from v0.2.13 is on the site, then publish.
+- [x] **Right already:** Deus, Miang, their battles, rewards, Lapis, steals, three cards, Xon's abilities, the Season 4 step-ups.
+- [x] **Hotfix r57** (same day, no new version): Deus's NV+ upgrade rule, NV+ messages, the app's world map. Nothing readers see; the pin moved to r57. `eo-update.mjs check` compares versions, so a data hotfix must be looked for in data/latest.json on main.
+- [x] **Missing:** 171 summons stood under "Other", a season the app does not have. They open from inside another summon (step_up_tracks, special_ticket_banners, secondary_offer.source_banner_id): they take its season now, with links both ways. Tips for the Deus battles (tools/eo-battle-tips.json). "Season 1 to 4" is 1 to 5.
+- [x] **Checks:** all records, search, gear, languages, links; 856 page openings, 428 with fields removed, 576 tab presses; live site in Firefox 1536 and Chromium 390.
+- Backup: `../Backups/2026-12-22 before v0.2.13 re-check/`.
+
+**Released: v1.1.4 (build 17), 2026-12-22**, at the owner's request: commit e90faf70c, tag v1.1.4.
+- From here on a new entry goes on top of site/changelog.json.
+
+## Phase 103: Spanish, and a check of the app; v1.1.5 (2026-12-23)
+- [x] **Asked for:** see if anything else needs fixing; get Spanish and Italian glossaries from FFBE Offline and put them in.
+- [x] **Spanish:** official texts from the Global data (13,805 names, 8,392 descriptions), glossary `tools/lang/glossary.es.md`, 361 effect sentences by rule (97.9% of effect lines, no number lost), about 3,300 app texts and the 25 guides, written directly from the official terms.
+- [x] **Italian: no source.** The Global data has 8 languages and Italian is not one; Exvius Offline's own tables are English only. Not made: it would be our own glossary (owner's choice).
+- [x] **Local drafts not used:** Hy-MT3 took about 98 s for 60 texts on the 8 GB card and got meanings wrong in several of the 12 samples.
+- [x] **Fixed for every language:** the magic evasion note, the closing dates line ("Global closed … · Japan closed …"), esper roles, the two Team Builder notes, the Gematsu source line, "That guide isn't here". The matcher took no date with a small month and cut a row that ends in a year.
+- [x] **Checker:** `check.mjs pages` counted the optional battles and team files of an event as errors; not any more. `lang-check.mjs` knows Spanish.
+- [x] **Esper pages:** walkthroughs, stories, dungeon and evocation texts had never been translated, in any language; "Clear Siren's Tower" had even become "Delete …". Written for all three, with the official names where the game has them. Fight names ("Trial of the Fire Beast") have no official Spanish or Indonesian and stay English.
+- [x] **More official names:** a world's regions and areas lie inside the world's record and were never read, and an esper's evocation names likewise: +168 Spanish, +147 Indonesian, +19 Japanese, none changed. Japanese only from the story world, because the two games number event areas differently.
+- [x] **Impossible dates:** the wiki's schedule has "31-Apr-2025" and "31-June-2022". `schedule-years.mjs` (`fixDays`) now picks the day that keeps the list in order: 31 March 2025 (Exvius Offline's banner file, bnr_20250331, says the same) and 30 June 2022. The banner ids changed with them.
+- [x] **Checked after a full rebuild:** 20,588 records, search, gear picker, languages 0 faults; pages 0 problems; missing fields 856 pages, 0; tabs 574 presses, 0 jumps (the last two before the rebuild).

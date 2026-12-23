@@ -53,7 +53,7 @@ export function suggest(X, q, n = 6) {
   return l.filter(t => !in1.has(t.id)).sort((a, b) => b.count - a.count).slice(0, n);
 }
 // "+50%" beside a tag's name, and when it only counts under a condition or for some units
-export const amount = (t, [v, c]) => [v ? `${v > 0 && t.unit !== 'x' ? '+' : ''}${v.toLocaleString(LANG === 'id' ? 'id-ID' : 'en-US')}${t.unit === 'x' && LANG === 'ja' ? '倍' : t.unit}` : '', c === '*' ? '(with a condition)' : c === '!' ? '(some units only)' : ''].filter(Boolean).join(' ');
+export const amount = (t, [v, c]) => [v ? `${v > 0 && t.unit !== 'x' ? '+' : ''}${v.toLocaleString({ id: 'id-ID', es: 'de-DE' }[LANG] || 'en-US')}${t.unit === 'x' && LANG === 'ja' ? '倍' : t.unit}` : '', c === '*' ? '(with a condition)' : c === '!' ? '(some units only)' : ''].filter(Boolean).join(' ');
 // the strongest first: what always counts before what needs a condition
 export const strength = (X, key, ids) => { const own = X.by.get(key); return own ? ids.reduce((n, id) => { const x = own.get(id); return n + (x ? (x[1] ? x[0] * 0.5 : x[0]) + 0.01 : 0); }, 0) : 0; };
 

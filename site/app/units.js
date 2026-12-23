@@ -562,7 +562,7 @@ export async function unitView(id, q = new URLSearchParams()) {
     const others = (f?.lbAlt || []).map(k => x.lbs?.[k]).filter(Boolean); // Limit Bursts the player can switch to in the offline app
     // the element the offline app lets a player switch it to (tools/eo-lb-choice.mjs): the same Limit Burst, another element
     const els = f?.lbEls?.length > 1 ? f.lbEls : null;
-    put(lbBox, lb ? [kitH('lb', others.length ? 'Limit Bursts' : 'Limit Burst'), lbEl(lb), els ? h('p.fine', h('b', 'In Exvius Offline: '), `you can switch its element to ${els.slice(1).map(e => tr(e)).join(LANG === 'ja' ? '・' : ', ').replace(/, ([^,]*)$/, LANG === 'id' ? ' atau $1' : ' or $1')}.`) : null, others.length ? h('p.fine', `You choose which one the unit uses: this, or ${others.length === 1 ? 'the one' : 'one of those'} below.`) : null, ...others.map(lbEl)] : null);
+    put(lbBox, lb ? [kitH('lb', others.length ? 'Limit Bursts' : 'Limit Burst'), lbEl(lb), els ? h('p.fine', h('b', 'In Exvius Offline: '), `you can switch its element to ${els.slice(1).map(e => tr(e)).join(LANG === 'ja' ? '・' : ', ').replace(/, ([^,]*)$/, { id: ' atau $1', es: ' o $1' }[LANG] || ' or $1')}.`) : null, others.length ? h('p.fine', `You choose which one the unit uses: this, or ${others.length === 1 ? 'the one' : 'one of those'} below.`) : null, ...others.map(lbEl)] : null);
     const ab = abListOf(x);
     if (abWrap.firstChild !== ab.list) put(abWrap, ab.list);
     let have = 0;

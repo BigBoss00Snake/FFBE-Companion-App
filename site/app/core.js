@@ -2,7 +2,7 @@
 // Everything game-specific comes from games/<id>/game.json and games/<id>/data/.
 
 import { fill } from './template.js';
-import { tr, trKids, ATTRS, done, LANG } from './i18n.js';
+import { tr, trKids, ATTRS, done, LANG, MESES } from './i18n.js';
 import { descBucket } from './i18n-key.js';
 
 export const G = { id: null, base: '', cfg: null };
@@ -206,9 +206,10 @@ export const fmt = {
     if (!mon || !d) return String(iso);
     if (LANG === 'ja') return `${y}年${m}月${d}日`;
     if (LANG === 'id') { const bl = BULAN[m - 1]; return `${d} ${short ? bl.slice(0, 3) : bl} ${y}`; }
+    if (LANG === 'es') return short ? `${d} ${MESES[m - 1].slice(0, 3)} ${y}` : `${d} de ${MESES[m - 1]} de ${y}`;
     return `${d} ${short ? mon.slice(0, 3) : mon} ${y}`;
   },
-  num: n => (n == null ? '' : LANG === 'id' ? enNum(Number(n)).replace(/[,.]/g, c => (c === ',' ? '.' : ',')) : enNum(Number(n))), // 11.699,5 in Indonesian
+  num: n => (n == null ? '' : LANG === 'id' || LANG === 'es' ? enNum(Number(n)).replace(/[,.]/g, c => (c === ',' ? '.' : ',')) : enNum(Number(n))), // 11.699,5 in Indonesian and Spanish
   pct(p, digits) {
     const v = p * 100;
     const d = digits ?? (v >= 10 ? 1 : v >= 1 ? 1 : 2);
@@ -217,6 +218,7 @@ export const fmt = {
   compact(n) {
     if (LANG === 'ja' && n >= 1e4) return n >= 1e8 ? `${+(n / 1e8).toFixed(1)}億` : `${+(n / 1e4).toFixed(1)}万`;
     if (LANG === 'id' && n >= 1e3) { const [d, u] = n >= 1e9 ? [1e9, 'M'] : n >= 1e6 ? [1e6, 'jt'] : [1e3, 'rb']; return `${String(+(n / d).toFixed(1)).replace('.', ',')} ${u}`; } // miliar, juta, ribu
+    if (LANG === 'es' && n >= 1e3) return n >= 1e6 ? `${fmt.num(+(n / 1e6).toFixed(n >= 1e9 ? 0 : 1))} M` : `${String(+(n / 1e3).toFixed(1)).replace('.', ',')} mil`; // millones: Spanish has no short word for 10^9
     if (n >= 1e12) return `${+(n / 1e12).toFixed(2)}T`;
     if (n >= 1e9) return `${+(n / 1e9).toFixed(1)}B`; // boss HP runs to billions: 3.6B, not 3600M
     if (n >= 1e6) return `${(n / 1e6).toFixed(n % 1e6 ? 1 : 0)}M`;

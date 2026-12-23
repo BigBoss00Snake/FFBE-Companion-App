@@ -210,7 +210,7 @@ const sr = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check-search.m
 const gr = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check-gear.mjs')], { stdio: 'inherit' });
 // the other languages (2026-12-18): placeholders, numbers and names in the texts; no number lost and no English left in an effect line
 let langBad = 0;
-for (const l of ['ja', 'id']) for (const [tool, ...args] of [['lang-check.mjs', l], ['fx-cover.mjs', l, '0']]) {
+for (const l of ['ja', 'id', 'es']) for (const [tool, ...args] of [['lang-check.mjs', l], ['fx-cover.mjs', l, '0']]) {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', tool), ...args], { encoding: 'utf8' }), out = (r.stdout || '').trim().split('\n');
   console.log(out.at(-1)); if (r.status) { langBad++; console.log(out.filter(x => /^FAULT|left:|lost:/.test(x)).slice(0, 8).join('\n') || r.stderr); }
 }

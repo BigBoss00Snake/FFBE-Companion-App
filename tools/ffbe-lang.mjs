@@ -1,7 +1,7 @@
 // ffbe-lang.mjs: the game's own names and descriptions in other languages (owner, 2026-12-18). Nothing here is translated by us:
 //   Japanese   the Japan game's tables (datamine jp, Exvius Offline's F_*_MST)
-//   Indonesian the Global game's official Indonesian, the 7th entry of every "strings" list in the Global datamine
-// Writes, per language, data/lang/<ja|id>/names.json { "English as the site shows it": "name" } with only names the site has, and
+//   Indonesian, Spanish   the Global game's official texts, the 7th and the 6th entry of every "strings" list in the Global datamine
+// Writes, per language, data/lang/<ja|id|es>/names.json { "English as the site shows it": "name" } with only names the site has, and
 // data/lang/<l>/desc/<nn>.json { item key: description } (64 files by a hash of the key).
 // Run after the texts are final.   node tools/ffbe-lang.mjs [-v]
 import fs from 'node:fs';
@@ -15,13 +15,13 @@ const enText = (f, re) => new Map(nd(f).map(r => [re.exec(r.key)?.[1], r.v?.[0]]
 const clean = s => String(s || '').replace(/\u001a/g, '').replace(/<br\s*\/?>/gi, '\n').replace(/[ \u3000]*\n[ \u3000]*/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
 /* every English name -> its names in the language, by how often that pairing is found (a name can have two) */
-const pairs = { ja: new Map(), id: new Map() };
+const pairs = { ja: new Map(), id: new Map(), es: new Map() };
 // a boss's EX difficulty is "デウスEX" in Japanese and plain "Deus" in English: without the EX it is the boss's name (2026-12-21)
 const noEx = (en, ja) => (/EX$/.test(ja || '') && !/EX/i.test(en || '') ? ja.replace(/\s*EX$/, '') : ja);
 const add = (l, en, x, w = 1) => { if (l === 'ja') x = noEx(en, x); en = clean(en); x = clean(x); if (!en || !x || en === x || CJK.test(en) || (l === 'ja' && !/[\u3040-\u30ff\u3400-\u9fff]|^[\x20-\x7e\uff01-\uff5e\u2013-\u2fff★【】]+$/.test(x))) return; const m = pairs[l].get(en) || new Map(); m.set(x, (m.get(x) || 0) + w); pairs[l].set(en, m); };
-// Indonesian: the official strings
-const ID = 6;
-for (const f of ['units', 'items', 'equipment', 'materia', 'dungeons', 'worlds', 'expeditions', 'enhancements', 'summons']) for (const r of Object.values(dm('gl', f))) { const a = r?.strings?.names || r?.strings?.name || (Array.isArray(r?.names) ? r.names : null); if (a?.[0] && a[ID]) add('id', a[0], a[ID]); }
+// Indonesian and Spanish: the official strings. A late record can hold another record's text: the English again is no translation
+const AT = { id: 6, es: 5 };
+for (const f of ['units', 'items', 'equipment', 'materia', 'dungeons', 'worlds', 'expeditions', 'enhancements', 'summons']) for (const r of Object.values(dm('gl', f))) { const a = r?.strings?.names || r?.strings?.name || (Array.isArray(r?.names) ? r.names : null); if (a?.[0]) for (const [l, i] of Object.entries(AT)) if (a[i]) add(l, a[0], a[i]); }
 // Japanese: the same record in both games
 for (const f of ['equipment', 'items', 'materia', 'skills_ability', 'skills_passive', 'skills_magic', 'limitbursts', 'units', 'vision_cards']) { const g = dm('gl', f), j = dm('jp', f); for (const [k, r] of Object.entries(g)) if (j[k]?.name) add('ja', r.strings?.names?.[0] || r.strings?.name?.[0] || r.name, j[k].name); }
 for (const f of ['dungeons', 'summons', 'worlds']) { const g = dm('gl', f), j = dm('jp', f); for (const [k, r] of Object.entries(g)) add('ja', r.names?.[0], j[k]?.names?.[0] || j[k]?.name); }
@@ -45,27 +45,35 @@ for (const f of fs.readdirSync(path.join(DATA, 'units'))) { const u = json(path.
 for (const f of fs.readdirSync(path.join(DATA, 'items'))) { const d = json(path.join(DATA, 'items', f)), k = d.id; shown.add(d.name); own(d.name, d.jpName || d.nameJp || { e: jE, m: jM, i: jI }[d.key[0]]?.[k]?.name); for (const g of d.grants || []) shown.add(g.name); for (const m of d.get?.missions || []) { shown.add(m.quest); for (const w of String(m.where || '').split(' › ')) shown.add(w); shown.add(String(m.how || '').replace(/^Mission: /, '')); } }
 const collect = (o, keys) => { if (Array.isArray(o)) o.forEach(x => collect(x, keys)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (typeof v === 'string' && keys.has(k)) shown.add(v); else if (v && typeof v === 'object') collect(v, keys); };
 const K = new Set(['name', 'title', 'quest', 'label', 'shop', 'shopName', 'currencyName', 'bundle', 'skill', 'where', 'origin', 'game']);
-for (const d of ['visioncards', 'espers', 'offline/events', 'offline/shops', 'offline/items', 'battles', 'team-events', 'events']) { const p = path.join(DATA, d); if (fs.existsSync(p)) for (const f of fs.readdirSync(p)) if (f.endsWith('.json')) { const o = json(path.join(p, f)); collect(o, K); if (o.nameJp || o.jpName) own(o.name || o.title, o.jpName || o.nameJp); for (const b of o.battles || []) for (const c of b.challenges || []) if (Array.isArray(c) && typeof c[0] === 'string') shown.add(c[0]); } }
+for (const d of ['visioncards', 'espers', 'offline/events', 'offline/shops', 'offline/items', 'battles', 'team-events', 'events']) { const p = path.join(DATA, d); if (fs.existsSync(p)) for (const f of fs.readdirSync(p)) if (f.endsWith('.json')) { const o = json(path.join(p, f)); collect(o, K); if (d === 'espers') for (const x of [o.location, ...(o.guide?.up || []).flatMap(u => [u[1], u[2]]), ...(o.ranks || []).map(r => r.evocation?.name)]) if (typeof x === 'string') shown.add(x); if (o.nameJp || o.jpName) own(o.name || o.title, o.jpName || o.nameJp); for (const b of o.battles || []) for (const c of b.challenges || []) if (Array.isArray(c) && typeof c[0] === 'string') shown.add(c[0]); } }
 for (const f of ['events-index', 'summons-index', 'shops', 'offline/events', 'offline/banners-index', 'offline/eo-items', 'expeditions', 'visioncards', 'espers', 'items', 'units', 'campaign']) { const p = path.join(DATA, `${f}.json`); if (!fs.existsSync(p)) continue; const o = json(p); collect(o, K); if (o.fields) for (const k of ['name', 'title', 'nameJp', 'origin']) { const i = o.fields.indexOf(k); if (i >= 0) for (const r of Object.values(o.rows)) if (typeof r[i] === 'string') shown.add(r[i]); } }
 for (const s of json(path.join(DATA, 'skills.json')).rows) shown.add(s[0]);
 { const p = path.join(DATA, 'weapon-enh.json'); if (fs.existsSync(p)) for (const e of json(p).list) shown.add(e.name); }
 
+// a world's regions and their areas ("Realm of the Dragon King") lie inside the world's record. Only for names nothing above gave.
+// Japanese only from the story world (1): the two games number their event areas differently (2026-12-22)
+{ const jw = dm('jp', 'worlds'), late = [], walk = (g, j, story) => { for (const [k, r] of Object.entries(g || {})) { const en = Array.isArray(r?.names) ? r.names[0] : null; if (en && /\p{L}/u.test(en)) { for (const [l, i] of Object.entries(AT)) if (/\p{L}/u.test(r.names[i] || '')) late.push([l, en, r.names[i]]); const x = story && (j?.[k]?.names?.[0] || j?.[k]?.name); if (typeof x === 'string') late.push(['ja', en, x]); } if (r?.subregions) walk(r.subregions, j?.[k]?.subregions, story); } };
+  for (const [k, w] of Object.entries(dm('gl', 'worlds'))) walk(w.regions, jw[k]?.regions, k === '1');
+  // an esper's evocations ("Hellfire") lie inside the esper's record, one for each rank
+  const evo = x => { if (Array.isArray(x) && x.length >= 7 && typeof x[0] === 'string') { if (x[0].length < 40) for (const [l, i] of Object.entries(AT)) if (/\p{L}/u.test(x[i] || '')) late.push([l, x[0], x[i]]); } else if (x && typeof x === 'object') Object.values(x).forEach(evo); };
+  for (const r of Object.values(dm('gl', 'summons'))) evo(r.skill);
+  const had = { ja: new Set(pairs.ja.keys()), id: new Set(pairs.id.keys()), es: new Set(pairs.es.keys()) }; for (const [l, en, x] of late) if (!had[l].has(clean(en))) add(l, en, x); }
 const best = m => [...m].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
 // names the game writes by a rule, from official parts only: the difficulty endings (counted in the tables: 初級 108, 中級 197,
 // 上級 243, 超級 159, 覚醒級 159, 魔人級 95), "… Fragment", "…'s Prism"
 const DIFF = { BGN: '初級', INT: '中級', ADV: '上級', PRO: '超級', ELT: '覚醒級', LGD: '魔人級' };
 
 function made(l, en) {
-  const say = x => { const m = (l === 'ja' && exact.get(x)) || pairs[l].get(x); return m ? best(m) : l === 'id' && unitNames.has(x) ? x : null; }; let m, x;
+  const say = x => { const m = (l === 'ja' && exact.get(x)) || pairs[l].get(x); return m ? best(m) : l !== 'ja' && unitNames.has(x) ? x : null; }; let m, x;
   if (l === 'ja' && (m = /^(.+?) - (BGN|INT|ADV|PRO|ELT|LGD)$/.exec(en)) && (x = say(m[1]))) return `${x}・${DIFF[m[2]]}`;
-  if ((m = /^(.+) Fragment$/.exec(en)) && (x = say(m[1]))) return l === 'ja' ? `${x}の欠片` : `Fragmen ${x}`;
-  if ((m = /^(.+?)'s? Prism$/.exec(en)) && (x = say(m[1]))) return l === 'ja' ? `${x}の輝源` : `Prisma ${x}`;
+  if ((m = /^(.+) Fragment$/.exec(en)) && (x = say(m[1]))) return { ja: `${x}の欠片`, id: `Fragmen ${x}`, es: `Fragmento de ${x}` }[l];
+  if ((m = /^(.+?)'s? Prism$/.exec(en)) && (x = say(m[1]))) return { ja: `${x}の輝源`, id: `Prisma ${x}`, es: `Prisma de ${x}` }[l];
   if ((m = /^(.+?) x(\d+)$/.exec(en)) && (x = say(m[1]))) return `${x} ×${m[2]}`;
   if ((m = /^(.+?) (Lvl\. \d+|\d+)$/.exec(en)) && (x = say(m[1]))) return `${x} ${m[2].replace('Lvl. ', 'Lv')}`;
   return null;
 }
 const report = {};
-for (const l of ['ja', 'id']) {
+for (const l of ['ja', 'id', 'es']) {
   const out = {}; let left = [];
   for (const en0 of shown) {
     const en = clean(en0); if (!en || !/\p{L}/u.test(en)) continue;
@@ -74,7 +82,7 @@ for (const l of ['ja', 'id']) {
     // "English (日本語)": our own translation beside the original
     const both = /^(.*?) \(([^()]*[\u3040-\u30ff\u3400-\u9fff].*)\)$/.exec(en); if (both) { if (l === 'ja') out[en0] = both[2]; continue; }
     // a name with a plain tail: "Thundaga +2", "Rain's Prism", "Rhus Fragment"
-    const tail = /^(.*?)( ?\+\d+| \([^)]*\))$/.exec(en), t = tail && ((l === 'ja' && exact.get(tail[1])) || pairs[l].get(tail[1])); if (t) { out[en0] = best(t) + tail[2].replace(/^ (?=\+)/, l === 'ja' ? '' : ' '); continue; }
+    const tail = /^(.*?)( ?\+\d+| \([^)]*\))$/.exec(en), t = tail && ((l === 'ja' && exact.get(tail[1])) || pairs[l].get(tail[1])); if (t) { const b = best(t); out[en0] = b + (l === 'es' && b.endsWith('+') && tail[2][0] === '+' ? ' ' : '') + tail[2].replace(/^ (?=\+)/, l === 'ja' ? '' : ' '); continue; }
     const x2 = made(l, en); if (x2) { out[en0] = x2; continue; }
     if (!CJK.test(en)) left.push(en);
   }
@@ -88,9 +96,9 @@ const eqEx = fs.existsSync(EE) ? fs.readFileSync(EE, 'utf8').split('\n').filter(
 const eqId = eqEx[0] && Object.keys(eqEx[0]).find(k => /^\d{9,}$/.test(eqEx[0][k]));
 for (const r of eqEx) jaLong.set(`e${r[eqId]}`, clean(r.VC9F3eJn || r.T7aEx3Mj));
 for (const [k, v] of IE) jaLong.set(`i${k}`, v);
-const desc = { ja: {}, id: {} };
-for (const [p, f] of [['i', 'items'], ['e', 'equipment'], ['m', 'materia']]) for (const [k, r] of Object.entries(dm('gl', f))) { const x = r.strings?.desc_long?.[ID] || r.strings?.desc_short?.[ID]; if (x) desc.id[p + k] = clean(x); }
+const desc = { ja: {}, id: {}, es: {} };
+for (const [p, f] of [['i', 'items'], ['e', 'equipment'], ['m', 'materia']]) for (const [k, r] of Object.entries(dm('gl', f))) for (const [l, i] of Object.entries(AT)) { const x = r.strings?.desc_long?.[i] || r.strings?.desc_short?.[i]; if (x) desc[l][p + k] = clean(x); }
 const keys = new Set([...fs.readdirSync(path.join(DATA, 'items')), ...fs.readdirSync(path.join(DATA, 'offline', 'items')).map(f => f.replace(/^eo-/, ''))].map(f => f.slice(0, -5)));
 for (const k of keys) if (jaLong.get(k)) desc.ja[k] = jaLong.get(k);
-for (const l of ['ja', 'id']) { const dir = path.join(DATA, 'lang', l, 'desc'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); const b = Array.from({ length: 64 }, () => ({})); for (const [k, v] of Object.entries(desc[l])) if (keys.has(k)) b[descBucket(k)][k] = v; b.forEach((o, i) => fs.writeFileSync(path.join(dir, `${String(i).padStart(2, '0')}.json`), JSON.stringify(o))); report[l].desc = b.reduce((n, o) => n + Object.keys(o).length, 0); }
-for (const l of ['ja', 'id']) { const s = fs.statSync(path.join(DATA, 'lang', l, 'names.json')).size; console.log(`lang ${l}: ${report[l].n} official names (${(s / 1048576).toFixed(1)} MB), ${report[l].left.length} shown names without one; ${report[l].desc} item descriptions`); if (V) console.log('  ', report[l].left.filter((_, i) => i % Math.ceil(report[l].left.length / 60) === 0).join(' | ')); }
+for (const l of ['ja', 'id', 'es']) { const dir = path.join(DATA, 'lang', l, 'desc'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); const b = Array.from({ length: 64 }, () => ({})); for (const [k, v] of Object.entries(desc[l])) if (keys.has(k)) b[descBucket(k)][k] = v; b.forEach((o, i) => fs.writeFileSync(path.join(dir, `${String(i).padStart(2, '0')}.json`), JSON.stringify(o))); report[l].desc = b.reduce((n, o) => n + Object.keys(o).length, 0); }
+for (const l of ['ja', 'id', 'es']) { const s = fs.statSync(path.join(DATA, 'lang', l, 'names.json')).size; console.log(`lang ${l}: ${report[l].n} official names (${(s / 1048576).toFixed(1)} MB), ${report[l].left.length} shown names without one; ${report[l].desc} item descriptions`); if (V) console.log('  ', report[l].left.filter((_, i) => i % Math.ceil(report[l].left.length / 60) === 0).join(' | ')); }

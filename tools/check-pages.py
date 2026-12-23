@@ -6,6 +6,7 @@ An entry with "drop" (and "of"): the record's file is answered without that fiel
 with null in it; the page must still come up.
 Run by check.mjs in the ffbe-pw image, inside the ffbe-companion container's network.
 """
+import re
 import json, sys
 from playwright.sync_api import sync_playwright
 
@@ -48,7 +49,7 @@ with sync_playwright() as p:
             pg = cx.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
-            pg.on('response', lambda r: errs.append(f'{r.status} {r.url[-70:]}') if r.status >= 400 else None)
+            pg.on('response', lambda r: errs.append(f'{r.status} {r.url[-70:]}') if r.status >= 400 and not (r.status == 404 and re.search(r'/data/(battles|team-events)/', r.url)) else None)  # an event may have no battles or team file: load() gives null
             pg.goto(HOST)
             pg.wait_for_selector('main h1')
             pg.evaluate("s => { localStorage.setItem('ffbe:source', JSON.stringify(s)); localStorage.setItem('ffbe:seen.version', '\"9\"'); }", side)
