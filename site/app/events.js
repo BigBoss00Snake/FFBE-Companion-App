@@ -1,5 +1,6 @@
 // events.js: event banners (Global + Japan) and exchange shops, both linked to the items they give.
 // Data: data/events-index.json + data/events/<key>.json, data/shops.json (built by tools/ffbe-items.mjs).
+import { groupFile } from './i18n-key.js';
 import { G, load, rows, h, img, fmt, store, cmp, endless, onInput, banner, once } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterSheet, getCard, plateArt } from './views.js';
 import { itemIndex, itemIcon } from './items.js';
@@ -136,7 +137,7 @@ export async function eventsView() {
 export async function eventView(key) {
   const alias = (await load('data/event-alias.json')) || {};
   const k = alias[key] || key;
-  const [ev, bat, te, foes] = await Promise.all([load(`data/events/${k}.json`), load(`data/battles/${k}.json`), load(`data/team-events/${k}.json`), O.isOffline() ? null : load('data/fights.json').then(l => (l?.includes(k) ? load(`data/fights/${k}.json`) : null)), eventArt()]);
+  const [ev, bat, te, foes] = await Promise.all([load(`data/events/${k}.json`), load(`data/battles/${k}.json`), load(`data/team-events/${k}.json`), O.isOffline() ? null : load(groupFile('fights', k)).then(d => d?.[k] || null), eventArt()]);
   if (!ev) return notFound('event');
   // the build files 15 "Ranking Rewards" tables (prizes for a leaderboard place) as shops; they are rewards, so they
   // must not sit in the Event exchange panel

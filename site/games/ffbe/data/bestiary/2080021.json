@@ -1,1 +1,0 @@
-{"id":"2080021","name":"Holy Night Celebrant","nameJp":"聖夜を祝うもの","own":true,"also":[],"races":["Fairies"],"desc":null,"boss":false,"lv":1,"hp":999999999,"res":{},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Paralyze","Confuse","Disease","Petrify"],"pic":true,"idle":[148,148],"drops":[],"at":[["Unit Intro Quest","",null,1,1,999999999,0,0,[]]]}

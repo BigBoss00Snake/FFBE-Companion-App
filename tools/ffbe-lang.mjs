@@ -4,6 +4,7 @@
 // Writes, per language, data/lang/<ja|id|es>/names.json { "English as the site shows it": "name" } with only names the site has, and
 // data/lang/<l>/desc/<nn>.json { item key: description } (64 files by a hash of the key).
 // Run after the texts are final.   node tools/ffbe-lang.mjs [-v]
+import { readGroups } from './groups.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { descBucket } from '../site/app/i18n-key.js';
@@ -52,10 +53,12 @@ const MON = path.join(ROOT, 'tools', 'cache', 'offline', 'monster', 'F_MONSTER_D
 for (const [, r] of foes) if (r[1]) add('ja', r[0], r[1], 3);
 const collect = (o, keys) => { if (Array.isArray(o)) o.forEach(x => collect(x, keys)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (typeof v === 'string' && keys.has(k)) shown.add(v); else if (v && typeof v === 'object') collect(v, keys); };
 const K = new Set(['name', 'title', 'quest', 'label', 'shop', 'shopName', 'currencyName', 'bundle', 'skill', 'where', 'origin', 'game']);
-for (const d of ['visioncards', 'espers', 'offline/events', 'offline/shops', 'offline/items', 'battles', 'team-events', 'fights', 'events']) { const p = path.join(DATA, d); if (fs.existsSync(p)) for (const f of fs.readdirSync(p)) if (f.endsWith('.json')) { const o = json(path.join(p, f)); collect(o, K); for (const m of o.monsters || []) shown.add(m[0]); if (d === 'espers') for (const x of [o.location, ...(o.guide?.up || []).flatMap(u => [u[1], u[2]]), ...(o.ranks || []).map(r => r.evocation?.name)]) if (typeof x === 'string') shown.add(x); if (o.nameJp || o.jpName) own(o.name || o.title, o.jpName || o.nameJp); for (const b of o.battles || []) for (const c of b.challenges || []) if (Array.isArray(c) && typeof c[0] === 'string') shown.add(c[0]); } }
+for (const d of ['visioncards', 'espers', 'offline/events', 'offline/shops', 'offline/items', 'battles', 'team-events', 'events']) { const p = path.join(DATA, d); if (fs.existsSync(p)) for (const f of fs.readdirSync(p)) if (f.endsWith('.json')) { const o = json(path.join(p, f)); collect(o, K); for (const m of o.monsters || []) shown.add(m[0]); if (d === 'espers') for (const x of [o.location, ...(o.guide?.up || []).flatMap(u => [u[1], u[2]]), ...(o.ranks || []).map(r => r.evocation?.name)]) if (typeof x === 'string') shown.add(x); if (o.nameJp || o.jpName) own(o.name || o.title, o.jpName || o.nameJp); for (const b of o.battles || []) for (const c of b.challenges || []) if (Array.isArray(c) && typeof c[0] === 'string') shown.add(c[0]); } }
 for (const f of ['events-index', 'summons-index', 'shops', 'offline/events', 'offline/banners-index', 'offline/eo-items', 'expeditions', 'visioncards', 'espers', 'items', 'units', 'campaign']) { const p = path.join(DATA, `${f}.json`); if (!fs.existsSync(p)) continue; const o = json(p); collect(o, K); if (o.fields) for (const k of ['name', 'title', 'nameJp', 'origin']) { const i = o.fields.indexOf(k); if (i >= 0) for (const r of Object.values(o.rows)) if (typeof r[i] === 'string') shown.add(r[i]); } }
 for (const s of json(path.join(DATA, 'skills.json')).rows) shown.add(s[0]);
-for (const [id] of foes) { const o = json(path.join(DATA, 'bestiary', `${id}.json`)); for (const x of [o.name, ...o.also, ...o.at.flatMap(a => [a[0], a[1], ...a[8].slice(0, 4)])]) if (x) shown.add(x); }
+for (const o of Object.values(readGroups(DATA, 'fights'))) { collect(o, K); for (const m of o.monsters) shown.add(m[0]); }
+const pagesOf = readGroups(DATA, 'bestiary');
+for (const [id] of foes) { const o = pagesOf[id]; for (const x of [o.name, ...o.also, ...o.at.flatMap(a => [a[0], a[1], ...a[8].slice(0, 4)])]) if (x) shown.add(x); }
 { const p = path.join(DATA, 'weapon-enh.json'); if (fs.existsSync(p)) for (const e of json(p).list) shown.add(e.name); }
 
 // a world's regions and their areas ("Realm of the Dragon King") lie inside the world's record. Only for names nothing above gave.

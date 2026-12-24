@@ -1250,3 +1250,5 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - [x] **Checked with the wiki's bosses:** 460 of 470 events have every boss, the rest some. 10 events whose quest number was used again for another fight are left out by that check.
 - [x] **HP fault found and fixed on every page:** about 60 late bosses are stored on a scale the tables don't explain (HP 200 for 100,000,000). `hpOf` in eo-battles.mjs leaves such figures out. On the Official side HP is also left out where the wiki has another figure.
 - [ ] Not known: how that HP scale is stored.
+- [x] **First release build failed:** the APK step stopped after 67,972 site files. An Android app is a zip of at most 65,535 files. Bestiary and fight records now sit together in 64 files each (`tools/groups.mjs`, `groupFile` in i18n-key.js, `grouped` in template.js): 64,105 files. `check-code.mjs` stops at 64,900.
+- [ ] **Before much more data:** about 800 files of room are left. Next to group: team-events, battles, or items (11,699 files).

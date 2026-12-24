@@ -1,1 +1,0 @@
-{"key":"dwarven-castle","battles":[{"id":"8320101","name":"Dwarven Castle","at":0,"foes":[0,1],"loot":[[0,"r",247,100,[0,1]]]}],"monsters":[["Shadow Dragon",99,2800000,1,["Dragons"],{"light":-50,"dark":100},"3071210",1],["Golbez",99,3800000,1,["Humans"],{},"5051210",1]],"rewards":[{"k":"i","id":"i106306000","name":"Magma Shard","icon":"assets/icons/cdn-item_9207.png"}]}

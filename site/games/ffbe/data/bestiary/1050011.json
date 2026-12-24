@@ -1,1 +1,0 @@
-{"id":"1050011","name":"Mysterious Monster","nameJp":"謎の魔物","also":[],"races":["Humans"],"desc":null,"boss":false,"lv":75,"hp":75000,"res":{"lightning":300},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Paralyze","Confuse","Disease","Petrify"],"pic":true,"idle":[76,76],"drops":[],"at":[["Ancient Ruins Level 3","???",null,1,75,75000,0,0,[]]]}

@@ -1,1 +1,0 @@
-{"id":"4070131","name":"The Black Dragon","nameJp":"黒いドラゴン","own":true,"also":[],"races":["Dragons"],"desc":null,"boss":true,"lv":11,"hp":5800,"res":{},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Paralyze","Confuse","Disease","Petrify"],"pic":true,"idle":[241,300],"drops":[],"at":[["Queen of Good","FUNDAMENTAL FORCES",null,1,11,5800,1,0,["Black Dragon"]]]}

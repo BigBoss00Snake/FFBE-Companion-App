@@ -4,7 +4,7 @@ import { G, load, rows, h, img, fmt, store, cmp, endless, onInput, once, gameDes
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, notFound, filterSheet } from './views.js';
 import { elIcon, elLabel } from './units.js';
 import { isOffline, HOW, span, bigNum, eoHref, eoPic } from './offline.js';
-import { descBucket } from './i18n-key.js';
+import { descBucket, groupFile } from './i18n-key.js';
 import { norm } from './itemfx.js';
 import { nm, both, LANG } from './i18n.js';
 
@@ -57,7 +57,7 @@ export async function bestiaryView() {
 
 /* ---------- one enemy ---------- */
 export async function enemyView(id) {
-  const d = await load(`data/bestiary/${id}.json`);
+  const d = (await load(groupFile('bestiary', id)))?.[id];
   if (!d) return notFound('enemy');
   const off = isOffline(), at = d.at.filter(a => off || !a[7]), drops = d.drops.filter(x => off || !x.o);
   const weak = elements().filter(e => d.res[e] < 0), strong = elements().filter(e => d.res[e] > 0);

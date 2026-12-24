@@ -59,7 +59,7 @@ export const TEMPLATES = {
     of: { battles: { label: 'str', name: 'str|null', tier: 'str|null', level: 'str|null', diff: 'num|null', energy: 'num|null', waves: 'num|null', gil: 'num|null', exp: 'num|null', rank: 'num|null', boss: 'str|null', clear: 'arr', missions: 'arr' } },
   },
   fights: {
-    label: 'Official event fights', page: r => `event/${r.key}`, side: 'official', files: /^data\/fights\/[^/]+\.json$/, fields: { key: '!str', battles: '!arr', monsters: '!arr', rewards: 'arr' },
+    label: 'Official event fights', page: r => `event/${r.key}`, side: 'official', files: /^data\/fights\/[^/]+\.json$/, grouped: true, fields: { key: '!str', battles: '!arr', monsters: '!arr', rewards: 'arr' },
     of: { battles: { id: 'str', name: 'str|null', at: 'num|null', foes: '!arr', loot: 'arr', only: '*bool' } },
   },
   teamEvent: {
@@ -73,7 +73,7 @@ export const TEMPLATES = {
     of: { battles: { id: 'str', name: 'str|null', diff: 'num|null', energy: 'num|null', waves: 'num|null', gil: 'num|null', exp: 'num|null', challenges: 'arr', bosses: 'arr', foes: '*arr', loot: '*arr', tips: '*any' } },
   },
   enemy: {
-    label: 'Bestiary page', page: r => `enemy/${r.id}`, side: 'offline', files: /^data\/bestiary\/[^/]+\.json$/,
+    label: 'Bestiary page', page: r => `enemy/${r.id}`, side: 'offline', files: /^data\/bestiary\/[^/]+\.json$/, grouped: true,
     fields: { ...named, nameJp: 'str|null', also: 'arr', own: '*bool', races: 'arr', desc: 'str|null', boss: 'bool', lv: 'any|null', hp: 'any|null', res: 'obj', resVaries: 'bool', immune: 'arr', pic: 'bool', idle: 'arr|null', drops: 'arr', at: 'arr' },
     of: { drops: { k: '!str', id: 'str|null', name: '!str', icon: 'str|null', how: 'str', n: 'any', pct: 'any', o: 'num', places: 'num' } },
   },
@@ -128,6 +128,10 @@ function fields(rec, tpl) {
 export function fill(path, rec) {
   const T = rec && typeof rec === 'object' && !Array.isArray(rec) ? TEMPLATES[kindOf(path)] : null;
   if (!T) return rec;
+  if (T.grouped) { for (const id in rec) if (rec[id] && typeof rec[id] === 'object') one(rec[id], T); return rec; } // many records in one file, by id
+  return one(rec, T);
+}
+function one(rec, T) {
   fields(rec, T.fields);
   for (const k in T.of || {}) if (Array.isArray(rec[k])) { rec[k] = rec[k].filter(x => x && typeof x === 'object'); for (const x of rec[k]) fields(x, T.of[k]); }
   for (const k in T.within || {}) {

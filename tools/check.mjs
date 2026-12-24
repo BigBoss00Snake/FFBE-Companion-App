@@ -14,6 +14,8 @@
 //   node tools/check.mjs tabs [route …]  press the tabs, chips and menus of one page of each kind and watch them frame by frame:
 //                                        nothing may jump and come back, go blank or slide from under the finger (about 6 minutes)
 // pages, tabs and broken use Docker: the running ffbe-companion container and the ffbe-pw image (Playwright).
+import { readGroups } from './groups.mjs';
+import { groupFile } from '../site/app/i18n-key.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -30,13 +32,14 @@ const rel = p => path.relative(GAME, p).replace(/\\/g, '/');
 const records = new Map(Object.keys(TEMPLATES).map(k => [k, new Map()])); // kind -> file name -> record
 const errors = new Map(), notes = []; // what is wrong (the same for a kind of record) -> the records
 const bad = (what, where, kind = '') => { const k = `${kind}${kind ? ': ' : ''}${what}`; if (!errors.has(k)) errors.set(k, new Set()); errors.get(k).add(where); };
-for (const dir of ['units', 'items', 'events', 'battles', 'fights', 'team-events', 'summons', 'visioncards', 'espers', 'bestiary', 'offline/units', 'offline/items', 'offline/events', 'offline/banners', 'offline/shops']) {
+for (const dir of ['units', 'items', 'events', 'battles', 'team-events', 'summons', 'visioncards', 'espers', 'offline/units', 'offline/items', 'offline/events', 'offline/banners', 'offline/shops']) {
   for (const f of fs.existsSync(path.join(DATA, dir)) ? fs.readdirSync(path.join(DATA, dir)) : []) {
     const p = path.join(DATA, dir, f), kind = kindOf(rel(p));
     if (!kind) { bad('no template for this kind of file (site/app/template.js)', rel(p)); continue; }
     try { records.get(kind).set(f.replace(/\.json$/, ''), json(p)); } catch (e) { bad(`not readable: ${e.message}`, rel(p)); }
   }
 }
+for (const [kind, dir] of [['enemy', 'bestiary'], ['fights', 'fights']]) for (const [id, r] of Object.entries(readGroups(DATA, dir))) records.get(kind).set(id, r); // kept together in 64 files
 const nameOf = r => r.name || r.title || r.key || r.id || '?';
 const total = [...records.values()].reduce((a, m) => a + m.size, 0);
 
@@ -179,10 +182,10 @@ if (cmd === 'broken') {
     const full = [...m].map(([id, r]) => [id, r, Object.keys(T.fields).filter(k => !empty(r[k])).length * 1e6 + Math.min(JSON.stringify(r).length, 9e4)]).sort((a, b) => b[2] - a[2])[0];
     if (!full) continue;
     const dir = { unit: /^(81|82)/.test(full[0]) ? 'offline/units' : 'units', item: 'items', eoItem: 'offline/items', event: 'events', battles: 'battles', fights: 'fights', teamEvent: 'team-events', enemy: 'bestiary', eoEvent: 'offline/events', summon: 'summons', eoSummon: 'offline/banners', eoShop: 'offline/shops', visionCard: 'visioncards', esper: 'espers' }[kind];
-    const route = T.page ? T.page(full[1]) : `event/${full[0]}`, side = T.side || 'official', file = `data/${dir}/${full[0]}.json`;
-    for (const k of Object.keys(T.fields)) list.push({ kind, side, route, file, drop: k });
-    for (const [l, tpl] of Object.entries(T.of || {})) for (const k of Object.keys(tpl)) list.push({ kind, side, route, file, drop: k, of: l });
-    for (const [w, tpl] of Object.entries(T.within || {})) for (const k of Object.keys(tpl)) list.push({ kind, side, route, file, drop: k, of: w });
+    const route = T.page ? T.page(full[1]) : `event/${full[0]}`, side = T.side || 'official', grouped = kind === 'enemy' || kind === 'fights', file = grouped ? groupFile(dir, full[0]) : `data/${dir}/${full[0]}.json`, inside = grouped ? { inside: full[0] } : {};
+    for (const k of Object.keys(T.fields)) list.push({ kind, side, route, file, ...inside, drop: k });
+    for (const [l, tpl] of Object.entries(T.of || {})) for (const k of Object.keys(tpl)) list.push({ kind, side, route, file, ...inside, drop: k, of: l });
+    for (const [w, tpl] of Object.entries(T.within || {})) for (const k of Object.keys(tpl)) list.push({ kind, side, route, file, ...inside, drop: k, of: w });
   }
   process.exit(await browser(list, 'Taking fields away'));
 }

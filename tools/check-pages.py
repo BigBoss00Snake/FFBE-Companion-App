@@ -24,9 +24,9 @@ LOOK = """() => {
   return o; }"""
 
 
-def cut(body, drop, of, null):
+def cut(body, drop, of, null, inside=None):  # inside: the record's id, in a file that holds many (tools/groups.mjs)
     d = json.loads(body)
-    at = [d]
+    at = [d[inside] if inside else d]
     for step in (of or '').split('.') if of else []:  # a list's entries, an object inside, or an object in every entry
         at = [y for x in at if isinstance(x, dict) for y in (x.get(step) if isinstance(x.get(step), list) else [x.get(step)])]
     for x in at:
@@ -62,7 +62,7 @@ with sync_playwright() as p:
 
                         def answer(route):
                             r = route.fetch()
-                            route.fulfill(response=r, body=cut(r.text(), x['drop'], x.get('of'), null))
+                            route.fulfill(response=r, body=cut(r.text(), x['drop'], x.get('of'), null, x.get('inside')))
                             used.append(1)
                         pg.route('**/' + x['file'], answer)
                     out = []

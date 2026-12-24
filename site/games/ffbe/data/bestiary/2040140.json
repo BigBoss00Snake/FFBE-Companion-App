@@ -1,1 +1,0 @@
-{"id":"2040140","name":"Covet","nameJp":"コヴェット","own":true,"also":[],"races":["Demons"],"desc":null,"boss":true,"lv":31,"hp":45000,"res":{},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Paralyze","Confuse","Disease","Petrify"],"pic":true,"idle":[204,204],"drops":[],"at":[["I Am Real","FUNDAMENTAL FORCES",null,1,31,45000,1,0,["Greedy Dark Magic"]]]}

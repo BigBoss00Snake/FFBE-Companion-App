@@ -1,11 +1,12 @@
 // ffbe-bestiary.mjs: the Bestiary (#/bestiary, site/app/bestiary.js) and "Dropped by" on item pages (owner, 2026-12-24).
 //   node tools/ffbe-bestiary.mjs     run by build.mjs, after offline (tools/cache/offline/bestiary-raw.json) and eo-items
-// Writes data/bestiary.json (the list), data/bestiary/<species>.json (each enemy) and data/drops/<nn>.json (who drops an item:
+// Writes data/bestiary.json (the list), data/bestiary/<nn>.json (each enemy, 64 files) and data/drops/<nn>.json (who drops an item:
 // 64 files by a hash of the item's key, like the descriptions).
 // Names and descriptions are the game's own bestiary (F_MONSTER_DICTIONARY_*, tools/cache/offline/monster); an enemy that is
 // not in it has the name its fights use. Pictures: tools/ffbe-monsters.py.
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeGroups } from './groups.mjs';
 import { descBucket } from '../site/app/i18n-key.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..'), DATA = path.join(ROOT, 'site', 'games', 'ffbe', 'data'), PIC = path.join(DATA, '..', 'assets', 'monsters'), SRC = path.join(ROOT, 'tools', 'cache', 'offline', 'monster');
@@ -30,7 +31,7 @@ for (const d of raw.drops) for (const [sp, how, n, pct, o, at] of d.by) (dropsOf
 const own = json(path.join(ROOT, 'tools', 'jp-en-unofficial.json')), sameName = new Map();
 for (const [id, d] of dic) { const e = nameEn.get(id), jp = clean(d.G4L0YIB2); if (e && jp && !CJK.test(e) && !sameName.has(jp)) sameName.set(jp, e); }
 const ids = [...new Set([...dic.keys(), ...Object.keys(raw.species)])], names = new Map(), rows = [];
-fs.rmSync(path.join(DATA, 'bestiary'), { recursive: true, force: true }); fs.mkdirSync(path.join(DATA, 'bestiary'), { recursive: true });
+const pages = {};
 const ORDER = { u: 0, d: 1, r: 2, S: 3, s: 4 };
 let noName = 0, noDesc = 0, noPic = 0;
 for (const id of ids) {
@@ -46,11 +47,12 @@ for (const id of ids) {
   // the places it is met: the map first, then events; [name, area, event page, quests, level, HP, boss, only in Exvius Offline, quest names]
   const at = (s?.at || []).map(([p, q, lv, hp, boss, o, quests]) => { const [n, area, ev] = raw.places[p]; return [n, area, ev ? p : null, q, one(lv), one(hp), boss, o, quests.filter(x => x !== n)]; });
   at.sort((a, b) => !!a[2] - !!b[2] || [a[4]].flat()[0] - [b[4]].flat()[0]);
-  fs.writeFileSync(path.join(DATA, 'bestiary', `${id}.json`), JSON.stringify({ id, name, nameJp: jp, ...(mine ? { own: true } : {}), also: [...new Set(inFights)].filter(x => x !== name && !CJK.test(x)), races, desc, boss: !!s?.boss, lv: one(s?.lv) ?? null, hp: one(s?.hp) ?? null,
-    res: s?.res || {}, resVaries: (s?.resN || 0) > 1, immune: s?.imm || [], pic, idle: fs.existsSync(idle) ? size(idle) : null, drops, at }));
+  pages[id] = { id, name, nameJp: jp, ...(mine ? { own: true } : {}), also: [...new Set(inFights)].filter(x => x !== name && !CJK.test(x)), races, desc, boss: !!s?.boss, lv: one(s?.lv) ?? null, hp: one(s?.hp) ?? null,
+    res: s?.res || {}, resVaries: (s?.resN || 0) > 1, immune: s?.imm || [], pic, idle: fs.existsSync(idle) ? size(idle) : null, drops, at };
   rows.push([+d?.Z0EN6jSh || 1e6, // late Japan enemies have no number: they come last
      id, [name, jp, races.map(r => RACE.indexOf(r)), one(s?.lv) ?? 0, one(s?.hp) ?? 0, s?.boss ? 1 : 0, at.length, Object.entries(s?.res || {}).filter(x => x[1] < 0).map(x => x[0]), pic ? 1 : 0, drops.length, [...new Set(inFights)].filter(x => x !== name && !CJK.test(x)).slice(0, 6).join('|'), at.length && at.every(a => a[7]) ? 1 : 0]]);
 }
+writeGroups(DATA, 'bestiary', pages);
 rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 fs.writeFileSync(path.join(DATA, 'bestiary.json'), JSON.stringify({ about: 'Enemies in the order of the game\'s own bestiary. Built by tools/ffbe-bestiary.mjs.', races: RACE, fields: ['name', 'nameJp', 'races', 'lv', 'hp', 'boss', 'places', 'weak', 'pic', 'drops', 'also', 'eo'], order: rows.map(r => r[1]), rows: Object.fromEntries(rows.map(r => [r[1], r[2]])) }));
 

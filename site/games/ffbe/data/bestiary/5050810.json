@@ -1,1 +1,0 @@
-{"id":"5050810","name":"Seven Heroes","nameJp":"七英雄","also":[],"races":["Dragons"],"desc":"colabo","boss":true,"lv":99,"hp":270000,"res":{"fire":100},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Confuse","Disease","Petrify"],"pic":true,"idle":[224,300],"drops":[],"at":[["Seven Heroes Incoming!","","eo-702",1,99,270000,1,1,["Seven Heroes Incoming! - ELT"]]]}
