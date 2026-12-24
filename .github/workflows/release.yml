@@ -96,7 +96,14 @@ jobs:
           else
             echo "::warning::No signing secrets: the APK is debug-signed and can't update an installed release copy."
           fi
-          gradle -p android assembleRelease --no-daemon
+          # on a failure, its reason goes into the run's summary (the full log needs a signed-in account)
+          if ! gradle -p android assembleRelease --no-daemon > "$RUNNER_TEMP/gradle.log" 2>&1; then
+            cat "$RUNNER_TEMP/gradle.log"; rm -f "$RUNNER_TEMP/release.keystore"
+            WHY=$(grep -A12 -m1 "What went wrong" "$RUNNER_TEMP/gradle.log" | head -c 1500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+            echo "::error title=Android build::${WHY:-no reason in the log}%0Afree disk: $(df -h --output=avail / | tail -1)"
+            exit 1
+          fi
+          tail -5 "$RUNNER_TEMP/gradle.log"
           cp android/app/build/outputs/apk/release/app-release.apk "dist/ffbe-companion-${{ steps.v.outputs.name }}.apk"
           rm -f "$RUNNER_TEMP/release.keystore"
 
