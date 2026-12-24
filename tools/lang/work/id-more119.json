@@ -1,0 +1,21 @@
+{
+ "Enemies": "Musuh",
+ "Possible drops": "Kemungkinan drop",
+ "Rare": "Langka",
+ "Weak to": "Lemah terhadap",
+ "Best reward": "Hadiah terbaik",
+ "{0} Lapis in all": "Total {0} Lapis",
+ "Energy": "Energi",
+ "per battle": "per battle",
+ "{0} enemies": "{0} musuh",
+ "Show all {0} drops": "Tampilkan semua {0} drop",
+ "Show fewer drops": "Tampilkan lebih sedikit drop",
+ "Show all {0} enemies": "Tampilkan semua {0} musuh",
+ "Show fewer enemies": "Tampilkan lebih sedikit musuh",
+ "Boss": "Boss",
+ "How the Exvius Offline app runs this event today, from its own files: each battle, its enemies and the rewards for its challenges. Its rewards can differ from the original game's, which are under \"Battles in the original game\".": "Cara aplikasi Exvius Offline menjalankan event ini saat ini, berdasarkan file miliknya: setiap battle, musuhnya, dan hadiah untuk tantangannya. Hadiahnya bisa berbeda dari game aslinya, yang ada di bagian \"Battle di game aslinya\".",
+ "From the offline app's own tables: each battle, its enemies and the rewards for its challenges.": "Dari tabel milik aplikasi offline: setiap battle, musuhnya, dan hadiah untuk tantangannya.",
+ "Not every enemy appears each time. The percentage is the chance recorded for that item on one enemy; how the game picks between several items is not recorded.": "Tidak semua musuh muncul setiap kali. Persentasenya adalah peluang yang tercatat untuk item itu pada satu musuh; cara game memilih di antara beberapa item tidak tercatat.",
+ "milestones": "target",
+ "entries": "entri"
+}

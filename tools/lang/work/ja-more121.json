@@ -1,0 +1,8 @@
+{
+ "Enemies and drops": "敵とドロップ",
+ "Enemies and drops are from the game's own battle tables. Not every enemy appears each time. The percentage is the chance recorded for that item on one enemy; how the game picks between several items is not recorded.": "敵とドロップはゲーム自体の戦闘データによるものです。すべての敵が毎回出現するわけではありません。％はその敵1体に記録されているアイテムの確率で、複数のアイテムからどう選ばれるかは記録されていません。",
+ "Enemies are from the game's own battle tables. Not every enemy appears each time.": "敵はゲーム自体の戦闘データによるものです。すべての敵が毎回出現するわけではありません。",
+ "Some fights show names only: their level, HP and drops are not on record.": "一部の戦闘は名前のみ表示しています。レベル、HP、ドロップの記録がないためです。",
+ "Strategy": "攻略",
+ "Clear teams": "クリアパーティ"
+}

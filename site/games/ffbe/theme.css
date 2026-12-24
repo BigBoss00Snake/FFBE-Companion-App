@@ -36,7 +36,7 @@
   /* ink: neutrals tinted toward the brand's blue, never flat grey */
   --text: #f3f1ea;   /* 15.9:1 on --win-2 */
   --dim: #b3bad6;    /* 8.4:1 on --win-2 */
-  --faint: #8790b4;  /* 4.9:1 on --win-2 */
+  --faint: #9aa3c6;  /* 4.7:1 on --win-1, the lightest blue */
   --line: rgba(196, 203, 224, .2);
 
   /* elements */

@@ -19,6 +19,7 @@ const eu = await opt(path.join('offline', 'units-index.json')); // units only Ex
 const eoi = await opt(path.join('offline', 'eo-items.json')); // items only Exvius Offline has (tools/eo-items.mjs)
 const eoe = await opt(path.join('offline', 'events.json')); // Exvius Offline's events (tools/ffbe-offline.mjs)
 const eob = await opt(path.join('offline', 'banners-index.json')); // and its summons
+const be = await opt('bestiary.json'); // every enemy (tools/ffbe-bestiary.mjs)
 const hb = await opt('handbook.json'); // the Handbook's guides (tools/ffbe-handbook.mjs)
 
 // nicknames: the wiki's redirects plus the reader's own (tools/unit-aliases.json)
@@ -60,7 +61,7 @@ for (const f of existsSync(odir) ? readdirSync(odir) : []) {
 }
 
 const synonyms = existsSync(af) ? readSync(af).words || {} : {};
-const cols = packEntries({ ui, ii, bi, ev, vi, ei, eu, eoi, aliases, ux, quests, eoe, eob, synonyms, hb });
+const cols = packEntries({ ui, ii, bi, ev, vi, ei, eu, eoi, aliases, ux, quests, eoe, eob, synonyms, hb, be });
 const out = JSON.stringify({ about: 'Search index by column (site/app/search-index.js). Built by tools/ffbe-search.mjs.', ...cols });
 await fs.writeFile(process.env.SEARCH_OUT || path.join(DATA, 'search.json'), out);
 const kinds = cols.t.map(([t, n]) => `${t} ${n}`).join(', ');

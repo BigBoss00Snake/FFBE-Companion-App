@@ -1,0 +1,8 @@
+{
+ "Enemies and drops": "Enemigos y botín",
+ "Enemies and drops are from the game's own battle tables. Not every enemy appears each time. The percentage is the chance recorded for that item on one enemy; how the game picks between several items is not recorded.": "Los enemigos y el botín salen de las tablas de combate del propio juego. No todos los enemigos aparecen cada vez. El porcentaje es la probabilidad registrada de ese objeto en un enemigo; no consta cómo elige el juego entre varios objetos.",
+ "Enemies are from the game's own battle tables. Not every enemy appears each time.": "Los enemigos salen de las tablas de combate del propio juego. No todos los enemigos aparecen cada vez.",
+ "Some fights show names only: their level, HP and drops are not on record.": "Algunos combates solo muestran nombres: no constan su nivel, su VIT ni su botín.",
+ "Strategy": "Estrategia",
+ "Clear teams": "Equipos ganadores"
+}

@@ -1,8 +1,8 @@
 // gearview.js: the gear auto-picker in the Team Builder (owner, 2026-12-17): the best equipment, materia, esper and vision card
 // for each party member's job, from what you own or from everything in the game, and where to get what you don't own.
 // The search is gearpick.js; a result is an ordinary build named "Auto-pick" beside the unit's own, which stay as they are.
-import { G, load, h, img, fmt, put, STATS, unitFile, once } from './core.js';
-import { compute, loadBuild, unitLines, unitCats, passiveCap } from './stats.js';
+import { load, h, img, fmt, put, STATS, unitFile, once } from './core.js';
+import { compute, unitLines, unitCats, passiveCap } from './stats.js';
 import { readFx } from './fx.js';
 import { readPool, bestGear, toBuild, evalGear, leftHandWhy, JOBS } from './gearpick.js';
 import { nodesOn, boardGives, esperStat } from './esperboard.js';

@@ -3,7 +3,7 @@
 //   node tools/build.mjs                   build the site's data from what is in tools/cache, in the right order, until a second
 //                                          round changes nothing; refresh the picture tables; then check every record
 //   node tools/build.mjs new               first move to the newest Exvius Offline release (tools/eo-update.mjs pull), then the same
-//   node tools/build.mjs from <step>       start at a step: items gear units offline extras team tiers jptext kit save icons eo-items
+//   node tools/build.mjs from <step>       start at a step: items gear units offline extras team tiers jptext kit save icons eo-items recipes
 //                                          tidy-text release-dates search
 // Stops at the first step that fails and shows its message. The data before the build is kept in tools/cache/data-before, and
 // put back when a step fails, so a broken build never reaches the site.
@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 const ROOT = path.resolve(import.meta.dirname, '..'), DATA = path.join(ROOT, 'site', 'games', 'ffbe', 'data'), ASSETS = path.join(ROOT, 'site', 'games', 'ffbe', 'assets');
 const CACHE = path.join(ROOT, 'tools', 'cache'), BEFORE = path.join(CACHE, 'data-before');
 const STEPS = [['items', 'ffbe-items', 'build'], ['gear', 'ffbe-gear'], ['units', 'ffbe-units', 'build'], ['offline', 'ffbe-offline', 'build'], ['extras', 'ffbe-extras', 'build'], ['rules', 'ffbe-rules'], ['team', 'ffbe-team', 'build'],
-  ['tiers', 'ffbe-tiers'], ['jptext', 'ffbe-jptext'], ['kit', 'ffbe-kit'], ['save', 'ffbe-save', 'build'], ['lb-choice', 'eo-lb-choice'], ['bios', 'unit-bios'], ['icons', 'ffbe-icons'], ['eo-items', 'eo-items'], ['tidy-text', 'tidy-text'], ['release-dates', 'release-dates'], ['handbook', 'ffbe-handbook'], ['itemtags', 'ffbe-itemtags'], ['skills', 'ffbe-skills'], ['weapon-enh', 'ffbe-weapon-enh'], ['search', 'ffbe-search'], ['lang', 'ffbe-lang'], ['lang-guides', 'ffbe-lang-guides']];
+  ['tiers', 'ffbe-tiers'], ['jptext', 'ffbe-jptext'], ['kit', 'ffbe-kit'], ['save', 'ffbe-save', 'build'], ['lb-choice', 'eo-lb-choice'], ['bios', 'unit-bios'], ['icons', 'ffbe-icons'], ['eo-items', 'eo-items'], ['bestiary', 'ffbe-bestiary'], ['recipes', 'ffbe-recipes'], ['tidy-text', 'tidy-text'], ['release-dates', 'release-dates'], ['handbook', 'ffbe-handbook'], ['itemtags', 'ffbe-itemtags'], ['skills', 'ffbe-skills'], ['weapon-enh', 'ffbe-weapon-enh'], ['search', 'ffbe-search'], ['lang', 'ffbe-lang'], ['lang-guides', 'ffbe-lang-guides']];
 const AGAIN = 'offline'; // a later round starts here: role ratings read ability texts that jptext translates after them
 const arg = process.argv[2], win = p => p.replace(/\\/g, '/');
 const docker = (image, ...cmd) => {

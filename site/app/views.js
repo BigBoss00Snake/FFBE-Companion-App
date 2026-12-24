@@ -1,11 +1,9 @@
 // views.js: page builders. They read labels, rarities, methods and rates from
 // game.json, so the same views serve any gacha game dropped into games/<id>/.
-import { G, load, rows, h, img, rich, fmt, odds, bannerRates, store, cmp, toast, edgeFade, search, appVersion, banner, closeBeside, once } from './core.js';
-import { lookPicker } from './look.js';
+import { G, load, rows, h, img, fmt, odds, store, cmp, toast, edgeFade, search, appVersion, closeBeside, once } from './core.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
-import { boxButton } from './box.js';
-import { animatedSprite, unitIndex } from './units.js';
+import { unitIndex } from './units.js';
 import { packEntries, unpackEntries } from './search-index.js';
 import { tr, nm, both } from './i18n.js';
 import { suggest, amount, shownFx, ONE } from './itemfx.js';
@@ -15,7 +13,6 @@ import { suggest, amount, shownFx, ONE } from './itemfx.js';
    ========================================================= */
 const cfg = () => G.cfg;
 const rarity = id => cfg().rarities.find(r => r.id === id) || { id, label: id, tone: 'steel' };
-const element = id => cfg().elements.find(e => e.id === id) || { id, label: id };
 const method = id => cfg().methods[id] || { label: id, tone: 'steel' };
 
 function section(id, title, tone, ...kids) {
@@ -52,28 +49,15 @@ function fold(list, n, label) {
   const btn = h('button.more-btn', { type: 'button', 'aria-expanded': 'false', onclick() {
     const open = btn.getAttribute('aria-expanded') !== 'true';
     const before = btn.getBoundingClientRect().top;
-    rest.forEach(x => (x.hidden = !open));
+    rest.forEach((x, i) => { x.hidden = !open; x.classList.toggle('unfold', open); x.style.setProperty('--i', Math.min(i, 8)); });
     btn.setAttribute('aria-expanded', String(open));
     btn.textContent = open ? less : more;
     if (!open) scrollBy({ top: btn.getBoundingClientRect().top - before, behavior: 'instant' });
   } }, more);
-  return [...list, btn];
+  return [...list, list[0]?.tagName === 'LI' ? h('li.more-li', btn) : btn];
 }
 
 // FFBE-style chain timing: one tick per hit on a frame axis. Works for any game with hit frames.
-function hitTimeline(name, ch) {
-  if (!ch) return null;
-  const last = ch.start + ch.step * (ch.hits - 1);
-  const span = Math.max(last, 210);
-  const ticks = Array.from({ length: ch.hits }, (_, i) => {
-    const f = ch.start + ch.step * i;
-    return h('i', { style: { left: `${(f / span) * 100}%` } });
-  });
-  return h('div.hits', { role: 'img', 'aria-label': `${name}: ${ch.hits} hits from frame ${ch.start} to ${last}, every ${ch.step} frames` },
-    h('div.hits-bar', ticks),
-    h('div.hits-cap', h('span', nm(name)), h('span', `${ch.hits} hits · every ${ch.step}f · ${ch.start}–${last}f`)));
-}
-
 /* ---------- odds calculator: used on unit and banner pages ---------- */
 /* o.plan says what pulls cost (offline.js costPlan: tickets, coins, step-ups, free and limited summons); without it, the
    original game's Lapis multis. A plan has: max (pulls it allows in all), jump (the big step of the buttons), uses (what
@@ -153,7 +137,7 @@ const smallTile = (kind, r) => h('a.tile', { href: `#/${kind}/${r.id}` },
 
 // a heading inside the Abilities panel: a tinted band with a coloured edge, unlike the panel's own heading (owner,
 // 2026-12-11: "Limit Burst and All abilities" looked like another Abilities heading). kind: lb (gold), leader (orange), all (blue)
-const kitH = (kind, title, n) => h('h3.kit-h', { 'data-k': kind }, h('span', title), n ?? null);
+const kitBox = (kind, title, n, ...body) => h('div.kit', { 'data-k': kind }, h('div.kit-top', h('h3.kit-h', title), n ?? null), h('div.kit-b', body));
 
 function quick(label, value, extra) {
   return h('div.qa', h('span.qa-l', label), h('span.qa-v', value), extra ? h('span.qa-x', extra) : null);
@@ -467,7 +451,7 @@ export function combo(input, list, { fill, onEnter, delay = 100 }) {
   return { close, refresh: run };
 }
 
-const PLURAL = { Unit: 'Units', 'Vision Card': 'Vision Cards', Esper: 'Espers', Guide: 'Handbook guides', Item: 'Items', Banner: 'Banners', Event: 'Events', Quest: 'Quests' };
+const PLURAL = { Unit: 'Units', 'Vision Card': 'Vision Cards', Esper: 'Espers', Guide: 'Handbook guides', Enemy: 'Enemies', Item: 'Items', Banner: 'Banners', Event: 'Events', Quest: 'Quests' };
 const SG_CAP = { Unit: 40 }; // per kind in the suggestions; every unit of a name family fits (Rain has 21), the rest 8 each
 
 /* ---------- search box (home + header) ---------- */
@@ -656,10 +640,9 @@ function filterSheet(sectionsIn, st, onChange, total, o = {}) {
   for (const s of sections) s.groups = s.groups.filter(g => !g.inline);
   const groups = sections.flatMap(s => s.groups);
   const noun = o.noun || 'results';
-  const nameOf = (g, v) => (g.opts().find(x => x[0] === v) || [, v])[1];
+  const nameOf = (g, v) => (g.opts().find(x => x[0] === v) || [null, v])[1];
   const chosen = g => { const v = st[g.key]; return g.multi ? (Array.isArray(v) ? v : []) : v == null || v === '' ? [] : [v]; };
   const plain = (g, v) => g.names?.(v) ?? nameOf(g, v);
-  const textOf = g => { const l = chosen(g); return l.length ? l.map(v => plain(g, v)).join(', ') : null; };
   const activeCount = () => groups.reduce((n, g) => n + chosen(g).length, 0);
   const take = (g, v) => { st[g.key] = g.multi ? (chosen(g).length > 1 ? chosen(g).filter(x => x !== v) : null) : null; changed(g.key); };
   const badge = h('span.fs-badge');
@@ -800,4 +783,4 @@ function getGroup(title, cards, n = 6, noun = 'more') {
   return list.length ? h('div.htg-grp.htg-cards', title ? h('h3.sub.htg-h', title) : null, h('ul.gets', fold(list, n, noun))) : null;
 }
 
-export { kitH, section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterSheet, fxGroup, fxHints, fxLines, getCard, plateArt, getGroup, secPair };
+export { kitBox, section, why, pill, mtag, inferred, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, remember, unitTile, oddsCalc, statsBlock, filterSheet, fxGroup, fxHints, fxLines, getCard, plateArt, getGroup, secPair };

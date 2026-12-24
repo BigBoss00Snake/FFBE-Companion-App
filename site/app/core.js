@@ -99,6 +99,7 @@ export function h(sel, attrs, ...kids) {
   } else {
     for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
+      if ((k === 'href' || k === 'src') && /^[\s\0-\x1f]*(?:javascript|vbscript|data:text)/i.test(v)) continue; // an address that would run code is never written
       if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
       else if (k === 'class') el.className += ' ' + v;
       else if (k === 'style' && typeof v === 'object') for (const [p, pv] of Object.entries(v)) el.style.setProperty(p, pv);
@@ -397,7 +398,13 @@ export function closeBeside(dlg) {
 // state at once), so a screen tall enough to show a whole batch keeps filling instead of stopping at the first one.
 // Returns recheck(), for a list that redraws itself (a filter or another order). It fills the screen at once: batch by batch,
 // over several frames, the page shrank to half its height and grew back (2026-12-13).
+// the lists on show, so a page returned to can be filled down to where the reader was before it is drawn (fillTo)
+const grown = [];
+export function fillTo(y) {
+  for (const [s, next] of grown) if (s.isConnected) while (document.documentElement.scrollHeight < y + innerHeight + 600 && next());
+}
 export function endless(sentinel, next) {
+  grown.push([sentinel, next]); if (grown.length > 20) grown.shift();
   const recheck = () => {
     if (sentinel.isConnected) while (sentinel.getBoundingClientRect().top < innerHeight + 1200 && next());
     io.unobserve(sentinel); io.observe(sentinel);

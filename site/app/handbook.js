@@ -66,10 +66,10 @@ function homeView(ix) {
   };
   onInput(input, drawResults, 120);
 
-  const tabs = h('div.hb-tabs', { role: 'tablist', 'aria-label': 'Categories' });
+  const tabs = h('div.hb-tabs', { role: 'group', 'aria-label': 'Categories' });
   const list = h('div');
   const drawCat = () => {
-    tabs.replaceChildren(...[['all', 'All'], ...ix.cats.map(c => [c.id, c.id])].map(([v, t]) => h('button.chip', { type: 'button', role: 'tab', 'aria-selected': String(st.cat === v), 'aria-pressed': String(st.cat === v), onclick() { st.cat = v; save(); drawCat(); } },
+    tabs.replaceChildren(...[['all', 'All'], ...ix.cats.map(c => [c.id, c.id])].map(([v, t]) => h('button.chip', { type: 'button', 'aria-pressed': String(st.cat === v), onclick() { st.cat = v; save(); drawCat(); } },
       t, h('span.hb-n', ` ${v === 'all' ? ix.guides.length : ix.guides.filter(g => g.cat === v).length}`))));
     const cats = st.cat === 'all' ? ix.cats : ix.cats.filter(c => c.id === st.cat);
     list.replaceChildren(...cats.map(c => {

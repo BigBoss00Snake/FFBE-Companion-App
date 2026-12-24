@@ -1,0 +1,1 @@
+{"id":"2034410","name":"Eurypterus","nameJp":"ユーリプテルス","own":true,"also":[],"races":["Aquatics"],"desc":null,"boss":true,"lv":99,"hp":300000000,"res":{},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Paralyze","Confuse","Disease","Petrify"],"pic":true,"idle":[196,196],"drops":[],"at":[["Aquatic Pavilion Exploration","",null,1,99,300000000,1,0,[]]]}

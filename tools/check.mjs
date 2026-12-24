@@ -30,7 +30,7 @@ const rel = p => path.relative(GAME, p).replace(/\\/g, '/');
 const records = new Map(Object.keys(TEMPLATES).map(k => [k, new Map()])); // kind -> file name -> record
 const errors = new Map(), notes = []; // what is wrong (the same for a kind of record) -> the records
 const bad = (what, where, kind = '') => { const k = `${kind}${kind ? ': ' : ''}${what}`; if (!errors.has(k)) errors.set(k, new Set()); errors.get(k).add(where); };
-for (const dir of ['units', 'items', 'events', 'battles', 'team-events', 'summons', 'visioncards', 'espers', 'offline/units', 'offline/items', 'offline/events', 'offline/banners', 'offline/shops']) {
+for (const dir of ['units', 'items', 'events', 'battles', 'fights', 'team-events', 'summons', 'visioncards', 'espers', 'bestiary', 'offline/units', 'offline/items', 'offline/events', 'offline/banners', 'offline/shops']) {
   for (const f of fs.existsSync(path.join(DATA, dir)) ? fs.readdirSync(path.join(DATA, dir)) : []) {
     const p = path.join(DATA, dir, f), kind = kindOf(rel(p));
     if (!kind) { bad('no template for this kind of file (site/app/template.js)', rel(p)); continue; }
@@ -84,7 +84,7 @@ const eoUnitIds = () => Object.entries(read('offline/units-index.json')?.rows ||
 for (const [kind, list, what] of [
   ['unit', [...ids('units.json'), ...eoUnitIds()], 'units.json'], ['item', ids('items.json'), 'items.json'], ['event', ids('events-index.json'), 'events-index.json'],
   ['summon', ids('summons-index.json'), 'summons-index.json'], ['eoSummon', ids('offline/banners-index.json'), 'offline/banners-index.json'], ['visionCard', ids('visioncards.json'), 'visioncards.json'],
-  ['esper', ids('espers.json'), 'espers.json'], ['eoItem', ids('offline/eo-items.json'), 'offline/eo-items.json'], ['teamEvent', ids('team-events.json'), 'team-events.json'],
+  ['esper', ids('espers.json'), 'espers.json'], ['enemy', ids('bestiary.json'), 'bestiary.json'], ['eoItem', ids('offline/eo-items.json'), 'offline/eo-items.json'], ['teamEvent', ids('team-events.json'), 'team-events.json'],
   ['eoEvent', ids('offline/events.json', j => j.events.filter(e => e.detail).map(e => e.area)), 'offline/events.json'],
 ]) {
   const has = records.get(kind), L = new Set(list.map(x => x.replace(/^eo-/, '')));
@@ -164,7 +164,7 @@ if (cmd === 'pages') {
   // the pages that are not a record's: lists and tools, on both sides, with My Box empty and filled (My Box failed for a day
   // without any check opening it: 2026-12-13)
   for (const side of ['official', 'offline']) {
-    for (const route of ['', 'units', 'items', 'skills', 'banners', 'events', 'shops', 'visioncards', 'espers', 'expeditions', 'team', 'about', 'search?q=rain', 'account', 'account?tab=units', 'account?tab=story', 'account?tab=events', 'account?tab=records', 'account?tab=custom', 'account?tab=save', 'box']) list.push({ kind: 'main page', side, route });
+    for (const route of ['', 'units', 'items', 'item/lapis', 'bestiary', 'skills', 'banners', 'events', 'shops', 'visioncards', 'espers', 'expeditions', 'team', 'about', 'search?q=rain', 'account', 'account?tab=units', 'account?tab=story', 'account?tab=events', 'account?tab=records', 'account?tab=custom', 'account?tab=save', 'box']) list.push({ kind: 'main page', side, route });
     for (const route of ['box', 'box/100000102', 'box/216000207', 'team']) list.push({ kind: 'main page, filled box', side, route, box: true, ...(route.startsWith('box') ? { expect: route.includes('0102') ? 'Rain' : 'Jill Warrick' } : {}) });
   }
   for (const x of fresh) put(x.kind, x.id, records.get(x.kind).get(x.id));
@@ -178,7 +178,7 @@ if (cmd === 'broken') {
     const T = TEMPLATES[kind];
     const full = [...m].map(([id, r]) => [id, r, Object.keys(T.fields).filter(k => !empty(r[k])).length * 1e6 + Math.min(JSON.stringify(r).length, 9e4)]).sort((a, b) => b[2] - a[2])[0];
     if (!full) continue;
-    const dir = { unit: /^(81|82)/.test(full[0]) ? 'offline/units' : 'units', item: 'items', eoItem: 'offline/items', event: 'events', battles: 'battles', teamEvent: 'team-events', eoEvent: 'offline/events', summon: 'summons', eoSummon: 'offline/banners', eoShop: 'offline/shops', visionCard: 'visioncards', esper: 'espers' }[kind];
+    const dir = { unit: /^(81|82)/.test(full[0]) ? 'offline/units' : 'units', item: 'items', eoItem: 'offline/items', event: 'events', battles: 'battles', fights: 'fights', teamEvent: 'team-events', enemy: 'bestiary', eoEvent: 'offline/events', summon: 'summons', eoSummon: 'offline/banners', eoShop: 'offline/shops', visionCard: 'visioncards', esper: 'espers' }[kind];
     const route = T.page ? T.page(full[1]) : `event/${full[0]}`, side = T.side || 'official', file = `data/${dir}/${full[0]}.json`;
     for (const k of Object.keys(T.fields)) list.push({ kind, side, route, file, drop: k });
     for (const [l, tpl] of Object.entries(T.of || {})) for (const k of Object.keys(tpl)) list.push({ kind, side, route, file, drop: k, of: l });

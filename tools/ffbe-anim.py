@@ -8,7 +8,8 @@ Inputs per unit form <id> (extracted by cpk_extract_all.py):
   unit_<action>_cgs_<id>.csv  timeline: group index, x, y, delay (1/60 s)
 Parts are listed front to back, so they are drawn in reverse.
 
-usage: python -I tools/ffbe-anim.py <in folder>[,<in folder>...] <out folder> <ids file|-> [action=standby] [format=webp|gif]
+usage: python -I tools/ffbe-anim.py <in folder>[,<in folder>...] <out folder> <ids file|-> [action=standby] [format=webp|gif] [kind=unit|monster]
+  (enemies: action idle, kind monster; run by tools/ffbe-monsters.py)
   ids file: one form id per line; '-' renders every id that has the files. Existing outputs are skipped."""
 import csv, io, os, sys
 from PIL import Image, ImageChops
@@ -17,6 +18,7 @@ ins, out = sys.argv[1].split(','), sys.argv[2]
 ids_arg = sys.argv[3]
 action = sys.argv[4] if len(sys.argv) > 4 else 'standby'
 fmt = sys.argv[5] if len(sys.argv) > 5 else 'webp'
+kind = sys.argv[6] if len(sys.argv) > 6 else 'unit'
 os.makedirs(out, exist_ok=True)
 
 
@@ -39,7 +41,7 @@ def rows(path):
 
 
 def render(fid):
-    sheet_p, cgg_p, cgs_p = find(f'unit_anime_{fid}.png'), find(f'unit_cgg_{fid}.csv'), find(f'unit_{action}_cgs_{fid}.csv')
+    sheet_p, cgg_p, cgs_p = find(f'{kind}_anime_{fid}.png'), find(f'{kind}_cgg_{fid}.csv'), find(f'{kind}_{action}_cgs_{fid}.csv')
     if not (sheet_p and cgg_p and cgs_p):
         return 'missing files'
     sheet = Image.open(sheet_p).convert('RGBA')
@@ -101,6 +103,9 @@ def render(fid):
             else:
                 canvas.alpha_composite(im, pos)
         frames.append(canvas); durs.append(round(delay * 1000 / 60))
+    if kind == 'monster' and (W > 330 or H > 300):  # the enemy page shows at most 260x240: a giant kept whole was 300 KB
+        k = min(330 / W, 300 / H)
+        frames = [f.resize((max(1, round(W * k)), max(1, round(H * k))), Image.LANCZOS) for f in frames]
     dest = os.path.join(out, f'{fid}.{fmt}')
     if fmt == 'gif':
         # GIF has 1-bit transparency: 255 colours + index 255 for "clear" (glows lose their soft edge)
@@ -115,12 +120,19 @@ def render(fid):
         # a still: the first frame only, on the same canvas as the animation (so it lines up the same on a base)
         frames[0].save(dest, optimize=True)
     else:
-        frames[0].save(dest, save_all=True, append_images=frames[1:], duration=durs, loop=0, lossless=True, method=4)
+        def save(fs, ds, **how): fs[0].save(dest, save_all=True, append_images=fs[1:], duration=ds, loop=0, method=4, **how)
+        if kind != 'monster':
+            save(frames, durs, lossless=True)
+        else:  # 3,560 enemies: small files, or the site outgrows its host. 500 long movements were half of it: those keep every 2nd, 3rd... picture
+            save(frames, durs, quality=50, alpha_quality=70, minimize_size=True)
+            if os.path.getsize(dest) > 50000 and len(frames) > 8:
+                n = -(-len(frames) // 8)
+                save(frames[::n], [sum(durs[i:i + n]) for i in range(0, len(durs), n)], quality=45, alpha_quality=60, minimize_size=True)
     return f'{len(frames)} frames {W}x{H}'
 
 
 if ids_arg == '-':
-    ids = sorted({f[len(f'unit_{action}_cgs_'):-4] for d in ins for f in os.listdir(d) if f.startswith(f'unit_{action}_cgs_')})
+    ids = sorted({f[len(f'{kind}_{action}_cgs_'):-4] for d in ins for f in os.listdir(d) if f.startswith(f'{kind}_{action}_cgs_')})
 else:
     ids = [l.strip() for l in open(ids_arg) if l.strip()]
 done = 0

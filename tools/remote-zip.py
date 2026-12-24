@@ -4,7 +4,8 @@ Used for Exvius Offline's data packs (GitHub release assets of 1+ GB): its decod
 usage: python tools/remote-zip.py list <latest.json> <out.json>
        python tools/remote-zip.py get <zip url> <member name> <out file>
        python tools/remote-zip.py getmany <index.json from list> <names.txt, one member per line> <out dir>
-         (each member goes into <out dir> under its base name; ones already there are skipped)"""
+         (each member goes into <out dir> under its base name; ones already there are skipped. A member in several packs comes
+         from the first one; add the word newest to take it from the last: a later pack replaces a file)"""
 import json, os, struct, sys, urllib.request, zlib
 
 def rng(url, start, end):
@@ -68,7 +69,7 @@ elif sys.argv[1] == 'getmany':
     want = set(l.strip() for l in open(sys.argv[3], encoding='utf-8') if l.strip())
     os.makedirs(sys.argv[4], exist_ok=True)
     n = 0
-    for pk in idx.values():
+    for pk in (reversed(list(idx.values())) if 'newest' in sys.argv[5:] else idx.values()):
         for e in pk['entries']:
             dst = os.path.join(sys.argv[4], os.path.basename(e['name']))
             if e['name'] in want and not os.path.exists(dst):

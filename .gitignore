@@ -31,3 +31,7 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Claude Code design tools: this PC only
+.claude/
+.impeccable/

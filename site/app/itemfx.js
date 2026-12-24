@@ -6,7 +6,7 @@ import { tr, LANG } from './i18n.js';
 export const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}%+]+/gu, ' ').trim();
 
 export function readTags(T) {
-  const tags = T.tags.map(([g, label, unit, also], id) => ({ id, g, label, unit, words: norm(`${label} ${tr(label)}`).split(' '), names: [], count: 0 }));
+  const tags = T.tags.map(([g, label, unit], id) => ({ id, g, label, unit, words: norm(`${label} ${tr(label)}`).split(' '), names: [], count: 0 }));
   const by = new Map(), phrases = new Map();
   for (const [key, r] of Object.entries(T.rows)) {
     const m = new Map();

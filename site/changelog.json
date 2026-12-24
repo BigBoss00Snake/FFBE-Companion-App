@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-24",
+    "changes": [
+      "New Bestiary: every enemy with its picture, weak points, drops and where to find it.",
+      "Events: battles list their enemies and what they can drop, on both the Official and Exvius Offline sides.",
+      "Items: pages say which enemies drop them, every recipe shows where to get it, and Lapis has its own page.",
+      "Units: the Abilities panel has a box each for Leader Skill, Limit Burst, Abilities, Magic and Passives.",
+      "Smoother menus and lists. A picture moves into its page when you open it, and back when you go back.",
+      "Small grey text is easier to read, and security is stronger."
+    ]
+  },
+  {
     "version": "1.1.6",
     "date": "2026-12-24",
     "changes": [

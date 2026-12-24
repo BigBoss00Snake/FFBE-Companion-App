@@ -509,19 +509,20 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
   else if (!acc || !C) body = section('cp-none', 'No save yet', 'cyan',
     why('Import a save from Exvius Offline to see your parties, your story progress, the events you played and your lifetime records. The same import fills My Box and the Team Builder.'),
     h('p', h('button.btn', { type: 'button', onclick() { setTab('save'); } }, 'Import a save')));
-  else if (tab === 'party') body = await partyPanel(acc, UI);
+  else if (tab === 'party') body = await partyPanel(acc);
   else if (tab === 'units') body = await myUnitsPanel(acc, UI, params);
   else body = await progressPanels(acc, C, tab);
   return [head, picker, tabs, h('div.cp-panel', { role: 'tabpanel' }, body)];
 }
 
 /* ---------- Party: each party on the game's own stands, on the party background the reader chose ---------- */
-async function partyPanel(acc, UI) {
+async function partyPanel(acc) {
   const map = await load('data/save-map.json');
   const reduce = store.get('anim.on', true) === false; // animated unless the reader chose Still on a unit page
   // the member's exact form: by its form id in the save, else by its form label, else the unit's top form
   const formOf = async m => {
-    let uid = m?.uid, label = m?.f, fid = m?.fid;
+    const fid = m?.fid;
+    let uid = m?.uid, label = m?.f;
     if (!uid && fid && map?.units?.[fid]) [uid, label] = map.units[fid];
     if (!uid) return null;
     const u = await load(unitFile(uid));
@@ -633,7 +634,7 @@ async function progressPanels(acc, C, tab) {
   if (tab === 'story') {
     const units = new Set(acc.units.map(c => c.uid));
     const nv = new Set(acc.units.filter(c => c.f === 'NV' || c.f === 'NV+').map(c => c.uid));
-    const stats = h('div.answers.cp-answers', { role: 'list' },
+    const stats = h('div.answers.cp-answers', null,
       quick('Story', h('b.big', pct(storyDone, storyTotal) + '%'), fmt.num(storyDone) + ' of ' + fmt.num(storyTotal) + ' missions'),
       quick('Challenges', h('b.big', fmt.num(storyCh)), 'of ' + fmt.num(storyChT) + ' in the story'),
       quick('Events played', h('b.big', fmt.num(areas.length)), fmt.num([...areaHits.values()].reduce((n, a) => n + a.n, 0)) + ' missions cleared'),

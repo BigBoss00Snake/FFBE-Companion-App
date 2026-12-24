@@ -1,0 +1,21 @@
+{
+ "Enemies": "Enemigos",
+ "Possible drops": "Botín posible",
+ "Rare": "Raro",
+ "Weak to": "Débil a",
+ "Best reward": "Mejor recompensa",
+ "{0} Lapis in all": "{0} Lapis en total",
+ "Energy": "Energía",
+ "per battle": "por combate",
+ "{0} enemies": "{0} enemigos",
+ "Show all {0} drops": "Mostrar los {0} botines",
+ "Show fewer drops": "Mostrar menos botín",
+ "Show all {0} enemies": "Mostrar los {0} enemigos",
+ "Show fewer enemies": "Mostrar menos enemigos",
+ "Boss": "Jefe",
+ "How the Exvius Offline app runs this event today, from its own files: each battle, its enemies and the rewards for its challenges. Its rewards can differ from the original game's, which are under \"Battles in the original game\".": "Cómo es hoy este evento en la app Exvius Offline, según sus propios archivos: cada combate, sus enemigos y las recompensas de sus desafíos. Pueden no coincidir con las del juego original, que están en «Combates en el juego original».",
+ "From the offline app's own tables: each battle, its enemies and the rewards for its challenges.": "De las tablas de la propia app offline: cada combate, sus enemigos y las recompensas de sus desafíos.",
+ "Not every enemy appears each time. The percentage is the chance recorded for that item on one enemy; how the game picks between several items is not recorded.": "No todos los enemigos aparecen cada vez. El porcentaje es la probabilidad registrada de ese objeto en un enemigo; no consta cómo elige el juego entre varios objetos.",
+ "milestones": "hitos",
+ "entries": "entradas"
+}

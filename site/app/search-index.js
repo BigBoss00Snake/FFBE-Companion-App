@@ -4,7 +4,7 @@
 // itself only when that file is missing. Plain functions, no DOM: it runs in Node too (tools/check-search.mjs).
 import { nm } from './i18n.js';
 const rows = ix => (ix ? Object.entries(ix.rows).map(([id, a]) => { const o = { id }; ix.fields.forEach((k, i) => (o[k] = a[i])); return o; }) : []);
-const ROUTE = { 'Vision Card': 'vc', Esper: 'esper', Guide: 'handbook', Unit: 'unit', Equipment: 'item', Materia: 'item', Item: 'item', Banner: 'banner', Event: 'event', Quest: 'event' };
+const ROUTE = { 'Vision Card': 'vc', Esper: 'esper', Guide: 'handbook', Enemy: 'enemy', Unit: 'unit', Equipment: 'item', Materia: 'item', Item: 'item', Banner: 'banner', Event: 'event', Quest: 'event' };
 // the one text normaliser search uses: lower case, accents taken off (é → e), any other mark or punctuation to a space.
 // Letters of every script stay, so Japanese names can be searched (until 2026-12-17 only a-z and 0-9 stayed).
 export const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s+_]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -22,7 +22,7 @@ const questBase = s => String(s || '').replace(/\s*[-–(]?\s*(lvl\.?|level)\s*\
 //   quests   [{ key, title, quests: [names], bosses: [names] }]   battles of the events (data/battles, data/offline/events)
 //   eoe      data/offline/events.json; eob data/offline/banners-index.json
 //   synonyms { 'christmas': ['xmas'] }  words that mean the same: an entry whose name has the phrase also answers to them
-export function packEntries({ ui, ii, bi, ev, vi, ei, eu, eoi, aliases = {}, ux = {}, quests = [], eoe, eob, synonyms = {}, hb }) {
+export function packEntries({ ui, ii, bi, ev, vi, ei, eu, eoi, aliases = {}, ux = {}, quests = [], eoe, eob, synonyms = {}, hb, be }) {
   const tags = ui?.kitTags || [], shift = ui?.shiftOf || {}, copies = new Set(ui?.copies || []);
   // an event can have both an official and an Exvius Offline battle list: their bosses add up
   const bossOf = new Map();
@@ -46,6 +46,7 @@ export function packEntries({ ui, ii, bi, ev, vi, ei, eu, eoi, aliases = {}, ux 
     ...rows(eu).map(u => ['Unit', `eo-${u.id}`, u.name, u.icon, [u.role, u.rarity, ...(u.tags || []), 'exvius offline', 'offline only'], EO, aliases[`eo-${u.id}`]]),
     // items only Exvius Offline has (raid coins, its tickets, Christmas Thief Xon's trust rewards): #/item/eo-<key> (2026-12-11)
     ...rows(eoi).map(i => [i.kind === 'equipment' ? 'Equipment' : i.kind === 'materia' ? 'Materia' : 'Item', i.id, i.name, i.icon, ['exvius offline', 'offline only', i.kind], EO]),
+    ['Item', 'lapis', 'Lapis', 'assets/img/lapis-icon.webp', ['currency premium'], 'Currency'],
     ...rows(ii).map(i => [i.kind === 'equip' ? 'Equipment' : i.kind === 'materia' ? 'Materia' : 'Item', i.id, i.name, i.icon, [i.category, i.type, srv(i.server)], i.category || i.type]),
     ...rows(bi).filter(b => b.units).map(b => ['Banner', b.id, b.name, '', [srv(b.server), b.date.slice(0, 4), 'summon banner']]),
     // Exvius Offline's own summons: #/banner/eo-<id> (2026-12-17)
@@ -55,6 +56,8 @@ export function packEntries({ ui, ii, bi, ev, vi, ei, eu, eoi, aliases = {}, ux 
     // events only Exvius Offline has (no wiki page): #/event/eo-<area> (2026-12-17)
     ...(eoe?.events || []).filter(e => !e.key || !evKeys.has(e.key)).map(e => ['Event', `eo-${e.area}`, e.name, '', [e.kind, 'exvius offline', 'offline', (e.release || '').slice(0, 4), ...(bossOf.get(`eo-${e.area}`) || [])], EO]),
   ];
+  // enemies (data/bestiary.json): their other names and the Japanese one find them too (2026-12-24)
+  list.push(...rows(be).map(m => ['Enemy', m.id, m.name, m.pic ? `assets/monsters/${m.id}.webp` : '', ['enemy monster', m.boss ? 'boss' : '', ...m.races.map(i => be.races[i])], m.boss ? 'Boss' : 'Enemy', [...String(m.also || '').split('|'), m.nameJp]]));
   // quests: each battle name once per event (levels and difficulties are one quest), when it isn't the event's own name.
   // The id is "<event id>~<n>", the page is the event's.
   for (const q of quests) {
@@ -133,7 +136,7 @@ function prep(e) {
 // 3 exact, 2 prefix, 1 a close typo, 0 no match, for every distinct word; memoised per query word while VOCAB is unchanged
 const SCORES = new Map();
 function scoresFor(w) {
-  let s = SCORES.get(w);
+  const s = SCORES.get(w);
   if (s && s.n === TOKENS.length) return s.a;
   const a = new Uint8Array(TOKENS.length), allow = allowance(w);
   for (let i = 0; i < TOKENS.length; i++) {
@@ -152,7 +155,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/;
 // qs = ' ' + q and cjk are worked out once per search
 const phrase = (s, q, qs, cjk) => !s.includes(q) ? 0 : s === q ? 10 : s.startsWith(q) || cjk || s.includes(qs) ? 6 : 1;
 // on a tie: units first, then vision cards, espers, gear, items, events, quests, banners (2026-12-17)
-const KIND_RANK = { Unit: 0, 'Vision Card': 1, Esper: 2, Guide: 3, Equipment: 4, Materia: 5, Item: 6, Event: 7, Quest: 8, Banner: 9 };
+const KIND_RANK = { Unit: 0, 'Vision Card': 1, Esper: 2, Guide: 3, Equipment: 4, Materia: 5, Item: 6, Enemy: 7, Event: 8, Quest: 9, Banner: 10 };
 const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const CLEAR = 8; // with this many results that need no typo allowance, the close spellings are left out ("rain" brings no Kain)
 
@@ -166,7 +169,7 @@ export function search(entries, query) {
   if (!P) lists.set(entries, P = entries.map(prep));
   const sc = q.split(' ').map(scoresFor), qsp = ' ' + q, cjk = CJK.test(q), abOk = q.length >= 4, two = q.includes(' ');
   const out = [];
-  let exact = 0;
+  let exact = 0, unitHit = false;
   for (let i = 0; i < P.length; i++) {
     const p = P[i], e = entries[i];
     // the name and the nicknames as a whole phrase, the best of them (a nickname a hair below the name)
@@ -185,8 +188,10 @@ export function search(entries, query) {
     // an ability counts only as its whole name, or the start of it for two words or more ("shining nova"), never
     // for one common word in it ("fire")
     if (!all && abOk && p.ab.length && p.ab.some(a => a === q || (two && a.startsWith(q)))) { all = true; score = 5; fuzzy = false; readAs = null; }
-    if (all && score) { out.push({ entry: e, score, readAs, fuzzy, nw: p.nw, nm: p.name }); if (!fuzzy) exact++; }
+    if (all && score) { out.push({ entry: e, score, readAs, fuzzy, over: e.type === 'Enemy' ? Math.max(0, lead - 6) : 0, nw: p.nw, nm: p.name }); if (!fuzzy) exact++; if (e.type === 'Unit' && lead >= 6) unitHit = true; }
   }
+  // many units are also fought as enemies: a fight's plain "Rain" doesn't go before Awakened Rain the unit (2026-12-24)
+  if (unitHit) for (const r of out) if (r.over) { r.score -= r.over; r.next = 0.5; } // right after the units
   const keep = exact >= CLEAR ? out.filter(r => !r.fuzzy) : out;
-  return keep.sort((a, b) => b.score - a.score || (KIND_RANK[a.entry.type] ?? 9) - (KIND_RANK[b.entry.type] ?? 9) || a.nw - b.nw || byName(a.nm, b.nm));
+  return keep.sort((a, b) => b.score - a.score || (a.next ?? KIND_RANK[a.entry.type] ?? 9) - (b.next ?? KIND_RANK[b.entry.type] ?? 9) || a.nw - b.nw || byName(a.nm, b.nm));
 }

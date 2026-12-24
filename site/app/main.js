@@ -1,5 +1,5 @@
 // main.js: boots the chosen game, builds the shell (header, nav) and routes hash URLs.
-import { G, bootGame, h, img, asset, appVersion, versionLabel, fmt, artBoxes } from './core.js';
+import { G, bootGame, h, img, asset, appVersion, versionLabel, fmt, artBoxes, fillTo } from './core.js';
 import * as V from './views.js';
 import * as I from './items.js';
 import * as EV from './events.js';
@@ -20,15 +20,16 @@ const routes = {
   units: U.unitsView, tiers: (id, q) => import('./tiers.js').then(m => m.tiersView(id, q)), // the Tier List, opened from the Units page // (the ?form= / ?ex= / ?shift= options reach the unit page: links from Expeditions and My Box open an exact form, and a
   // reload keeps the form the switch wrote into the address; until 2026-12-10 this route dropped them)
   unit: (id, q) => U.unitView(id, q), // every unit, the ones only Exvius Offline has (eo-<id>) included: one template
-  items: I.itemsView, item: id => (String(id).startsWith('eo-') ? O.eoItemView(id.slice(3)) : I.itemView(id)), // eo-: an item only Exvius Offline has
+  items: I.itemsView, item: id => (id === 'lapis' ? import('./bestiary.js').then(m => m.lapisView()) : String(id).startsWith('eo-') ? O.eoItemView(id.slice(3)) : I.itemView(id)), // eo-: an item only Exvius Offline has
   banners: () => (O.isOffline() ? O.bannersView() : U.bannersView()),
   banner: id => (id.startsWith('eo-') ? O.bannerView(id.slice(3)) : U.bannerView(id)),
   events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: id => (id.startsWith('eo-') ? O.eoEventView(id.slice(3)) : EV.eventView(id)), shops: EV.shopsView, shop: id => (String(id).startsWith('eo-') ? O.eoShopView(id.slice(3)) : EV.shopView(id)), about: V.aboutView,
   skills: () => import('./skills.js').then(m => m.skillsView()), skill: name => import('./skills.js').then(m => m.skillView(name)), // every skill and who has it (owner, 2026-12-18)
+  bestiary: () => import('./bestiary.js').then(m => m.bestiaryView()), enemy: id => import('./bestiary.js').then(m => m.enemyView(id)), // every enemy (owner, 2026-12-24)
   visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, account: SV.campaignView, campaign: SV.campaignView, // Campaign was renamed Account; old links still work
 };
 // which nav tab lights up for each route
-const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', tiers: 'units', item: 'items', items: 'items', skill: 'skills', skills: 'skills', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', handbook: 'handbook', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'account', account: 'account' };
+const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', tiers: 'units', item: 'items', items: 'items', skill: 'skills', skills: 'skills', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', handbook: 'handbook', bestiary: 'bestiary', enemy: 'bestiary', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'account', account: 'account' };
 
 const NS = 'http://www.w3.org/2000/svg';
 function glyph(name) {
@@ -53,6 +54,26 @@ let main, foot, NAV = 0;
 const trail = { get: () => { try { return JSON.parse(sessionStorage.getItem('nav.trail') || '[]'); } catch { return []; } },
   set: t => { try { sessionStorage.setItem('nav.trail', JSON.stringify(t.slice(-60))); } catch { /* private mode */ } } };
 const scrolls = {};
+const spots = {}; // the link followed from each page and how far down the screen it was
+// the app puts the page back itself; the browser doing it first moved the page being left. Handed back for a reload
+history.scrollRestoration = 'manual';
+addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
+addEventListener('pageshow', () => { history.scrollRestoration = 'manual'; });
+// Back: the list filled down to the old place, then moved until the link that was followed is where it was. The number alone
+// is not enough: rows off the screen have only a guessed height (content-visibility)
+const TILES = '.utile, .itile, .vctile, .estile, .ecard, .scard, .skc';
+function putBack(here, first) {
+  const y = scrolls[here], s = spots[here];
+  if (first) { fillTo(y); window.scrollTo(0, y); }
+  const a = s && [...main.querySelectorAll('a[href^="#/"]')].filter(x => x.getAttribute('href') === s.href)[s.n];
+  const lineUp = () => { if (a) for (let i = 0; i < 3; i++) { const by = a.getBoundingClientRect().top - s.top; if (Math.abs(by) < 1) break; window.scrollBy({ top: by, behavior: 'instant' }); } };
+  lineUp();
+  if (!first) return;
+  // the tiles around the screen drawn for real at once: their guessed heights turning real made the list shift
+  const near = [...main.querySelectorAll(TILES)].filter(x => { const r = x.getBoundingClientRect(); return r.bottom > -innerHeight * 1.6 && r.top < innerHeight * 1.5; });
+  for (const x of near) x.style.contentVisibility = 'visible';
+  lineUp();
+}
 let lastHash = null;
 // pages that rewrite their own address (Account tabs, Team Builder, a unit's Form switch) keep the trail in step
 {
@@ -65,10 +86,52 @@ let lastHash = null;
   };
 }
 
+// the content policy asks for a checked address wherever code is loaded (Trusted Types): only the app's own service worker
+const ownScript = src => (window.trustedTypes ? trustedTypes.createPolicy('companion', { createScriptURL: s => { if (s === 'sw.js') return s; throw new TypeError('not one of the app\'s own files'); } }).createScriptURL(src) : src);
+
+/* The one big movement of the app (2026-12-24): the picture you tap travels into the page it opens, and Back shrinks it into
+   its place on the list again (owner: "like a zoom out"). The picture on the list and the main picture of the page get one
+   name, and the browser moves one into the other (View Transitions). Going back with either of them off the screen, the page
+   itself zooms out. Without that feature or with reduced motion the page simply changes. */
+const STAGE = '.hero-stage, .es-stage, .vch-art, .bhero > .ban, .bhero .unitstage, .sk-hero > img';
+const plain = href => (href || '').split('?')[0]; // pages add their own choices to the address (a unit's form)
+const picOf = a => a?.querySelector('.ban') || a?.querySelector('img') || null;
+const onScreen = el => { const r = el?.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom > 70 && r.top < innerHeight - 40; };
+let tapped = null, swiped = false;
+addEventListener('click', e => {
+  const a = e.target.closest?.('a[href^="#/"]'), pic = picOf(a);
+  if (a && main?.contains(a)) { const href = a.getAttribute('href'); spots[location.hash || '#/'] = { href, n: [...main.querySelectorAll('a[href^="#/"]')].filter(x => x.getAttribute('href') === href).indexOf(a), top: a.getBoundingClientRect().top }; }
+  tapped = pic && !e.ctrlKey && !e.metaKey && !e.shiftKey ? { href: plain(a.getAttribute('href')), pic, t: performance.now() } : null;
+}, true);
+addEventListener('popstate', e => { swiped = !!e.hasUAVisualTransition; }); // the browser already moved the page (a swipe back)
+async function travel(here, left, isBack, node, draw) {
+  const tap = tapped, moved = swiped;
+  tapped = null; swiped = false;
+  if (moved || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return draw();
+  const stage = isBack ? main.querySelector(STAGE) : null;
+  const from = isBack ? (onScreen(stage) ? stage : null)
+    : tap && tap.href === plain(here) && performance.now() - tap.t < 2500 && onScreen(tap.pic) ? tap.pic : null;
+  if (isBack ? !stage : !from || !node.querySelector(STAGE)) return draw();
+  const root = document.documentElement;
+  let to = null;
+  node.style.animation = 'none'; // this movement is its entrance: its own fade would play again when the movement ends
+  root.classList.add('travel'); root.classList.toggle('back', isBack);
+  if (from) from.style.viewTransitionName = 'pic';
+  const vt = document.startViewTransition(() => {
+    if (from) from.style.viewTransitionName = '';
+    draw();
+    to = isBack ? [...main.querySelectorAll('a[href^="#/"]')].filter(a => plain(a.getAttribute('href')) === plain(left)).map(picOf).find(onScreen) || null : node.querySelector(STAGE);
+    if (from && to) to.style.viewTransitionName = 'pic';
+  });
+  vt.ready.catch(() => {}); // skipped by the browser: the page is drawn all the same
+  vt.finished.catch(() => {}).then(() => { if (to) to.style.viewTransitionName = ''; if (!document.activeViewTransition || document.activeViewTransition === vt) root.classList.remove('travel', 'back'); });
+  return vt.updateCallbackDone.catch(e => { console.error(e); });
+}
+
 const ART_PAGES = new Set(['events', 'event', 'shops', 'shop', 'banners', 'banner', 'unit', 'item', 'vc', 'team']);
 async function route() {
   const nav = ++NAV;
-  const here = location.hash || '#/';
+  const here = location.hash || '#/', left = lastHash;
   if (lastHash) scrolls[lastHash] = scrollY;
   const t = trail.get();
   const isBack = t.length > 1 && t[t.length - 2] === here;
@@ -102,10 +165,15 @@ async function route() {
   if (nav !== NAV) return;
   // (No Back button on the page since 2026-12-08: the phone's and the browser's own Back do the job, and the extra
   // button above every page confused readers. The trail still restores the scroll position when going back.)
-  main.replaceChildren(...[strip, node, foot].filter(Boolean));
-  main.removeAttribute('aria-busy');
-  if (isBack && scrolls[here] != null) { const y = scrolls[here]; window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); setTimeout(() => window.scrollTo(0, y), 250); }
-  else window.scrollTo(0, 0);
+  const draw = () => {
+    if (nav !== NAV) return; // a newer page came while the picture was getting ready
+    main.replaceChildren(...[strip, node, foot].filter(Boolean));
+    main.removeAttribute('aria-busy');
+    if (isBack && scrolls[here] != null) { putBack(here, true); const again = () => { if (nav === NAV && !moved) putBack(here); }; let moved = false; for (const k of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(k, () => { moved = true; }, { once: true, passive: true }); requestAnimationFrame(again); setTimeout(again, 250); }
+    else window.scrollTo(0, 0);
+  };
+  await travel(here, left, isBack, node, draw);
+  if (nav !== NAV) return;
   drawAccountButton();
   const tab = tabOf[name] || 'home';
   document.querySelectorAll('.nav a, .more-sheet a').forEach(a => (a.dataset.route === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -135,7 +203,7 @@ function langButton() {
   const globe = document.createElementNS(NS, 'svg'); globe.setAttribute('viewBox', '0 0 24 24'); globe.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS(NS, 'path'); path.setAttribute('d', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c5 5 5 13 0 18 M12 3c-5 5-5 13 0 18'); globe.append(path);
   const menu = h('div.lang-menu', { role: 'menu', hidden: true, 'data-notr': '' }, LANGS.map(([id, own]) => h('button', { type: 'button', role: 'menuitemradio', lang: id, 'aria-checked': String(id === LANG), onclick() { if (id !== LANG) setLang(id); else close(); } }, own)));
-  const btn = h('button.lang-btn', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': 'Language', title: 'Language', onclick(e) { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('[aria-checked="true"]')?.focus(); } }, globe, h('span', { 'data-notr': '' }, LANGS.find(l => l[0] === LANG)[2]));
+  const btn = h('button.lang-btn', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `${tr('Language')}: ${LANGS.find(l => l[0] === LANG)[2]}`, title: 'Language', onclick(e) { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('[aria-checked="true"]')?.focus(); } }, globe, h('span', { 'data-notr': '' }, LANGS.find(l => l[0] === LANG)[2]));
   const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.lang-wrap')) close(); });
   addEventListener('keydown', e => { if (menu.hidden) return; if (e.key === 'Escape') { close(); btn.focus(); } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const l = [...menu.children], i = l.indexOf(document.activeElement); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); } });
@@ -232,7 +300,7 @@ async function start() {
   addEventListener('hashchange', () => SV.refreshSave());
   // installable app + offline reading (sw.js); not on file:// or where the browser has no service workers
   // (the Android app has every file inside it already, so it skips this)
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.AndroidBridge) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.AndroidBridge) navigator.serviceWorker.register(ownScript('sw.js')).catch(() => {});
 }
 
 start().catch(e => {

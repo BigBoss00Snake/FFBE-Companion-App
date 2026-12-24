@@ -1,0 +1,1 @@
+{"id":"1120470","name":"Schadel","nameJp":"シェーデル","own":true,"also":[],"races":["Reapers"],"desc":null,"boss":true,"lv":6,"hp":2050,"res":{},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Paralyze","Confuse","Disease","Petrify"],"pic":true,"idle":[100,100],"drops":[],"at":[["Crystal Warrior","FUNDAMENTAL FORCES",null,1,6,2050,1,0,["Call of the Black Skeleton"]]]}

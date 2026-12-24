@@ -11,7 +11,7 @@ import { section, why, pill } from './views.js';
 import { formsFor, formLabel, isNV } from './box.js';
 import { animatedSprite, unitStand } from './units.js';
 import { saveCopies, boxCopies, getCopy, updateCopy, resetSaveCopy, addBoxCopy, removeBoxCopy, copySaveToBox, buildsOf, emptyBuild, ownedItems } from './copies.js';
-import { compute, loadBuild, weaponEnh, PASSIVE_CAP, PASSIVE_CAP_PLUS, BOOST_CAP, MORE_CAP } from './stats.js';
+import { compute, loadBuild, weaponEnh, PASSIVE_CAP, PASSIVE_CAP_PLUS, MORE_CAP } from './stats.js';
 import { AILMENTS, MORE_AIL } from './fx.js';
 import { nodesOn } from './esperboard.js';
 import { waysLine } from './items.js';
@@ -59,7 +59,7 @@ export async function boxUnitView(uid, params) {
   const drawTop = () => {
     const list = all(), c = list.find(x => x.key === key);
     if (!c) return;
-    const f = formOf(u, c), cap = levelCap(c.f), lv = Math.min(cap, Math.max(1, c.lv || cap));
+    const cap = levelCap(c.f), lv = Math.min(cap, Math.max(1, c.lv || cap));
     const isSave = c.src === 'save';
     hero.dataset.tier = isNV(c.f) ? 'nv' : 'star';
     put(info,
@@ -392,7 +392,7 @@ function pickItem({ kind, title, hint, types, u, current, owned, gear, items, ou
   return new Promise(done => {
     const G2 = kind === 'equip' ? gear?.e || {} : gear?.m || {};
     const have = kind === 'equip' ? owned?.e : owned?.m;
-    const all = Object.entries(items?.rows || {}).filter(([k, r]) => r[1] === kind && (!types || types.includes(r[3])))
+    const all = Object.entries(items?.rows || {}).filter(([, r]) => r[1] === kind && (!types || types.includes(r[3])))
       .map(([k, r]) => ({ id: k.slice(1), key: k, name: r[0], type: r[3], icon: r[4], server: r[5], rarity: r[6], g: G2[k.slice(1)] }))
       .filter(x => canWear(x.g, u) && (!outBy || outBy.item(kind === 'equip' ? 'e' : 'm', x.id)));
     let only = false, sort = kind === 'equip' ? 'best' : 'rarity';

@@ -2,7 +2,7 @@
 #   node tools/docker-build.mjs      (tags ffbe-companion:<version> and :latest from site/version.json)
 #   or: docker build -t ffbe-companion .
 #   docker run -d --name ffbe-companion -p 8820:80 ffbe-companion     then open http://localhost:8820
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="FFBE Companion" org.opencontainers.image.version="${VERSION}"
 COPY nginx.conf /etc/nginx/conf.d/default.conf

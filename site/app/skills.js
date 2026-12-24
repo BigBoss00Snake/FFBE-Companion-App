@@ -2,7 +2,7 @@
 // passives, Limit Bursts, latent abilities and leader skills, and what equipment, materia, espers and vision cards give.
 // Data: data/skills.json (the list) and data/skills/<nn>.json (who), from tools/ffbe-skills.mjs. Searching and filtering by
 // effect is the Items page's (itemfx.js).
-import { G, load, rows, h, img, rich, fmt, store, cmp, endless, onInput, once } from './core.js';
+import { load, rows, h, img, rich, fmt, store, cmp, endless, onInput, once } from './core.js';
 import { why, pill, typePill, hitTags, fold, notFound, filterSheet, fxGroup, fxHints } from './views.js';
 import { readTags, finder, knownTicks, shownFx, amount, strength, norm } from './itemfx.js';
 import { skillBucket, skillHref, skillIcon as icon } from './skillkey.js';

@@ -44,7 +44,7 @@ export function useWords(u, n, f, l) {
   for (const l of [...heads.values(), ...tails.values(), loose]) l.sort(by);
 }
 
-const LETTERS = /\p{L}/u, LATIN = /[A-Za-z]{2}/;
+const LATIN = /[A-Za-z]{2}/;
 // a name as the game has it, before any word of the app's that happens to be the same ("Fire" the spell, not the element)
 export function nm(s) {
   if (LANG === 'en' || typeof s !== 'string') return s;

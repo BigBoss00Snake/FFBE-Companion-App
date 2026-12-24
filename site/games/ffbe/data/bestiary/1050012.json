@@ -1,0 +1,1 @@
+{"id":"1050012","name":"Potensha","nameJp":"ポテンシャ","also":[],"races":["Humans"],"desc":null,"boss":true,"lv":75,"hp":75000000,"res":{"lightning":300},"resVaries":false,"immune":["Poison","Blind","Sleep","Silence","Paralyze","Confuse","Disease","Petrify"],"pic":true,"idle":[76,76],"drops":[],"at":[["Ancient Ruins Level 3","???",null,1,75,75000000,1,0,[]]]}

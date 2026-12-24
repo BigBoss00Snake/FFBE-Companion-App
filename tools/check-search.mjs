@@ -12,6 +12,8 @@ const ui = JSON.parse(fs.readFileSync(path.join(DATA, 'units.json'), 'utf8'));
 const listed = new Set(entries.filter(e => e.type === 'Unit').map(e => e.id));
 const unitName = id => ui.rows[id]?.[ui.fields.indexOf('name')];
 const fails = [];
+// enemies: found by name, and never before a unit of that name
+for (const q of ['Behemoth', 'Dire Rat', 'Cactuar', 'スタナー']) if (!search(entries, q).slice(0, 12).some(r => r.entry.type === 'Enemy')) fails.push(`"${q}": no enemy among the first 12`);
 const top = (q, n) => search(entries, q).slice(0, n).map(r => r.entry);
 const show = (q, n = 5) => top(q, n).map(e => `${e.type}: ${e.name}`).join(' | ');
 
@@ -63,7 +65,8 @@ const t0 = Date.now();
 for (const e of pick) {
   const k = norm(e.name);
   if (!k) continue;
-  const lim = sameName.get(k) + 3;
+  // units with the word in their name come before an enemy called just that
+  const lim = sameName.get(k) + 3 + (e.type === 'Enemy' ? search(entries, e.name).filter(r => r.entry.type === 'Unit').length : 0);
   if (!top(e.name, lim).includes(e)) { if (++missed <= 15) fails.push(`own name: ${e.type} "${e.name}" is not in the first ${lim}; got ${show(e.name, 3)}`); }
 }
 if (missed > 15) fails.push(`own name: ${missed - 15} more`);

@@ -21,6 +21,10 @@ Files people import are treated as untrusted. Nothing in them is ever run.
 ## Web
 - The Content Security Policy (`index.html`, plus the nginx headers for Docker) allows only the site's own scripts, styles,
   images and data. No inline scripts, no plugins, no form posts.
+- Trusted Types: browsers that know them refuse any text used as code or markup; the only exception is the app's own service worker.
+- `node tools/check-code.mjs` checks these rules, that both copies of the policy agree, and that every publishing step is
+  pinned to an exact commit.
+- `docker-compose.yml` runs the container read-only, without extra rights, and with memory and process limits.
 - The Docker image also sends `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`, `no-referrer` and a
   Permissions-Policy that turns off camera, microphone, location and payment.
 

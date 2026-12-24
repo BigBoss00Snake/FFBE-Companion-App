@@ -1184,4 +1184,69 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - [x] **Icons:** abilities, magic, passives, enhancements, latent skills, Limit Burst, leader skill. Units only the offline app has get theirs from F_ICON_MST. 59,928 skills, no icon missing.
 - [x] **Languages:** the new words in JA, ID, ES. Spanish and Indonesian readers get the English text with a note: our sources have no official one.
 - [x] **Owner's corrections (same day):** the i button stood far from names that wrap (Legend of Origin Snovlinka): `besideName()` measures the first line. Checked on the 14 longest names and 5 others at 4 sizes. The Limit Burst icon was the wiki's crystal: now the game's own `limit_00000.png`, the icon of all 3,395 official Limit Bursts in the offline table.
-- Changelog entry 1.1.6 on top, date empty.
+
+**Released: v1.1.6 (build 19), 2026-12-23**, at the owner's request: commit d04114863, tag v1.1.6. The version date reads 2026-12-24 because release.mjs uses UTC. Pages and Release builds succeeded; live site checked in Firefox 1536 and Chromium 390.
+
+## Phase 105: where every recipe comes from (2026-12-24, not released)
+- [x] **Asked for:** Drain's recipe had no link to where to get it; the same for every recipe.
+- [x] **Built:** `tools/ffbe-recipes.mjs`, new build step `recipes` after eo-items (`wiki` downloads the town and exploration pages). 2,340 of 2,498 recipes have an exact source: shops 700, quests 831, events, town quests 37 with steps, chests 156, town shops 137, vault 19, Colosseum 20, trophies 8, expeditions 5.
+- [x] **Left in the game's own words (158):** mostly Japan-only events without a page here, login bonuses, and box summons.
+- [x] **Cross-check:** a place row is kept only when the game's own source text agrees; the few that disagreed were dropped.
+- [x] **Page:** the shared source cards inside each recipe, crafting fee on the recipe, the wiki's repeated "Recipe found at" text gone where a card says it. Official and Exvius Offline sides. JA, ID, ES; wiki guide sentences stay English.
+- [x] **Ability labels:** five styles in `../Previews/2026-12-24 ability labels/`; the owner chose C, the game menu tab.
+
+## Phase 106: the Abilities panel in boxes (2026-12-24, not released)
+- [x] `kitBox` in views.js replaces `kitH`: a menu tab joined to a silver-edged box. Leader Skill, Limit Burst, Abilities, Magic, Passives; an empty group is not drawn.
+- [x] Pills that repeated the tab are gone (Leader skill, Limit Burst, Active, Passive); the magic school stays. Each box has its own count, and a Show all button only above 7 rows.
+- [x] Checked in Firefox 1536 and Chromium 390, EN/JA/ID/ES, with a Brave Shift unit, a magic-only unit and a unit with no abilities.
+
+## Phase 107: hardening, accessibility and movement (2026-12-24, not released)
+- [x] **Checked with:** ESLint (recommended, security, no-unsanitized), axe on 18 pages at two sizes, Vercel's Web Interface Guidelines, Impeccable's detector.
+- [x] **Security:** Trusted Types, COOP and CORP headers, h() drops addresses that run code, nginx 1.27 → 1.30, read-only container without extra rights, publishing steps pinned to commits, `tools/check-code.mjs`.
+- [x] **Accessibility:** faint grey text lighter (3.8 → 4.7:1), language button named with its language, stat boxes no longer announced as lists, filter chips no longer announced as tabs, Show all buttons inside their lists.
+- [x] **Cleanup:** unused code and imports removed.
+- [x] **Movement:** menus, "Show all" rows and fold-out boxes unfold like the game's menu windows; the tapped picture travels into the unit or esper page (`travel()` in main.js). Off with reduced motion.
+- [ ] Android app with the new page rules: build and try it on a phone before a release.
+
+## Phase 108: pictures travel both ways, everywhere (2026-12-24, not released)
+- [x] **Asked for:** the unit page's movement on vision cards and wherever it helps, and a zoom out on Back instead of a jump.
+- [x] **Open:** units, vision cards, items, espers, events, shops, summons, skills, and tiles on Home, search, tier list and other pages. `STAGE` in main.js lists the picture each page opens with.
+- [x] **Back:** the picture shrinks into the tile it came from while the page zooms out. With the picture scrolled off the screen, only the page zooms out.
+- [x] **Going back to the exact place:** the list is filled down first (`fillTo` in core.js), then moved until the tapped tile is where it was (`putBack`). The app does this itself now (`history.scrollRestoration = 'manual'`).
+- [x] **Checked:** Chromium 1536 and 390, both sides; return position in Firefox 132; reduced motion; every page type.
+- [ ] The movement itself in a current Firefox: the test Firefox has no View Transitions.
+
+## Phase 109: Back without the dark flash, and event pages (2026-12-24, not released)
+- [x] **Dark flash:** the old page faded out before the list faded in, and the list's own fade played again when the movement ended. Now one page is always whole underneath. Measured brightness on Back: 58 → 19 → 58 → 20 → 58 before, steady now.
+- [x] **Jitter:** rows off the screen have guessed heights, so the list shifted 70 to 260 px during the movement. `putBack` draws the rows around the screen first. Desktop 0 px, phone 1 px.
+- [x] **How to get there** names Permanent too (49 events). The Vortex tab and Season boxes on offline event pages are gone: the line already says both.
+- [ ] Ideas offered to the owner for that row: best reward, energy cost, highest difficulty.
+
+## Phase 110: enemies and drops on every offline event (2026-12-24, not released)
+- [x] **Asked for:** the Chamber of Crystals page showed neither its enemies nor their drops; the same for every page missing them.
+- [x] **Built:** `tools/eo-battles.mjs` (used by eo-detail.mjs) follows the offline app's own path: mission, waves, enemy groups, enemies, drop lists. New source tables `content/battle/*.tsv`, kept in tools/cache/offline/<commit>; eo-update.mjs fetches them with each release. Exploration maps through `field_group_bindings.json`.
+- [x] **Result:** 1,028 of 1,037 events with battle details. Checked against the wiki's boss lists: 564 of 585 events match in full, 6 in part; the other 15 are mostly other spellings (Ultros, Orthros).
+- [x] **Not on record:** 9 events have no enemies in any table. How the game picks between several items on one enemy is not documented, so the page gives the recorded chance and says so. 90 drops of an unknown kind (28) are left out.
+- [x] **Names:** the same Japanese name in English under another number first, then 39 of our own (tools/jp-en-unofficial.json). Japanese readers get the game's own names (1,892 of 2,458).
+- [x] **Fixed on the way:** boss levels were read from the body part number; Team Builder now has them.
+- [x] Best reward and Energy boxes; the repeated "Always open" line is gone.
+- [ ] Idea: the same on the Official side, and "dropped by" on item pages.
+
+## Phase 111: Bestiary, "Dropped by", enemy pictures and a Lapis page (2026-12-24, not released)
+- [x] **Asked for:** who drops an item on its page; a general page for Lapis; small enemy pictures in the events' enemy lists; a Bestiary above the Handbook in the side panel, with enemies linked to it.
+- [x] **Bestiary** (`#/bestiary`, `#/enemy/<species>`, site/app/bestiary.js): 3,439 enemies, 3,225 of them met in a quest. Moving picture, the game's own description, weak points, status immunities, drops, every place (story, maps, events). Search and filters by race, weakness, bosses. In the site search as "Enemies".
+- [x] **Data:** `tools/eo-bestiary.mjs` (called by eo-detail.mjs) gathers every quest's enemies by species; `tools/ffbe-bestiary.mjs` (new build step, after eo-items) writes data/bestiary*, data/drops/<nn>.json. Species: F_MONSTER_MST column V9j8wJcC = picture number = dictionary entry; rebuilt fights carry their own (bundle table wbet57nF).
+- [x] **Pictures:** `tools/ffbe-monsters.py`: 3,560 icons (12 MB) and idle movements (74 MB; long ones keep about 8 pictures). The whole site is 806 MB; GitHub Pages allows 1 GB.
+- [x] **Order of the status resistances** (D9Nb7jgd) proved with the wiki's bosses: each column agrees best with its own status.
+- [x] **Official side:** fights only the offline app has (or rebuilt) are left out there: 2,956 enemies.
+- [x] **Names:** 159 enemies had no English anywhere: our own translations, said on their page.
+- [x] **Search:** an enemy named like a unit ("Rain") comes right after the units. Found by check-search.
+- [x] **Trap:** `remote-zip.py getmany` takes a file from the FIRST pack that has it, which is the oldest. Use `newest`.
+- [ ] Not shown: enemy attacks (F_MONSTER_SKILL tables), stats other than HP. The Official event pages still have the wiki's bosses only.
+
+## Phase 112: enemies and drops on the Official event pages; v1.2.0 (2026-12-24)
+- [x] **556 of 1,128 Official events** list their enemies (`tools/eo-official.mjs`, data/fights/<key>.json, called by eo-detail.mjs): 1,700+ fights sit inside the wiki battle of the same name, the rest in "Enemies and drops". Most of the others are unit intros, or have no fight in the tables.
+- [x] **Only the original game:** its tables without Exvius Offline's corrections. Fights that app rebuilt from the wiki's enemy list show names only; fights it wrote itself are left out; Chronicle drops per level are the wiki's.
+- [x] **Checked with the wiki's bosses:** 460 of 470 events have every boss, the rest some. 10 events whose quest number was used again for another fight are left out by that check.
+- [x] **HP fault found and fixed on every page:** about 60 late bosses are stored on a scale the tables don't explain (HP 200 for 100,000,000). `hpOf` in eo-battles.mjs leaves such figures out. On the Official side HP is also left out where the wiki has another figure.
+- [ ] Not known: how that HP scale is stored.

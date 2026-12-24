@@ -58,6 +58,10 @@ export const TEMPLATES = {
     label: 'battle page', files: /^data\/battles\/[^/]+\.json$/, fields: { battles: 'arr', strategy: 'arr', teams: 'arr' },
     of: { battles: { label: 'str', name: 'str|null', tier: 'str|null', level: 'str|null', diff: 'num|null', energy: 'num|null', waves: 'num|null', gil: 'num|null', exp: 'num|null', rank: 'num|null', boss: 'str|null', clear: 'arr', missions: 'arr' } },
   },
+  fights: {
+    label: 'Official event fights', page: r => `event/${r.key}`, side: 'official', files: /^data\/fights\/[^/]+\.json$/, fields: { key: '!str', battles: '!arr', monsters: '!arr', rewards: 'arr' },
+    of: { battles: { id: 'str', name: 'str|null', at: 'num|null', foes: '!arr', loot: 'arr', only: '*bool' } },
+  },
   teamEvent: {
     label: 'Team Builder event', page: r => `team?ev=${r.key}`, files: /^data\/team-events\/[^/]+\.json$/,
     fields: { key: '!str', title: '!str', wiki: 'str', groups: 'arr', bonus: 'arr' },
@@ -65,8 +69,13 @@ export const TEMPLATES = {
   },
   eoEvent: {
     label: 'Exvius Offline event', page: r => `event/eo-${r.area}`, side: 'offline', files: /^data\/offline\/events\/[^/]+\.json$/,
-    fields: { area: '!str', name: '!str', battles: 'arr', raid: 'obj|null' },
-    of: { battles: { id: 'str', name: 'str|null', diff: 'num|null', energy: 'num|null', waves: 'num|null', gil: 'num|null', exp: 'num|null', challenges: 'arr', bosses: 'arr', tips: '*any' } },
+    fields: { area: '!str', name: '!str', battles: 'arr', raid: 'obj|null', monsters: '*arr', rewards: '*arr' },
+    of: { battles: { id: 'str', name: 'str|null', diff: 'num|null', energy: 'num|null', waves: 'num|null', gil: 'num|null', exp: 'num|null', challenges: 'arr', bosses: 'arr', foes: '*arr', loot: '*arr', tips: '*any' } },
+  },
+  enemy: {
+    label: 'Bestiary page', page: r => `enemy/${r.id}`, side: 'offline', files: /^data\/bestiary\/[^/]+\.json$/,
+    fields: { ...named, nameJp: 'str|null', also: 'arr', own: '*bool', races: 'arr', desc: 'str|null', boss: 'bool', lv: 'any|null', hp: 'any|null', res: 'obj', resVaries: 'bool', immune: 'arr', pic: 'bool', idle: 'arr|null', drops: 'arr', at: 'arr' },
+    of: { drops: { k: '!str', id: 'str|null', name: '!str', icon: 'str|null', how: 'str', n: 'any', pct: 'any', o: 'num', places: 'num' } },
   },
   summon: {
     label: 'summon', page: r => `banner/${r.key}`, files: /^data\/summons\/[^/]+\.json$/,

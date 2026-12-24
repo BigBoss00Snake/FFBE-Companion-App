@@ -5,8 +5,7 @@
 import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless, onInput, put, unitFile, banner, swapStage, lightUp, once } from './core.js';
 import { skillHref, skillIcon } from './skillkey.js';
 import { lookPicker } from './look.js';
-import * as V from './views.js';
-import { kitH, section, why, pill, typePill, hitTags, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterSheet, getCard, plateArt, sideCol } from './views.js';
+import { kitBox, section, why, pill, typePill, hitTags, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterSheet, getCard, plateArt, sideCol } from './views.js';
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { boxButton } from './box.js';
@@ -37,8 +36,8 @@ export const eoUnits = () => load('data/offline/units-index.json').then(ix => ro
 export const KIT_GROUPS = [['element', 'Element'], ['magic', 'Magic'], ['trait', 'Abilities'], ['imbue', 'Imbues'], ['imperil', 'Imperils'], ['killer', 'Killer'], ['chain', 'Chain family'], ['equip', 'Can equip'], ['cat', 'Category']];
 const KIT_KEYS = KIT_GROUPS.map(([k]) => k);
 // the index keeps element ids (fire); tags and pages show labels (Fire)
-const elIcon = name => cfg().elements?.find(e => e.label === name || e.id === name)?.icon;
-const elLabel = id => cfg().elements?.find(e => e.id === id)?.label || id;
+export const elIcon = name => cfg().elements?.find(e => e.label === name || e.id === name)?.icon;
+export const elLabel = id => cfg().elements?.find(e => e.id === id)?.label || id;
 const kitHas = (u, group, value) => (group === 'element' ? (u.elements || []).includes(String(value).toLowerCase()) : u.kit.includes(`${group}|${value}`));
 export function kitLink(group, value, extra) {
   const ic = ['element', 'imbue', 'imperil'].includes(group) ? elIcon(value) : null;
@@ -195,8 +194,8 @@ export function animatedSprite(anim, still, name, o = {}) {
       await a.decode();
       if (!busy || !cur.isConnected) throw 0;
       const scale = cur.getBoundingClientRect().width / cur.naturalWidth;
-      let left = cur.offsetLeft + dx * scale, top = cur.offsetTop + dy * scale;
-      const w = a.naturalWidth * scale, ht = a.naturalHeight * scale;
+      let left = cur.offsetLeft + dx * scale;
+      const top = cur.offsetTop + dy * scale, w = a.naturalWidth * scale;
       // a leaping attack can carry the unit off the screen (owner, 2026-12-11: Christmas Thief Xon "goes off screen").
       // It stays where the game puts it unless it would leave the screen; then it moves only as far as needed, letting at
       // most a quarter of its canvas (the tips of slash effects, never the unit) pass the edge. No vertical shift: a
@@ -539,17 +538,18 @@ export async function unitView(id, q = new URLSearchParams()) {
   const formStats = h('div');
   const lbBox = h('div');
   const abWrap = h('div');
-  const kitN = h('span.kit-n');
-  const kitCount = kitH('all', 'All abilities', kitN);
-  const kind = { Passive: 'green', Magic: 'violet', Active: 'blue' };
+  // the ability list in three boxes: [type, the box's colour key, title, the word on its Show all button]
+  const KIT = [['Active', 'active', 'Abilities', 'abilities'], ['Magic', 'magic', LANG === 'es' ? 'Magia' : 'Magic', 'spells'], ['Passive', 'passive', 'Passives', 'passives']];
   // ability lists, one per side (a Brave Shift form has its own), built when first shown
   const abLists = {};
   const abListOf = x => (abLists[side] ??= (() => {
     const rows = [];
-    const list = h('ul.abs', fold(x.skills.map(sk => { const tag = h('span.ab-from'); const li = h('li.ab', skPic(sk.ic, sk.type === 'Magic' ? 'm' : ''), h('div.ab-body',
-      h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(sk.name), title: 'Who else has this skill' }, nm(sk.name)), typePill(sk, kind[sk.type] || 'steel'), ...hitTags(sk), tag, sk.mp ? h('span.dim', `${sk.mp} MP`) : null, sk.from === 'wiki' ? h('span.inf', { title: 'The game data has no English text for this effect: the wording is from the unit\'s wiki page' }, 'Wiki text') : null),
-      sk.effects.length ? h('ul.effects', sk.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Effect text not in the game data.'))); rows.push({ sk, li, tag }); return li; }), 8, 'abilities'));
-    return { list, rows };
+    const row = sk => { const tag = h('span.ab-from'); const li = h('li.ab', skPic(sk.ic, sk.type === 'Magic' ? 'm' : ''), h('div.ab-body',
+      h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(sk.name), title: 'Who else has this skill' }, nm(sk.name)), sk.school ? typePill(sk) : null, ...hitTags(sk), tag, sk.mp ? h('span.dim', `${sk.mp} MP`) : null, sk.from === 'wiki' ? h('span.inf', { title: 'The game data has no English text for this effect: the wording is from the unit\'s wiki page' }, 'Wiki text') : null),
+      sk.effects.length ? h('ul.effects', sk.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Effect text not in the game data.'))); rows.push({ sk, li, tag }); return li; };
+    const groups = KIT.map(([type, k, title, word]) => ({ type, k, title, word, n: h('span.kit-n'), of: x.skills.filter(sk => sk.type === type) })).filter(g => g.of.length);
+    const list = h('div', groups.map(g => kitBox(g.k, g.title, g.n, h('ul.abs', fold(g.of.map(row), g.of.length > 7 ? 5 : 7, g.word)))));
+    return { list, rows, groups };
   })());
 
   /* the base under the sprite (drawn for this site; the game's own stand art is not in the archived files),
@@ -604,23 +604,23 @@ export async function unitView(id, q = new URLSearchParams()) {
     } else put(formStats, h('p.dim', 'The game data has no stats for this form.'));
     // kit follows the form: its LB, and which abilities it has learned (a Brave Shift form shows its own list)
     const lb = (f && x.lbs?.[f.lbId]) || x.lb;
-    const lbEl = lb => h('div.ab', skPic(null, 'l'), h('div.ab-body', h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(lb.name), title: 'This Limit Burst on the Skills page' }, nm(lb.name)), pill('Limit Burst', 'gold'), ...hitTags(lb), lb.hits ? h('span.dim', ` ${lb.hits} hit${lb.hits === 1 ? '' : 's'}`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
+    const lbEl = lb => h('div.ab', skPic(null, 'l'), h('div.ab-body', h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(lb.name), title: 'This Limit Burst on the Skills page' }, nm(lb.name)), ...hitTags(lb), lb.hits ? h('span.dim', ` ${lb.hits} hit${lb.hits === 1 ? '' : 's'}`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
       h('p.sub', 'At max level'), h('ul.effects', (lb.max.length ? lb.max : lb.min).map(e => h('li', rich(e))))));
     const others = (f?.lbAlt || []).map(k => x.lbs?.[k]).filter(Boolean); // Limit Bursts the player can switch to in the offline app
     // the element the offline app lets a player switch it to (tools/eo-lb-choice.mjs): the same Limit Burst, another element
     const els = f?.lbEls?.length > 1 ? f.lbEls : null;
-    put(lbBox, lb ? [kitH('lb', others.length ? 'Limit Bursts' : 'Limit Burst'), lbEl(lb), els ? h('p.fine', h('b', 'In Exvius Offline: '), `you can switch its element to ${els.slice(1).map(e => tr(e)).join(LANG === 'ja' ? '・' : ', ').replace(/, ([^,]*)$/, { id: ' atau $1', es: ' o $1' }[LANG] || ' or $1')}.`) : null, others.length ? h('p.fine', `You choose which one the unit uses: this, or ${others.length === 1 ? 'the one' : 'one of those'} below.`) : null, ...others.map(lbEl)] : null);
+    put(lbBox, lb ? kitBox('lb', others.length ? 'Limit Bursts' : 'Limit Burst', null, lbEl(lb), els ? h('p.fine', h('b', 'In Exvius Offline: '), `you can switch its element to ${els.slice(1).map(e => tr(e)).join(LANG === 'ja' ? '・' : ', ').replace(/, ([^,]*)$/, { id: ' atau $1', es: ' o $1' }[LANG] || ' or $1')}.`) : null, others.length ? h('p.fine', `You choose which one the unit uses: this, or ${others.length === 1 ? 'the one' : 'one of those'} below.`) : null, ...others.map(lbEl)) : null);
     const ab = abListOf(x);
     if (abWrap.firstChild !== ab.list) put(abWrap, ab.list);
-    let have = 0;
+    const have = {};
     for (const r of ab.rows) {
-      const ok = learned(r.sk); have += ok;
+      const ok = learned(r.sk); have[r.sk.type] = (have[r.sk.type] || 0) + ok;
       // one label, only for an ability the unit does not start with: "Unlocks at NV EX2", "Unlocks at 6★ Lv 20", "Unlocks at
       // Lv 101"; orange until the form on show has it (owner, 2026-12-12: no "from NV Lv 1", nothing dimmed)
       const at = unlockAt(r.sk, x);
       put(r.tag, at ? h('span.pill.unlock', { 'data-tone': ok ? 'steel' : 'nv' }, `Unlocks at ${at}`) : null);
     }
-    kitN.textContent = f ? `${have} of ${x.skills.length} at ${formName()}` : `${x.skills.length}`;
+    for (const g of ab.groups) g.n.textContent = f ? `${have[g.type]} of ${g.of.length} at ${formName()}` : `${g.of.length}`;
     applyBase();
     if (save && f) history.replaceState(null, '', `#/unit/${id}?form=${encodeURIComponent(f.label)}${ex ? `&ex=${ex}` : ''}${partner ? `&shift=${side === 'shift' ? 1 : 0}` : ''}`);
   };
@@ -649,7 +649,7 @@ export async function unitView(id, q = new URLSearchParams()) {
       boxButton('unit', { id, name: u.name, icon: u.icon, rarity: u.rarity, maxRarity: u.maxRarity })),
     favButton('unit', id, u.name));
 
-  const answers = h('div.answers', { role: 'list' },
+  const answers = h('div.answers', null,
     first ? quick('Release banner', h('a', { href: `#/banner/${first.key}` }, first.row?.name || 'Featured summon'), `${srv(first.server)} · ${fmt.date(first.date, true)}`) : quick('Release banner', 'Not recorded', u.acquisition || 'In the general summon pool'),
     quick('Rate per pull', p ? h('b.big', fmt.pct(p)) : 'Not published', first ? (p ? `featured ${u.rarity}` : first.r.era?.note || 'for that era') : null),
     p ? quick(`One ${s.multi.label}`, h('b.big', `≈${fmt.pct(odds.atLeastOne(p, s.multi.pulls))}`), `${fmt.num(s.multi.cost)} ${cfg().currency.premium.name}`) : null,
@@ -688,10 +688,8 @@ export async function unitView(id, q = new URLSearchParams()) {
 
   /* abilities: leader skill, Limit Burst, then every ability (a panel of its own, apart from the tags: owner, 2026-12-11) */
   const abilities = section('abilities', 'Abilities', 'violet',
-    u.leader ? kitH('leader', 'Leader skill') : null,
-    u.leader ? h('div.ab', skPic(null), h('div.ab-body', h('p.ab-h', h('span.ab-n', nm(u.leader.name)), pill('Leader skill', 'nv')), u.leader.effects.length ? h('ul.effects', u.leader.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Its effect text is not in the game data or on the wiki.'), u.leader.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for this effect.') : null)) : null,
+    u.leader ? kitBox('leader', 'Leader Skill', null, h('div.ab', skPic(null), h('div.ab-body', h('p.ab-h', h('span.ab-n', nm(u.leader.name))), u.leader.effects.length ? h('ul.effects', u.leader.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Its effect text is not in the game data or on the wiki.'), u.leader.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for this effect.') : null))) : null,
     lbBox,
-    kitCount,
     abWrap);
   drawForm(false);
   const formSec = forms.length ? section('form', 'This form', 'gold', why(partner ? 'Follows the Shift, Form and EX switch at the top. Each EX step adds stats and can unlock abilities.' : hasNV() ? 'Follows the Form and EX switch at the top. Each EX step adds stats and can unlock abilities.' : 'Follows the Form switch at the top.'), formStats) : null;
@@ -821,7 +819,7 @@ export async function bannerView(key) {
         b.server === 'JP' ? h('p.basis', s.jpNote) : null,
         b.artSrc ? h('p.fine', h('span.inf', { title: 'Matched by the featured unit names and the image date' }, 'Inferred'), ` Banner art: ${/^File:/.test(b.artSrc) ? `FFBE Wiki ${b.artSrc}` : b.artSrc}.`) : null)),
     // the same row of figures and section menu as an event page (owner, 2026-12-17: event and summon pages should match)
-    h('div.answers.compact', { role: 'list' },
+    h('div.answers.compact', null,
       quick('Featured', h('b.big', fmt.num(feats.length)), feats.length === 1 ? 'unit' : 'units'),
       quick('Opened', h('b.big', fmt.date(b.date, true)), b.until ? `until ${fmt.date(b.until, true)}` : 'end not recorded'),
       firstRated ? quick('Best rate', h('b.big', fmt.pct(firstRated.r.per)), `${firstRated.name} per pull`) : null,

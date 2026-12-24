@@ -5,6 +5,7 @@ import { gameDesc, G, load, rows, h, img, rich, fmt, odds, store, cmp, endless, 
 import { section, why, pill, typePill, hitTags, mtag, stamp, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, unitTile, filterSheet, fxGroup, fxHints, fxLines, getCard, plateArt, getGroup, sideCol } from './views.js';
 import { eventArt, eventIndex, shopIndex, bannerImg, shopCards, eventCards, artFor } from './events.js';
 import * as O from './offline.js';
+import { droppedBy } from './bestiary.js';
 import { skillHref } from './skillkey.js';
 import { rulesData, reqSay } from './partyrules.js';
 import { readTags, finder, knownTicks, strength, norm } from './itemfx.js';
@@ -40,6 +41,38 @@ function recipeBook(d, name) {
   const ic = cfg().recipeIcons || {};
   const kind = d.kind === 'materia' ? 'materia' : d.kind !== 'equip' ? 'item' : d.type === 'Accessory' ? 'accessory' : ARMOR.test(d.type || '') ? 'armor' : 'weapon';
   return h('span.ilink.dead', ic[kind] ? img(ic[kind], '', { w: 28, h: 28, cls: 'ic' }) : h('span.ph-ic', { 'data-tone': 'steel', 'aria-hidden': 'true' }), h('span', nm(name)));
+}
+// where a recipe comes from, on the same cards as every other source (owner, 2026-12-24; data: tools/ffbe-recipes.mjs).
+// Official side: `how`. Exvius Offline: its own events and shops first (`eo`), then what it keeps from the original game.
+const WIKI = 'https://exvius.fandom.com/wiki/';
+async function recipeSources(r, off) {
+  const idx = await itemIndex(), evs = new Map((await eventIndex()).map(e => [e.id, e])), out = [];
+  const place = (tag, tone, title, meta, x = {}) => getCard({ tag, tone, title, meta, href: x.href, note: x.note, pills: x.pills || [],
+    art: null, badges: [x.server ? pill(x.server === 'JP' ? 'Japan' : 'Global', x.server === 'JP' ? 'red' : 'blue') : null],
+    extra: x.steps?.length || x.wiki ? h('div.rsteps',
+      x.steps?.length ? h('ol', x.steps.map(([what, where]) => h('li', h('b', what), where ? h('span', where) : null))) : null,
+      x.wiki ? h('a.btn.xs.extbtn', { href: WIKI + encodeURI(x.wiki.replace(/ /g, '_')), target: '_blank', rel: 'noopener' }, 'Map on the wiki', h('span.ext', { 'aria-hidden': 'true' }, '↗')) : null) : null });
+  if (off) for (const x of r.eo || []) out.push(x.k === 'shop' ? place('Shop', 'gold', x.name, null, { href: `#/shop/eo-${x.slug}` })
+    : place('Event', 'nv', x.name, null, { href: x.ev ? `#/event/${x.ev}` : `#/event/eo-${x.area}` }));
+  const offEvents = new Set(off ? (r.eo || []).map(x => x.ev).filter(Boolean) : []);
+  const how = r.how || (r.from ? [{ k: 'text', text: r.from }] : []);
+  const said = new Set(how.filter(x => x.k === 'quest' && x.ev).map(x => x.ev)); // the quest's own card names its event
+  for (const x of how) {
+    if (x.k === 'town') out.push(place('Town quest', 'green', x.quest, x.place, { note: x.before ? `First: ${x.before}` : null, steps: x.steps, wiki: `${x.place}#${x.quest}` }));
+    else if (x.k === 'store') out.push(place('Town shop', 'gold', x.place, x.store, { wiki: `${x.place}#Shop`, pills: [x.gil ? pill(`${fmt.num(x.gil)} Gil`, 'gold') : null] }));
+    else if (x.k === 'chest') out.push(place(x.box === 'silver' ? 'Silver chest' : 'Treasure chest', 'cyan', x.place, x.box === 'silver' ? 'Needs a Magic Key to open' : null, { note: x.note, wiki: x.place }));
+    else if (x.k === 'vault') out.push(place('Vault', 'cyan', `${x.key} No. ${x.no}`, `Find the key: ${x.place}`, { note: x.at ? `Then open the strongbox with that number in the vault: ${x.at}` : null, wiki: `Vault#${x.key}` }));
+    else if (x.k === 'trophy') out.push(place('Trophies', 'gold', `Complete ${x.n} trophies`, null, {}));
+    else if (x.k === 'arena') out.push(place('Colosseum', 'red', `Clear ${x.rank}`, x.boss ? `Boss: ${x.boss}` : null, {}));
+    else if (x.k === 'exped') out.push(place('Expedition', 'violet', x.name || 'Expeditions', x.rank ? `Rank ${x.rank}` : null, { href: '#/expeditions' }));
+    else if (x.k === 'quest') out.push(place('Quest reward', 'blue', x.quest, x.where, { href: x.ev ? `#/event/${x.ev}` : null, server: x.server, note: x.act ? `Mission: ${x.act}` : 'Clear reward', pills: [x.cost ? pill(x.cost, 'steel') : null] }));
+    else if (x.k === 'shop') {
+      if (x.price != null) out.push(...await shopCards([x]));
+      else out.push(place('Shop', 'gold', nm(idx.byKey.get(x.shop)?.name || x.shopName), null, { href: `#/item/${x.shop}` }));
+    } else if (x.k === 'event') { const e = evs.get(x.ev); if (e && !said.has(x.ev) && !offEvents.has(x.ev)) out.push(...eventCards([{ ev: e.id, title: e.title, start: e.start, banner: e.banner, kind: 'reward', server: e.server }])); }
+    else if (x.k === 'text') out.push(place('In the game\'s words', 'steel', x.text, null, {}));
+  }
+  return out;
 }
 const serverPill = s => (s === 'JP' ? pill('JP only', 'red', { title: 'Only released on the Japanese server' }) : null);
 
@@ -207,10 +240,11 @@ export async function itemView(key) {
 
   /* quick answers */
   const cheapest = [...(g.exchange || [])].sort((a, b) => a.price - b.price)[0];
-  const answers = h('div.answers.compact', { role: 'list' }, // as on summon, event and shop pages (owner, 2026-12-13)
-    quick('Ways to get', h('b.big', String(countWays(g))), waysLine(g)),
+  const dropped = await droppedBy(key);
+  const answers = h('div.answers.compact', null, // as on summon, event and shop pages (owner, 2026-12-13)
+    quick('Ways to get', h('b.big', String(countWays(g) + (dropped?.ways || 0))), [dropped ? `${fmt.num(dropped.ways)} ${dropped.ways === 1 ? 'enemy' : 'enemies'}` : null, countWays(g) || !dropped ? waysLine(g) : null].filter(Boolean).join(' · ')),
     cheapest ? quick('Cheapest exchange', h('b.big', fmt.num(cheapest.price)), `${cheapest.shopName}${cheapest.amount > 1 ? ` · ×${cheapest.amount}` : ''}`) : null,
-    g.rates?.length ? quick('Best published rate', h('b.big', `${Math.max(...g.rates.map(r => r.pct))}%`), g.rates.find(r => r.pct === Math.max(...g.rates.map(x => x.pct)))?.page) : quick('Drop rate', 'Not published', 'FFBE never showed most drop rates'),
+    g.rates?.length ? quick('Best published rate', h('b.big', `${Math.max(...g.rates.map(r => r.pct))}%`), g.rates.find(r => r.pct === Math.max(...g.rates.map(x => x.pct)))?.page) : dropped?.best ? quick('Best recorded drop', h('b.big', `${[dropped.best[5]].flat().at(-1)}%`), nm(dropped.best[1])) : quick('Drop rate', 'Not published', 'FFBE never showed most drop rates'),
     u.exchangesFor?.length ? quick('Exchanges for', h('b.big', fmt.num(u.exchangesFor.length)), 'things in its shop') : null,
     u.awakenTotal ? quick('Used to awaken', h('b.big', fmt.num(u.awakenTotal)), 'unit steps') : null);
 
@@ -218,6 +252,7 @@ export async function itemView(key) {
   /* How to get: one section on both sides, in groups, with the same cards as unit pages (2026-12-08: the item pages
      had nine separate source sections, and the Offline side a plain list titled "In Exvius Offline") */
   const parts = [];
+  if (dropped) parts.push(...dropped.nodes); // first: where to farm it (owner, 2026-12-24)
   await eventArt(); // series banners for events without their own
   if (off) parts.push(...await O.itemGroups(key, d.name, me));
   if (d.curated && !off) {
@@ -248,11 +283,12 @@ export async function itemView(key) {
       h('span.q-w', m.where),
       h('span.q-h', m.how, m.cost ? h('span.dim', ` · ${m.cost}`) : null),
       h('b.q-n', `×${fmt.num(m.n)}`))), 10, 'quest rewards'))));
+  const recipeFrom = await Promise.all((g.recipes || []).map(r => recipeSources(r, off)));
   if (g.recipes?.length) parts.push(h('div.htg-grp', h('h3.sub.htg-h', 'Crafting'),
-    g.recipes.map(r => h('div.recipe',
-      h('p.ab-h', r.book && R(r.book) ? itemLink(R(r.book), r.bookName) : recipeBook(d, r.bookName), r.count > 1 ? pill(`makes ×${r.count}`, 'violet') : null, r.time ? h('span.dim', ` ${fmtTime(r.time)}`) : null),
+    g.recipes.map((r, i) => h('div.recipe',
+      h('p.ab-h', r.book && R(r.book) ? itemLink(R(r.book), r.bookName) : recipeBook(d, r.bookName), r.count > 1 ? pill(`makes ×${r.count}`, 'violet') : null, r.time ? h('span.dim', ` ${fmtTime(r.time)}`) : null, r.fee ? pill(`crafting fee ${fmt.num(r.fee)} Gil`, 'gold') : null),
       h('div.mats', r.mats.map(m => itemLink(R(m.key), m.name, h('b.mat-n', ` ×${fmt.num(m.n)}`)))),
-      r.from ? h('p.dim', `Recipe from: ${r.from}`) : null))));
+      getGroup('Where to get this recipe', recipeFrom[i], 4, 'places')))));
   // trust rewards: the unit that gives it, with its picture, linked to its page
   if (g.trust?.length) parts.push(getGroup('Trust rewards', g.trust.map(t => {
     const own = unitsIdx.find(x => x.id === String(t.uid));
@@ -278,7 +314,9 @@ export async function itemView(key) {
       note: eoNote,
       badges: [own ? pill(own.server === 'JP' ? 'Japan' : 'Global', own.server === 'JP' ? 'red' : 'blue') : null] })], 6, 'units'));
   }
-  const wikiGroups = (g.wiki || []).filter(x => !(g.convert?.length && /^Fragment Conversion$/i.test(x.group)));
+  // the recipe's own cards say this with links; the wiki's line stays only where they have nothing better
+  const recipeSaid = g.recipes?.length && g.recipes.every(r => r.how?.some(x => x.k !== 'text'));
+  const wikiGroups = (g.wiki || []).filter(x => !(recipeSaid && x.group === 'Recipe found at')).filter(x => !(g.convert?.length && /^Fragment Conversion$/i.test(x.group)));
   if (wikiGroups.length) parts.push(h('div.htg-grp', h('h3.sub.htg-h', 'Other sources (wiki)'),
     stamp('FFBE Wiki "How to obtain" · drop rates not published by the game', '2026-11-30'),
     wikiGroups.map(grp => h('div.wgrp', h('h4.wsub', grp.group),
@@ -287,7 +325,7 @@ export async function itemView(key) {
         h('tbody', grp.table.rows.map(r => h('tr', r.map(c => h('td', c))))))) : null))));
   const partsIn = parts.filter(Boolean);
   secs.push(section('how', 'How to get', 'nv',
-    partsIn.length ? [why(off ? `Everywhere the offline app gives ${title}: its own summons, shops, bundles and rewards first, then the shops, events, quests and crafting it keeps from the original game.` : `Every recorded way to get ${title}: exchange shops, events, published rates, quests, crafting and trust rewards, then the wiki's notes. Tap a card for its page.`), partsIn]
+    partsIn.length ? [why(off && dropped ? `Everywhere the offline app gives ${title}: the enemies that drop it first, then its own summons, shops, bundles and rewards, and what it keeps from the original game.` : off ? `Everywhere the offline app gives ${title}: its own summons, shops, bundles and rewards first, then the shops, events, quests and crafting it keeps from the original game.` : `Every recorded way to get ${title}: exchange shops, events, published rates, quests, crafting and trust rewards, then the wiki's notes. Tap a card for its page.`), partsIn]
       : h('p.ab-t', off ? `No source in the offline app is recorded for ${title}.` : 'No source is recorded for this entry in the datamine or the wiki. It may have come from a bundle, a login reward, or content that was never released on this server.')));
 
   /* used for */
@@ -296,7 +334,7 @@ export async function itemView(key) {
   const buyLink = x => {
     if (x.key) return itemLink(R(x.key), x.name);
     if (x.type === 'RECIPE' && x.crafts) return h('a.ilink', { href: `#/item/${x.crafts}` }, itemIcon(R(x.crafts), 28), h('span.xt', 'Recipe'), h('span', nm(x.name)));
-    if (x.type === 'LAPIS') return h('span.ilink.dead', img(G.cfg.currency.premium.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', nm(x.name)));
+    if (x.type === 'LAPIS') return h('a.ilink', { href: '#/item/lapis' }, img(G.cfg.currency.premium.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', nm(x.name)));
     const un = x.type !== 'UNIT' ? null : (x.id && (unitsIdx.find(y => y.id === x.id) || unitsIdx.find(y => y.id.slice(0, -2) === x.id.slice(0, -2))))
       || unitsIdx.find(y => y.name?.toLowerCase() === (x.name || '').toLowerCase()) || null;
     if (un) return h('a.ilink', { href: `#/unit/${un.id}` }, un.icon ? img(un.icon, '', { w: 42, h: 28, cls: 'uic' }) : null, h('span', nm(x.name)));

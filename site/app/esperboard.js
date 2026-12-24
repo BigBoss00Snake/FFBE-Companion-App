@@ -63,11 +63,12 @@ export function esperBoard(d, { rank, onRank, onLearn }) {
   const byId = new Map(d.board.map(n => [n.id, n])), root = d.board.find(n => n.kind === 'root');
   const kids = new Map(); for (const n of d.board) if (n.parent) (kids.get(n.parent) || kids.set(n.parent, []).get(n.parent)).push(n);
   const mine = savedEsper(d.id), maxRank = d.ranks.length;
-  let mode = mine?.board ? 'save' : 'plan', plan = planOf(d.id), undo = [], sel = null, zoom = 0, only = false;
+  const undo = [];
+  let mode = mine?.board ? 'save' : 'plan', plan = planOf(d.id), sel = null, zoom = 0, only = false;
   const shown = () => d.board.filter(n => (n.star || 1) <= rank);
   const on = n => n.kind === 'root' || (mode === 'plan' ? plan.has(n.id) : !!mine?.board && bitOn(mine.board, n.bit));
 
-  const tabs = h('div.esb-tabs', { role: 'tablist', 'aria-label': 'Board' }), rankEl = h('div.esb-rank', { role: 'group', 'aria-label': 'Star rank' });
+  const tabs = h('div.esb-tabs', { role: 'group', 'aria-label': 'Board' }), rankEl = h('div.esb-rank', { role: 'group', 'aria-label': 'Star rank' });
   const bar = h('div.esb-bar'), acts = h('div.esb-acts'), info = h('div.esb-info', { role: 'status' }), gives = h('div.esb-gives'), skills = h('div');
   const map = h('div.esb-map'), view = h('div.esb-view', { tabindex: '0', role: 'group', 'aria-label': `${d.name}'s skill board` }, map);
   const zoomEl = h('div.esb-zoom', [['−', 'Zoom out', -1], ['Fit', 'Fit the board', 0], ['+', 'Zoom in', 1]].map(([t, label, z]) => h('button.chip.sm', { type: 'button', 'aria-label': label, onclick() { setZoom(z); } }, t)));
@@ -150,7 +151,7 @@ export function esperBoard(d, { rank, onRank, onLearn }) {
         !yes && need.length ? h('p.fine', `Comes after ${need.map(x => byId.get(x).label).reverse().join(', ')}.`) : null));
   }
   function drawTop() {
-    put(tabs, [['plan', 'My plan'], ['save', 'From your save']].map(([m, t]) => h('button.chip', { type: 'button', role: 'tab', 'aria-selected': String(mode === m), 'aria-pressed': String(mode === m), onclick() { mode = m; if (m === 'save' && mine?.rank && mine.rank !== rank) onRank(Math.min(maxRank, mine.rank)); else draw(); } }, t)));
+    put(tabs, [['plan', 'My plan'], ['save', 'From your save']].map(([m, t]) => h('button.chip', { type: 'button', 'aria-pressed': String(mode === m), onclick() { mode = m; if (m === 'save' && mine?.rank && mine.rank !== rank) onRank(Math.min(maxRank, mine.rank)); else draw(); } }, t)));
     put(rankEl, d.ranks.map(r => h('button.chip', { type: 'button', 'aria-pressed': String(r.rank === rank), 'aria-label': `${r.rank} star`, onclick() { if (r.rank !== rank) onRank(r.rank); } }, stars(r.rank))));
     const list = shown().filter(n => n.kind !== 'root' && on(n)), all = shown().length - 1, g = boardGives(list), given = d.ranks.slice(0, rank).reduce((a, r) => a + r.sp, 0);
     const plate = (k, v, x) => h('span.esb-plate', h('b', k), h('span', v), x ? h('small', x) : null);

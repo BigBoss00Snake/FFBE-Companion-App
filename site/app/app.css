@@ -452,16 +452,23 @@ details > summary { cursor: pointer; min-height: 36px; display: flex; align-item
 /* ability names: the display face, set apart from the effect text (owner, 2026-12-11: "something more pronounced") */
 .ab-n { font: 700 16px/1.25 var(--f-display); letter-spacing: .03em; color: var(--gold-hi);
   text-shadow: 0 1px 0 rgba(0, 0, 0, .9), 0 0 12px color-mix(in srgb, var(--gold) 35%, transparent); }
-/* headings inside the Abilities panel (kitH in views.js): a tinted band with a coloured edge in the plain UI face, so they
-   never read as a second panel heading (owner, 2026-12-11). Gold: Limit Burst, orange: Leader skill, blue: the list */
-.kit-h { --k: var(--t-blue, #5aa7ff); display: flex; align-items: center; gap: 10px; margin: 16px 0 8px; padding: 8px 12px; font: 700 14px/1.2 var(--f-ui);
-  letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--k) 55%, #fff); border-left: 4px solid var(--k); border-radius: 3px 8px 8px 3px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--k) 30%, transparent), color-mix(in srgb, var(--k) 7%, transparent)); }
-.kit-h[data-k="lb"] { --k: var(--gold); }
-.kit-h[data-k="leader"] { --k: var(--nv); }
-.sh + .kit-h { margin-top: 4px; }
-.kit-h .kit-n { margin-left: auto; }
-.kit-h + .lb, .kit-h + .ab, .kit-h + div > .abs > .ab:first-child, .kit-h + .abs > .ab:first-child { border-top: 0; }
+/* the boxes inside the Abilities panel (kitBox in views.js): a tab from the game's own menus, joined to a silver-edged box
+   (owner, 2026-12-24, option C of five). The tab's colour says what is inside; the count sits outside, on the right */
+.kit { --k: var(--t-blue); margin-top: 16px; }
+.kit[data-k="leader"] { --k: var(--nv); }
+.kit[data-k="lb"] { --k: var(--gold); }
+.kit[data-k="magic"] { --k: var(--t-violet); }
+.kit[data-k="passive"] { --k: var(--t-green); }
+.sh + .kit { margin-top: 6px; }
+.kit-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.kit-h { position: relative; z-index: 1; margin: 0 0 -2px; padding: 8px 18px 7px; font: 700 15px/1.15 var(--f-display); letter-spacing: .04em; color: #fff;
+  text-shadow: 0 1px 2px #000; border: 2px solid var(--steel); border-bottom: 0; border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--k) 55%, var(--win-3)), var(--win-2)); }
+.kit-b { padding: 4px 12px; border: 2px solid var(--steel); border-radius: 0 9px 9px 9px; background: var(--win-2); }
+.kit-b > .ab:first-child, .kit-b > .abs > .ab:first-child { border-top: 0; }
+.kit-b > .abs > .more-li { margin-bottom: 8px; }
+.kit .effects { list-style: disc; }
+.kit-top .kit-n { margin-bottom: 6px; }
 .kit-n { font: 600 12px/1 var(--f-ui); letter-spacing: .04em; text-transform: none; color: var(--faint); text-shadow: none;
   padding: 4px 8px; border-radius: 99px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
 .kit-n:empty { display: none; }
@@ -704,7 +711,7 @@ img.ic { object-fit: contain; flex: none; }
 .itile { --tone: var(--t-steel); display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 8px; align-items: center;
   min-height: 60px; padding: 8px; border-radius: 8px; text-decoration: none; color: var(--text);
   background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 14%, var(--win-2)), var(--win-3)); border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line));
-  transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: 60px; }
+  transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: auto 60px; }
 .itile[data-tone="nv"] { --tone: var(--t-nv); } .itile[data-tone="gold"] { --tone: var(--t-gold); } .itile[data-tone="cyan"] { --tone: var(--t-cyan); }
 .itile[data-tone="violet"] { --tone: var(--t-violet); } .itile[data-tone="green"] { --tone: var(--t-green); } .itile[data-tone="red"] { --tone: var(--t-red); } .itile[data-tone="blue"] { --tone: var(--t-blue); }
 .itile > .ic, .itile > .ph-ic { grid-row: span 2; width: 44px; height: 44px; }
@@ -783,7 +790,7 @@ a.ilink:active { filter: brightness(1.2); }
 .egrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .ecard { display: grid; gap: 8px; align-content: start; padding: 8px; border-radius: var(--r); text-decoration: none; color: var(--text);
   background: linear-gradient(var(--win-2), var(--win-3)); border: 2px solid var(--steel-2); box-shadow: 0 4px 12px rgba(0,0,0,.4);
-  transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: 260px; }
+  transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: auto 260px; }
 .ecard:active, .scard:active { transform: scale(.98); }
 .ecard-b, .scard-b { display: grid; gap: 4px; padding: 0 0 2px; } /* the text starts where the banner does */
 .ecard-t, .scard-t { font: 700 15.5px/1.25 var(--f-ui); color: var(--gold-hi); display: flex; align-items: center; gap: 8px; }
@@ -870,7 +877,7 @@ a.ilink:active { filter: brightness(1.2); }
 .ugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .utile { display: grid; justify-items: center; gap: 3px; padding: 8px 4px 6px; border-radius: 10px; text-align: center; text-decoration: none; color: var(--text);
   background: radial-gradient(80% 60% at 50% 30%, color-mix(in srgb, var(--nv) 18%, transparent), transparent 70%), linear-gradient(var(--win-1), var(--win-3));
-  border: 1px solid var(--steel-2); transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: 120px; }
+  border: 1px solid var(--steel-2); transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: auto 120px; }
 .utile:active { transform: scale(.95); }
 .utile .uic { width: 84px; height: 57px; image-rendering: pixelated; }
 .utile-n { font: 700 13px/1.15 var(--f-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: var(--ol); }
@@ -932,7 +939,7 @@ details.orig > summary { padding: 8px 14px; border-radius: var(--r-sm); border: 
 /* official logo in the header and on home */
 .brand-logo { image-rendering: auto !important; width: auto !important; height: 46px !important; filter: drop-shadow(0 2px 3px rgba(0,0,0,.7)); }
 .brand:has(.brand-logo) .brand-t { display: block; }
-.brand:has(.brand-logo) .brand-2 { font-size: 10.5px; letter-spacing: .2em; }
+.brand:has(.brand-logo) .brand-2 { font-size: 11px; letter-spacing: .2em; }
 @media (max-width: 479px) { .brand-logo { height: 38px !important; } .brand:has(.brand-logo) .brand-t { display: none; } }
 .home-logo { margin: 0 0 4px; line-height: 0; }
 .home-logo img { width: auto; height: clamp(170px, 34vw, 250px); filter: drop-shadow(0 6px 18px rgba(0,0,0,.65)); }
@@ -998,7 +1005,7 @@ details.orig > summary { padding: 8px 14px; border-radius: var(--r-sm); border: 
 .vcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
 .vctile { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 8px; border-radius: 10px; text-decoration: none; color: var(--text); text-align: center;
   background: radial-gradient(70% 50% at 50% 30%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%), linear-gradient(var(--win-1), var(--win-3)); border: 1px solid var(--steel-2);
-  transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: 230px; }
+  transition: transform .12s ease-out; content-visibility: auto; contain-intrinsic-size: auto 230px; }
 .vctile .vcart { width: 112px; height: auto; aspect-ratio: 3 / 4; }
 .vct-n { font: 700 13px/1.2 var(--f-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: var(--ol); }
 .vct-m { font: 600 11.5px var(--f-ui); color: var(--gold); }
@@ -1888,6 +1895,12 @@ dialog.fsheet::backdrop { background: rgba(2, 4, 14, .66); }
 .htg-grp:first-of-type, .why + .htg-grp { margin-top: 8px; }
 .htg-h { margin: 0 0 8px; }
 .get-x { margin: 6px 0 0; }
+/* where a recipe comes from: a town quest's steps, numbered, inside its card */
+.recipe .htg-grp { margin-top: 12px; }
+.rsteps { margin: 8px 0 0; display: grid; gap: 10px; justify-items: start; }
+.rsteps ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13.5px; }
+.rsteps li b { display: block; color: var(--text); font-weight: 600; }
+.rsteps li span { color: var(--dim); }
 /* "How to earn …": a small button in the app's button style (owner, 2026-12-10: proper buttons, small is fine) */
 .btn.xs { min-height: 30px; padding: 5px 10px; gap: 6px; font-size: 11.5px; line-height: 1.15; letter-spacing: .05em; border-radius: 7px; border-width: 1.5px; }
 .get-x .btn.xs { max-width: 100%; text-align: left; }
@@ -2715,3 +2728,77 @@ a.sk-link { color: inherit; text-decoration: none; } a.sk-link:hover, a.sk-link:
 /* the x belongs to the weapon, not to the enhancements under it */
 .bld-page .bxu-gear li.has-enh .bxu-pick { grid-area: 2 / 1; } .bld-page .bxu-gear li.has-enh .copy-x { grid-area: 2 / 1; position: relative; right: 5px; bottom: auto; justify-self: end; align-self: center; z-index: 1; } .bld-page .bxu-gear li.has-enh .bld-enh { grid-row: 3; }
 @media (min-width: 900px) { .enh-dlg { width: min(860px, 92vw); max-width: 860px; } }
+
+/* ================= movement =================
+   One idea: things open the way FFBE's menu windows do, from the edge they hang on. Quick (--dur), once, and only as an
+   answer to the reader. The one big movement is the picture that travels into its page (travel() in main.js).
+   Reduced motion: the rule near the top switches all of it off. */
+.more-li { list-style: none; grid-column: 1 / -1; column-span: all; }
+@keyframes unfold { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes unfold-up { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.lang-menu:not([hidden]), .acct-menu:not([hidden]), .top .suggest:not([hidden]) { animation: unfold var(--dur) var(--ease); }
+.more-sheet:not([hidden]) .ms-in { animation: unfold-up .22s var(--ease); }
+.more-sheet:not([hidden]) { animation: fade var(--dur) ease-out; }
+.unfold { animation: unfold .24s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  details { interpolate-size: allow-keywords; } /* .cp-reg holds a search list that hangs over its edge */
+  details:not(.cp-reg)::details-content { block-size: 0; overflow-y: clip; transition: block-size .24s var(--ease), content-visibility .24s allow-discrete; }
+  details[open]:not(.cp-reg)::details-content { block-size: auto; }
+}
+/* the travelling picture: header and menu stay where they are, the page behind changes softly */
+.travel .top { view-transition-name: top; }
+.travel .nav { view-transition-name: nav; }
+::view-transition-group(pic) { animation-duration: .36s; animation-timing-function: var(--ease); }
+/* one page is always whole underneath, so the screen never goes dark between them */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: fade .2s ease-out both; }
+::view-transition-group(top), ::view-transition-group(nav) { z-index: 2; animation: none; }
+::view-transition-old(pic), ::view-transition-new(pic) { height: 100%; object-position: bottom; }
+::view-transition-old(pic), ::view-transition-new(pic) { object-fit: scale-down; } /* never larger than it is: a small icon blown up is only blocks */
+::view-transition-old(pic) { animation-duration: .16s; }
+/* Back: the page zooms out and the picture shrinks into its place on the list */
+@keyframes zoom-out { to { opacity: 0; transform: scale(.88); } }
+.back::view-transition-old(root) { animation: zoom-out .24s ease-out both; z-index: 1; } /* over the list, which is already there */
+.back::view-transition-new(root) { animation: none; }
+.back::view-transition-old(pic) { animation-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* ---------- a battle's enemies and what they can drop (2026-12-24) ---------- */
+.fight-h { margin: 12px 0 6px; font: 700 12px/1.2 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.foes, .loots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px 12px; }
+.loots { gap: 4px 12px; }
+.foe { min-width: 0; min-height: 44px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: start; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+span.foe { grid-template-columns: minmax(0, 1fr); }
+.foe-ic { width: 40px; height: 40px; }
+.foe-t { display: grid; gap: 1px; min-width: 0; }
+a.foe b { color: var(--gold-hi); }
+.foe-n { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 14px; line-height: 1.3; }
+.foe-d, .loot-d { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 12.5px; line-height: 1.4; color: var(--dim); font-variant-numeric: tabular-nums; }
+.loot { min-height: 44px; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.loot-ic { display: grid; place-items: center; }
+.loot-ic img { max-width: 100%; height: auto; }
+.loot-t { display: grid; font-size: 14px; line-height: 1.3; }
+a.loot b { color: var(--gold-hi); }
+.loot-d b.loot-h { color: var(--text); }
+@media (hover: hover) { :is(a.loot, a.foe):hover b { text-decoration: underline; } }
+.qa-best { display: inline-flex; align-items: center; gap: 6px; }
+@media (min-width: 640px) { .foes, .loots { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+
+/* ---------- Bestiary, "Dropped by" and the Lapis page (2026-12-24) ---------- */
+.loot.by { grid-template-columns: 40px minmax(0, 1fr); align-items: start; padding: 2px 0; }
+.foe-idle { position: relative; z-index: 1; max-width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.foe-hero .hero-stage.item { min-height: 200px; }
+@media (min-width: 760px) { .hero.item.foe-hero { grid-template-columns: 300px 1fr; } }
+.foe-els { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 28px; }
+.foe-elgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 760px) { .foe-elgrid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.foe-el { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 8px; font-variant-numeric: tabular-nums; }
+.foe-el b { font: 700 16px/1.2 var(--f-ui); }
+.foe-el span { font-size: 12px; color: var(--dim); }
+.foe-el[data-v="weak"] { border-color: var(--t-green); } .foe-el[data-v="weak"] b { color: var(--t-green); }
+.foe-el[data-v="strong"] b { color: var(--t-red); }
+.foe-imm { margin: 12px 0 0; }
+.foe-qn { text-align: right; display: grid; font-size: 14px; } .foe-qn span { font-size: 12.5px; font-weight: 500; color: var(--dim); }
+.lapis-cols { display: grid; gap: 12px; align-items: start; }
+@media (min-width: 1000px) { .lapis-cols { grid-template-columns: 1fr 1fr; } }

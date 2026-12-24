@@ -1,0 +1,21 @@
+{
+ "Enemies": "敵",
+ "Possible drops": "ドロップの可能性",
+ "Rare": "レア",
+ "Weak to": "弱点",
+ "Best reward": "最高の報酬",
+ "{0} Lapis in all": "合計ラピス{0}",
+ "Energy": "消費体力",
+ "per battle": "1バトルあたり",
+ "{0} enemies": "敵{0}体",
+ "Show all {0} drops": "ドロップ{0}件をすべて表示",
+ "Show fewer drops": "ドロップを折りたたむ",
+ "Show all {0} enemies": "敵{0}体をすべて表示",
+ "Show fewer enemies": "敵を折りたたむ",
+ "Boss": "ボス",
+ "How the Exvius Offline app runs this event today, from its own files: each battle, its enemies and the rewards for its challenges. Its rewards can differ from the original game's, which are under \"Battles in the original game\".": "Exvius Offlineアプリが現在このイベントをどう実施しているかを、アプリ自身のファイルから示します：各バトル、その敵、チャレンジの報酬。報酬は元のゲームと異なる場合があります。元のゲームの報酬は「元のゲームのバトル」にあります。",
+ "From the offline app's own tables: each battle, its enemies and the rewards for its challenges.": "オフラインアプリ独自のテーブルより：各バトル、その敵、チャレンジの報酬。",
+ "Not every enemy appears each time. The percentage is the chance recorded for that item on one enemy; how the game picks between several items is not recorded.": "すべての敵が毎回出現するわけではありません。％は、敵1体に記録されているそのアイテムの確率です。複数のアイテムからどう選ばれるかは記録されていません。",
+ "milestones": "段階",
+ "entries": "件"
+}

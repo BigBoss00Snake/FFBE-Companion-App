@@ -113,7 +113,7 @@ export async function vcView(id) {
       LANG !== 'ja' && d.descJp && d.descJp !== d.desc ? h('details.jp-orig', h('summary.small.dim', d.descOwn ? 'Original Japanese (the English above is our own translation)' : 'Original Japanese'), h('p.small.dim', { lang: 'ja' }, d.descJp)) : null,
       d.music ? h('p.dim.small', `Music: ${d.music}`) : null));
 
-  const answers = h('div.answers', { role: 'list' },
+  const answers = h('div.answers', null,
     quick('Max stats', d.stats.length ? d.stats.map(s => `${s.k}+${s.max}`).join(' ') : 'None', d.maxLevel ? `at level ${d.maxLevel}` : null),
     quick('Abilities', h('b.big', String(d.skills.length)), lvMax ? `last at level ${lvMax}` : null),
     quick('Ways to get', h('b.big', String(d.get.length + d.how.length)), [shops.length ? `${shops.length} shop${shops.length > 1 ? 's' : ''}` : null, quests.length ? `${quests.length} quest${quests.length > 1 ? 's' : ''}` : null, awaken.length ? 'awakening' : null].filter(Boolean).join(', ') || 'see below'));

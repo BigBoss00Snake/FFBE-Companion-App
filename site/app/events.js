@@ -136,7 +136,7 @@ export async function eventsView() {
 export async function eventView(key) {
   const alias = (await load('data/event-alias.json')) || {};
   const k = alias[key] || key;
-  const [ev, bat, te] = await Promise.all([load(`data/events/${k}.json`), load(`data/battles/${k}.json`), load(`data/team-events/${k}.json`), eventArt()]);
+  const [ev, bat, te, foes] = await Promise.all([load(`data/events/${k}.json`), load(`data/battles/${k}.json`), load(`data/team-events/${k}.json`), O.isOffline() ? null : load('data/fights.json').then(l => (l?.includes(k) ? load(`data/fights/${k}.json`) : null)), eventArt()]);
   if (!ev) return notFound('event');
   // the build files 15 "Ranking Rewards" tables (prizes for a leaderboard place) as shops; they are rewards, so they
   // must not sit in the Event exchange panel
@@ -168,7 +168,7 @@ export async function eventView(key) {
     }
     return [...m.values()].sort((a, c) => c.total - a.total);
   })();
-  const answers = h('div.answers.compact', { role: 'list' },
+  const answers = h('div.answers.compact', null,
     fromBattles.length ? quick('Rewards in this event', h('b.big', fmt.num(fromBattles.length)), 'from its battles')
       : quick('Items in this event', h('b.big', fmt.num(total)), `${ev.sections.length} list${ev.sections.length === 1 ? '' : 's'}`),
     ...ORDER.filter(x => rowsOf(x)).slice(0, 4).map(x => quick(KIND[x].label, h('b.big', fmt.num(rowsOf(x))), rowsOf(x) === 1 ? 'entry' : 'entries')));
@@ -265,7 +265,7 @@ export async function eventView(key) {
   // with its picture (owner, 2026-12-10: "make sure everything has icons"); game.json unitAliases for the shorthand
   const teamUnit = bat?.teams?.some(([, , us]) => us.some(x => !x[1])) ? await teamUnitResolver() : null;
   const rewardRes = bat?.battles?.some(b => /,""[,\]]/.test(JSON.stringify(b))) ? await rewardResolver() : null;
-  const fights = fightSections(k, bat, te, ev.title, eo.secs.length > 0, teamUnit, rewardRes);
+  const fights = fightSections(k, bat, te, ev.title, eo.secs.length > 0, teamUnit, rewardRes, foes);
   const panels = evenPanels([
     eo.secs,
     fights.secs,
@@ -301,7 +301,7 @@ export function evenPanels(list) {
   // a panel's likely height at half width, or 0 when it needs the whole page
   const half = el => {
     const id = el.id, more = 50 * n(el, '.more-btn');
-    if (/-battles$/.test(id)) return n(el, '.evbattle') === 1 ? 130 + 53 * n(el, '.evmiss > li') : 0;
+    if (/-battles$/.test(id)) return n(el, '.evbattle') === 1 && !n(el, '.loot') ? 130 + 53 * n(el, '.evmiss > li') + 24 * n(el, '.foe') : 0;
     if (id === 'ev-bosses') { const w = n(el, '.evwave'), b = n(el, '.evboss'); return b <= 6 ? 100 + w * (w > 1 ? 62 : 24) + 66 * b : 0; }
     if (id === 'ev-strategy') { // by the lines its notes take
       if (len(el) >= 700) return 0;
@@ -360,7 +360,7 @@ async function rewardResolver() {
   for (const [k, r] of Object.entries(vc?.rows || {})) if (r[2]) put(r[0], ['v', k, r[2]]);
   // material units the wiki names by form: "Burst Pot" is Mini Burst Pot at 4★, "King Burst Pot" at 5★; "Tough Door" is
   // Mini Tough Door at 4★ (the unit-specific versions are other units, so they are left alone)
-  const fam = new Map(Object.entries(ui?.rows || {}).filter(([k, r]) => /^Mini /.test(r[0])).map(([k, r]) => [r[0], [k, r[7]]]));
+  const fam = new Map(Object.entries(ui?.rows || {}).filter(([, r]) => /^Mini /.test(r[0])).map(([k, r]) => [r[0], [k, r[7]]]));
   const form = name => { const mm = String(name).match(/^(King |Mini )?(\w+) (Pot|Door)$/); if (!mm) return null; const f = fam.get(`Mini ${mm[2]} ${mm[3]}`); if (!f) return null;
     const star = mm[1] === 'Mini ' ? 3 : mm[1] === 'King ' ? 5 : 4; return ['u', `${f[0]}?form=${encodeURIComponent(`${star}★`)}`, f[1]]; };
   return name => m.get(sq(name)) || m.get(sq(String(name).replace(/\s*\+\d+$/, ''))) || form(name) || null;
@@ -371,7 +371,9 @@ function strategyList(lines) {
   for (const l of lines) if (l.startsWith('  ') && top.length) top[top.length - 1][1].push(l.trim()); else top.push([l.trim(), []]);
   return h('ul.evstrat' + (lines.join('').length >= 700 ? '.cols' : ''), top.map(([t, sub]) => h('li', t, sub.length ? h('ul', sub.map(s => h('li', s))) : null)));
 }
-function fightSections(key, bat, te, title = '', besideApp = false, teamUnit = null, rewardRes = null) {
+function fightSections(key, bat, te, title = '', besideApp = false, teamUnit = null, rewardRes = null, foes = null) {
+  // who is in a battle and what they drop, from the game's own tables (tools/eo-official.mjs; owner, 2026-12-24)
+  const fought = foes?.battles || [], fightOf = i => fought.find(f => f.at === i), loose = fought.filter(f => f.at == null || !bat?.battles?.[f.at]);
   const el = id => G.cfg.elements.find(e => e.id === id) || { id, label: id };
   const reward = ([name, n, kind, id, icon, rar]) => {
     if (!kind && rewardRes) { const f = rewardRes(name); if (f) { [kind, id] = f; icon = icon || f[2]; } } // (a wiki picture already there is kept)
@@ -394,9 +396,10 @@ function fightSections(key, bat, te, title = '', besideApp = false, teamUnit = n
         !b.tier && b.level ? pill(`Level ${b.level}`, 'cyan') : null,
         b.diff != null ? pill(`Difficulty ${b.diff}`, 'gold') : !b.name && b.label && !/^\d+$/.test(b.label) ? pill(b.label, 'steel') : null)),
     h('p.small', [b.energy && `${b.energy} energy`, b.waves && `${b.waves} battle${b.waves > 1 ? 's' : ''}`, b.gil && `${fmt.num(b.gil)} gil`, b.exp && `${fmt.num(b.exp)} unit EXP`, b.rank && `${fmt.num(b.rank)} rank EXP`].filter(Boolean).join(' · ')),
-    b.boss ? h('p.small', h('span.dim', 'Boss: '), b.boss) : null,
+    b.boss && !fightOf(i) ? h('p.small', h('span.dim', 'Boss: '), b.boss) : null,
     b.missions.length || b.clear.length ? h('ol.evmiss', b.missions.map(([t, r]) => h('li', h('span.evm-t', t), h('span.evm-r', r.length ? r.map(reward) : h('span.dim', 'no reward listed')))),
-      b.clear.length ? h('li.evm-note', h('span.evm-t', 'Clear bonus'), h('span.evm-r', b.clear.map(reward))) : null) : null);
+      b.clear.length ? h('li.evm-note', h('span.evm-t', 'Clear bonus'), h('span.evm-r', b.clear.map(reward))) : null) : null,
+    fightOf(i) ? O.fightList(foes, fightOf(i)) : null);
   const els = (res, weak) => Object.entries(res).filter(([, v]) => (weak ? typeof v === 'number' && v < 0 : v === 'null' || v >= 50)).map(([e]) => img(el(e).icon, `${weak ? 'Weak to' : 'Resists'} ${el(e).label}`, { w: 20, h: 20, cls: 'elic' }));
   const boss = b => {
     const weak = els(b.res, true), strong = els(b.res, false);
@@ -404,10 +407,15 @@ function fightSections(key, bat, te, title = '', besideApp = false, teamUnit = n
       h('div.evboss-h', h('b', nm(b.name)), b.race ? pill(b.race, 'violet') : null, b.hp ? h('span.small', h('b.num', fmt.compact(b.hp)), ' HP') : null, b.abil.n ? h('span.small.dim', `${b.abil.n} attack${b.abil.n === 1 ? '' : 's'} listed`) : null),
       weak.length || strong.length ? h('div.evboss-d', weak.length ? h('span.small', h('span.dim', 'Weak '), weak) : null, strong.length ? h('span.small', h('span.dim', 'Resists '), strong) : null) : null);
   };
+  const foesNote = () => [why(fought.some(f => f.loot.length) ? 'Enemies and drops are from the game\'s own battle tables. Not every enemy appears each time. The percentage is the chance recorded for that item on one enemy; how the game picks between several items is not recorded.' : 'Enemies are from the game\'s own battle tables. Not every enemy appears each time.'),
+    fought.some(f => f.only) ? why('Some fights show names only: their level, HP and drops are not on record.') : null];
   const secs = [], nav = [];
   const add = (id, title, label, tone, ...kids) => { secs.push(section(id, title, tone, ...kids)); nav.push([id, label]); };
   if (bat?.battles.length) add('ev-battles', besideApp ? 'Battles in the original game' : 'Battles and missions', besideApp ? 'Original game' : 'Battles', 'gold',
-    besideApp ? why('As the original game ran them (Global and Japan), from the FFBE Wiki.') : null, fold(bat.battles.map(battle), 4, 'battles'));
+    besideApp ? why('As the original game ran them (Global and Japan), from the FFBE Wiki.') : null,
+    fought.length > loose.length ? foesNote() : null, fold(bat.battles.map(battle), 4, 'battles'));
+  if (loose.length) add('ev-foes', 'Enemies and drops', 'Enemies', 'red', fought.length > loose.length ? null : foesNote(),
+    fold(loose.map(f => h('article.evbattle', h('header.evb-h', h('h3.evb-n', f.name || title)), O.fightList(foes, f))), 4, 'battles'));
   if (te?.groups.length) add('ev-bosses', 'Bosses', 'Bosses', 'red', h('div.evwaves', te.groups.map(g => h('div.evwave', te.groups.length > 1 ? h('h3.sub', g.label) : null, h('ul.evbosses', g.bosses.map(boss))))),
     h('p.evbuild', h('a.btn.sm.gold', { href: `#/team?ev=${key}` }, 'Build a team for this event'), ' ', h('span.small.dim', 'attacks, how it fights and what to bring are in the Team Builder')));
   if (bat?.strategy.length) add('ev-strategy', 'Strategy (from the wiki)', 'Strategy', 'cyan', strategyList(bat.strategy));
@@ -480,7 +488,7 @@ export async function shopView(key) {
     if (x.type === 'RECIPE' && x.crafts) return h('a.ilink', { href: `#/item/${x.crafts}` }, itemIcon(R(x.crafts), 28), h('span.xt', 'Recipe'), h('span', nm(x.name)));
     // units and vision cards by their id first (names can carry a suffix: "Trust Moogle (10% ALL)"), then by name
     const byId = (ix, id) => (id && ix?.rows?.[id] ? [id, ix.rows[id]] : null) || (ix === ui && id ? unitFamily(id) : null);
-    if (x.type === 'LAPIS') return h('span.ilink.dead', img(G.cfg.currency.premium.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', nm(x.name)));
+    if (x.type === 'LAPIS') return h('a.ilink', { href: '#/item/lapis' }, img(G.cfg.currency.premium.icon, '', { w: 28, h: 28, cls: 'ic' }), h('span', nm(x.name)));
     if (x.type === 'UNIT' && byId(ui, x.id)) { const [id, r] = byId(ui, x.id); return h('a.ilink', { href: `#/unit/${id}` }, r[7] ? img(r[7], '', { w: 42, h: 28, cls: 'uic' }) : h('span.xt', 'Unit'), h('span', nm(x.name))); }
     if (x.type === 'VISIONCARD' && byId(vci, x.id)) { const [id, r] = byId(vci, x.id); return h('a.ilink', { href: `#/vc/${id}` }, r[2] ? img(r[2], '', { w: 21, h: 28, cls: 'ic vcic' }) : h('span.xt', 'VC'), h('span', nm(x.name))); }
     if (x.type === 'VISIONCARD' && vcN.has(n)) { const [id, r] = vcN.get(n); return h('a.ilink', { href: `#/vc/${id}` }, r[2] ? img(r[2], '', { w: 21, h: 28, cls: 'ic vcic' }) : h('span.xt', 'VC'), h('span', nm(x.name))); }
@@ -530,7 +538,7 @@ export async function shopView(key) {
         h('h1.name.sm', `${d.name} shop`),
         ev ? h('p', 'Event: ', h('a', { href: `#/event/${ev.key}` }, ev.title), h('span.dim', ` · ${dateRange(ev.start, ev.end)}`)) : h('p.dim', 'Not tied to a single event.'),
         h('p', h('a.ilink', { href: `#/item/${key}` }, itemIcon(R(key), 28), h('span', `How to earn ${d.name}`)), earn.length ? h('span.dim', ` · ${earn.join(' · ')}`) : null))),
-    h('div.answers.compact', { role: 'list' },
+    h('div.answers.compact', null,
       quick('Offers', h('b.big', fmt.num(offers.length)), types.map(x => TYPE_LABEL[x] || x).join(', ')),
       cheapest ? quick('Cheapest', h('b.big', fmt.num(cheapest.price)), cheapest.name) : null,
       ev ? quick('Event', `${ev.type || 'Event'}:`, dateRange(ev.start, ev.end)) : null),

@@ -15,6 +15,9 @@ import fs from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { writeOfflineUnits } from './eo-units.mjs';
+import { battleReader } from './eo-battles.mjs';
+import { collectBestiary } from './eo-bestiary.mjs';
+import { officialFights } from './eo-official.mjs';
 
 const nd = f => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l)) : []);
 const writeJson = (p, o) => fs.writeFile(p, JSON.stringify(o));
@@ -103,12 +106,15 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
     const stats = new Map((b.bV34YIJQ || []).map(r => [r.xqartN26, r]));
     const flagged = (b.Bi6hVv34 || []).filter(r => r['3t7pZM5V'] === '1').map(r => r.xqartN26);
     const ids = flagged.length ? flagged : (b.bV34YIJQ || []).map(r => r.xqartN26);
-    return [...new Set(ids)].map(id => stats.get(id)).filter(Boolean).map(r => ({ name: en(r.G4L0YIB2, tMonster.get(r.xqartN26)), level: +r['6Yc4RkdM'] || null, hp: +r.fh31sk7B || null, boss: flagged.includes(r.xqartN26),
+    return [...new Set(ids)].map(id => stats.get(id)).filter(Boolean).map(r => ({ name: en(r.G4L0YIB2, tMonster.get(r.xqartN26)), level: +r['7wV3QZ80'] || null, /* 6Yc4RkdM, read until 2026-12-24, is the number of the body part */ hp: +r.fh31sk7B || null, boss: flagged.includes(r.xqartN26),
       ...(Object.keys(resOf(r.hn42BL3Q)).length ? { res: resOf(r.hn42BL3Q) } : {}), ...(racesOf(r.a9qg8vnP).length ? { races: racesOf(r.a9qg8vnP) } : {}),
       ...stealOf(r) }));
   };
+  // every enemy and what it can drop (eo-battles.mjs, owner 2026-12-24)
+  const engNames = (() => { try { return repo('source__server__battle_names.json').monster || {}; } catch { return {}; } })();
+  const fights = battleReader({ CACHE, encounters, resOf, racesOf, reward, hasPic: sp => !!sp && existsSync(path.join(DATA, '..', 'assets', 'monsters', `${sp}.webp`)), nameOf: (id, jp, same) => { const e = [engNames[id], tMonster.get(id), same].find(x => x && !CJK.test(x)); return e || (jp && CJK.test(jp) ? ownEn(jp) : jp) || ''; } });
   const tips = JSON.parse(await fs.readFile(path.join(import.meta.dirname, 'eo-battle-tips.json'), 'utf8')).battles; // hand-written, from the release notes
-  const battleOf = mid => {
+  const battleOf = (mid, t) => {
     const m = missionMst.get(mid);
     const name = tMission.get(mid) || m?.G4L0YIB2 || null;
     // a hidden objective is written as question marks ("？？？？"): say so in English
@@ -119,9 +125,10 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
     const clear = m ? rewardList(m['1x4bG2J8']) : [];
     if (clear.length) ch.unshift(['First clear', clear]);
     const bosses = bossesOf(mid);
-    if (!m && !ch.length && !bosses.length) return null;
+    const fight = fights.read(mid, t);
+    if (!m && !ch.length && !bosses.length && !fight) return null;
     return { id: mid, name, diff: m ? +m['52KBR9qV'] || null : null, energy: m ? +m.B6kyCQ9M || 0 : null, waves: m ? +m['8xi6Xvyk'] || null : null,
-      gil: m ? +m['7UR4J2SE'] || 0 : null, exp: m ? +m.B6H34Mea || 0 : null, challenges: ch, bosses, ...(tips[mid] ? { tips: tips[mid] } : {}) };
+      gil: m ? +m['7UR4J2SE'] || 0 : null, exp: m ? +m.B6H34Mea || 0 : null, challenges: ch, bosses, ...(fight || {}), ...(tips[mid] ? { tips: tips[mid] } : {}) };
   };
   const raidOf = e => {
     const r = raids.get(String(e.area)); if (!r) return null;
@@ -140,15 +147,28 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
 
   await fs.mkdir(path.join(DATA, 'offline', 'events'), { recursive: true });
   const byArea = new Map(archive.map(e => [String(e.area), e]));
-  let written = 0, battles = 0, raidN = 0;
+  let written = 0, battles = 0, raidN = 0, fought = 0;
   for (const ev of events) {
     const a = byArea.get(String(ev.area)); if (!a) continue;
-    const list = (a.missions || []).map(m => battleOf(String(m))).filter(Boolean);
+    const t = fights.tables();
+    const list = (a.missions || []).map(m => battleOf(String(m), t)).filter(Boolean);
+    if (list.some(b => b.foes)) fought++;
     const raid = raidOf(a);
     if (!list.length && !raid) continue;
-    await writeJson(path.join(DATA, 'offline', 'events', `${ev.area}.json`), { area: ev.area, name: ev.name, battles: list, raid });
+    await writeJson(path.join(DATA, 'offline', 'events', `${ev.area}.json`), { area: ev.area, name: ev.name, battles: list, raid, ...(t.M.length ? { monsters: t.M, rewards: t.R } : {}) });
     ev.detail = true; written++; battles += list.length; if (raid) raidN++;
   }
+
+  // every quest's enemies, by species, for the Bestiary and "Dropped by" on item pages (tools/ffbe-bestiary.mjs writes the pages)
+  const eventOf = new Map();
+  for (const ev of events) for (const m of byArea.get(String(ev.area))?.missions || []) if (!eventOf.has(String(m))) eventOf.set(String(m), { key: ev.key || `eo-${ev.area}`, name: ev.name });
+  const best = collectBestiary({ ROOT, fights, eventOf, missionMst, tMission, T, reward, resOf, racesOf, en, CJK });
+  await writeJson(path.join(ROOT, 'tools', 'cache', 'offline', 'bestiary-raw.json'), best.out);
+  console.log(best.line);
+  // the same for the event pages on the Official side, from the original game's fights only
+  console.log(officialFights({ DATA, fights, events, byArea, pictured: sp => !!sp && existsSync(path.join(DATA, '..', 'assets', 'monsters', `${sp}.webp`)), missionName: m => { const n = tMission.get(m) || missionMst.get(m)?.G4L0YIB2 || ''; return CJK.test(n) ? '' : n.replace(/\u001a/g, '').replace(/\s*<br\s*\/?>\s*/gi, ' ').trim(); } }));
+
+  console.log(`enemies: ${fought} of ${written} events; reward kinds not shown: ${JSON.stringify(fights.unread)}`);
 
   // offline-only units that only a summon pool names (Elena (JP)): a page each too, like those rewards name (2026-12-17)
   for (const id of poolUnits) unitRef(id);

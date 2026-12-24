@@ -126,7 +126,7 @@ export async function esperView(id) {
       d.lore ? h('p.summary', d.lore) : null));
 
   const learn = d.board.filter(n => ['ability', 'magic', 'passive'].includes(n.kind));
-  const answers = h('div.answers', { role: 'list' },
+  const answers = h('div.answers', null,
     quick('Where to fight it', d.location || 'Not recorded', d.guide ? `${d.guide.steps.length > 1 ? `Unlock it in ${d.guide.steps.length} steps` : 'Opens with the story'}: see How to get` : d.how[0] || null),
     quick('Ranks', h('b.big', stars(d.ranks.length)), `${top.levels} levels at the top rank`),
     quick('SP from levels', h('b.big', fmt.num(d.ranks.reduce((n, r) => n + r.sp, 0))), `board costs ${fmt.num(d.boardSp)} SP in all`),

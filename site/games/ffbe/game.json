@@ -458,6 +458,11 @@
       "icon": "assets/icons/cdn-ability_92.png"
     },
     {
+      "route": "bestiary",
+      "label": "Bestiary",
+      "icon": "assets/img/nav-bestiary.webp"
+    },
+    {
       "route": "handbook",
       "label": "Handbook",
       "icon": "assets/icons/i292000100.webp"

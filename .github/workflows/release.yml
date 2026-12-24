@@ -23,7 +23,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Read version and build
         id: v
@@ -44,15 +44,15 @@ jobs:
       - name: Web build (zip)
         run: cd site && zip -qr "../dist/ffbe-companion-web-${{ steps.v.outputs.name }}.zip" .
 
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Docker image (push to ghcr.io)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true
@@ -77,11 +77,11 @@ jobs:
             | gzip -6 > "dist/ffbe-companion-docker-${{ steps.v.outputs.name }}.tar.gz"
           docker image rm ffbe-companion:latest ffbe-companion:${{ steps.v.outputs.version }} >/dev/null
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: '9.9.4'   # goes with the Android plugin in android/build.gradle: raise both together
           cache-provider: basic   # the open-source cache; v6's default one is closed source with its own terms
@@ -114,7 +114,7 @@ jobs:
             | sed -e "/{{CHANGES}}/{r $RUNNER_TEMP/changes.md" -e "d}" > dist/notes.md
           cat dist/notes.md
 
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ steps.v.outputs.tag }}
           name: FFBE Companion v${{ steps.v.outputs.version }}

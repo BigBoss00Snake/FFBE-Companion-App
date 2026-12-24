@@ -102,7 +102,7 @@ function cleanBoxFile(d, units, vcs) {
 export function openUnitEditor(u, onDone) {
   const forms = formsFor(u.rarity, u.maxRarity);
   const b = readBox();
-  let copies = (b.units[u.id] || []).map(c => ({ ...c }));
+  const copies = (b.units[u.id] || []).map(c => ({ ...c }));
   const listEl = h('ul.copies');
   const save = () => {
     const nb = readBox();
@@ -169,7 +169,7 @@ export async function boxView(id, params) {
   // which section: the save's ('save') or the reader's own ('box'); the save first when there is one
   let src = acc?.owned?.length ? store.get('box.src', 'save') : 'box';
   if (!acc?.owned?.length) src = 'box';
-  const grid = h('div.boxgrid'), count = h('p.status-line', { role: 'status' }), stats = h('div.answers', { role: 'list' });
+  const grid = h('div.boxgrid'), count = h('p.status-line', { role: 'status' }), stats = h('div.answers', null);
 
   const entries = () => {
     if (src === 'save') {
@@ -193,7 +193,7 @@ export async function boxView(id, params) {
       quick('Units', h('b.big', fmt.num(uAll.length)), `${fmt.num(copies)} copies`),
       quick('Neo Vision', h('b.big', fmt.num(nv)), 'units with an NV copy'),
       quick('7★', h('b.big', fmt.num(uAll.filter(e => e.list.some(c => c.f === '7★')).length)), 'units'));
-    let shown = nShown = all.filter(e => (!st.server || e.rec.server === st.server) && (!st.form || (e.kind === 'unit' && e.list.some(c => c.f === st.form))));
+    const shown = nShown = all.filter(e => (!st.server || e.rec.server === st.server) && (!st.form || (e.kind === 'unit' && e.list.some(c => c.f === st.form))));
     shown.sort(st.sort === 'name' || (st.sort === 'added' && src === 'save') ? (a, b) => cmp(a.rec.name, b.rec.name)
       : st.sort === 'rarity' ? (a, b) => (RANK[bestForm(b.list)?.f] || 0) - (RANK[bestForm(a.list)?.f] || 0) || cmp(a.rec.name, b.rec.name)
         : (a, b) => b.added - a.added);
