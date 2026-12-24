@@ -12,7 +12,7 @@
 //   upgrades     F_SUBLIMATION_RECIPE_MST: +1 / +2 steps with their materials and Gil
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { skillLines, tidy } from './skill-text.mjs';
+import { skillLines, tidy, iconOf } from './skill-text.mjs';
 
 const nd = f => (existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l)) : []);
 const num = s => (/^-?\d+$/.test(s) ? +s : s);
@@ -55,6 +55,9 @@ export function skillReader(ROOT) {
   const decode = (r, par) => { if (/[1-9]/.test(r.Jn6BbR2P)) return null; const dmg = hitsOf(r).reduce((a, b) => a + b, 0), out = rawOf(r, par).map(e => textOf(e, dmg)); return out.every(Boolean) ? out.flat() : null; };
 
   const mst = new Map(nd(path.join(TXT, 'F_ABILITY_MST.ndjson')).map(r => [r.Ga5V42LZ, r]));
+  const magic = new Map(nd(path.join(TXT, 'F_MAGIC_MST.ndjson')).map(r => [r.QV1HE7Wq, r])), icons = new Map(nd(path.join(TXT, 'F_ICON_MST.ndjson')).map(r => [r['0HUPxDf1'], r.qtkvrS60]));
+  // its picture, as on every other unit: the game data's, else the offline app's own (F_ICON_MST)
+  const icOf = id => { const ic = iconOf(SK[id]?.r) || iconOf({ icon: icons.get((mst.get(id) || magic.get(id))?.['0HUPxDf1']) }); return ic ? { ic } : {}; };
   const names = new Map(nd(path.join(TXT, 'F_TEXT_ABILITY_NAME.ndjson')).map(r => [r.key.slice(r.key.lastIndexOf('_') + 1), r.v?.[0]]));
   const descs = new Map(nd(path.join(TXT, 'F_TEXT_ABILITY_EXPLAIN_SHORT.ndjson')).map(r => [r.key.slice(r.key.lastIndexOf('_') + 1), r.v?.[0]]));
   const lbMst = new Map(nd(path.join(TXT, 'F_LIMITBURST_MST.ndjson')).map(r => [r.PR2HIc71, r]));
@@ -80,7 +83,7 @@ export function skillReader(ROOT) {
       const ids = String(r.Ha9G5sCS.split(',')[1]).split('&').map(x => names.get(x) || mst.get(x)?.G4L0YIB2).filter(Boolean).map(n => n.replace(/ \+\d$/, ''));
       effects.push(`Works with ${[...new Set(ids)].join(', ')}`);
     }
-    return { name: names.get(id) || g?.r.name || r?.G4L0YIB2 || null, type: g?.type || (r ? (r.KosY4a18 === '1' ? 'Passive' : 'Active') : null), mp: (g ? g.r.cost?.MP : +r?.['8cY9hejo']) || null, effects, from };
+    return { name: names.get(id) || g?.r.name || r?.G4L0YIB2 || null, type: g?.type || (r ? (r.KosY4a18 === '1' ? 'Passive' : 'Active') : null), mp: (g ? g.r.cost?.MP : +r?.['8cY9hejo']) || null, ...icOf(id), effects, from };
   };
   const limitBurst = id => {
     const r = lbMst.get(id); if (!r) return {};
@@ -97,7 +100,7 @@ export function skillReader(ROOT) {
       const b = base(r.hxu12ZFS), was = ability(r.hxu12ZFS), now = ability(r.Q1n9iYgz);
       if (!out.has(b)) out.set(b, { id: b, skill: names.get(b) || b, steps: [] });
       const x = out.get(b);
-      x.steps.push({ plus: x.steps.length + 1, id: r.Q1n9iYgz, name: names.get(r.Q1n9iYgz), effects: [...now.effects, ...(now.mp !== was.mp ? [`Costs ${now.mp || 0} MP instead of ${was.mp || 0}`] : [])], gil: +r['7UR4J2SE'] || 0,
+      x.steps.push({ plus: x.steps.length + 1, id: r.Q1n9iYgz, name: names.get(r.Q1n9iYgz), ...(now.ic ? { ic: now.ic } : {}), effects: [...now.effects, ...(now.mp !== was.mp ? [`Costs ${now.mp || 0} MP instead of ${was.mp || 0}`] : [])], gil: +r['7UR4J2SE'] || 0,
         needs: r.HS7V6Ww1.split(',').filter(Boolean).map(m => { const [, i, n] = m.split(':'); const row = items.rows[`i${i}`]; return { key: row ? `i${i}` : null, name: row?.[0] || `Item ${i}`, icon: row?.[4] || null, n: +n }; }) });
     }
     return [...out.values()];

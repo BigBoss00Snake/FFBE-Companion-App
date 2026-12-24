@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 const ROOT = path.resolve(import.meta.dirname, '..'), DATA = path.join(ROOT, 'site', 'games', 'ffbe', 'data'), ASSETS = path.join(ROOT, 'site', 'games', 'ffbe', 'assets');
 const CACHE = path.join(ROOT, 'tools', 'cache'), BEFORE = path.join(CACHE, 'data-before');
 const STEPS = [['items', 'ffbe-items', 'build'], ['gear', 'ffbe-gear'], ['units', 'ffbe-units', 'build'], ['offline', 'ffbe-offline', 'build'], ['extras', 'ffbe-extras', 'build'], ['rules', 'ffbe-rules'], ['team', 'ffbe-team', 'build'],
-  ['tiers', 'ffbe-tiers'], ['jptext', 'ffbe-jptext'], ['kit', 'ffbe-kit'], ['save', 'ffbe-save', 'build'], ['lb-choice', 'eo-lb-choice'], ['icons', 'ffbe-icons'], ['eo-items', 'eo-items'], ['tidy-text', 'tidy-text'], ['release-dates', 'release-dates'], ['handbook', 'ffbe-handbook'], ['itemtags', 'ffbe-itemtags'], ['skills', 'ffbe-skills'], ['weapon-enh', 'ffbe-weapon-enh'], ['search', 'ffbe-search'], ['lang', 'ffbe-lang'], ['lang-guides', 'ffbe-lang-guides']];
+  ['tiers', 'ffbe-tiers'], ['jptext', 'ffbe-jptext'], ['kit', 'ffbe-kit'], ['save', 'ffbe-save', 'build'], ['lb-choice', 'eo-lb-choice'], ['bios', 'unit-bios'], ['icons', 'ffbe-icons'], ['eo-items', 'eo-items'], ['tidy-text', 'tidy-text'], ['release-dates', 'release-dates'], ['handbook', 'ffbe-handbook'], ['itemtags', 'ffbe-itemtags'], ['skills', 'ffbe-skills'], ['weapon-enh', 'ffbe-weapon-enh'], ['search', 'ffbe-search'], ['lang', 'ffbe-lang'], ['lang-guides', 'ffbe-lang-guides']];
 const AGAIN = 'offline'; // a later round starts here: role ratings read ability texts that jptext translates after them
 const arg = process.argv[2], win = p => p.replace(/\\/g, '/');
 const docker = (image, ...cmd) => {

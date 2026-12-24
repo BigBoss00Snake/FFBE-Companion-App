@@ -5,7 +5,7 @@
 import { G, load, rows, h, img, rich, fmt, store, cmp, endless, onInput, once } from './core.js';
 import { why, pill, typePill, hitTags, fold, notFound, filterSheet, fxGroup, fxHints } from './views.js';
 import { readTags, finder, knownTicks, shownFx, amount, strength, norm } from './itemfx.js';
-import { skillBucket, skillHref } from './skillkey.js';
+import { skillBucket, skillHref, skillIcon as icon } from './skillkey.js';
 import { rulesData, reqSay } from './partyrules.js';
 import { DH_HINT } from './visioncards.js';
 import { nm, both } from './i18n.js';
@@ -13,8 +13,6 @@ import { nm, both } from './i18n.js';
 const KIND = { a: ['Abilities', 'Ability', 'blue'], m: ['Magic', 'Magic', 'violet'], p: ['Passives', 'Passive', 'green'], l: ['Limit Bursts', 'Limit Burst', 'gold'], t: ['Latent', 'Latent ability', 'violet'], d: ['Leader skills', 'Leader skill', 'nv'] };
 const WHO = [['u', 'Units', 'unit'], ['e', 'Equipment', 'piece of equipment'], ['m', 'Materia', 'materia'], ['s', 'Espers', 'esper'], ['v', 'Vision cards', 'vision card']];
 const MANY = { unit: 'units', 'piece of equipment': 'pieces of equipment', materia: 'materia', esper: 'espers', 'vision card': 'vision cards' };
-// the game's own picture of the skill ("20" or a file's name); none: its kind's
-const icon = (n, k = '') => (n ? `assets/icons/cdn-${/^\d+$/.test(n) ? `ability_${n}` : n}.png` : k.includes('l') ? 'assets/img/lb.webp' : k.includes('m') ? 'assets/img/icon-magic-attacker.webp' : 'assets/img/ability-54.webp');
 const whoLine = c => WHO.map(([, , w], i) => (c[i] ? `${fmt.num(c[i])} ${c[i] === 1 ? w : MANY[w]}` : null)).filter(Boolean).join(' · ');
 
 const data = once(() => load('data/skills.json').then(d => {

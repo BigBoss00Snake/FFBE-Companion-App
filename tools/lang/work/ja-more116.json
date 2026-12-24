@@ -1,0 +1,23 @@
+{
+ "About this character": "このキャラクターについて",
+ "Race": "種族",
+ "Human": "人系",
+ "Beast": "獣系",
+ "Avian": "鳥系",
+ "Aquatic": "水棲系",
+ "Demon": "悪魔系",
+ "Machina": "機械系",
+ "Dragon": "竜系",
+ "Fairy": "精霊系",
+ "Insect": "虫系",
+ "Stone": "石系",
+ "Plant": "植物系",
+ "Reaper": "死霊系",
+ "The game has no description for this unit.": "ゲームにこのユニットの説明文はありません。",
+ "The game has this text only in Japanese.": "ゲーム内のこの文は日本語のみです。",
+ "Shown in English: our sources have no official text in this language.": "英語で表示中：この言語の公式テキストは手元の資料にありません。",
+ "Wording from the unit's wiki page.": "表記はユニットのWikiページより。",
+ "Exvius Offline (the unit's description)": "Exvius Offline（ユニットの説明文）",
+ "Units: the i button beside a unit's name opens the character's description, with gender and race. Many units have a different one for each star form.": "ユニット：名前の横のiボタンで、キャラクターの説明文と性別、種族を表示。多くのユニットは★の形態ごとに説明文が異なります。",
+ "Units: abilities, magic, Limit Bursts, enhancements and latent skills show the game's own icons.": "ユニット：アビリティ、魔法、リミットバースト、アビリティ覚醒、潜在アビリティにゲームのアイコンを表示。"
+}

@@ -120,7 +120,7 @@ export function writeOfflineUnits(ROOT, families) {
           if (seen.has(sid)) continue; seen.add(sid);
           for (const k of famOf.get(sid) || []) if (famName(k)) chain.add(famName(k));
           const a = skills.ability(sid);
-          list.push({ name: a.name || `Ability ${sid}`, type: magic ? 'Magic' : a.type, rarity: +row.f8vk4JrD ? `NV+${row.f8vk4JrD}` : +r['9fW0TePj'], level: +row['7wV3QZ80'] || 1, mp: a.mp, effects: a.effects, from: a.from });
+          list.push({ name: a.name || `Ability ${sid}`, type: magic ? 'Magic' : a.type, rarity: +row.f8vk4JrD ? `NV+${row.f8vk4JrD}` : +r['9fW0TePj'], level: +row['7wV3QZ80'] || 1, mp: a.mp, ...(a.ic ? { ic: a.ic } : {}), effects: a.effects, from: a.from });
         }
       // the game data's plain "Attacker" says which kind by its stats, as on other units
       const roles = [...new Set(r['27GkYdEu'].split(',').map(x => winner(votes.role, x)).filter(Boolean).map(x => (x === 'Attacker' ? (max.ATK >= max.MAG ? 'Physical Attacker' : 'Magic Attacker') : x === 'Mage' ? 'Magic Attacker' : x)))];

@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.1.6",
+    "date": "2026-12-24",
+    "changes": [
+      "Units: the i button beside a unit's name opens the character's description, with gender and race. Many units have a different one for each star form.",
+      "Units: abilities, magic, Limit Bursts, enhancements and latent skills show the game's own icons."
+    ]
+  },
+  {
     "version": "1.1.5",
     "date": "2026-12-23",
     "changes": [

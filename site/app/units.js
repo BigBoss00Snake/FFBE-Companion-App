@@ -3,7 +3,7 @@
 // (built by tools/ffbe-units.mjs). Every unit and every summon has the same page (since 2026-12-12 without exceptions: Eithne
 // and her summon had hand-written ones).
 import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless, onInput, put, unitFile, banner, swapStage, lightUp, once } from './core.js';
-import { skillHref } from './skillkey.js';
+import { skillHref, skillIcon } from './skillkey.js';
 import { lookPicker } from './look.js';
 import * as V from './views.js';
 import { kitH, section, why, pill, typePill, hitTags, quick, fold, jumpBar, favButton, sourcesBlock, archiveNote, notFound, remember, oddsCalc, statsBlock, filterSheet, getCard, plateArt, sideCol } from './views.js';
@@ -63,6 +63,25 @@ export function tagsSection(K, chain = [], u = {}) {
   return list.length ? section('tags', 'Tags', 'cyan', h('div.kt-box', list),
     h('p.fine', 'The game and the categories are the game\'s own (leader skills and vision cards ask for a category); the rest is read from every ability, limit burst and enhancement across all of its forms, plus the game data\'s magic levels. Tap a tag for every unit that has it.')) : null;
 }
+// the i button stands where the name's first line ends. A name that wraps fills the whole width, however short its lines are, so the
+// line is measured (the button moves by left, not a margin: that would change the wrapping), again whenever the width or the font changes (owner, 2026-12-23: "not close to the names")
+function besideName(name, btn) {
+  const place = () => {
+    if (!name.isConnected || !name.firstChild) return;
+    const r = document.createRange(); r.selectNodeContents(name);
+    const lines = [...r.getClientRects()].filter(x => x.width), top = Math.min(...lines.map(x => x.top));
+    if (!lines.length) return;
+    const end = Math.max(...lines.filter(x => x.top < top + x.height / 2).map(x => x.right));
+    btn.style.left = `${Math.min(0, Math.round(end - name.getBoundingClientRect().right))}px`;
+  };
+  new ResizeObserver(place).observe(name);
+  // on the first page opened the name's font arrives later, and the name's box keeps its width when it does
+  const font = () => { if (name.isConnected) place(); else document.fonts.removeEventListener('loadingdone', font); };
+  document.fonts?.addEventListener('loadingdone', font);
+  return h('div.name-row', name, btn);
+}
+// the game's own picture of a skill, in front of its name (a reader's request, 2026-12-23)
+const skPic = (ic, k = '') => img(skillIcon(ic, k), '', { w: 40, h: 40, cls: `ab-ic sk-ic${ic || k === 'l' ? '' : ' plain'}` });
 // the Enhancements panel: [{ skill, steps: [{ plus, effects, needs: [{ key, name, icon, n }], gil }] }]
 export function enhSection(list) {
   if (!list?.length) return null;
@@ -70,7 +89,7 @@ export function enhSection(list) {
   const gilChip = g => (g ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(g)), h('span.mat-t', cfg().currency.soft.name)) : null);
   return section('enhance', `Enhancements (${list.length})`, 'cyan',
     why('Abilities the unit can upgrade to +1 and +2, what each step changes, and the materials it costs.'),
-    h('ul.abs', fold(list.map(e => h('li.ab.noicon', h('div.ab-body',
+    h('ul.abs', fold(list.map(e => h('li.ab', skPic(e.steps.findLast(st => st.ic)?.ic), h('div.ab-body',
       h('p.ab-h', h('span.ab-n', e.skill), pill(`+${e.steps.length}`, 'cyan')),
       e.steps.map(st => h('div.enh-step', h('p.sub', `+${st.plus}`),
         st.effects.length ? h('ul.effects', st.effects.map(x => h('li', rich(x)))) : null,
@@ -427,6 +446,34 @@ export async function unitsView(_, params) {
 /* =========================================================
    Unit page
    ========================================================= */
+/* the character's own description, as on the game's unit screen (a reader's request, 2026-12-23). Most star forms have a text of
+   their own: it opens on the form on show, and a chip per different text shows the others. Texts: tools/unit-bios.mjs */
+function bioDialog(sides, side, form) {
+  const groups = [];
+  for (const [sd, x] of Object.entries(sides)) for (const f of (x?.forms || []).filter(y => y.label && y.label !== '?')) {
+    const ja = LANG === 'ja' && f.bioJa, text = ja ? f.bioJa : f.bio || f.bioJa || '', last = groups.at(-1);
+    if (last && last.text === text && last.side === sd) last.forms.push(f); else groups.push({ side: sd, x, text, lang: ja || !f.bio ? 'ja' : 'en', forms: [f] });
+  }
+  if (!groups.length) groups.push({ side, x: sides[side], text: '', lang: 'en', forms: [] });
+  let at = Math.max(0, groups.findIndex(g => g.side === side && g.forms.includes(form)));
+  const labelOf = g => [g.side === 'shift' ? 'Brave Shift' : null, g.forms.length > 1 ? `${g.forms[0].label} – ${g.forms.at(-1).label}` : g.forms[0]?.label].filter(Boolean);
+  const body = h('div.bio-in'), dlg = h('dialog.dlg.bio', { 'aria-labelledby': 'bio-t', onclick(e) { if (e.target === dlg) dlg.close(); } }, body);
+  const draw = () => {
+    const g = groups[at], x = g.x, shown = g.forms.includes(form) ? form : g.forms.at(-1);
+    put(body,
+      h('div.bio-top', x.number ? h('span.bio-no', { 'data-notr': '' }, asIs(`No. ${x.number}`)) : h('span.bio-no', x.origin || ''), shown ? h('span.bio-tier', g.side === 'shift' ? h('span', 'Brave Shift') : null, rarityChip(shown.label)) : null),
+      h('div.bio-name', uIcon(x, 56), h('h2#bio-t', nm(x.name))),
+      h('dl.bio-facts', x.gender ? h('div', h('dt', 'Gender'), h('dd', x.gender)) : null, x.race ? h('div', h('dt', 'Race'), h('dd', x.race)) : null),
+      groups.length > 1 ? h('div.bio-forms', { role: 'group', 'aria-label': 'Form' }, groups.map((y, i) => h('button.chip', { type: 'button', 'aria-pressed': String(i === at), onclick() { at = i; draw(); body.querySelector('.bio-forms [aria-pressed="true"]')?.focus(); } }, labelOf(y).map((t, n) => [n ? ' ' : '', h('span', t)])))) : null,
+      g.text ? h('p.bio-text', { lang: g.lang, 'data-notr': '' }, asIs(g.text)) : h('p.bio-text.dim', 'The game has no description for this unit.'),
+      g.text && g.lang !== LANG ? h('p.fine', g.lang === 'ja' ? 'The game has this text only in Japanese.' : 'Shown in English: our sources have no official text in this language.') : null,
+      x.bioFrom === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page.') : null,
+      h('div.dlg-b', h('button.btn.sm.gold', { type: 'button', onclick: () => dlg.close() }, 'Close')));
+  };
+  draw();
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg); dlg.showModal();
+}
 export async function unitView(id, q = new URLSearchParams()) {
   const { byId, shiftOf } = await unitIndex();
   // A Brave Shift form opens as its unit's page with the switch on Brave Shift, so each unit has one page.
@@ -499,7 +546,7 @@ export async function unitView(id, q = new URLSearchParams()) {
   const abLists = {};
   const abListOf = x => (abLists[side] ??= (() => {
     const rows = [];
-    const list = h('ul.abs', fold(x.skills.map(sk => { const tag = h('span.ab-from'); const li = h('li.ab.noicon', h('div.ab-body',
+    const list = h('ul.abs', fold(x.skills.map(sk => { const tag = h('span.ab-from'); const li = h('li.ab', skPic(sk.ic, sk.type === 'Magic' ? 'm' : ''), h('div.ab-body',
       h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(sk.name), title: 'Who else has this skill' }, nm(sk.name)), typePill(sk, kind[sk.type] || 'steel'), ...hitTags(sk), tag, sk.mp ? h('span.dim', `${sk.mp} MP`) : null, sk.from === 'wiki' ? h('span.inf', { title: 'The game data has no English text for this effect: the wording is from the unit\'s wiki page' }, 'Wiki text') : null),
       sk.effects.length ? h('ul.effects', sk.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Effect text not in the game data.'))); rows.push({ sk, li, tag }); return li; }), 8, 'abilities'));
     return { list, rows };
@@ -557,7 +604,7 @@ export async function unitView(id, q = new URLSearchParams()) {
     } else put(formStats, h('p.dim', 'The game data has no stats for this form.'));
     // kit follows the form: its LB, and which abilities it has learned (a Brave Shift form shows its own list)
     const lb = (f && x.lbs?.[f.lbId]) || x.lb;
-    const lbEl = lb => h('div.lb.noicon', h('div', h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(lb.name), title: 'This Limit Burst on the Skills page' }, nm(lb.name)), pill('Limit Burst', 'gold'), ...hitTags(lb), lb.hits ? h('span.dim', ` ${lb.hits} hit${lb.hits === 1 ? '' : 's'}`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
+    const lbEl = lb => h('div.ab', skPic(null, 'l'), h('div.ab-body', h('p.ab-h', h('a.ab-n.sk-link', { href: skillHref(lb.name), title: 'This Limit Burst on the Skills page' }, nm(lb.name)), pill('Limit Burst', 'gold'), ...hitTags(lb), lb.hits ? h('span.dim', ` ${lb.hits} hit${lb.hits === 1 ? '' : 's'}`) : null, f ? h('span.dim', ` · ${formName(f, 0)}`) : null),
       h('p.sub', 'At max level'), h('ul.effects', (lb.max.length ? lb.max : lb.min).map(e => h('li', rich(e))))));
     const others = (f?.lbAlt || []).map(k => x.lbs?.[k]).filter(Boolean); // Limit Bursts the player can switch to in the offline app
     // the element the offline app lets a player switch it to (tools/eo-lb-choice.mjs): the same Limit Burst, another element
@@ -583,7 +630,8 @@ export async function unitView(id, q = new URLSearchParams()) {
     stageEl,
     h('div.hero-info',
       h('p.eyebrow', [u.number ? `Unit #${u.number}` : eo ? 'Exvius Offline unit' : null, u.origin].filter(Boolean).join(' · ')),
-      h('h1.name', { 'data-t': nm(u.name) }, nm(u.name)),
+      besideName(h('h1.name', { 'data-t': nm(u.name) }, nm(u.name)),
+        h('button.bio-btn', { type: 'button', title: 'About this character', 'aria-label': 'About this character', 'aria-haspopup': 'dialog', onclick: () => bioDialog(sides, side, F()) }, h('span', { 'aria-hidden': 'true' }, 'i'))),
       LANG === 'ja' && nm(u.name) !== u.name ? h('p.dim', { lang: 'en', 'data-notr': '' }, nm(u.name) && asIs(u.name)) : u.nameJp && LANG !== 'ja' ? h('p.dim', { lang: 'ja' }, u.nameJp) : null, // the name in the other script
       h('div.chips.static',
         h('span.chip.on', rarityChip(u.rarity), u.maxRarity !== u.rarity ? [h('span.arrow', '→'), rarityChip(u.maxRarity)] : null),
@@ -641,7 +689,7 @@ export async function unitView(id, q = new URLSearchParams()) {
   /* abilities: leader skill, Limit Burst, then every ability (a panel of its own, apart from the tags: owner, 2026-12-11) */
   const abilities = section('abilities', 'Abilities', 'violet',
     u.leader ? kitH('leader', 'Leader skill') : null,
-    u.leader ? h('div.lb.noicon', h('div', h('p.ab-h', h('span.ab-n', nm(u.leader.name)), pill('Leader skill', 'nv')), u.leader.effects.length ? h('ul.effects', u.leader.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Its effect text is not in the game data or on the wiki.'), u.leader.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for this effect.') : null)) : null,
+    u.leader ? h('div.ab', skPic(null), h('div.ab-body', h('p.ab-h', h('span.ab-n', nm(u.leader.name)), pill('Leader skill', 'nv')), u.leader.effects.length ? h('ul.effects', u.leader.effects.map(e => h('li', rich(e)))) : h('p.dim', 'Its effect text is not in the game data or on the wiki.'), u.leader.from === 'wiki' ? h('p.fine', 'Wording from the unit\'s wiki page: the game data has no English text for this effect.') : null)) : null,
     lbBox,
     kitCount,
     abWrap);
@@ -652,7 +700,7 @@ export async function unitView(id, q = new URLSearchParams()) {
   const enh = enhSection(u.enhancements);
   const latent = u.latent?.length ? section('latent', `Latent skills (${u.latent.length})`, 'violet',
     why('Skills unlocked with Enlightenment Points (EP).'),
-    h('ul.abs', u.latent.map(l => h('li.ab.noicon', h('div.ab-body',
+    h('ul.abs', u.latent.map(l => h('li.ab', skPic(l.ic), h('div.ab-body',
       h('p.ab-h', h('span.ab-n', nm(l.name)), pill(`${fmt.num(l.ep)} EP`, 'violet'), l.gil ? h('span.dim', ` · ${fmt.num(l.gil)} Gil`) : null),
       l.effects.length ? h('ul.effects', l.effects.map(x => h('li', rich(x)))) : null))))) : null;
 

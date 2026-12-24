@@ -1171,3 +1171,17 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - [x] **More official names:** a world's regions and areas lie inside the world's record and were never read, and an esper's evocation names likewise: +168 Spanish, +147 Indonesian, +19 Japanese, none changed. Japanese only from the story world, because the two games number event areas differently.
 - [x] **Impossible dates:** the wiki's schedule has "31-Apr-2025" and "31-June-2022". `schedule-years.mjs` (`fixDays`) now picks the day that keeps the list in order: 31 March 2025 (Exvius Offline's banner file, bnr_20250331, says the same) and 30 June 2022. The banner ids changed with them.
 - [x] **Checked after a full rebuild:** 20,588 records, search, gear picker, languages 0 faults; pages 0 problems; missing fields 856 pages, 0; tabs 574 presses, 0 jumps (the last two before the rebuild).
+- [x] **Repeated on the release code:** 856 pages with fields removed, 208 page openings, 576 tab presses: 0 problems.
+
+**Released: v1.1.5 (build 18), 2026-12-23**, at the owner's request: commit 202b3ff94, tag v1.1.5.
+- From here on a new entry goes on top of site/changelog.json.
+
+## Phase 104: character descriptions and skill icons (2026-12-23, not released)
+- [x] **Asked for (two readers):** an i button at the top right of a unit's name that opens the character's description; the game's icons on a unit's skills.
+- [x] **Descriptions:** `tools/unit-bios.mjs`, new build step `bios`. 1,892 of 1,900 unit pages have an English text (1,879 from the game's tables, 13 from the wiki), 1,545 a Japanese one, all have a race. Each star form keeps its own text.
+- [x] **Without an English text (8):** Madam, Samatha (Japanese only), Adel, Kevin, Charlotte (Trials of Mana), Divine Fist Kevin, Warlock Charlotte (2). The game holds "test", "Colabo" or "SD3 collab NA" there. The pop-up says so.
+- [x] **Wrong texts caught:** four numbers the offline app reuses, three texts the game itself gave to the wrong unit (Lasswell/Yshe, Lulu/Tidus, Kevin/Rabite), and a same-named Charlotte on the wiki. Found by listing equal texts under different names.
+- [x] **Icons:** abilities, magic, passives, enhancements, latent skills, Limit Burst, leader skill. Units only the offline app has get theirs from F_ICON_MST. 59,928 skills, no icon missing.
+- [x] **Languages:** the new words in JA, ID, ES. Spanish and Indonesian readers get the English text with a note: our sources have no official one.
+- [x] **Owner's corrections (same day):** the i button stood far from names that wrap (Legend of Origin Snovlinka): `besideName()` measures the first line. Checked on the 14 longest names and 5 others at 4 sizes. The Limit Burst icon was the wiki's crystal: now the game's own `limit_00000.png`, the icon of all 3,395 official Limit Bursts in the offline table.
+- Changelog entry 1.1.6 on top, date empty.

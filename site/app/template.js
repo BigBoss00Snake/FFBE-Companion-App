@@ -19,10 +19,10 @@ export const TEMPLATES = {
     fields: { ...named, generated: 'bool', nameJp: 'str|null', server: '?str', rarity: '!str', maxRarity: '!str', roles: '?arr', origin: '?str', job: 'str|null', gender: '?str',
       acquisition: 'str|null', limited: 'bool', chain: 'arr', number: 'num|null', icon: '?str|null', sprite: '?str|null', anim: '?str|null', released: 'obj', stats: '?arr', pots: 'obj', attackHits: 'obj|null',
       resist: 'obj', equip: 'arr', leader: 'obj|null', shiftOf: 'str|null', shift: 'str|null', lb: 'obj|null', skills: '?arr', forms: '!arr', lbs: 'obj', enhancements: 'arr', latent: 'arr', trust: 'arr',
-      awaken: 'arr', banners: 'arr', shops: 'arr', related: 'arr', sources: '?arr', wikiRoles: 'arr', roleSources: 'arr', kit: '?obj|null', cats: 'arr', only: '*str', magicLevels: '*obj', from: '*arr' },
+      awaken: 'arr', banners: 'arr', shops: 'arr', related: 'arr', sources: '?arr', wikiRoles: 'arr', roleSources: 'arr', kit: '?obj|null', cats: 'arr', only: '*str', race: '?str', bioFrom: '*str', magicLevels: '*obj', from: '*arr' },
     of: {
       forms: { id: '!str', label: '!str', rarity: 'num', still: '?str|null', anim: '?str|null', stillFoot: 'num', animFoot: 'num|null', idle: '?str|null', idleFoot: 'num|null', battle: '?str|null', battleFoot: 'num|null',
-        x: '*obj', idleX: '*num', animX: '*num', battleX: '*num', stillX: '*num', stats: '?obj|null', pots: 'obj|null', lbId: 'any|null', lbAlt: '*arr', lbEls: '*arr', leader: 'str|null', slots: 'num|null', hits: 'num|null', resist: 'obj', ex: 'arr' },
+        x: '*obj', idleX: '*num', animX: '*num', battleX: '*num', stillX: '*num', stats: '?obj|null', pots: 'obj|null', lbId: 'any|null', lbAlt: '*arr', lbEls: '*arr', leader: 'str|null', slots: 'num|null', hits: 'num|null', resist: 'obj', ex: 'arr', bio: '*str', bioJa: '*str' },
       skills: { name: '!str', type: 'str', rarity: 'any|null', level: 'num|null', mp: 'num|null', atk: '*str', school: '*str', el: '*arr', ic: '*str', effects: 'arr', from: '*str' },
       enhancements: { skill: '!str', steps: 'arr', id: '*str', type: '*str', was: '*arr' },
       awaken: { to: '!str', from: 'str', gil: 'num', needs: 'arr', gives: '*arr' },
