@@ -1325,3 +1325,6 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - [x] `check-code.mjs` now watches the site's size (GitHub Pages holds 1 GB; about 846 MB used), not the number of files.
 - [x] Story tests read the version from site/version.json: the What's new window covered the page after the number rose.
 - [ ] **Before the push:** the owner tries `../Android test app/FFBE-TEST-1.3.0.apk` ("FFBE TEST", installs beside the real one).
+- [x] **Phone:** the owner tried the test app; it works.
+- [x] **Tab test:** the old rule called the opening slide of fold-outs (since v1.2.0, Chromium) a jump. Now a fold-out may slide one way, never back or past its end (`BOUNCE=1` proves it still catches that). `ONLY=<browser>-<width>` runs one part. 576 presses, none jump.
+- [x] **Found on the way:** "reduce motion" did not reach fold-outs (`*` does not match `::details-content`). Fixed in app.css, and check-code.mjs looks for it.

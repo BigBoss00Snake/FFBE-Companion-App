@@ -2747,6 +2747,7 @@ a.sk-link { color: inherit; text-decoration: none; } a.sk-link:hover, a.sk-link:
   details { interpolate-size: allow-keywords; } /* .cp-reg holds a search list that hangs over its edge */
   details:not(.cp-reg)::details-content { block-size: 0; overflow-y: clip; transition: block-size .24s var(--ease), content-visibility .24s allow-discrete; }
   details[open]:not(.cp-reg)::details-content { block-size: auto; }
+  @media (prefers-reduced-motion: reduce) { details:not(.cp-reg)::details-content { transition: none; } } /* `*` above does not reach this part */
 }
 /* the travelling picture: header and menu stay where they are, the page behind changes softly */
 .travel .top { view-transition-name: top; }

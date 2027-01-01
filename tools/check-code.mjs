@@ -31,6 +31,7 @@ for (const f of list('.github/workflows', /\.ya?ml$/)) read(f).split('\n').forEa
 const css = read('site/app/app.css');
 css.split('\n').forEach((l, i) => { if (/transition:\s*all\b/.test(l)) say(`site/app/app.css:${i + 1}`, 'transition: all'); });
 if (!/prefers-reduced-motion: reduce\) \{\s*\*, \*::before/.test(css)) say('site/app/app.css', 'the reduced motion rule is gone');
+if (!/reduced-motion: reduce\) \{ details:not\(\.cp-reg\)::details-content \{ transition: none/.test(css)) say('site/app/app.css', 'fold-outs slide with reduced motion on');
 
 // 5. GitHub Pages serves a site of at most 1 GB. The number of files no longer matters: the Android app packs them (v1.3.0)
 const bytes = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, x) => n + (x.isDirectory() ? bytes(path.join(d, x.name)) : fs.statSync(path.join(d, x.name)).size), 0);
