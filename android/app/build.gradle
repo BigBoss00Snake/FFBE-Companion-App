@@ -1,4 +1,4 @@
-// The FFBE Companion Android app: a WebView that serves the whole site/ folder from inside the APK,
+// The FFBE Companion Android app: a WebView that serves the whole site/ folder, packed inside the APK,
 // so it works with no connection. Version and build come from site/version.json (tools/release.mjs).
 // Signing: set FFBE_KEYSTORE_FILE and FFBE_KEYSTORE_PASSWORD (the release workflow does, from repository
 // secrets). Without them the APK is signed with the debug key, which installs but can't update a release copy.
@@ -40,17 +40,48 @@ android {
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    // keep every site file (the default pattern drops folders that start with "_")
-    androidResources { ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~' }
+    // the packs are stored as they are, so the app can read any part of them in place
+    androidResources { noCompress += 'pack' }
     sourceSets { main { assets.srcDirs += layout.buildDirectory.dir('site-assets').get().asFile } }
 }
 
-// copy site/ into the APK as assets/www (the service worker is left out: the app has every file already)
-def copySite = tasks.register('copySite', Sync) {
-    from(siteDir) { exclude 'sw.js' }
-    into layout.buildDirectory.dir('site-assets/www')
+// pack site/ into assets/pack: a zip, so an APK, holds at most 65,535 files and the site has about that many (SitePack.java
+// reads it). The service worker is left out: the app has every file already. Text is deflated, pictures go in as they are.
+abstract class PackSite extends DefaultTask {
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE) abstract DirectoryProperty getSite()
+    @OutputDirectory abstract DirectoryProperty getOut()
+
+    @TaskAction void pack() {
+        def root = site.get().asFile.toPath(), dir = new File(out.get().asFile, 'pack')
+        dir.deleteDir(); dir.mkdirs()
+        def files = []
+        root.toFile().eachFileRecurse(groovy.io.FileType.FILES) { files << root.relativize(it.toPath()).toString().replace('\\', '/') }
+        files.remove('sw.js'); files.sort()
+        def text = ['html', 'js', 'css', 'json', 'webmanifest', 'svg', 'txt', 'md'] as Set
+        int n = -1; long at = 0, limit = 256L * 1024 * 1024
+        OutputStream os = null
+        new File(dir, 'index.txt').withWriter('UTF-8') { index ->
+            files.each { String f ->
+                byte[] b = new File(root.toFile(), f).bytes; int z = 0
+                if (f.contains('\t') || f.contains('\n')) throw new GradleException("a site file's name has a tab or a line break: $f")
+                if (b.length > 200 && text.contains(f.substring(f.lastIndexOf('.') + 1))) {
+                    def buf = new ByteArrayOutputStream(), d = new java.util.zip.Deflater(9), ds = new java.util.zip.DeflaterOutputStream(buf, d)
+                    ds.write(b); ds.close(); d.end()
+                    if (buf.size() < b.length) { b = buf.toByteArray(); z = 1 }
+                }
+                if (os == null || at + b.length > limit) { os?.close(); n++; at = 0; os = new BufferedOutputStream(new FileOutputStream(new File(dir, "site-${n}.pack")), 1 << 20) }
+                os.write(b); index.write("$f\t$n\t$at\t${b.length}\t$z\n"); at += b.length
+            }
+        }
+        os?.close()
+        logger.lifecycle("packed ${files.size()} site files into ${n + 1} packs")
+    }
 }
-preBuild.dependsOn copySite
+def packSite = tasks.register('packSite', PackSite) {
+    site = siteDir
+    out = layout.buildDirectory.dir('site-assets')
+}
+preBuild.dependsOn packSite
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'

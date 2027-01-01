@@ -3,6 +3,7 @@
 import { G, load, h, fmt, store, cmp, onInput } from './core.js';
 import { unitIndex, uIcon, rarityChip, KIT_GROUPS } from './units.js';
 import { why, filterSheet } from './views.js';
+import { near } from './search-index.js';
 import { nm, both } from './i18n.js';
 
 const TIERS = ['S', 'A', 'B', 'C', 'D', 'F'];
@@ -53,10 +54,11 @@ export async function tiersView(_, params) {
       { key: 'imperil', label: KIT_GROUPS.find(g => g[0] === 'imperil')[1], opts: () => kitVals('imperil').map(v => [v, v, elIcon(v)]) },
       { key: 'killer', label: 'Killer', opts: () => kitVals('killer').map(v => [v, v]) }] },
   ];
+  let hit = () => true; // the search, worked out once per draw
   const pass = u => (!st.role || u.role === st.role || (u.tags || []).includes(st.role)) && (!st.gender || u.t[8] === st.gender) && (!st.origin || u.origin === st.origin)
     && (!st.rarity || u.rarity === st.rarity) && (!st.server || u.server === st.server) && (!st.element || hasKit(u, 'element', st.element))
     && ['magic', 'cat', 'imbue', 'imperil', 'killer'].every(k => !st[k] || hasKit(u, k, st[k]))
-    && (!st.q.trim() || both(u.name, u.origin, u.role).includes(st.q.trim().toLowerCase()));
+    && hit(u);
   let shownN = 0;
   const fs = filterSheet(groups, st, () => { save(); draw(); }, () => shownN, { noun: 'units' });
 
@@ -73,6 +75,7 @@ export async function tiersView(_, params) {
         st.src === 'kit' ? T.lists.map(l => (comm[l.id] ? h('span.tl-c', { title: `${l.name}: ${comm[l.id]}` }, `${l.id === 'pg' ? 'PG' : 'GF'} ${comm[l.id]}`) : null)).slice(0, 1) : null));
   };
   const draw = () => {
+    hit = near(units, st.q, u => both(u.name, u.origin, u.role), u => both(u.name));
     const shown = units.filter(pass);
     const by = new Map(TIERS.map(t => [t, []]));
     for (const u of shown) { const tr = tierOf(u); if (tr && by.has(tr)) by.get(tr).push(u); }

@@ -3,6 +3,7 @@
 // Every version is its own unit (all 22 Rains count; owner's choice): one entry per unit on the Units list (Brave Shift
 // forms are part of their unit, story copies aren't listed). Owned = My box plus the imported save (copies.js), on
 // this side (Official / Exvius Offline). Opened as #/box?view=missing and #/box?view=sets.
+import { near } from './search-index.js';
 import { load, rows, h, fmt, store, cmp, onInput } from './core.js';
 import { eoUnits, uIcon, rarityChip } from './units.js';
 import { why, pill } from './views.js';
@@ -94,7 +95,8 @@ export async function collectionView(view) {
     const out = h('div');
     const put = () => {
       const qq = st.q.trim().toLowerCase();
-      const s = list.filter(u => (st.show === 'all' || (st.show === 'owned') === have(u.id)) && (!st.how || howOf(u).includes(st.how)) && (!qq || both(u.name, u.origin).includes(qq))).sort(SORTS[st.sort]?.[1] || SORTS.new[1]);
+      const hit = near(list, st.q, u => both(u.name, u.origin), u => both(u.name));
+      const s = list.filter(u => (st.show === 'all' || (st.show === 'owned') === have(u.id)) && (!st.how || howOf(u).includes(st.how)) && hit(u)).sort(SORTS[st.sort]?.[1] || SORTS.new[1]);
       out.replaceChildren(h('p.status-line', { role: 'status' }, `${fmt.num(s.length)} ${st.show === 'owned' ? 'owned' : st.show === 'all' ? 'units' : 'missing'}${st.how ? ` · ${st.how}` : ''}${qq ? ` · matching "${st.q}"` : ''}`),
         s.length ? grid(s, have) : h('div.empty', h('p', st.show === 'missing' && !qq ? 'Nothing missing here: you have every one of them.' : 'No unit matches.')));
     };

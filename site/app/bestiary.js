@@ -1,5 +1,6 @@
 // bestiary.js: every enemy of the game (#/bestiary) and one enemy's page (#/enemy/<species>): what it is, what it is weak to,
 // what it drops and where it is met (owner, 2026-12-24). Also "Dropped by" for item pages. Data: tools/ffbe-bestiary.mjs.
+import { near } from './search-index.js';
 import { G, load, rows, h, img, fmt, store, cmp, endless, onInput, once, gameDesc } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, notFound, filterSheet } from './views.js';
 import { elIcon, elLabel } from './units.js';
@@ -12,7 +13,7 @@ const list = once(() => load('data/bestiary.json').then(d => (d ? { races: d.rac
 export const enemyPic = (id, has, n = 40) => (has ? img(`assets/monsters/${id}.webp`, '', { w: n, h: n, cls: 'ic foe-ic' }) : h('span.ph-ic.foe-ic', { 'aria-hidden': 'true' }));
 const most = v => [v].flat().at(-1) || 0, least = v => [v].flat()[0] || 0;
 const elements = () => (G.cfg.elements || []).map(e => e.id);
-const elPic = (e, n = 16) => (elIcon(e) ? img(elIcon(e), elLabel(e), { w: n, h: n }) : elLabel(e));
+export const elPic = (e, n = 16) => (elIcon(e) ? img(elIcon(e), elLabel(e), { w: n, h: n }) : elLabel(e));
 
 export async function bestiaryView() {
   const D = await list();
@@ -32,7 +33,9 @@ export async function bestiaryView() {
   const recheck = endless(sentinel, () => drawn < shown.length && (more(), true));
   const apply = () => {
     const q = norm(st.q).split(' ').filter(Boolean);
-    shown = all.filter(m => (st.boss == null || String(m.boss) === st.boss) && (st.race == null || m.races.includes(+st.race)) && (!st.weak?.length || st.weak.every(e => m.weak.includes(e))) && (!st.met || (st.met === 'drops' ? m.drops : m.places)) && q.every(w => text.get(m).includes(w)));
+    const pass = m => (st.boss == null || String(m.boss) === st.boss) && (st.race == null || m.races.includes(+st.race)) && (!st.weak?.length || st.weak.every(e => m.weak.includes(e))) && (!st.met || (st.met === 'drops' ? m.drops : m.places));
+    shown = all.filter(m => pass(m) && q.every(w => text.get(m).includes(w)));
+    if (q.length && !shown.length) shown = all.filter(pass).filter(near(all, st.q, m => text.get(m))); // misspelt, or spaced another way
     if (SORT[st.sort]) shown.sort(SORT[st.sort]);
     else if (q.length) { const nq = norm(st.q), rank = m => { const n = norm(nm(m.name)); return n === nq ? 0 : n.startsWith(nq) ? 1 : 2; }; shown.sort((a, b) => rank(a) - rank(b)); }
     grid.replaceChildren(); drawn = 0; more(); recheck();

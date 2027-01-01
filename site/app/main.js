@@ -26,10 +26,10 @@ const routes = {
   events: () => (O.isOffline() ? O.eventsView() : EV.eventsView()), event: id => (id.startsWith('eo-') ? O.eoEventView(id.slice(3)) : EV.eventView(id)), shops: EV.shopsView, shop: id => (String(id).startsWith('eo-') ? O.eoShopView(id.slice(3)) : EV.shopView(id)), about: V.aboutView,
   skills: () => import('./skills.js').then(m => m.skillsView()), skill: name => import('./skills.js').then(m => m.skillView(name)), // every skill and who has it (owner, 2026-12-18)
   bestiary: () => import('./bestiary.js').then(m => m.bestiaryView()), enemy: id => import('./bestiary.js').then(m => m.enemyView(id)), // every enemy (owner, 2026-12-24)
-  visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, account: SV.campaignView, campaign: SV.campaignView, // Campaign was renamed Account; old links still work
+  visioncards: VC.vcsView, vc: VC.vcView, espers: ES.espersView, esper: ES.esperView, box: BX.boxView, team: TM.teamView, expeditions: EX.expeditionsView, account: SV.campaignView, map: (id, q) => import('./story.js').then(m => m.mapView(id, q)), campaign: SV.campaignView, // Campaign was renamed Account; old links still work
 };
 // which nav tab lights up for each route
-const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', tiers: 'units', item: 'items', items: 'items', skill: 'skills', skills: 'skills', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', handbook: 'handbook', bestiary: 'bestiary', enemy: 'bestiary', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'account', account: 'account' };
+const tabOf = { '': 'home', home: 'home', unit: 'units', units: 'units', tiers: 'units', item: 'items', items: 'items', skill: 'skills', skills: 'skills', event: 'events', events: 'events', shop: 'shops', shops: 'shops', banner: 'banners', banners: 'banners', about: 'about', handbook: 'handbook', bestiary: 'bestiary', enemy: 'bestiary', search: 'home', vc: 'visioncards', visioncards: 'visioncards', esper: 'espers', espers: 'espers', box: 'box', team: 'team', expeditions: 'expeditions', campaign: 'account', account: 'account', map: 'account' };
 
 const NS = 'http://www.w3.org/2000/svg';
 function glyph(name) {
@@ -219,7 +219,7 @@ async function drawAccountButton() {
   const u = id && ui.byId.get(id);
   const slot = acctBtn.querySelector('.acct-ic');
   if (u?.icon && slot.dataset.id !== id) { slot.replaceChildren(img(u.icon, '', { w: 56, h: 38 })); slot.dataset.id = id; }
-  acctBtn.setAttribute('aria-current', location.hash.startsWith('#/account') || location.hash.startsWith('#/campaign') ? 'page' : 'false');
+  acctBtn.setAttribute('aria-current', location.hash.startsWith('#/account') || location.hash.startsWith('#/map') || location.hash.startsWith('#/campaign') ? 'page' : 'false');
 }
 
 function shell() {

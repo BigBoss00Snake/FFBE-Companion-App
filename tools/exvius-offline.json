@@ -6,6 +6,10 @@
   "date": "2026-12-21",
   "dataRevision": 57,
   "unitTable": "F_UNIT_MST-r57.ndjson",
+  "previous": {
+    "commit": "c0f75f14dce0",
+    "version": "v0.2.11"
+  },
   "tables": {
     "F_ABILITY_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",
     "F_LEADER_SKILL_MST.ndjson": "https://github.com/Elvlin/exvius-offline/releases/download/v0.2.13/exvius-content-r56.zip",

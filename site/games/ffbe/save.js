@@ -139,6 +139,18 @@ export async function parse(files, map, tools) {
   const qc = isObj(s.quest_progress) && isObj(s.quest_progress.counters) ? s.quest_progress.counters : {};
   for (const [k, v] of Object.entries(qc).slice(0, 5000)) if (/^(TOTAL|MAX)_[A-Z0-9_]{1,60}$/.test(k) && Number.isFinite(+v)) counters[k] = num(v);
 
+  /* ---------- the story tracker and map (data/story.json): what is open, opened and finished ----------
+     sw: the game's switches, type -> bits that are on (an open place, an opened chest or strongbox each have one)
+     q: side quest steps, step id -> 1 started, 2 finished · ch: chests the offline app credited · t: towns visited
+     bk: recipe books held · col: Colosseum rounds whose boss was beaten · k: keys held */
+  const sw = {}, q = {}, col = {}, keys = {};
+  for (const [t, l] of Object.entries(isObj(s.progress.switches) ? s.progress.switches : {}).slice(0, 500)) if (/^\d{1,6}$/.test(t)) sw[t] = arr(l, 50000).filter(b => Number.isInteger(b) && b >= 0 && b < 1e6);
+  for (const [id, x] of Object.entries(isObj(s.exvius_map) && isObj(s.exvius_map.quests) ? s.exvius_map.quests : {}).slice(0, 5000)) if (ID.test(id) && isObj(x)) q[id] = String(x['4kcAD9fW']) === '2' ? 2 : 1;
+  for (const [id, x] of Object.entries(isObj(s.exvius_colosseum) && isObj(s.exvius_colosseum.rounds) ? s.exvius_colosseum.rounds : {}).slice(0, 500)) if (ID.test(id) && isObj(x)) col[id] = num(x.boss_wins, 9999);
+  for (const x of arr(invS.items, 20000)) { const id = isObj(x) && x.item_type === 20 ? idOf(String(x.item_id)) : null; if (id && /^109[23]\d{5}/.test(id) && num(x.count, 9999)) keys[id] = num(x.count, 9999); }
+  const books = new Set(Object.keys(isObj(s.exvius_craft) && isObj(s.exvius_craft.books) ? s.exvius_craft.books : {}).slice(0, 5000).filter(x => ID.test(x)));
+  const story = { sw, q, ch: arr(s.exvius_field_treasures, 20000).map(idOf).filter(Boolean), t: Object.keys(isObj(s.progress.visited_towns) ? s.progress.visited_towns : {}).slice(0, 1000).filter(x => ID.test(x)), bk: [...books], col, k: keys };
+
   const cur = isObj(s.currencies) ? s.currencies : {};
   return {
     source: 'Exvius Offline',
@@ -158,6 +170,7 @@ export async function parse(files, map, tools) {
     units, owned, unknownUnits: [...unknown].slice(0, 500).map(([id, n]) => ({ id, n })),
     vcs: Object.fromEntries(vcs), espers, parties, inv,
     cleared: { m: [...cleared].sort(), c: ch },
+    story,
     counters,
     trophies: isObj(s.exvius_trophy) ? arr(s.exvius_trophy.claimed, 100000).length : 0,
   };

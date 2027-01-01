@@ -8,7 +8,7 @@ import * as O from './offline.js';
 import { droppedBy } from './bestiary.js';
 import { skillHref } from './skillkey.js';
 import { rulesData, reqSay } from './partyrules.js';
-import { readTags, finder, knownTicks, strength, norm } from './itemfx.js';
+import { readTags, findRows, knownTicks, strength, norm } from './itemfx.js';
 import { vcCount, DH_HINT } from './visioncards.js';
 import { nm, both } from './i18n.js';
 
@@ -98,17 +98,16 @@ export async function itemsView() {
   const BATCH = 96;
 
   const save = () => store.set('items.filter', st);
-  const HAS = { x: 'Exchangeable', c: 'Shop currency', v: 'From events', r: 'Known drop rate', q: 'Quest reward', k: 'Craftable', t: 'Trust reward', w: 'Wiki sources' };
+  const HAS = { x: 'Exchangeable', c: 'Shop currency', v: 'From events', r: 'Known drop rate', q: 'Quest reward', k: 'Craftable', t: 'Trust reward', w: 'Wiki sources', e: 'EX awakening reward' };
 
   const apply = () => {
-    const F = finder(X, st, FX_GROUPS), hits = new Map(); // the effects ticked (an item must have every one) and the search
-    shown = list.filter(r => {
+    // the effects ticked (an item must have every one) and the search
+    const pass = r => {
       if (!isKind(r, st.kind) || (st.cat && r.category !== st.cat) || (st.type && r.type !== st.type) || (st.server && r.server !== st.server) || (st.has && !r.flags.includes(st.has))) return false;
       if (off && st.eo && reach.items.has(r.key) !== (st.eo === 'yes')) return false;
-      if (!F.on) return true;
-      const m = F.test(r.key, textOf(r)); if (m) hits.set(r, m);
-      return !!m;
-    });
+      return true;
+    }, found = findRows(X, st, FX_GROUPS, list, { key: r => r.key, text: textOf, name: r => both(r.name), pass }), hits = found.hits;
+    shown = found.shown;
     const gl = (a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1); // Global entries first: they have English names
     const byFx = [...hits.values()].some(m => m.ids.length);
     showIds = r => hits.get(r)?.ids || [];
@@ -292,10 +291,17 @@ export async function itemView(key) {
   // trust rewards: the unit that gives it, with its picture, linked to its page
   if (g.trust?.length) parts.push(getGroup('Trust rewards', g.trust.map(t => {
     const own = unitsIdx.find(x => x.id === String(t.uid));
-    return getCard({ tag: 'Trust reward', tone: 'green', href: own ? `#/unit/${own.id}` : null, title: t.unit,
-      art: plateArt(own?.icon ? img(own.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, t.unit),
+    return getCard({ tag: 'Trust reward', tone: 'green', href: own ? `#/unit/${own.id}` : null, title: nm(t.unit),
+      art: plateArt(own?.icon ? img(own.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, nm(t.unit)),
       meta: t.kind === 'STMR' ? 'Super trust reward: max its super trust' : 'Trust reward: max its trust (TMR)',
       badges: [own ? pill(own.server === 'JP' ? 'Japan' : 'Global', own.server === 'JP' ? 'red' : 'blue') : null] });
+  }), 6, 'units'));
+  // EX awakenings that give it (tools/unit-ex.mjs, 2026-12-31): one card a unit
+  if (g.ex?.length) parts.push(getGroup('EX awakening rewards', g.ex.map(t => {
+    const own = unitsIdx.find(x => x.id === String(t.uid));
+    return getCard({ tag: 'EX awakening', tone: 'nv', href: own ? `#/unit/${own.id}` : null, title: nm(t.unit),
+      art: plateArt(own?.icon ? img(own.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, nm(t.unit)),
+      meta: `Awakening it to ${t.step} gives ${/^Recipe: /.test(t.name) ? 'the recipe' : 'this'}${t.n > 1 ? ` ×${t.n}` : ''}` });
   }), 6, 'units'));
   // a unit fragment: turning a spare copy of its unit into fragments (tools/ffbe-units.mjs; amounts from the wiki)
   // Exvius Offline has the same fragment conversion menu (its release notes, v0.2.7-0.2.11): on that side the card also
@@ -308,9 +314,9 @@ export async function itemView(key) {
       const where = [...new Set((us?.[c0.uid] || []).map(r => r[1]).filter(Boolean))], nb = (ub?.[c0.uid] || []).length;
       eoNote = where.length || nb ? `Exvius Offline gives ${c0.unit}: ${[...where.slice(0, 3), where.length > 3 ? `${where.length - 3} more` : null, nb ? `${nb} summon${nb > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}. Tap the unit for each one.` : `Exvius Offline records no way to get ${c0.unit} itself.`;
     }
-    parts.push(getGroup('Fragment conversion', [getCard({ tag: 'Convert a copy', tone: 'violet', href: own ? `#/unit/${own.id}` : null, title: c0.unit,
-      art: plateArt(own?.icon ? img(own.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, c0.unit),
-      meta: g.convert.map(c => `${g.convert.length > 1 ? `${c.copy} copy: ` : 'A spare copy: '}${c.n} fragments and ${c.pearls} ${pearl?.name || 'Transcension Pearl'}${c.pearls > 1 ? 's' : ''}`).join(' · '),
+    parts.push(getGroup(c0.prism ? 'Prism conversion' : 'Fragment conversion', [getCard({ tag: 'Convert a copy', tone: 'violet', href: own ? `#/unit/${own.id}` : null, title: nm(c0.unit),
+      art: plateArt(own?.icon ? img(own.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, nm(c0.unit)),
+      meta: c0.prism ? 'A spare 5★ copy turns into this prism. You can hold only one at a time.' : g.convert.map(c => `${g.convert.length > 1 ? `${c.copy} copy: ` : 'A spare copy: '}${c.n} fragments and ${c.pearls} ${pearl?.name || 'Transcension Pearl'}${c.pearls > 1 ? 's' : ''}`).join(' · '),
       note: eoNote,
       badges: [own ? pill(own.server === 'JP' ? 'Japan' : 'Global', own.server === 'JP' ? 'red' : 'blue') : null] })], 6, 'units'));
   }
@@ -364,7 +370,7 @@ export async function itemView(key) {
       h('span.xprice', h('b.num', fmt.num(x.price)), x.amount > 1 ? ` · ×${fmt.num(x.amount)}` : ''), x.server === 'JP' ? pill('JP', 'red') : null)), 15, 'offers'))));
   if (u.awaken?.length) uses.push(section('awaken', 'Awakening', 'violet',
     why(`Units that need it to awaken. ${u.awakenTotal > u.awaken.length ? `Showing ${u.awaken.length} of ${fmt.num(u.awakenTotal)}.` : ''}`),
-    h('ul.qlist', fold(u.awaken.map(a => { const own = unitsIdx.find(x => x.id === String(a.uid)); return h('li.qrow', h('span.q-t', own ? h('a', { href: `#/unit/${own.id}` }, a.unit) : a.unit), h('span.q-h', a.from), h('b.q-n', `×${fmt.num(a.n)}`)); }), 10, 'units'))));
+    h('ul.qlist', fold(u.awaken.map(a => { const own = unitsIdx.find(x => x.id === String(a.uid)); return h('li.qrow', h('span.q-t', own ? h('a', { href: `#/unit/${own.id}` }, nm(a.unit)) : nm(a.unit)), h('span.q-h', a.from), h('b.q-n', `×${fmt.num(a.n)}`)); }), 10, 'units'))));
   if (u.craftInto?.length) uses.push(section('crafts', `Crafting material for (${u.craftTotal})`, 'green',
     h('div.mats', fold(u.craftInto.map(c => itemLink(R(c.key), c.name, h('b.mat-n', ` ×${c.n}`))), 24, 'recipes'))));
 
@@ -380,11 +386,11 @@ export async function itemView(key) {
 }
 
 function countWays(g) {
-  return (g.exchange?.length || 0) + (g.eventTotal || 0) + (g.missionTotal || 0) + (g.recipes?.length || 0) + (g.trust?.length || 0) + (g.convert?.length ? 1 : 0) + (g.rates?.length || 0) + (g.wiki?.reduce((s, x) => s + x.lines.length + (x.table?.rows.length || 0), 0) || 0);
+  return (g.exchange?.length || 0) + (g.eventTotal || 0) + (g.missionTotal || 0) + (g.recipes?.length || 0) + (g.trust?.length || 0) + (g.ex?.length || 0) + (g.convert?.length ? 1 : 0) + (g.rates?.length || 0) + (g.wiki?.reduce((s, x) => s + x.lines.length + (x.table?.rows.length || 0), 0) || 0);
 }
 export function waysLine(g) {
   return [g.exchange?.length && `${g.exchange.length} shop${g.exchange.length > 1 ? 's' : ''}`, g.missionTotal && `${fmt.num(g.missionTotal)} quest reward${g.missionTotal > 1 ? 's' : ''}`,
-    g.eventTotal && `${fmt.num(g.eventTotal)} event${g.eventTotal > 1 ? 's' : ''}`, g.recipes?.length && 'craftable', g.trust?.length && 'trust reward', g.convert?.length && 'fragment conversion', g.wiki?.length && 'wiki places'].filter(Boolean).join(' · ') || 'none recorded';
+    g.eventTotal && `${fmt.num(g.eventTotal)} event${g.eventTotal > 1 ? 's' : ''}`, g.recipes?.length && 'craftable', g.trust?.length && 'trust reward', g.ex?.length && 'EX awakening reward', g.convert?.length && 'fragment conversion', g.wiki?.length && 'wiki places'].filter(Boolean).join(' · ') || 'none recorded';
 }
 function fmtTime(s) {
   if (s >= 3600) return `${Math.round(s / 360) / 10} h`;

@@ -336,7 +336,9 @@ async function cmdBuild() {
       const uid = cands.find(id => t.base && U.get(id).raw.rarity_min === t.base) || cands[0] || null;
       const u = uid && U.get(uid);
       const lrow = uid ? list[uid] : null;
-      const summonable = u && !(lrow && /reward|event|trial|quest|exchange/i.test(lrow.acquisition));
+      const summonable = u && !(lrow && /story|reward|event|trial|quest|exchange/i.test(lrow.acquisition));
+      // a story unit was never in a summon (owner, 2026-12-31): the row is only the day it came
+      if (u && /^story/i.test(lrow?.acquisition || '')) { const d = (u.debut ??= {}); if (!d[row.server] || row.date < d[row.server]) d[row.server] = row.date; }
       const entry = { uid: u ? uid : null, name: u?.name || name };
       if (summonable) { if (!b.featured.some(f => f.uid === uid)) b.featured.push(entry); }
       else b.alongside.push(entry);
@@ -416,7 +418,7 @@ async function cmdBuild() {
   // some wiki pages show only the normal form's infobox: a same-named unit that shares the id's first 7 digits
   // (1000430|07 and 1000430|17) and has a release is then taken as the normal form of one that has none
   for (const u of U.values()) {
-    if (shiftOf.has(u.uid) || u.banners.length) continue;
+    if (shiftOf.has(u.uid) || u.banners.length || u.debut) continue;
     const base = [...U.values()].find(o => o.uid !== u.uid && o.name === u.name && o.uid.slice(0, 7) === u.uid.slice(0, 7) && o.banners.length && !shiftOf.has(o.uid));
     if (base) shiftOf.set(u.uid, base.uid);
   }
@@ -491,7 +493,7 @@ async function cmdBuild() {
     const anim = art[`anim:${u.uid}`] ? `assets/units/${art[`anim:${u.uid}`]}` : null; // idle animation (tools/ffbe-anim.py)
     // a Brave Shift form is never on a banner itself: it arrives with its normal form, so it takes that form's dates
     const baseId = shiftOf.get(u.uid) || null, baseU = baseId ? U.get(baseId) : null;
-    const relOf = (x, srv) => x?.banners.find(b => b.server === srv)?.date || null;
+    const relOf = (x, srv) => x?.banners.find(b => b.server === srv)?.date || x?.debut?.[srv] || null;
     let glRel = relOf(u, 'GL'), jpRel = relOf(u, 'JP');
     if (!glRel && !jpRel && baseU) { glRel = relOf(baseU, 'GL'); jpRel = relOf(baseU, 'JP'); if (glRel || jpRel) fromWiki.dates++; }
     // leader skill and passive text the datamine could not word, from the unit's wiki page
@@ -592,12 +594,14 @@ async function cmdBuild() {
     let n = 0;
     for (const f of await fs.readdir(itemsDir)) {
       const p = path.join(itemsDir, f), it = JSON.parse(await fs.readFile(p, 'utf8'));
-      if (it.category !== 'Awakening material' || !/Fragment|の欠片/.test(it.name) || !it.get) continue;
+      const prism = /'s Prism$/.test(it.name);
+      if (it.category !== 'Awakening material' || !(prism || /Fragment|の欠片/.test(it.name)) || !it.get) continue;
       const uids = [...new Set((it.use?.awaken || []).map(x => x.uid))];
       let rows = [];
       if (uids.length === 1 && (await exists(path.join(outDir, `${uids[0]}.json`)))) {
         const d = JSON.parse(await fs.readFile(path.join(outDir, `${uids[0]}.json`), 'utf8'));
-        rows = (RULES[d.rarity] || []).map(([copy, k, pearls]) => ({ uid: uids[0], unit: d.name, copy, n: k, pearls }));
+        // a prism: a spare 5★ copy of its unit turns into it (the wiki's "Unit's Prism" page, 2026-12-31)
+        rows = prism ? [{ uid: uids[0], unit: d.name, copy: '5★', n: 1, prism: 1 }] : (RULES[d.rarity] || []).map(([copy, k, pearls]) => ({ uid: uids[0], unit: d.name, copy, n: k, pearls }));
       }
       const before = JSON.stringify(it.get.convert || []);
       if (rows.length) it.get.convert = rows; else delete it.get.convert;

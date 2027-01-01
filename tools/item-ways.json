@@ -1,0 +1,766 @@
+{
+ "_about": "Where items come from that neither the game data nor their own wiki page says (read 2026-12-31; owner: keep looking for missing information). keys: the numbered vault keys, from the wiki's Vault page: number -> [where it is found, what its strongbox holds]. items: by name, from the wiki page named in it. Read by ffbe-items.mjs, only for an item with no wiki source of its own.",
+ "keys": {
+  "Earth Key": {
+   "vault": "Royal Capital Grandshelt",
+   "at": {
+    "1": [
+     "Lost Village of Marlo",
+     "Main Gauche"
+    ],
+    "2": [
+     "Lanzelt Ruins - Exploration",
+     "Mythril Plate"
+    ],
+    "3": [
+     "Fulan Pass - Exploration",
+     "Capella"
+    ],
+    "4": [
+     "Port City Lydira",
+     "War Hammer"
+    ],
+    "5": [
+     "Wolfsfang Peak - Exploration",
+     "Mythril Gloves"
+    ],
+    "6": [
+     "Town of Mitra",
+     "Stona - recipe"
+    ],
+    "7": [
+     "Grandport",
+     "Bio Blaster - recipe"
+    ],
+    "8": [
+     "Wind Shrine - Exploration",
+     "Paladin Armor - recipe"
+    ],
+    "9": [
+     "Phantom Forest - Exploration",
+     "Red Cap"
+    ],
+    "10": [
+     "Ordol Port",
+     "Black Choker"
+    ],
+    "11": [
+     "Golzas Canyon - Exploration",
+     "Quake Ring"
+    ],
+    "12": [
+     "Lanzelt Ruins - Exploration",
+     "Gravity - recipe"
+    ],
+    "13": [
+     "Zadehl Westersands - Exploration",
+     "Kazekiri"
+    ],
+    "14": [
+     "Felicitas Town",
+     "Mythril Shield"
+    ],
+    "15": [
+     "Dalnakya Cavern - Exploration",
+     "Dagger"
+    ],
+    "16": [
+     "Village of Kol",
+     "Thundara - recipe"
+    ],
+    "17": [
+     "Lanzelt Highlands - Exploration",
+     "Silver Cuirass"
+    ],
+    "18": [
+     "Port City Lodin",
+     "Gold Anklet"
+    ],
+    "19": [
+     "Colosseum: Beginner D-3",
+     "Kenpogi"
+    ],
+    "20": [
+     "Grandport",
+     "Charm Bangle"
+    ],
+    "21": [
+     "Village of Ambel",
+     "Hyper - recipe"
+    ],
+    "22": [
+     "Royal Capital Grandshelt",
+     "Shuriken - recipe"
+    ],
+    "23": [
+     "Kolobos Marsh - Exploration",
+     "Protect - recipe"
+    ],
+    "24": [
+     "Wolfsfang Peak - Exploration",
+     "Icebrand"
+    ],
+    "25": [
+     "Zadehl Westersands - Exploration",
+     "Steal - recipe"
+    ]
+   }
+  },
+  "Gale Key": {
+   "vault": "Industrial City Dilmagia",
+   "at": {
+    "1": [
+     "Lake Dorr - Exploration",
+     "Sonic Knuckles"
+    ],
+    "2": [
+     "Town of Kolts",
+     "Equip Hat"
+    ],
+    "3": [
+     "Aquapolis Olderion",
+     "Wyvern Feather - recipe"
+    ],
+    "4": [
+     "Town of Amore",
+     "Tornado Ring"
+    ],
+    "5": [
+     "Village of Ambel",
+     "Mythril Plate - recipe"
+    ],
+    "6": [
+     "Junkyard - Exploration",
+     "Mirage Vest"
+    ],
+    "7": [
+     "Aquapolis Olderion",
+     "Blessed Hammer"
+    ],
+    "8": [
+     "Ghost Ship - Exploration",
+     "Golem's Staff"
+    ],
+    "9": [
+     "Industrial City Dilmagia",
+     "Moon Bracer - recipe"
+    ],
+    "10": [
+     "Mystic Woods - Exploration",
+     "Mythril Saber - recipe"
+    ]
+   }
+  },
+  "Flamering Key": {
+   "vault": "Downtown Zoldaad",
+   "at": {
+    "1": [
+     "Magic Library - Exploration",
+     "Swordbreaker"
+    ],
+    "2": [
+     "Magi Nation Mysidia",
+     "Undead Killer - recipe"
+    ],
+    "3": [
+     "Zoldaad Castle Grounds - Exploration",
+     "Flame Mail - recipe"
+    ],
+    "4": [
+     "Downtown Zoldaad",
+     "Ras Algethi"
+    ],
+    "5": [
+     "Snowy Woods - Exploration",
+     "Sirius - recipe"
+    ],
+    "6": [
+     "Snowy Woods - Exploration",
+     "Yakei"
+    ],
+    "7": [
+     "Downtown Zoldaad",
+     "Equip Clothes"
+    ],
+    "8": [
+     "Magi Nation Mysidia",
+     "Golden Armor - recipe"
+    ],
+    "9": [
+     "Downtown Zoldaad",
+     "Red Ring"
+    ],
+    "10": [
+     "Sorcerer's Hideaway",
+     "Aura Staff"
+    ]
+   }
+  },
+  "Aurora Key": {
+   "vault": "Magi Nation Mysidia",
+   "at": {
+    "1": [
+     "Underworld Gaberada",
+     "Beast Killer"
+    ],
+    "2": [
+     "Mysidia Tower - Exploration",
+     "Golden Vest - recipe"
+    ],
+    "3": [
+     "Gronoa Shrine Entrance - Exploration",
+     "Striking Staff"
+    ],
+    "4": [
+     "Underworld Gaberada",
+     "Vesper"
+    ],
+    "5": [
+     "Sorcerer's Hideaway",
+     "Equip L Shield"
+    ],
+    "6": [
+     "Mysidia Underground - Exploration",
+     "Dragon Shield"
+    ],
+    "7": [
+     "Societal Ruins - Exploration",
+     "Glacier Ring"
+    ],
+    "8": [
+     "Gronoa Shrine Entrance - Exploration",
+     "Red Jacket"
+    ],
+    "9": [
+     "Magi Nation Mysidia",
+     "Recovery Rod"
+    ],
+    "10": [
+     "Gronoa Shrine Entrance - Exploration",
+     "Dragoon's Gauntlet"
+    ]
+   }
+  },
+  "Black Key": {
+   "vault": "Underworld Gaberada",
+   "at": {
+    "1": [
+     "Sky Cave - Exploration",
+     "Avenger"
+    ],
+    "2": [
+     "Town of Sian",
+     "Wyvern Spear"
+    ],
+    "3": [
+     "Sky Cave - Exploration",
+     "Demon Shield"
+    ],
+    "4": [
+     "Gronoa Shrine Depths - Exploration",
+     "Dragon Mail"
+    ],
+    "5": [
+     "Roaring Volcano - Exploration",
+     "Tynar Rouge"
+    ],
+    "6": [
+     "Ruggles Underground Pass - Exploration",
+     "Equip Fists"
+    ],
+    "7": [
+     "Foggy Thicket - Exploration",
+     "Torrent Ring - recipe"
+    ],
+    "8": [
+     "Forgotten Walls - Exploration",
+     "Demon Axe"
+    ],
+    "9": [
+     "Duggle Village",
+     "Demon Killer"
+    ],
+    "10": [
+     "Clouds of Lasting Light - Exploration",
+     "Amulet"
+    ]
+   }
+  }
+ },
+ "items": {
+  "Lord of Light Fragment": [
+   {
+    "group": "Reward",
+    "lines": [
+     "Actraiser Renaissance Special Quests (October 6-26, 2022)",
+     "50 each for clearing 20, 45, 75, 90 and 120 quests"
+    ]
+   }
+  ],
+  "Enhansilk [Vayne's Garb (FFXII)]": [
+   {
+    "group": "Steal",
+    "lines": [
+     "(Event) The Judge Magister Strikes Back"
+    ]
+   }
+  ],
+  "Enhancite [Caladbolg (FFX)]": [
+   {
+    "group": "Box summon",
+    "lines": [
+     "FFX Weapon Enhancement Box Summon Ticket"
+    ]
+   }
+  ],
+  "Enhancite [Mikoto's Clothes (FFIX)]": [
+   {
+    "group": "Box summon",
+    "lines": [
+     "(Event) The Road to Terra"
+    ]
+   }
+  ],
+  "Enhancite [Executioner]": [
+   {
+    "group": "Box summon",
+    "lines": [
+     "(Event) Destroy the Machine Lifeform (2022)"
+    ]
+   }
+  ],
+  "Enhancite [Emil's Head]": [
+   {
+    "group": "Box summon",
+    "lines": [
+     "(Event) Destroy the Machine Lifeform (2022)"
+    ]
+   }
+  ],
+  "Enhancite [Kryla's Veil]": [
+   {
+    "group": "Box summon",
+    "lines": [
+     "(Event) Get Ready to Crumble!"
+    ]
+   }
+  ],
+  "Esper Magic Fragment": [
+   {
+    "group": "Reward",
+    "lines": [
+     "(Event) A Vision of Might"
+    ]
+   }
+  ],
+  "Sheratan Fragment": [
+   {
+    "group": "Reward",
+    "lines": [
+     "Hidden Chamber of Arms - Ambitions of a Wicked Queen"
+    ]
+   }
+  ],
+  "Master's Crown (Neilikka)": [
+   {
+    "group": "Chest",
+    "lines": [
+     "The Sealed Tower - Level 2"
+    ]
+   }
+  ],
+  "Master's Crown (Vanharma)": [
+   {
+    "group": "Chest",
+    "lines": [
+     "The Sealed Tower - Level 1"
+    ]
+   }
+  ],
+  "Master's Crown (Roca)": [
+   {
+    "group": "Reward",
+    "lines": [
+     "The Sealed Tower - Level 1",
+     "The Sealed Tower - Level 2",
+     "The Raptor's Skydais - Against the Gale"
+    ]
+   }
+  ],
+  "Enhancite [Jungle Machete]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Cold Tyrant's Blade]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Hayabusa Gloves]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Daybreak's Dial]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Dragonspine]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Scepter of Evocation]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Slice Slice Revolution]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [T-Radius]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Solitude Snake]": [
+   {
+    "group": "Exchange",
+    "lines": [
+     "Steel Castle Coin: 800"
+    ]
+   }
+  ],
+  "Enhancite [Imperial Robe]": [
+   {
+    "group": "Reward",
+    "lines": [
+     "Chamber of the Vengeful - The Empress's Resolution"
+    ]
+   }
+  ],
+  "Enhancite [Engulfing Light]": [
+   {
+    "group": "Reward",
+    "lines": [
+     "Chamber of the Vengeful - The Empress's Resolution"
+    ]
+   }
+  ],
+  "Special \"Vault of Hidden Treasures\" unlocked!": [
+   {
+    "group": "Reward",
+    "lines": [
+     "(Event) Defiance of Fate"
+    ]
+   }
+  ],
+  "Free Daily 10 Summon unlocked!": [
+   {
+    "group": "Reward",
+    "lines": [
+     "(Event) Defiance of Fate"
+    ]
+   }
+  ],
+  "Free Lapis Summon unlocked!": [
+   {
+    "group": "Reward",
+    "lines": [
+     "(Event) Defiance of Fate"
+    ]
+   }
+  ],
+  "Free Daily 10 Summon EXTENSION (1 week) unlocked!": [
+   {
+    "group": "Reward",
+    "lines": [
+     "(Event) Defiance of Fate"
+    ]
+   }
+  ],
+  "Shiranui": [
+   {
+    "group": "Chest",
+    "lines": [
+     "(Event) Shrine of Ru'Avitau - Exploration"
+    ]
+   }
+  ],
+  "Whale Whisker": [
+   {
+    "group": "Reward",
+    "lines": [
+     "(Event) March on Tiamat",
+     "(Event) On the Road Again"
+    ]
+   }
+  ],
+  "Hawkeye": [
+   {
+    "group": "Chest",
+    "lines": [
+     "Vesta Ruins - Exploration",
+     "Runferia Castle - Exploration"
+    ]
+   }
+  ],
+  "Wing of Destiny Sterne Fragment": [
+   {
+    "group": "Reward",
+    "lines": [
+     "Crest Pass (April 2024)"
+    ]
+   }
+  ],
+  "Sectored Circle - Blue 1": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Ancient Ruins Level 1, talk to Erwin in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Blue 2": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Energy Extraction Station - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Blue 3": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Nirvana Woods - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Blue 4": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Let's Get Outta Here!, talk to Elbis in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Blue 5": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Savage Ruins - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Blue 6": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Business with Eleanor, talk to Lexa in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Yellow 1": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Ghastly Valley - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Yellow 2": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Karvell Resort Town"
+    ]
+   }
+  ],
+  "Sectored Circle - Yellow 3": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Londell Road - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Yellow 4": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Traces of the Tribe and Shinju's Request, talk to Pecciotta in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Yellow 5": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Shinju's Request, talk to Shinju in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Yellow 6": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Glistening Ice Caves - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Green 1": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Where Truth Lies, talk to Vesvia in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Green 2": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Militant Town of Moraque"
+    ]
+   }
+  ],
+  "Sectored Circle - Green 3": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Smokey Caves - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Green 4": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Ancient Magic Doll, talk to Amber in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Green 5": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Smokey Caves - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Green 6": [
+   {
+    "group": "Found at",
+    "lines": [
+     "River of Fire - Exploration"
+    ]
+   }
+  ],
+  "Sectored Circle - Purple 1": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After What's in the Box?, talk to Merald in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Purple 2": [
+   {
+    "group": "Found at",
+    "lines": [
+     "After Moment of Truth, talk to Madam Edel in Madam's Manor"
+    ]
+   }
+  ],
+  "Sectored Circle - Purple 3": [
+   {
+    "group": "Found at",
+    "lines": [
+     "Aldore Tower - Exploration"
+    ]
+   }
+  ]
+ },
+ "slates": {
+  "about": "Sectored Circles, exchanged for 5 Star Quartz each at Madam's Manor (FFBE Wiki, Madam's Manor)",
+  "at": {
+   "Blue 1": [
+    "Ancient Ruins Level 1",
+    "Erwin"
+   ],
+   "Blue 2": "Energy Extraction Station - Exploration",
+   "Blue 3": "Nirvana Woods - Exploration",
+   "Blue 4": [
+    "Let's Get Outta Here!",
+    "Elbis"
+   ],
+   "Blue 5": "Savage Ruins - Exploration",
+   "Blue 6": [
+    "Business with Eleanor",
+    "Lexa"
+   ],
+   "Yellow 1": "Ghastly Valley - Exploration",
+   "Yellow 2": "Karvell Resort Town",
+   "Yellow 3": "Londell Road - Exploration",
+   "Yellow 4": [
+    "Shinju's Request",
+    "Pecciotta"
+   ],
+   "Yellow 5": [
+    "Shinju's Request",
+    "Shinju"
+   ],
+   "Yellow 6": "Glistening Ice Caves - Exploration",
+   "Green 1": [
+    "Where Truth Lies",
+    "Vesvia"
+   ],
+   "Green 2": "Militant Town of Moraque",
+   "Green 3": "Smokey Caves - Exploration",
+   "Green 4": [
+    "Ancient Magic Doll",
+    "Amber"
+   ],
+   "Green 5": "Smokey Caves - Exploration",
+   "Green 6": "River of Fire - Exploration",
+   "Purple 1": [
+    "What's in the Box?",
+    "Merald"
+   ],
+   "Purple 2": [
+    "Moment of Truth",
+    "Madam Edel"
+   ],
+   "Purple 3": "Aldore Tower - Exploration"
+  }
+ }
+}

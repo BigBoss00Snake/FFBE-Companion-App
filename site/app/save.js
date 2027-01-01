@@ -12,6 +12,7 @@
 // account = { v: 1, source, exportedAt, importedAt, profile: { name, rank, gil, lapis }, units: [{ uid, f, ex }],
 //   unknownUnits: [{ id, n }], vcs: { id: n }, espers: [{ id, rank, level, board, open, sp }], parties: [{ name, active, members }],
 //   cleared: { m: [mission ids], c: { mission id: [challenge numbers] } }, counters: { KEY: n }, trophies }
+import { near } from './search-index.js';
 import { G, load, rows, h, img, fmt, store, toast, asset, appVersion, changelog, ask, choose, search, cmp, onInput, unitFile, localDay } from './core.js';
 import { section, why, quick, pill } from './views.js';
 import { FORM_RANK } from './stats.js';
@@ -214,6 +215,11 @@ function cleanAccount(acc, map) {
     counters: (() => { const r = Object.create(null); for (const [k, v] of Object.entries(acc.counters || {}).slice(0, 2000)) if (/^(TOTAL|MAX)_[A-Z0-9_]{1,60}$/.test(k)) r[k] = num(v); return { ...r }; })(),
     trophies: num(acc.trophies, 99999),
     inv: { e: idMap(acc.inv?.e, 99999), m: idMap(acc.inv?.m, 99999) },
+    // the story tracker (story.js): the game's switches, side quests, chests, towns, recipe books, Colosseum rounds and keys
+    ...(acc.story ? { story: {
+      sw: Object.fromEntries(Object.entries(acc.story.sw || {}).slice(0, 500).filter(([t, l]) => ID.test(t) && Array.isArray(l)).map(([t, l]) => [t, l.slice(0, 50000).filter(n => Number.isInteger(n) && n >= 0 && n < 1e6)])),
+      q: idMap(acc.story.q, 2), col: idMap(acc.story.col, 9999), k: idMap(acc.story.k, 9999),
+      ...Object.fromEntries(['ch', 't', 'bk'].map(k => [k, (acc.story[k] || []).slice(0, 20000).filter(x => ID.test(x))])) } } : {}),
   };
 }
 
@@ -253,7 +259,7 @@ async function applySave(files, prev) {
    with a newer version, the kept files are read again, so fixes to the save reader or the unit tables (a missing
    unit, a wrong form) reach the account and My Box without a new import. Saves imported before v1.0.10 have no kept
    files: one more import, then it is automatic. */
-const readerStamp = async () => { const v = await appVersion(); return `${v?.version || ''}+${v?.build || ''}|${G.cfg.dataAsOf || ''}`; };
+const readerStamp = async () => { const v = await appVersion(); return `${v?.version || ''}+${v?.build || ''}|${G.cfg.dataAsOf || ''}|2`; }; // the last number: raised when the reader takes more from a save (2: the story tracker)
 function saveDb(mode, fn) {
   return new Promise((ok, no) => {
     const open = indexedDB.open(`${G.id}-save`, 1);
@@ -386,12 +392,6 @@ const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 function bar(a, b, tone = 'gold') {
   return h('span.cp-bar', { 'data-tone': tone, role: 'img', 'aria-label': `${fmt.num(a)} of ${fmt.num(b)}` }, h('span.cp-bar-f', { style: { width: `${Math.min(100, pct(a, b))}%` } }));
 }
-function pips(done, total) {
-  if (!total) return null;
-  const set = new Set(done || []);
-  return h('span.cp-pips', { title: `${set.size} of ${total} challenges`, 'aria-label': `${set.size} of ${total} challenges` },
-    Array.from({ length: total }, (_, i) => h('i', { class: set.has(i) ? 'on' : null })));
-}
 
 /* =========================================================
    Account page (#/account, formerly Campaign): a profile header and tabs
@@ -506,6 +506,7 @@ async function accountPage(acc, C, UI, tab, setTab, redraw, params) {
   let body;
   if (tab === 'save') body = savePanel(acc, redraw);
   else if (tab === 'custom') body = lookPanel();
+  else if (tab === 'story') body = await import('./story.js').then(m => m.storyPanel(acc)); // works without a save too: everything can be ticked by hand
   else if (!acc || !C) body = section('cp-none', 'No save yet', 'cyan',
     why('Import a save from Exvius Offline to see your parties, your story progress, the events you played and your lifetime records. The same import fills My Box and the Team Builder.'),
     h('p', h('button.btn', { type: 'button', onclick() { setTab('save'); } }, 'Import a save')));
@@ -574,8 +575,8 @@ async function myUnitsPanel(acc, UI, params) {
   const grid = h('div.mu-grid'), count = h('p.status-line', { role: 'status' });
   const draw = () => {
     store.set(scoped('account.units'), st);
-    const q = st.q.trim().toLowerCase();
-    const list = owned.map(o => ({ o, u: UI.byId.get(o.uid) })).filter(x => x.u && (!q || both(x.u.name).includes(q)));
+    const list = owned.map(o => ({ o, u: UI.byId.get(o.uid) })).filter(x => x.u);
+    const hit = near(list, st.q, x => both(x.u.name)); list.splice(0, list.length, ...list.filter(hit));
     list.sort(st.sort === 'level' ? (a, b) => b.o.lv - a.o.lv || cmp(a.u.name, b.u.name)
       : st.sort === 'name' ? (a, b) => cmp(a.u.name, b.u.name) || (FORM_RANK[b.o.f] || 0) - (FORM_RANK[a.o.f] || 0)
         : (a, b) => (FORM_RANK[b.o.f] || 0) - (FORM_RANK[a.o.f] || 0) || (b.o.ex || 0) - (a.o.ex || 0) || b.o.lv - a.o.lv || cmp(a.u.name, b.u.name));
@@ -599,26 +600,11 @@ async function myUnitsPanel(acc, UI, params) {
     h('div.fbar', input, sort), count, grid);
 }
 
-/* ---------- Story / Events / Records ---------- */
+/* ---------- Events / Records (Story: story.js) ---------- */
 async function progressPanels(acc, C, tab) {
   const done = new Set(acc.cleared.m);
   const chal = acc.cleared.c || {};
-  const worlds = C.worlds.map(w => {
-    const order = []; // [mission, dungeon, sub, region]
-    for (const r of w.regions) for (const s of r.subs) for (const d of s.d) for (const m of d[2]) order.push([m, d, s, r]);
-    const total = order.length, cleared = order.filter(([m]) => done.has(m[0])).length;
-    const chTotal = order.reduce((n, [m]) => n + m[2], 0), chDone = order.reduce((n, [m]) => n + (chal[m[0]]?.length || 0), 0);
-    // next: the first mission not cleared after the furthest one cleared (or the first not cleared at all)
-    let last = -1;
-    order.forEach(([m], i) => { if (done.has(m[0])) last = i; });
-    const next = order.slice(last + 1).find(([m]) => !done.has(m[0])) || order.find(([m]) => !done.has(m[0])) || null;
-    return { w, order, total, cleared, chTotal, chDone, next };
-  });
-  const reach = worlds.filter(x => !x.w.jpOnly || x.cleared);
-  const storyTotal = reach.reduce((n, x) => n + x.total, 0), storyDone = reach.reduce((n, x) => n + x.cleared, 0);
-  const storyCh = reach.reduce((n, x) => n + x.chDone, 0), storyChT = reach.reduce((n, x) => n + x.chTotal, 0);
-  const current = worlds.filter(x => !x.w.jpOnly).find(x => x.cleared && x.cleared < x.total) || worlds.find(x => x.cleared < x.total && !x.w.jpOnly) || worlds[0];
-  const storyIds = new Set(worlds.flatMap(x => x.order.map(([m]) => m[0])));
+  const storyIds = new Set(C.worlds.flatMap(w => w.regions.flatMap(r => r.subs.flatMap(x => x.d.flatMap(d => d[2].map(m => m[0]))))));
   const areaHits = new Map();
   for (const id of done) {
     if (storyIds.has(id)) continue;
@@ -631,33 +617,6 @@ async function progressPanels(acc, C, tab) {
   const areas = [...areaHits.values()].map(a => ({ ...a, name: C.areas[a.id]?.[0] || 'Area ' + a.id, key: C.areas[a.id]?.[1] || null, total: C.areas[a.id]?.[2] || a.n }))
     .sort((a, b) => b.n / b.total - a.n / a.total || b.n - a.n || cmp(a.name, b.name));
 
-  if (tab === 'story') {
-    const units = new Set(acc.units.map(c => c.uid));
-    const nv = new Set(acc.units.filter(c => c.f === 'NV' || c.f === 'NV+').map(c => c.uid));
-    const stats = h('div.answers.cp-answers', null,
-      quick('Story', h('b.big', pct(storyDone, storyTotal) + '%'), fmt.num(storyDone) + ' of ' + fmt.num(storyTotal) + ' missions'),
-      quick('Challenges', h('b.big', fmt.num(storyCh)), 'of ' + fmt.num(storyChT) + ' in the story'),
-      quick('Events played', h('b.big', fmt.num(areas.length)), fmt.num([...areaHits.values()].reduce((n, a) => n + a.n, 0)) + ' missions cleared'),
-      quick('Units', h('b.big', fmt.num(units.size)), fmt.num(acc.units.length) + ' copies · ' + fmt.num(nv.size) + ' NV'),
-      quick('Vision Cards', h('b.big', fmt.num(Object.keys(acc.vcs || {}).length)), fmt.num(Object.values(acc.vcs || {}).reduce((a, b) => a + b, 0)) + ' copies'),
-      acc.counters?.TOTAL_MISSION_CLEAR ? quick('Missions run', h('b.big', fmt.num(acc.counters.TOTAL_MISSION_CLEAR)), 'clears, repeats included') : null);
-    const nx = current?.next;
-    const upNext = nx ? h('div.cp-next', h('span.cp-next-l', 'Up next'), h('p.cp-next-m', nx[0][1]),
-      h('p.cp-next-w', [current.w.name, nx[3].name, nx[2].name !== nx[3].name ? nx[2].name : null, nx[1][1]].filter(Boolean).join(' › ')),
-      nx[0][2] ? h('p.dim.small', nx[0][2] + ' challenges') : null)
-      : h('div.cp-next.done', h('span.cp-next-l', 'Story'), h('p.cp-next-m', 'Every story mission is cleared.'));
-    let shown = current?.w.id;
-    const storyBody = h('div');
-    const worldChips = h('div.fg-chips.cp-worlds', { role: 'group', 'aria-label': 'World' });
-    const drawWorlds = () => {
-      worldChips.replaceChildren(...worlds.map(x => h('button.chip', { type: 'button', 'aria-pressed': String(x.w.id === shown), onclick() { shown = x.w.id; drawWorlds(); } },
-        x.w.name, h('span.cp-chip-n', ' ' + fmt.num(x.cleared) + '/' + fmt.num(x.total)))));
-      const x = worlds.find(y => y.w.id === shown) || worlds[0];
-      storyBody.replaceChildren(worldPanel(x, done, chal, x === current ? nx : null));
-    };
-    drawWorlds();
-    return [stats, upNext, section('c-story', 'Story', 'gold', why('Each world in game order. Open an area to see its dungeons, the missions you have cleared and the challenges won on each.'), worldChips, storyBody)];
-  }
   if (tab === 'events') {
     const evRows = new Map((await eventIndex()).map(e => [e.id, e]));
     const evList = areas.length ? h('ul.cp-areas', areas.map(a => {
@@ -855,38 +814,3 @@ export function updatePrompt() {
   show();
 }
 
-function worldPanel(x, done, chal, nx) {
-  const { w } = x;
-  const regs = w.regions.map(r => {
-    let n = 0, t = 0, c = 0, ct = 0;
-    for (const s of r.subs) for (const d of s.d) for (const m of d[2]) { t++; ct += m[2]; if (done.has(m[0])) n++; c += chal[m[0]]?.length || 0; }
-    const holdsNext = nx && nx[3] === r;
-    const body = h('div.cp-reg-b');
-    const det = h('details.cp-reg', { open: holdsNext || null, ontoggle() { if (det.open && !body.childElementCount) body.append(...regionBody(r, done, chal, nx)); } },
-      h('summary.cp-reg-s', h('span.cp-reg-t', nm(r.name)), h('span.cp-reg-n', `${fmt.num(n)}/${fmt.num(t)}`, ct ? h('span.dim', ` · ${fmt.num(c)}/${fmt.num(ct)} ch.`) : null), bar(n, t, n === t ? 'green' : 'gold')),
-      body);
-    if (holdsNext) body.append(...regionBody(r, done, chal, nx));
-    return det;
-  });
-  return h('div.cp-world',
-    h('div.cp-world-h',
-      h('p.cp-world-t', nm(w.name), w.jpName && w.jpName !== w.name ? h('span.dim.small', ` ${w.jpName}`) : null, w.jpOnly ? pill('Japan only', 'red') : null),
-      h('p.cp-world-n', h('b', `${pct(x.cleared, x.total)}%`), h('span.dim', ` · ${fmt.num(x.cleared)} of ${fmt.num(x.total)} missions · ${fmt.num(x.chDone)} of ${fmt.num(x.chTotal)} challenges`)),
-      bar(x.cleared, x.total, x.cleared === x.total ? 'green' : 'gold')),
-    regs);
-}
-
-function regionBody(r, done, chal, nx) {
-  return r.subs.map(s => h('div.cp-sub',
-    r.subs.length > 1 || s.name !== r.name ? h('h3.sub', nm(s.name)) : null,
-    h('ul.cp-duns', s.d.map(d => {
-      const n = d[2].filter(m => done.has(m[0])).length;
-      return h('li.cp-dun', { 'data-state': n === d[2].length ? 'done' : n ? 'part' : 'none' },
-        h('p.cp-dun-h', h('b', d[1]), h('span.dim.small', ` ${n}/${d[2].length}`)),
-        h('ul.cp-ms', d[2].map(m => h('li.cp-m', { 'data-state': done.has(m[0]) ? 'done' : 'none', class: nx && nx[0] === m ? 'next' : null },
-          h('span.cp-m-k', { 'aria-hidden': 'true' }),
-          h('span.cp-m-t', m[1], m[3] === 'x' ? h('span.dim.small', ' · exploration') : null, nx && nx[0] === m ? h('span.cp-m-nx', ' up next') : null),
-          h('span.sr', done.has(m[0]) ? ' (cleared)' : ' (not cleared)'),
-          pips(chal[m[0]], m[2])))));
-    }))));
-}

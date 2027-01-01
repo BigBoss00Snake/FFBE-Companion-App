@@ -67,6 +67,12 @@ async function cmdFetch() {
 const CJK = /[぀-ヿ㐀-鿿＀-￯]/;
 const badTitle = t => !t || /[[\]{}|#<>]/.test(t) || CJK.test(t) || t.length > 200;
 
+// the wiki title of an item: it writes the game's [ ] as ( ) (its titles can't hold brackets), and keeps one page for a numbered or
+// dated family of tickets and coins. "Step-Up" tickets came from their own summon, not from the family's bundles (2026-12-31)
+const FAMILY = [[/^(Monthly Fortune Hunt (?:Key|Coin)) [IVX]+$/, '$1'], [/^\d+th Anniversary (Player's Voice Ticket \(Part \d\))$/, '$1'],
+  [/^(NV Fragment Select Ticket|NV Exchange Ticket|Exchange Coin|Summon Coin|5★ Exchange Ticket|Premium 10\+1 Summon Ticket|5★ Guaranteed 10\+1 Summon Ticket|5★ Guaranteed \(30% Featured\) Ticket|Comeback 10\+1 Summon Ticket) [[(](?!.*Step-Up).*[\])]$/, '$1']];
+const wikiTitles = name => { const n = String(name), p = n.replace(/\[/g, '(').replace(/\]/g, ')'), f = FAMILY.find(([re]) => re.test(n)); return [...new Set([n, p, ...(f ? [n.replace(...f)] : [])])]; };
+
 async function wikiPages(titles, label) {
   const out = {};
   const redirect = {};
@@ -109,7 +115,7 @@ async function cmdWiki() {
   await fs.mkdir(dir, { recursive: true });
   const gl = p => readJson(path.join(CACHE, 'datamine', 'gl', `${p}.json`));
   const names = new Set();
-  for (const f of ['items', 'equipment', 'materia']) for (const v of Object.values(await gl(f))) if (!badTitle(v.name)) names.add(v.name);
+  for (const f of ['items', 'equipment', 'materia']) for (const v of Object.values(await gl(f))) for (const t of wikiTitles(v.name)) if (!badTitle(t)) names.add(t);
   const pagesOut = path.join(dir, 'pages.json');
   if (!(await exists(pagesOut))) {
     log('wiki: entity pages', names.size);
@@ -738,11 +744,17 @@ async function cmdBuild() {
 
   /* ---------- 6. wiki: how-to-obtain + real % tables ---------- */
   let wikiHits = 0;
+  const ways = await readJson(path.join(ROOT, 'tools', 'item-ways.json')); // by hand: vault keys and items the wiki names only on another page
   for (const e of E.values()) {
     if (e.server !== 'GL') continue;
-    const wt = wikiPagesMap[e.name];
+    const title = wikiTitles(e.name).find(t => wikiPagesMap[t]), wt = wikiPagesMap[title], key = e.name.match(/^(\w+ Key) #?(\d+)$/), at = key && ways.keys[key[1]]?.at[key[2]];
+    if (at) { D_(e.key).wiki = [{ group: 'Found at', lines: [at[0]] }, { group: `Opens strongbox ${key[2]} in ${ways.keys[key[1]].vault}`, lines: [at[1]] }]; wikiHits++; continue; }
+    if (ways.items[e.name]) { D_(e.key).wiki = ways.items[e.name]; wikiHits++; continue; }
     if (!wt) continue;
-    const groups = parseDataModule(wt) || parseObtain(wt);
+    if (title !== e.name) e.wikiPage = title;
+    let groups = parseDataModule(wt) || parseObtain(wt);
+    // gear pages keep a gift under their data block: "* Event and promotion.", "''Other'' :* Daily Login Reward bonus"
+    if (!groups?.length) { const lines = [...(wt.split('</onlyinclude>')[1] || '').split(/\n==/)[0].matchAll(/^:?\*+\s*(.+)$/gm)].map(m => clean(m[1])).filter(t => /event and promotion|login|bundle|gift|purchase/i.test(t)); if (lines.length) groups = [{ group: 'Other', lines }]; }
     if (groups && groups.length) { D_(e.key).wiki = groups; wikiHits++; }
     // "== Usage ==": what a ticket is for ("Can be exchanged for a guaranteed 3★ or above rare summon")
     const us = wt.match(/==\s*Usage\s*==([\s\S]*?)(?=\n==[^=]|\[\[Category:|$)/i);
@@ -931,7 +943,7 @@ async function cmdBuild() {
       curated: curated[e.key] || null,
       sources: [
         { label: e.server === 'GL' ? 'aEnigmatic/ffbe (Global datamine, MIT)' : 'aEnigmatic/ffbe-jp (Japan datamine, MIT)', url: e.server === 'GL' ? 'https://github.com/aEnigmatic/ffbe' : 'https://github.com/aEnigmatic/ffbe-jp' },
-        ...(d.wiki || d.rates.length ? [{ label: `FFBE Wiki: ${e.name}`, url: `https://exvius.fandom.com/wiki/${encodeURIComponent(e.name.replace(/ /g, '_'))}` }] : []),
+        ...(d.wiki || d.rates.length ? [{ label: `FFBE Wiki: ${e.wikiPage || (ways.items[e.name] ? 'Actraiser Renaissance Special Quests' : /^\w+ Key #?\d+$/.test(e.name) ? 'Vault' : e.name)}`, url: `https://exvius.fandom.com/wiki/${encodeURIComponent((e.wikiPage || (ways.items[e.name] ? 'Actraiser Renaissance Special Quests' : /^\w+ Key #?\d+$/.test(e.name) ? 'Vault' : e.name)).replace(/ /g, '_'))}` }] : []),
       ],
     };
     await fs.writeFile(path.join(outDir, `${e.key}.json`), JSON.stringify(out));

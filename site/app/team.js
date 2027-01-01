@@ -18,6 +18,7 @@ import { ctxOf, dmgOf, lvOf, meet, score, maxOf, fitPct, autoPick, together, ran
 import { capAt, eventDay, rankOf } from './release.js';
 import { rulesData, ruleOf, barred, problems, rankIn } from './partyrules.js';
 import { pickGear, fightOf, gearPanel, hasGear, wears, BUILD } from './gearview.js';
+import { near } from './search-index.js';
 import { nm } from './i18n.js';
 
 const cfg = () => G.cfg.team;
@@ -639,9 +640,8 @@ export async function teamView() {
     if (!evIdx && readTeams().some(x => x.ev && !x.en)) evIndex().then(() => popEl && fillTeams()); // the names of events saved before teams kept them
   }
   function fillTeams() {
-    const words = findEl.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = readTeams().map(t => ({ t, us: [...t.u, t.fr].map(x => D.ui.byId.get(String(x || '').split('~')[0]) || null) }))
-      .filter(({ t, us }) => { const hay = [t.name, forOf(t), ...us.map(u => u?.name || '')].join(' ').toLowerCase(); return words.every(w => hay.includes(w)); });
+    const saved = readTeams().map(t => ({ t, us: [...t.u, t.fr].map(x => D.ui.byId.get(String(x || '').split('~')[0]) || null) }));
+    const found = saved.filter(near(saved, findEl.value, ({ t, us }) => [t.name, forOf(t), ...us.map(u => u?.name || '')].join(' ')));
     put(intoEl, 'Tap a team to load it into ', h('b', partyName(at.i)), '.');
     put(listEl,
       gone ? h('li.tsv-gone', h('span', `"${gone.name}" deleted`), h('button.linkbtn', { type: 'button', onclick() { const was = gone.was; gone = null; setTeams(was); } }, 'Undo')) : null,

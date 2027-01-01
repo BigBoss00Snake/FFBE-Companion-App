@@ -4,7 +4,8 @@
 // effect is the Items page's (itemfx.js).
 import { load, rows, h, img, rich, fmt, store, cmp, endless, onInput, once } from './core.js';
 import { why, pill, typePill, hitTags, fold, notFound, filterSheet, fxGroup, fxHints } from './views.js';
-import { readTags, finder, knownTicks, shownFx, amount, strength, norm } from './itemfx.js';
+import { readTags, findRows, knownTicks, shownFx, amount, strength, norm } from './itemfx.js';
+import { near } from './search-index.js';
 import { skillBucket, skillHref, skillIcon as icon } from './skillkey.js';
 import { rulesData, reqSay } from './partyrules.js';
 import { DH_HINT } from './visioncards.js';
@@ -33,13 +34,9 @@ export async function skillsView() {
   knownTicks(X, st, FX_GROUPS);
 
   const apply = () => {
-    const F = finder(X, st, FX_GROUPS), hits = new Map(), w = WHO.findIndex(x => x[0] === st.who), nq = norm(st.q);
-    shown = list.filter(s => {
-      if ((st.kind && !s.kinds.includes(st.kind)) || (w >= 0 && !s.who[w])) return false;
-      if (!F.on) return true;
-      const m = F.test(s.key, s.text); if (m) hits.set(s, m);
-      return !!m;
-    });
+    const w = WHO.findIndex(x => x[0] === st.who), nq = norm(st.q);
+    const found = findRows(X, st, FX_GROUPS, list, { key: s => s.key, text: s => s.text, name: s => both(s.name), pass: s => !((st.kind && !s.kinds.includes(st.kind)) || (w >= 0 && !s.who[w])) }), hits = found.hits;
+    shown = found.shown;
     const byFx = [...hits.values()].some(m => m.ids.length);
     showIds = s => hits.get(s)?.ids || [];
     if (st.sort === 'name') shown.sort((a, b) => cmp(a.name.replace(/^[^\p{L}\p{N}]+/u, ''), b.name.replace(/^[^\p{L}\p{N}]+/u, '')));
@@ -143,7 +140,7 @@ export async function skillView(name) {
   const body = h('div'), STEP = 8;
   let shownN = STEP;
   const draw = q => {
-    const nq = norm(q), list = all.map((x, i) => [x, i]).filter(([x]) => !nq || x.groups.some(g => g[1].some(t => norm(both(t.name)).includes(nq))));
+    const nq = norm(q), rows0 = all.map((x, i) => [x, i]), who = x => x.groups.flatMap(g => g[1]).map(t => both(t.name)), hit = nq ? near(rows0.flatMap(r => who(r[0])), q, t => t) : null, list = rows0.filter(([x]) => !nq || who(x).some(hit));
     body.replaceChildren(...list.slice(0, nq ? 30 : shownN).map(([x, i]) => card({ ...x, groups: groupsOf(x.v) }, i)),
       ...(!list.length ? [h('p.dim', 'Nobody with that name has this skill.')] : !nq && list.length > shownN ? [h('button.more-btn', { type: 'button', onclick() { shownN += 24; draw(''); } }, `Show more (${fmt.num(list.length - shownN)} left)`)] : []));
   };

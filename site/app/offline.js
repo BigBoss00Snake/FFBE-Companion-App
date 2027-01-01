@@ -1,6 +1,7 @@
 // offline.js: the "Exvius Offline" view (fan project by Elvlin). A header toggle switches the whole
 // site between the official archive and what the offline app actually serves.
 // Data: data/offline/* (built by tools/ffbe-offline.mjs from a pinned commit of Elvlin/exvius-offline).
+import { near } from './search-index.js';
 import { gameDesc, G, load, rows, h, img, fmt, odds, store, cmp, endless, onInput, banner, once } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, notFound, oddsCalc, filterSheet, getCard, plateArt, getGroup, secPair, whereTrail } from './views.js';
 import { itemIcon, itemIndex } from './items.js';
@@ -141,8 +142,8 @@ export async function bannersView() {
   let shown = [], drawn = 0;
   const save = () => store.set('eo.banners', st);
   const apply = () => {
-    const q = st.q.trim().toLowerCase();
-    shown = list.filter(b => (!st.group || b.groups.split(',').includes(st.group)) && (!st.tab || b.tab === st.tab) && (!q || both(b.name).includes(q)))
+    const hit = near(list, st.q, b => both(b.name));
+    shown = list.filter(b => (!st.group || b.groups.split(',').includes(st.group)) && (!st.tab || b.tab === st.tab) && hit(b))
       .sort((a, b) => cmp(b.release || '', a.release || '') || cmp(a.name, b.name));
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} banners in ${st.group ? groupLabel(m, st.group) : 'every group'}${st.tab ? ' · ' + st.tab : ''}`;
@@ -253,8 +254,7 @@ export async function bannerView(id) {
   const list = h('ul.xlist.pool');
   const count = h('p.status-line', { role: 'status' });
   const draw = () => {
-    const q = st.q.trim().toLowerCase();
-    const shown = b.pool.filter(r => !q || both(r.name).includes(q));
+    const shown = b.pool.filter(near(b.pool, st.q, r => both(r.name)));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(b.pool.length)} in the pool`;
     list.replaceChildren(...shown.slice(0, 300).map(r => h('li.xrow',
       r.t === 'u'
@@ -306,7 +306,8 @@ export async function bannerView(id) {
 
 /* ---------- unit page: how to get it in the offline app (its banners, then the other ways), all as cards ---------- */
 // ways: [[type, where, detail]] for a unit the offline app's own lists don't cover (its own event units)
-export async function unitSection(uid, name, ways) {
+// storyCards: a story unit's quest (units.js wayCards); the offline app gives it on the same quest
+export async function unitSection(uid, name, ways, storyCards = []) {
   const [map, list, artMap, us, ui] = await Promise.all([load('data/offline/unit-banners.json'), bannerIndex(), summonArt(), load('data/offline/unit-sources.json'), unitIndex()]);
   // the unit's own featured summons first (Journey Seeker Bartz Featured Summon, 1%, came after ticket summons at 1.9%),
   // then the rest by chance; `best` stays the highest chance (2026-12-17)
@@ -318,13 +319,14 @@ export async function unitSection(uid, name, ways) {
   const story = (await offlineReach()).story.has(uid);
   const bRow = id => list.find(b => b.id === id);
   if (!mine.length) return h('div', section('eo-get', 'How to get', 'violet',
-    why(other.length ? `${name} is not in any summon pool the offline app serves; it is given out these ways.` : story ? `${name} comes from the story or an event. The offline app keeps every quest, and every event stays open in its Vortex.` : `No source in the offline app is recorded for ${name}: it is not in any summon pool, free claim, shop or reward list.`),
-    getGroup(null, otherCards, 6, 'ways')));
+    why(storyCards.length ? 'This unit comes from the main story, not from summons.' : other.length ? `${name} is not in any summon pool the offline app serves; it is given out these ways.` : story ? `${name} comes from the story or an event. The offline app keeps every quest, and every event stays open in its Vortex.` : `No source in the offline app is recorded for ${name}: it is not in any summon pool, free claim, shop or reward list.`),
+    getGroup(null, [...storyCards, ...otherCards], 6, 'ways')));
   const best = all[0], bestFile = await load(`data/offline/banners/${best[0]}.json`);
   return h('div',
     section('eo-get', 'How to get', 'violet',
       why(`Every banner in the offline app whose pool includes ${name}: the ones that feature it first, then best chance first (all always open in its Summon menu)${otherCards.length ? ', then the other ways it is given out' : ''}. Tap a card for its page.`),
-      getGroup(otherCards.length ? 'Summons' : null, mine.map(([bid, p]) => summonCard(bRow(bid), bid, p, artMap)), 4, 'banners'),
+      getGroup('From the story', storyCards, 4, 'ways'),
+      getGroup(otherCards.length || storyCards.length ? 'Summons' : null, mine.map(([bid, p]) => summonCard(bRow(bid), bid, p, artMap)), 4, 'banners'),
       getGroup('Other ways', otherCards, 6, 'ways')),
     section('eo-odds', 'Odds', 'gold', why(`On its best banner in the offline app (${bRow(best[0])?.name || best[0]}).`), oddsCalc(best[1], name, bestFile ? { plan: (await costPlan(bestFile)).stagesFor(best[1]) } : {})));
 }
@@ -367,8 +369,8 @@ export async function eventsView() {
   let shown = [], drawn = 0;
   const save = () => store.set('eo.events', st);
   const apply = () => {
-    const q = st.q.trim().toLowerCase();
-    shown = d.events.filter(e => (!st.group || e.group === st.group) && (!q || both(e.name).includes(q)))
+    const hit = near(d.events, st.q, e => both(e.name));
+    shown = d.events.filter(e => (!st.group || e.group === st.group) && hit(e))
       .sort((a, b) => cmp(b.release || '', a.release || ''));
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} events${st.group ? ' in ' + (GROUP_LABEL[st.group] || st.group) : ''} · all always available`;
@@ -502,8 +504,8 @@ export async function eoEventView(area) {
   });
   const unitCards = (e.units || []).map(([u, type]) => {
     const r = ui.byId.get(u);
-    return getCard({ tag: type, tone: MORE_TONE[type] || 'nv', href: `#/unit/${u}`, title: r?.name || u,
-      art: plateArt(r?.icon ? img(r.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, r?.name || u) });
+    return getCard({ tag: type, tone: MORE_TONE[type] || 'nv', href: `#/unit/${u}`, title: nm(r?.name || u),
+      art: plateArt(r?.icon ? img(r.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, nm(r?.name || u)) });
   });
   const any = itemCards.length || unitCards.length;
   const det = e.detail ? await eoDetail(e.area) : null;
@@ -634,7 +636,7 @@ export async function eoItemView(key) {
   const eoList = unitRows.length ? await eoUnits() : [];
   const uIcon = uid => eoList.find(r => r.formIds.split('|').includes(String(uid)))?.icon || null;
   const unitGet = unitRows.map(x => getCard({ tag: x.how, tone: 'green', href: `#/unit/eo-${x.uid}`,
-    art: plateArt(uIcon(x.uid) ? img(uIcon(x.uid), '', { w: 42, h: 28, cls: 'uic' }) : null, x.unit), title: x.unit,
+    art: plateArt(uIcon(x.uid) ? img(uIcon(x.uid), '', { w: 42, h: 28, cls: 'uic' }) : null, nm(x.unit)), title: nm(x.unit),
     meta: x.how === 'Trust reward' ? 'Given when this unit reaches 100% trust (TMR)' : 'This unit\'s super trust reward (STMR)' }));
   // the other ways the build found (event exchanges, summon bonuses: item-sources under its eo- key, 2026-12-17)
   const moreRows = (await load('data/offline/item-sources.json'))?.[`eo-${key}`]?.more || [];

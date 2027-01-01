@@ -1,5 +1,5 @@
-// groups.mjs: small records kept together in 64 files (site/app/i18n-key.js groupFile), so the site stays well under the 65,535
-// files an Android app can hold. The release of v1.2.0 failed on that limit (2026-12-24).
+// groups.mjs: small records kept together in 64 files (site/app/i18n-key.js groupFile), so the site has fewer files to
+// upload and serve. Started when v1.2.0 passed the 65,535 files an Android app can hold; since v1.3.0 the app packs the site itself.
 import fs from 'node:fs';
 import path from 'node:path';
 import { groupFile } from '../site/app/i18n-key.js';

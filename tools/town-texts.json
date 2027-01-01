@@ -1,0 +1,237 @@
+{
+ "about": "The game's town descriptions in Spanish and Indonesian, by town (tools/ffbe-story-info.mjs). English and Japanese are the game's own.",
+ "towns": {
+  "1101": {
+   "es": "Un pueblo tranquilo entre el Templo de la Tierra y la Capital Real de Grandshelt, protegido por soldados enviados desde la capital. Los mares del este son rocosos y peligrosos, y solo los pescadores más expertos se atreven con ellos.",
+   "id": "Kota tenang di antara Kuil Tanah dan Ibu Kota Kerajaan Grandshelt, dijaga pasukan yang dikirim dari ibu kota. Laut di timurnya berkarang dan berbahaya, hanya cocok untuk nelayan paling berpengalaman."
+  },
+  "1102": {
+   "es": "La capital de Grandshelt es una metrópolis en auge que demuestra el poder y la técnica de este gran reino. La distancia entre ricos y pobres crece y algunas zonas están en ruinas, pero una guardia bien entrenada mantiene seguras las calles.",
+   "id": "Ibu kota Grandshelt, kota besar yang terus tumbuh dan menjadi bukti kekuatan serta teknologi kerajaan ini. Jurang antara kaya dan miskin melebar dan sebagian kota mulai rusak, tetapi penjaga yang terlatih menjaga jalanan tetap aman."
+  },
+  "1103": {
+   "es": "Puerta de entrada al continente, este animado puerto es un gran centro de comercio. Innumerables barcos llegan de los puertos de Lydira y Ordol y descargan mercancías raras y exóticas de tierras lejanas.",
+   "id": "Sebagai gerbang menuju daratan utama, kota pelabuhan yang ramai ini adalah pusat perdagangan besar. Tak terhitung kapal datang dari pelabuhan Lydira dan Ordol, menurunkan barang langka dan eksotis dari negeri jauh."
+  },
+  "1104": {
+   "es": "El único puerto de la isla volcánica al norte del continente. El entorno es tan duro que pocos se atreven a vivir allí. Su terreno rocoso no sirve para cultivar, así que vive solo del turismo: viajeros de todo el reino acuden a ver la cima en llamas.",
+   "id": "Satu-satunya pelabuhan di pulau vulkanik di utara daratan utama. Alamnya begitu keras sehingga sedikit orang berani tinggal di sana. Tanah berbatunya tidak cocok untuk bertani, jadi kota ini hidup dari wisata: pelancong dari seluruh kerajaan datang melihat puncak yang berapi."
+  },
+  "1201": {
+   "es": "Este puerto está en la costa este del continente de Lanzelt, frente a Lodin, con el que lo unen barcos diarios. Rebosaba de comercio en los tiempos de la minería, pero perdió casi todo su brillo desde que Kolobos se convirtió en una ciudad fantasma.",
+   "id": "Pelabuhan ini berada di pantai timur benua Lanzelt, tepat di seberang laut dari Lodin, dan kapal berlayar di antara keduanya setiap hari. Dulu ramai saat masa kejayaan tambang, tetapi kemilaunya hampir hilang sejak Kolobos menjadi kota hantu."
+  },
+  "1202": {
+   "es": "Este pueblo minero queda a medio camino entre el estuario de Lanzelt y las tierras salvajes de Kol. Aislado de casi todo, es el último descanso para quienes van a cruzar hacia el desierto.",
+   "id": "Desa tambang ini terletak kira-kira di tengah antara muara Lanzelt dan alam liar Kol. Terpencil dari hampir semua peradaban, inilah tempat istirahat terakhir bagi pelancong yang hendak menyeberang ke gurun."
+  },
+  "1203": {
+   "es": "Situado en las tierras bajas entre grandes cordilleras, el único puerto de Lanzelt es un bullicioso centro de comercio marítimo. Quienes quieren cruzar el mar hacia Dirnado encuentran aquí un pasaje seguro.",
+   "id": "Terletak di dataran rendah di antara pegunungan besar, satu-satunya pelabuhan Lanzelt ini adalah pusat perdagangan laut yang ramai. Pelancong yang ingin menyeberang ke Dirnado bisa berlayar dengan aman dari sini."
+  },
+  "1204": {
+   "es": "En lo más profundo de las nieves de las montañas de Lanzelt se esconde este pueblo, que no aparece en ningún mapa. Unos pocos colonos soportan el duro clima, orgullosos de sus tradiciones y amables con el raro viajero que llega hasta allí.",
+   "id": "Jauh di dalam salju pegunungan Lanzelt ada desa yang tidak tercantum di peta mana pun. Sedikit pemukim bertahan di iklim yang keras, bangga memegang tradisi mereka, dan ramah kepada pelancong langka yang sampai di sini."
+  },
+  "1301": {
+   "es": "Lleno de vida en los días prósperos de la isla, este es el único puerto de Kolobos. Toda esperanza de prosperidad se perdió cuando la extracción de cristales, antes la industria principal, ya no pudo sostenerlo.",
+   "id": "Dulu ramai pada masa jaya pulau ini, inilah satu-satunya pelabuhan di Kolobos. Harapan untuk makmur lagi hilang ketika panen kristal, yang dulu menjadi industri utama, tak lagi mampu menopangnya."
+  },
+  "1302": {
+   "es": "Un pueblo del oeste de Kolobos cuyos edificios se aferran a los acantilados. Los relámpagos que caen sin descanso a su alrededor intimidan, pero sus habitantes han aprendido a vivir con ellos.",
+   "id": "Kota di barat Kolobos dengan bangunan yang menempel di tebing curam. Sambaran petir tanpa henti di sekelilingnya memang menakutkan, tetapi penduduknya sudah belajar hidup dengannya."
+  },
+  "2101": {
+   "es": "La extensa capital del gran continente de Dirnado. Dedicada sobre todo a construir aeronaves, está llena de muelles y puertos. Su precisa organización demuestra por sí sola el alto nivel técnico de la nación.",
+   "id": "Ibu kota luas dari benua besar Dirnado. Kota ini berfokus pada pembuatan kapal udara dan penuh dengan dok serta pelabuhan. Penataannya yang rapi saja sudah membuktikan tingginya kemampuan teknis negeri ini."
+  },
+  "2102": {
+   "es": "Un pueblo de montaña al norte del continente de Dirnado. Rodeado de altas cumbres y lejos de la Ciudad Industrial de Dilmagia, su gente conserva la misma vida sencilla que ha conocido durante siglos.",
+   "id": "Desa pegunungan di utara benua Dirnado. Dikelilingi puncak tinggi dan jauh dari Kota Industri Dilmagia, penduduknya mempertahankan cara hidup sederhana yang mereka kenal sejak lama."
+  },
+  "2201": {
+   "es": "La ciudad donde viven los soldados que vigilan Galebreak. Al principio era un simple cuartel; los soldados con destinos largos empezaron a traer a sus familias y, sin que nadie se diera cuenta, se convirtió en un pueblo de verdad.",
+   "id": "Kota tempat tinggal prajurit penjaga Galebreak. Awalnya hanya sebuah garnisun; prajurit yang bertugas lama mulai membawa keluarga mereka, dan tanpa disadari tempat ini sudah menjadi kota sungguhan."
+  },
+  "3101": {
+   "es": "La capital de la Federación de Olderion, rodeada y protegida por el agua pura que baja del lago Dorr, al sur del continente. Gracias a ello, los ataques de monstruos son muy raros.",
+   "id": "Ibu kota Federasi Olderion, dikelilingi dan dilindungi air murni yang mengalir dari Danau Dorr di selatan benua. Berkat itu, serangan monster sangat jarang terjadi."
+  },
+  "3201": {
+   "es": "Un pueblo tranquilo al norte del templo del agua. De aquí vinieron los guardianes del agua, y se dice que todos los que viven aquí son parientes suyos.",
+   "id": "Desa damai di utara kuil air. Dari sinilah para penjaga air berasal, dan konon semua orang yang tinggal di sini masih kerabat mereka."
+  },
+  "4101": {
+   "es": "Hogar de los Cuervos, la banda de ladrones que actúa en la zona de Zoldaad. Bajo el orfanato abandonado, es ahora la base de la lucha contra el imperio.",
+   "id": "Rumah para Raven, kelompok pencuri yang beraksi di wilayah Zoldaad. Terletak di bawah panti asuhan yang terbengkalai, tempat ini kini menjadi markas gerakan melawan kekaisaran."
+  },
+  "4201": {
+   "es": "En primera línea, es la base del ejército rebelde que se opone al imperio. Queda solo un cascarón bombardeado con pocos edificios en pie; nada recuerda a la ciudad llena de vida que fue.",
+   "id": "Di garis depan, inilah markas pasukan pemberontak yang melawan kekaisaran. Kota ini tinggal puing akibat bom dengan sedikit bangunan yang masih berdiri; tak ada sisa dari kota ramai yang dulu."
+  },
+  "4202": {
+   "es": "El barrio que creció alrededor del castillo de Zoldaad. Centro económico y militar del imperio, se dice que nunca duerme: las hogueras arden toda la noche.",
+   "id": "Kawasan kota yang tumbuh di sekitar Kastel Zoldaad. Sebagai pusat ekonomi dan militer kekaisaran, konon tempat ini tak pernah tidur dan api unggunnya menyala sepanjang malam."
+  },
+  "5101": {
+   "es": "Una nación llena de aspirantes a mago. Cubierta de nieve todo el año, se la considera el hogar de los magos más fuertes, y ninguna otra nación se le acerca en investigación mágica.",
+   "id": "Negeri yang penuh calon penyihir. Meski tertutup salju sepanjang tahun, negeri ini dikenal sebagai rumah para penyihir terkuat, dan tak ada negeri lain yang mendekatinya dalam penelitian sihir."
+  },
+  "5201": {
+   "es": "Un pueblo donde viven en paz magos que dejaron Mysidia por distintos motivos. Viven en armonía con la naturaleza y usan la magia en su día a día.",
+   "id": "Desa tempat para penyihir yang meninggalkan Mysidia karena berbagai alasan hidup damai. Mereka hidup berdampingan dengan alam dan memakai sihir dalam keseharian."
+  },
+  "6101": {
+   "es": "Un pueblo excavado en una cueva donde la gente se refugió por miedo a los gases venenosos de la superficie. Existe desde hace mucho, pero no guarda historia escrita, y casi nadie sabe nada del mundo exterior.",
+   "id": "Kota yang dipahat di dalam gua, tempat orang berlindung karena takut kabut beracun di permukaan. Kota ini sudah lama ada, tetapi tak punya catatan sejarah, dan kebanyakan orang hampir tak tahu apa-apa tentang dunia luar."
+  },
+  "6201": {
+   "es": "Un pequeño poblado subterráneo cerca del Templo de Gronoa. Su gente busca un apoyo en una tierra castigada por gases malignos y vive venerando una antigua armadura.",
+   "id": "Permukiman kecil bawah tanah di dekat Kuil Gronoa. Penduduknya mencari pegangan di negeri yang dilanda kabut jahat dan hidup dengan memuja sebuah zirah kuno."
+  },
+  "7101": {
+   "es": "Un pueblo del Reino de Pharm lleno de clanes guerreros. Rodeado de bosques, está en una zona bastante agradable, con climas más duros al norte y al sur.",
+   "id": "Kota di Kerajaan Pharm yang penuh klan pejuang. Dikelilingi hutan, letaknya cukup nyaman ditinggali, dengan iklim lebih keras di utara dan selatan."
+  },
+  "8101": {
+   "es": "Una ciudad dentro de una torre de cristal que se alza hacia el cielo. Está llena de ilusiones nacidas de densos recuerdos, y sus habitantes aún no saben que ellos mismos son visiones.",
+   "id": "Kota di dalam menara kristal yang menjulang ke langit. Kota ini penuh ilusi dari kumpulan ingatan yang pekat, dan penduduknya belum sadar bahwa mereka sendiri adalah vision."
+  },
+  "9001": {
+   "es": "Un vórtice entre dimensiones al que solo llegan quienes tienen el poder de las visiones. Se dice que grandes retos y grandes recompensas esperan a los dignos. Vive aquí una gran comunidad de moguris, que gobierna a su misteriosa manera.",
+   "id": "Pusaran antardimensi yang hanya bisa dicapai pemilik kekuatan vision. Konon tantangan besar dan hadiah besar menanti mereka yang layak. Di sini tinggal banyak moogle yang memerintah dengan cara misterius mereka sendiri."
+  },
+  "9011": {
+   "es": "Un pueblo de tradiciones únicas, lleno de hermosos cerezos en flor. Aquí, junto a un pequeño lago, está la clínica de la maga blanca Ayaka, que atiende a enfermos y a miembros de los escuadrones de exterminio heridos por monstruos.",
+   "id": "Kota dengan tradisi unik yang penuh pohon sakura indah. Di dekat danau kecil ada klinik penyihir putih Ayaka, yang merawat orang sakit dan anggota regu pembasmi yang terluka saat melawan monster."
+  },
+  "9101": {
+   "es": "Un pueblo en el centro de una isla flotante donde viven moguris. Se dice que apareció en la dimensión humana por una distorsión del tiempo.",
+   "id": "Kota di tengah pulau melayang tempat para moogle tinggal. Konon kota ini muncul di dimensi manusia karena distorsi waktu."
+  },
+  "9201": {
+   "es": "El extremo de una misteriosa isla que flota en lo alto del cielo. La rodea una distorsión parecida a una tormenta y las aeronaves normales no pueden acercarse.",
+   "id": "Ujung sebuah pulau misterius yang melayang tinggi di langit. Dikelilingi distorsi mirip badai, kapal udara biasa tak bisa mendekatinya."
+  },
+  "12101": {
+   "es": "El pueblo de quienes protegen el sello de los dragones malignos. Ahora es una base de operaciones contra el gobierno de Aldore.",
+   "id": "Desa tempat tinggal para penjaga segel naga jahat. Kini desa ini menjadi markas operasi melawan pemerintahan Aldore."
+  },
+  "12102": {
+   "es": "La guarida de una mamá chocobo que vive en Paladia. Pocos humanos se fijan en este lugar, y menos aún lo visitan.",
+   "id": "Sarang induk chocobo yang tinggal di Paladia. Sedikit manusia yang menyadari tempat ini, dan lebih sedikit lagi yang mengunjunginya."
+  },
+  "12103": {
+   "es": "Una colonia de gente que acabó viviendo en un túnel de ferrocarril. Son bastante pobres, pero han elegido vivir con dignidad y valerse por sí mismos.",
+   "id": "Koloni orang-orang yang akhirnya tinggal di terowongan kereta. Meski cukup miskin, mereka memilih hidup bermartabat dan mengandalkan diri sendiri."
+  },
+  "12104": {
+   "es": "Una ciudad gigantesca formada por muchas grandes fábricas. Las aguas sucias y el humo la deterioran sin parar, y sus habitantes viven con el temor de enfermar.",
+   "id": "Kota raksasa yang terdiri dari banyak pabrik besar. Limbah dan asap terus merusaknya, dan warganya selalu khawatir akan jatuh sakit."
+  },
+  "13101": {
+   "es": "Un pueblo de hombres bestia en las llanuras del noroeste de Gungan. Algunos buscan empezar una nueva vida y avanzar en su cultura mediante la ciencia.",
+   "id": "Kota manusia hewan di dataran barat laut Gungan. Sebagian dari mereka ingin memulai hidup baru dengan memajukan budaya lewat ilmu pengetahuan."
+  },
+  "13102": {
+   "es": "Hogar de los Natura, este pueblo se construyó en un gran árbol. Tiene abundantes recursos y buenos cotos de caza, y lo protege su gente, que ama la naturaleza.",
+   "id": "Rumah para Natura, kota ini dibangun dari sebuah pohon besar. Kota yang kaya sumber daya dan tempat berburu ini dijaga oleh penduduknya yang sangat mencintai alam."
+  },
+  "13103": {
+   "es": "La guarida de una mamá chocobo que vive en Paladia. Pocos humanos se fijan en este lugar, y menos aún lo visitan.",
+   "id": "Sarang induk chocobo yang tinggal di Paladia. Sedikit manusia yang menyadari tempat ini, dan lebih sedikit lagi yang mengunjunginya."
+  },
+  "13104": {
+   "es": "Un pueblo sin ley de Gungan, lleno de ladrones y otros criminales. Es peligroso porque la falta de recursos impide que alguien lo gobierne, pero con guiles se consigue fácilmente cualquier objeto o información.",
+   "id": "Kota tanpa hukum di Gungan yang dihuni pencuri dan penjahat lain. Tempat ini berbahaya karena minimnya sumber daya membuat tak ada pemerintahan, tetapi barang atau informasi apa pun mudah didapat asalkan punya gil."
+  },
+  "14201": {
+   "es": "Una ciudad subterránea hecha en incontables montañas ahuecadas. Sin luz del sol crecen pocas plantas, pero su gente no se rinde y sale adelante con el saber de todos.",
+   "id": "Kota bawah tanah yang dibuat dari gunung-gunung yang dilubangi. Tanpa sinar matahari hanya sedikit tanaman yang tumbuh, tetapi penduduknya tak menyerah dan bertahan dengan kebijaksanaan bersama."
+  },
+  "14202": {
+   "es": "Un pueblo bendecido por las abundantes aguas del gran mundo subterráneo. Lo habitan los kappa, amables y acogedores con todo visitante, y se lo conoce como un lugar muy pacífico.",
+   "id": "Desa yang diberkahi air melimpah dari dunia bawah tanah yang luas. Desa ini dihuni para Kappa yang ramah dan menyambut siapa pun yang datang, dan dikenal sebagai tempat yang sangat damai."
+  },
+  "14203": {
+   "es": "Un pueblo subterráneo de piedra. Pronto desaparecerá, cuando lo llene del todo la arena que entra cada día. Antes era próspero; ahora solo quedan quienes no piensan irse aunque apenas logren salir adelante.",
+   "id": "Kota bawah tanah dari batu. Suatu hari kota ini akan lenyap saat pasir yang masuk setiap hari memenuhinya. Dulu makmur, kini hanya dihuni orang-orang yang tak mau pindah walau hidup pas-pasan."
+  },
+  "14204": {
+   "es": "Sede de los Archivos de Elmaul, donde se guardan todos los documentos y libros de magia de Paladia. Por sus lujosos edificios se la creyó la ciudad del futuro, pero ha caído en decadencia y le quedan pocos habitantes.",
+   "id": "Rumah Arsip Elmaul, tempat semua dokumen dan buku tentang sihir di Paladia disimpan. Dengan bangunan mewah di sepanjang jalannya, kota ini pernah dianggap kota masa depan, tetapi kini merosot dan hanya sedikit penduduknya."
+  },
+  "14205": {
+   "es": "Un pueblo tranquilo, hogar de los Whyt, que cambian de forma. Está lejos de cualquier asentamiento humano y poca gente corriente se acerca.",
+   "id": "Desa damai yang menjadi rumah para Whyt, makhluk yang bisa berubah wujud. Letaknya jauh dari permukiman manusia, dan sedikit orang biasa yang mendekatinya."
+  },
+  "14301": {
+   "es": "Una elegante mansión construida entre escarpadas montañas subterráneas. Muchos aprovechan sus servicios, pero nadie habla de quién es su dueño ni de sus fines.",
+   "id": "Rumah besar yang anggun, dibangun di antara pegunungan bawah tanah yang curam. Banyak orang memakai layanan di sini, tetapi tak ada yang membicarakan siapa pemiliknya atau apa tujuannya."
+  },
+  "15101": {
+   "es": "Hogar de guerreros de todo tipo, se la conoce por celebrar el torneo de la Orden de Aldore. Es enorme, pero la desigualdad entre sus habitantes es extrema.",
+   "id": "Kota yang dihuni segala macam pejuang dan dikenal sebagai tempat turnamen Ordo Aldore. Meski megah, kesenjangan pendapatan penduduknya sangat besar."
+  },
+  "15102": {
+   "es": "La guarida de una mamá chocobo que vive en Paladia. Pocos humanos se fijan en este lugar, y menos aún lo visitan.",
+   "id": "Sarang induk chocobo yang tinggal di Paladia. Sedikit manusia yang menyadari tempat ini, dan lebih sedikit lagi yang mengunjunginya."
+  },
+  "15103": {
+   "es": "Un pueblo turístico entre Visectrum y Dendalio. Ha prosperado porque aquí se hacen las selecciones para la Orden de Aldore.",
+   "id": "Kota wisata di antara Visectrum dan Dendalio. Kota ini berkembang karena menjadi tempat seleksi untuk Ordo Aldore."
+  },
+  "15104": {
+   "es": "Un pueblo agrícola lleno de agua y verdor. Parece tranquilo, pero es famoso por ser el último control donde se elige a los participantes para la Orden de Aldore.",
+   "id": "Desa pertanian yang penuh air dan hijau. Meski terlihat damai, desa ini terkenal sebagai pos terakhir tempat peserta Ordo Aldore dipilih."
+  },
+  "15105": {
+   "es": "Una casa tranquila y sencilla en un bosque. Parece que aquí vivió un matrimonio, pero ahora está vacía. Alguien sigue cuidando el interior y los alrededores, así que no muestra señales de abandono.",
+   "id": "Rumah sederhana dan tenang di dalam hutan. Sepertinya dulu pasangan suami istri tinggal di sini, tetapi kini kosong. Seseorang masih merawat bagian dalam dan sekitarnya, sehingga tak ada tanda kerusakan."
+  },
+  "15201": {
+   "es": "La ciudad más próspera de todo Visectrum. Reúne la tecnología de Aldore, desde su gigantesco coliseo hasta su impresionante red de trenes.",
+   "id": "Kota paling makmur di seluruh Visectrum. Kota ini menghimpun teknologi Aldore, dari koloseum raksasa hingga sistem kereta yang mengesankan."
+  },
+  "16101": {
+   "es": "La aeronave de los Hijos de Hess, una organización dedicada a restaurar Hess. Va fuertemente armada para plantar cara a Aldore y sirve también de base de operaciones en caso de emergencia.",
+   "id": "Kapal udara milik Children of Hess, organisasi yang bertekad memulihkan Hess. Kapal ini bersenjata berat agar mampu melawan Aldore dan juga menjadi markas saat keadaan darurat."
+  },
+  "16102": {
+   "es": "La guarida de una mamá chocobo que vive en Paladia. Pocos humanos se fijan en este lugar, y menos aún lo visitan.",
+   "id": "Sarang induk chocobo yang tinggal di Paladia. Sedikit manusia yang menyadari tempat ini, dan lebih sedikit lagi yang mengunjunginya."
+  },
+  "16201": {
+   "es": "El cuartel general de los Hijos de Hess, una organización dedicada a restaurar Hess. Día y noche se discuten aquí estrategias para derrotar a Aldore, que luego se envían a los aliados de las demás regiones.",
+   "id": "Markas besar Children of Hess, organisasi yang bertekad memulihkan Hess. Siang dan malam penghuninya membahas strategi mengalahkan Aldore, lalu menyampaikannya kepada sekutu di semua wilayah lain."
+  },
+  "17101": {
+   "es": "Un pequeño pueblo de guardianes que vigilan la abominable reliquia que duerme en los glaciares. Su cultura creció sin influencia de otras naciones y fascina a muchos forasteros.",
+   "id": "Desa kecil para penjaga yang mengawasi relik mengerikan yang tertidur di dalam gletser. Budayanya tumbuh tanpa pengaruh bangsa lain, dan banyak orang luar terpikat oleh keunikannya."
+  },
+  "17102": {
+   "es": "La guarida de una mamá chocobo que vive en Paladia. Pocos humanos se fijan en este lugar, y menos aún lo visitan.",
+   "id": "Sarang induk chocobo yang tinggal di Paladia. Sedikit manusia yang menyadari tempat ini, dan lebih sedikit lagi yang mengunjunginya."
+  },
+  "17103": {
+   "es": "Un pequeño pueblo en lo alto de las montañas. Aquí se recibe con los brazos abiertos a viajeros de todo el mundo.",
+   "id": "Desa kecil di pegunungan tinggi. Pelancong dari seluruh penjuru dunia disambut dengan tangan terbuka di sini."
+  },
+  "21101": {
+   "es": "Un barrio de la famosa «Ciudad del Teatro». Antes resonaban aplausos y vítores sin fin; ahora no se oye nada. Su gente ha perdido las emociones y vive sin rumbo.",
+   "id": "Distrik di \"Kota Teater\" yang terkenal. Dulu penuh tepuk tangan dan sorak tanpa henti, kini tak terdengar suara apa pun. Penduduknya kehilangan emosi dan hidup tanpa arah."
+  },
+  "21301": {
+   "es": "Un pequeño pueblo de magos, tierra natal de Melo. Antes, los magos que vivían allí investigaban la magia juntos.",
+   "id": "Desa kecil tempat para penyihir tinggal, kampung halaman Melo. Dulu para penyihir di sana bersama-sama meneliti sihir."
+  },
+  "25101": {
+   "es": "Una zona residencial de la ciudad fortaleza de Berga. Es la tierra natal de Bruce y la única parte de Berga que no cambia sin parar.",
+   "id": "Kawasan permukiman di kota benteng Berga. Tempat ini kampung halaman Bruce dan satu-satunya bagian Berga yang tidak terus berubah."
+  },
+  "40101": {
+   "es": "Campo de entrenamiento en Rohlestan, capital de la República de Sherna. Quienes superaron las duras pruebas de ingreso entrenan aquí día tras día para luchar contra los engendros de Omega.",
+   "id": "Tempat latihan di Rohlestan, ibu kota Republik Sherna. Mereka yang lulus ujian berat untuk masuk berlatih di sini setiap hari demi melawan makhluk Omega."
+  }
+ }
+}

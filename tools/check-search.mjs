@@ -45,6 +45,8 @@ const CASES = [
   ['bahamut', 'Bahamut', 3, 'Esper'],
   ['azure pearl', 'Azure Pearl', 3, null],
   ['sephiroth', 'A Battle between 1-C SOLDIERs', 1e9, 'Event'], // a boss finds its event (after his units and gear)
+  // spaces and spelling (owner, 2026-12-31)
+  ...[['darkfina', 'Dark Fina', 1], ['dark fnia', 'Dark Fina', 1], ['ex calibur', 'Excalibur', 1], ['excaliber', 'Excalibur', 1], ['genjiglove', 'Genji Glove', 1], ['genji gluve', 'Genji Glove', 1], ['sefiroth', 'Sephiroth', 1], ['kamlanaut', "Kam'lanaut", 1], ['laswell', 'Lasswell', 1], ['drak rider', 'Dark Rider', 5], ['seabreze darkfina', 'Seabreeze Dark Fina', 1], ['lightening', 'Lightning', 1]].map(c => [...c, null]),
   ['xmas', 'Christmas Thief Xon', 12, 'Unit'], // a word that means the same (tools/unit-aliases.json words)
 ];
 for (const [q, name, n, type] of CASES) {
@@ -72,6 +74,16 @@ for (const e of pick) {
 if (missed > 15) fails.push(`own name: ${missed - 15} more`);
 const ms = (Date.now() - t0) / pick.length;
 if (ms > 60) fails.push(`one search takes ${ms.toFixed(0)} ms on average (limit 60)`);
+
+// the boxes of the list pages: the same mistakes
+{
+  const { near } = await import('../site/app/search-index.js'), { readTags, findRows, norm: n2 } = await import('../site/app/itemfx.js'), J = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
+  const units = entries.filter(e => e.type === 'Unit');
+  for (const [q, name] of [['darkfina', 'Dark Fina'], ['laswell', 'Lasswell'], ['y shtola', "Y'shtola"], ['yshtola', "Y'shtola"]]) { const l = units.filter(near(units, q, e => e.name)); if (!l.some(e => e.name === name) || l.length > 120) fails.push(`list box "${q}": ${l.length} units, ${name} ${l.some(e => e.name === name) ? 'in' : 'missing'}`); }
+  const X = readTags(J('item-tags.json')), list = Object.entries(J('items.json').rows).map(([key, r]) => ({ key, name: r[0], text: n2(`${r[0]} ${r[3]} ${r[2]}`) })), by = q => findRows(X, { q }, [], list, { key: r => r.key, text: r => r.text, name: r => r.name, pass: () => true }).shown;
+  for (const [q, name] of [['genjiglove', 'Genji Glove'], ['excaliber', 'Excalibur'], ['ex calibur', 'Excalibur'], ['genji gluve', 'Genji Glove']]) if (!by(q).some(r => r.name === name)) fails.push(`items box "${q}": no ${name}`);
+  if (by('fire resistence').length !== by('fire resistance').length) fails.push('items box "fire resistence" is not "fire resistance"');
+}
 
 // the Items page: searching by what an item does (site/app/itemfx.js, 2026-12-18). Each result is held against the item's own file
 {

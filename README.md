@@ -30,6 +30,10 @@ And it keeps track of your own account:
   your story progress (every world, area, dungeon and mission, with challenges won), the events you played and
   your lifetime records. The same import fills **My Box** with your units and vision cards and the **Team Builder**
   with your parties.
+- **Story tracker and map** (`#/account?tab=story`, `#/map`, Exvius Offline side): side quests, chests, vault strongboxes and keys, missions,
+  recipes, espers and Colosseum rounds per place, read from the save or ticked by hand. Places not reached yet show as ???;
+  showing them asks first (spoilers). `site/app/story.js`; data `tools/ffbe-story.mjs`, map pictures `tools/ffbe-maps.py`.
+  Ticking by hand is off until its box is ticked. Town texts, shops, marked maps and mission details: `tools/ffbe-story-info.mjs`.
 - **My Box** and the **Team Builder** also work by hand, with no save at all.
 
 Dataset: **11,684 items, equipment and materia** (Global + Japan-only) with exchange shops, quest rewards, crafting and published rates. Plus 1,895 units (summonable, story and event units), 780 summon banners, 360 vision cards (and 3 only Exvius Offline has), 21 espers and 102 expeditions (see below).
@@ -140,6 +144,13 @@ release since the pinned one; the GitHub workflow that opened an issue, and so s
    ("Item 882000170"). It also lists, for a person to look at: units with no way to get them, title-case names in the
    release notes that aren't in the search index, and fields or records that are new upstream and that no build step
    reads (information the site doesn't show yet).
+   Last the **sections check** (`node tools/eo-moves.mjs`, also run by `check.mjs`; full list in `tools/cache/moves-report.md`):
+   it compares the release before with the new one and lists every summon, event and shop that moved to another season or tab,
+   was renamed, got another date, is new or is gone, and every unit featured in other seasons, given another way, or no longer
+   had at all. A move is news: the build already shows it in its new place. It **fails** when the site has a summon or event in another
+   section than the release does, lacks one, or has no name for a section (a new season: add it to `SEASON` in
+   `site/app/offline.js`). `node tools/eo-moves.mjs <old> <new>` compares any two saved releases (folders in `tools/cache/offline`).
+   The pull also fetches a banner picture again when a newer pack replaced it under the same name.
    **Pictures of a new Exvius Offline release** (2026-12-21): its own units, cards, fragments and some event banners sit inside
    `.cpk` packs, which the pull does not open. When a new record lacks a picture, look for the newest `unit*_common.cpk`,
    `item*_common.cpk`, `visioncard*_common.cpk` and `native/en/sd/area/*.cpk` of the release in `tools/cache/offline/packs-index.json`,
@@ -409,6 +420,7 @@ docker run --rm -v "%CD%:/work" -w /work node:22-alpine node --max-old-space-siz
 Guides to the game's systems (chaining, damage, pots, awakening, crafting…), with a search, "Continue reading", recommended guides and category tabs; guides are also in the main search ("Handbook guides"). Each guide is a reviewed JSON file in `tools/handbook/<id>.json` (`_meta.json`: categories, recommended, start-here). `tools/ffbe-handbook.mjs` (build step "handbook", before "search") checks them (shape, site links, sources in `tools/cache/wiki/handbook-sources.json`, and every number of a wiki-based guide must appear in its sources) and writes `data/handbook.json` + `data/handbook/<id>.json`. Adding a guide: fetch its wiki pages into handbook-sources.json, write the JSON, run the step. The page is `site/app/handbook.js`.
 
 ## Character descriptions and skill icons (2026-12-23)
+- **Units no summon gave:** `tools/unit-ways.mjs` (step `ways`, after `save`) writes `ways` into the unit files: story units from `tools/unit-story.json` (by hand, quest numbers checked), event rewards from the original game's quest tables. A new story unit: add it to unit-story.json; the build says when one is missing.
 - **Descriptions:** `tools/unit-bios.mjs` (step `bios`, after `save`) writes `forms[].bio` / `bioJa` and `race` into every unit file. English from `F_TEXT_UNIT_DESCRIPTION`, Japanese from `F_UNIT_EXPLAIN_MST` (both refreshed by `eo-update.mjs`), then the wiki page's introduction. Texts known to belong to another character are listed at the top of the file.
 - **On the page:** `bioDialog()` in `units.js`, opened by the i button beside the name. Consecutive forms with the same text share a chip.
 - **Skill icons:** `skillIcon()` in `skillkey.js`, from each skill's `ic`. Limit Bursts share the game's `limit_00000.png` (F_ICON_MST 700000000, from the Japan `item1.cpk`); leader skills have none in the game data and get a general one.
@@ -537,15 +549,16 @@ Local Docker builds use the same numbers: `node tools/docker-build.mjs`.
 Android signing: the release workflow signs with the repository secrets `ANDROID_KEYSTORE_BASE64` and
 `ANDROID_KEYSTORE_PASSWORD` (key alias `ffbe-companion`). Every release must use the same key, or installed copies can't
 update. Without the secrets the APK is debug-signed. The Android project is in `android/` (a WebView serving the bundled
-site through `WebViewAssetLoader`; no internet permission). Build it yourself with `gradle -p android assembleRelease`
+site through `WebViewAssetLoader`; the internet is used only for the update check). An Android app holds at most 65,535 files, so
+the build packs `site/` into a few large ones (`packSite` in `android/app/build.gradle`) and `SitePack.java` reads them in place. Build it yourself with `gradle -p android assembleRelease`
 (Gradle 9.9.4, Android plugin 9.5.3, Android SDK 35, Java 17; raise Gradle and the plugin together).
 
 ## Security
 
 Imported saves and box files are treated as untrusted: only verified Exvius Offline exports are accepted (size and
 SHA-256 must match the export's manifest), zips are unpacked with size caps, CRC checks and zip-bomb protection, every field
-is checked, and nothing is ever run or shown as HTML. The Android app has no permissions and only shows its own bundled
-files. See [SECURITY.md](SECURITY.md).
+is checked, and nothing is ever run or shown as HTML. The Android app shows only its own bundled
+files and goes online only to look for and download its own updates. See [SECURITY.md](SECURITY.md).
 
 ## Credits and rights
 

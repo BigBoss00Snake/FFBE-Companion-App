@@ -2,6 +2,7 @@
 // data/item-tags.json, data/visioncard-tags.json (tools/ffbe-itemtags.mjs) and data/skills.json: no page, so tools/check-search.mjs can test them.
 import { KNOWN_TYPES } from './fx.js';
 import { tr, LANG } from './i18n.js';
+import { near, respell } from './search-index.js';
 
 export const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}%+]+/gu, ' ').trim();
 
@@ -68,4 +69,21 @@ export function knownTicks(X, st, groups) { if (X) for (const g of groups) if (s
 export function finder(X, st, groups) {
   const want = ticked(X, st, groups), q = String(st.q || '').trim(), test = q && X ? matcher(X, q) : null, base = want.map(t => t.id);
   return { base, on: base.length > 0 || !!q, test: (key, text) => { if (base.length) { const own = X.by.get(key); if (!own || !base.every(id => own.has(id))) return null; } if (!q) return { name: false, ids: base }; const m = test ? test(key, text) : text.includes(norm(q)) ? { name: true, ids: [] } : null; return m && { name: m.name, ids: [...new Set([...base, ...m.ids])] }; } };
+}
+// The rows of a list one search finds. As typed first; when that finds nothing, with its misspelt words put right
+// ("fire resistence"), then the names closest to it ("genjiglove", "excaliber") (owner, 2026-12-31)
+//   key, text (normalised), name: a row's; pass: the page's other filters
+const vocabs = new WeakMap();
+function vocabOf(X, list, text) {
+  let v = vocabs.get(list);
+  if (!v) { vocabs.set(list, v = new Map()); const add = s => { for (const w of s.split(' ')) if (w.length > 2) v.set(w, (v.get(w) || 0) + 1); }; list.forEach(r => add(text(r))); X?.tags.forEach(t => t.words.forEach(add)); }
+  return v;
+}
+export function findRows(X, st, groups, list, { key, text, name, pass }) {
+  const run = q => { const F = finder(X, { ...st, q }, groups), hits = new Map(); return { hits, shown: list.filter(r => { if (!pass(r)) return false; if (!F.on) return true; const m = F.test(key(r), text(r)); if (m) hits.set(r, m); return !!m; }) }; };
+  const a = run(st.q); if (a.shown.length || !norm(st.q || '')) return a;
+  const fixed = respell(st.q, vocabOf(X, list, text));
+  if (fixed !== norm(st.q)) { const b = run(fixed); if (b.shown.length) return b; }
+  const base = run(''), hit = near(list, st.q, name); base.shown = base.shown.filter(hit); base.shown.forEach(r => base.hits.set(r, { name: true, ids: base.hits.get(r)?.ids || [] }));
+  return base;
 }

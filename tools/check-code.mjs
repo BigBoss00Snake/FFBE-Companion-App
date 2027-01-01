@@ -32,10 +32,10 @@ const css = read('site/app/app.css');
 css.split('\n').forEach((l, i) => { if (/transition:\s*all\b/.test(l)) say(`site/app/app.css:${i + 1}`, 'transition: all'); });
 if (!/prefers-reduced-motion: reduce\) \{\s*\*, \*::before/.test(css)) say('site/app/app.css', 'the reduced motion rule is gone');
 
-// 5. an Android app is a zip of at most 65,535 files, about 500 of them its own: v1.2.0's first release build failed on it
-const count = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, x) => n + (x.isDirectory() ? count(path.join(d, x.name)) : 1), 0);
-const files = count(path.join(ROOT, 'site'));
-if (files > 64900) say('site', `${files} files: the Android app holds 65,535. Keep small records together (tools/groups.mjs)`);
+// 5. GitHub Pages serves a site of at most 1 GB. The number of files no longer matters: the Android app packs them (v1.3.0)
+const bytes = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, x) => n + (x.isDirectory() ? bytes(path.join(d, x.name)) : fs.statSync(path.join(d, x.name)).size), 0);
+const mb = Math.round(bytes(path.join(ROOT, 'site')) / 1e6);
+if (mb > 950) say('site', `${mb} MB: GitHub Pages holds 1,000. Move or shrink pictures (assets/units/atk and monsters/idle are the largest)`);
 
 console.log(bad.length ? bad.join('\n') + `\n${bad.length} to fix` : 'code rules: all good');
 process.exitCode = bad.length ? 1 : 0;

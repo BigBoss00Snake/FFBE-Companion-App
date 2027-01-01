@@ -2,6 +2,7 @@
 // Data: data/units.json + data/units/<id>.json, data/summons-index.json + data/summons/<key>.json
 // (built by tools/ffbe-units.mjs). Every unit and every summon has the same page (since 2026-12-12 without exceptions: Eithne
 // and her summon had hand-written ones).
+import { near } from './search-index.js';
 import { G, load, rows, h, img, rich, fmt, odds, store, asset, cmp, endless, onInput, put, unitFile, banner, swapStage, lightUp, once } from './core.js';
 import { skillHref, skillIcon } from './skillkey.js';
 import { lookPicker } from './look.js';
@@ -95,6 +96,17 @@ export function enhSection(list) {
         h('div.mats', st.needs.map(matChip), gilChip(st.gil))))))), 6, 'enhancements')));
 }
 export const bannerIndex = once(() => load('data/summons-index.json').then(ix => rows(ix)));
+
+/* ---------- units no summon gave (record "ways", tools/unit-ways.mjs): the story quest or event that gives them ---------- */
+const wayPlace = w => (w.season ? [tr(`Season ${w.season}`), ...w.path.map(x => tr(nm(x)))].join(' › ') : null);
+// a gift with no event page ("2nd Anniversary login gift") is the app's own wording: translated, not a name
+const wayTitle = w => (w.kind === 'start' ? tr('Start of the game') : w.event && !w.key && !w.quest ? tr(w.event) : nm(w.event || w.quest));
+function wayCards(u) {
+  return (u.ways || []).map(w => getCard({ tag: w.kind === 'event' ? 'Event' : 'Story', tone: w.kind === 'event' ? 'steel' : 'nv', href: w.key ? `#/event/${w.key}` : null, title: wayTitle(w),
+    art: plateArt(u.icon ? img(u.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, nm(u.name)),
+    meta: wayPlace(w), pills: [w.kind === 'story' ? pill('Clear this quest', 'gold') : null],
+    extra: [w.event && w.quest && w.quest !== w.event ? h('p.get-m', 'Quest: ', h('span', nm(w.quest))) : null, w.mission ? h('p.get-m', 'Mission: ', h('span', nm(w.mission))) : null, w.then ? h('p.get-m', w.then) : null, ...w.notes.map(x => h('p.basis', x))] }));
+}
 
 /* ---------- rates by date: the wiki's summon history (game.json summon.eras) ---------- */
 export function rateFor(date, rarity) {
@@ -380,12 +392,12 @@ export async function unitsView(_, params) {
     return vals.map(([v]) => [v, v, ['element', 'imbue', 'imperil'].includes(key) ? elIcon(v) : null]);
   };
   const origins = Object.entries(cnt('origin')).sort((a, b) => b[1] - a[1]).map(([r]) => r);
-  const HAS = { banner: 'Has a release banner', limited: 'Time-limited', none: 'No dated release' };
+  const HAS = { banner: 'Has a release date', limited: 'Time-limited', none: 'No dated release' };
   const apply = () => {
-    const q = st.q.trim().toLowerCase();
+    const hit = near(list, st.q, u => `${u.find} ${both(u.name)}`, u => both(u.name));
     shown = list.filter(u => (!st.rarity || u.rarity === st.rarity) && (!st.role || u.role === st.role || u.tags.includes(st.role)) && (!st.server || u.server === st.server)
       && (!st.origin || u.origin === st.origin) && (!st.has || (st.has === 'banner' ? u.released || u.releasedJp : st.has === 'limited' ? u.limited : !u.released && !u.releasedJp))
-      && (!off || !st.eo || eoOf(u.id) === st.eo) && KIT_KEYS.every(k => !st[k] || kitHas(u, k, st[k])) && (!q || u.find.includes(q)))
+      && (!off || !st.eo || eoOf(u.id) === st.eo) && KIT_KEYS.every(k => !st[k] || kitHas(u, k, st[k])) && hit(u))
       .sort(SORTS[st.sort]?.[1] || SORTS.new[1]);
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} units`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
@@ -649,7 +661,11 @@ export async function unitView(id, q = new URLSearchParams()) {
       boxButton('unit', { id, name: u.name, icon: u.icon, rarity: u.rarity, maxRarity: u.maxRarity })),
     favButton('unit', id, u.name));
 
-  const answers = h('div.answers', null,
+  const way = u.ways?.[0], story = way && way.kind !== 'event';
+  const answers = way && !first ? h('div.answers', null,
+    quick('How to get it', way.key ? h('a', { href: `#/event/${way.key}` }, wayTitle(way)) : wayTitle(way), wayPlace(way) || 'Event reward'),
+    quick('Summons', story ? 'Never in a summon' : 'None recorded', story ? 'the story gives it' : 'an event gave it'),
+    quick('Time-limited', story ? 'No' : 'Yes', story ? 'part of the main story' : 'given during its event')) : h('div.answers', null,
     first ? quick('Release banner', h('a', { href: `#/banner/${first.key}` }, first.row?.name || 'Featured summon'), `${srv(first.server)} · ${fmt.date(first.date, true)}`) : quick('Release banner', 'Not recorded', u.acquisition || 'In the general summon pool'),
     quick('Rate per pull', p ? h('b.big', fmt.pct(p)) : 'Not published', first ? (p ? `featured ${u.rarity}` : first.r.era?.note || 'for that era') : null),
     p ? quick(`One ${s.multi.label}`, h('b.big', `≈${fmt.pct(odds.atLeastOne(p, s.multi.pulls))}`), `${fmt.num(s.multi.cost)} ${cfg().currency.premium.name}`) : null,
@@ -674,12 +690,14 @@ export async function unitView(id, q = new URLSearchParams()) {
   // 201000527 beside 201000505, or a Japan-only id of a Global unit). The other record has the banners and shops,
   // so each is a card to it, with no claim about how this record was handed out.
   const versionCards = !getRows.length ? (u.related || []).map(rid => byId.get(rid)).filter(Boolean).map(r => getCard({
-    tag: 'Same unit', tone: 'steel', href: `#/unit/${r.id}`, title: r.name,
-    art: plateArt(r.icon ? img(r.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, r.name), badges: [srvPill(r.server)],
+    tag: 'Same unit', tone: 'steel', href: `#/unit/${r.id}`, title: nm(r.name),
+    art: plateArt(r.icon ? img(r.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, nm(r.name)), badges: [srvPill(r.server)],
     meta: `Another record of ${r.name} in the game data, with no summon or shop of its own: that page has them.` })) : [];
+  const wayList = wayCards(u);
   const howTo = section('get', 'How to get', 'nv',
-    why(u.banners.length ? 'Release and featured banners from the wiki\'s Update Schedule, with the rates the game used at that date, then any shop that offered the unit.' : `No dated release banner is recorded. ${u.acquisition ? `Acquisition: ${u.acquisition}.` : ''} Launch units and NV versions of older units sat in the general summon pool.`),
-    getRows.length ? h('ul.gets', getRows) : versionCards.length ? h('ul.gets', versionCards) : null,
+    why(wayList.length ? (story ? 'This unit comes from the main story, not from summons.' : 'This unit was given out by an event.') : u.banners.length ? 'Release and featured banners from the wiki\'s Update Schedule, with the rates the game used at that date, then any shop that offered the unit.' : /^reward units/i.test(u.acquisition || '') ? (u.shops.length ? 'This is a reward unit: no summon featured it. How it was first given is not on record; these shops sold it.' : 'This is a reward unit: no summon featured it. How it was given is not on record.') : `No dated release banner is recorded. ${u.acquisition ? `Acquisition: ${u.acquisition}.` : ''} Launch units and NV versions of older units sat in the general summon pool.`),
+    wayList.length ? h('ul.gets', wayList) : null,
+    getRows.length ? h('ul.gets', getRows) : wayList.length ? null : versionCards.length ? h('ul.gets', versionCards) : null,
     u.related?.length && !versionCards.length ? h('p.ab-t', 'Same name, other version: ', u.related.map((rid, i) => [i ? ', ' : '', h('a', { href: `#/unit/${rid}` }, `${u.name} (other version)`)])) : null);
 
   const oddsSec = p ? section('odds', 'Summon odds', 'gold', why(`At ${fmt.pct(p)} per pull on its ${srv(first.server)} release banner.`), oddsCalc(p, u.name)) : null;
@@ -710,21 +728,26 @@ export async function unitView(id, q = new URLSearchParams()) {
   const trust = u.trust.length ? section('trust', 'Trust rewards', 'green',
     h('ul.xlist', u.trust.map(t => h('li.xrow', t.key ? h('a.ilink', { href: `#/item/${t.key}` }, itemIcon(t, 28), h('span', nm(t.name))) : h('span', nm(t.name)), h('span.xprice', t.kind))))) : null;
   const vcOf = u.awaken.some(a => a.gives) ? await load('data/visioncards.json') : null; // the vision card an EX step gives
+  // one line a step: the card, then the materia, tickets or recipe (tools/unit-ex.mjs)
+  const stepGives = a => {
+    const l = [...(a.gives || []).filter(c => vcOf?.rows[c]).map(c => h('a', { href: `#/vc/${c}` }, nm(vcOf.rows[c][0]))), ...(a.rewards || []).map(r => h('span', h('a', { href: `#/item/${r.key}` }, nm(r.name)), r.n > 1 ? ` ×${r.n}` : null))];
+    return l.length ? h('p.fine', h('b', 'Gives: '), l.map((x, i) => [i ? ' · ' : null, x])) : null;
+  };
   const awaken = u.awaken.length ? section('awaken', 'Awakening', 'cyan',
     h('ol.steps', u.awaken.map(a => h('li.step',
       h('div.step-to', h('span', a.from), h('span.arrow', '↓'), h('span', a.to)),
       h('div.mats', a.needs.map(n => n.key ? h('a.mat.link', { href: `#/item/${n.key}` }, itemIcon(n, 32), h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', nm(n.name))) : h('span.mat', h('span.mat-n', `×${fmt.num(n.n)}`), h('span.mat-t', nm(n.name)))),
         a.gil ? h('span.mat', img(cfg().currency.soft.icon, '', { w: 26, h: 26 }), h('span.mat-n', fmt.compact(a.gil)), h('span.mat-t', cfg().currency.soft.name)) : null),
-      (a.gives || []).filter(c => vcOf?.rows[c]).map(c => h('p.fine', h('b', 'Gives: '), h('a', { href: `#/vc/${c}` }, nm(vcOf.rows[c][0])))))))) : null;
+      stepGives(a))))) : null;
   const equip = u.equip.length ? section('equip', 'Equipment', 'steel', h('div.kt-chips', u.equip.map(e => kitLink('equip', e))),
     h('p.fine', 'Tap a type for every unit that can equip it.')) : null;
 
   // the Exvius Offline side: How to get, and odds only for a unit its banners feature (the bar had a dead Odds link otherwise)
   const ways = eo ? (u.from || []).map(x => ['Event', x.name, x.how.join(' · ')]) : null; // how the offline app gives out its own units
-  const eoSec = off ? h('div', await O.unitSection(id, u.name, ways)) : null, hasEo = x => eoSec?.querySelector(`#${x}`);
+  const eoSec = off ? h('div', await O.unitSection(id, u.name, ways, story ? wayCards(u) : [])) : null, hasEo = x => eoSec?.querySelector(`#${x}`);
   const nav = [...(eoSec ? [hasEo('eo-get') ? ['eo-get', 'How to get'] : null, hasEo('eo-odds') ? ['eo-odds', 'Odds'] : null] : [['get', 'How to get'], p ? ['odds', 'Odds'] : null]), tags ? ['tags', 'Tags'] : null, ['abilities', 'Abilities'], formSec ? ['form', 'Form'] : null, enh ? ['enhance', 'Enhance'] : null, latent ? ['latent', 'Latent'] : null, stats ? ['stats', 'Stats'] : null, trust ? ['trust', 'Trust'] : null, awaken ? ['awaken', 'Awaken'] : null, ['sources', 'Sources']].filter(Boolean);
   return h('div.page.entity',
-    archiveNote(), hero, off ? await O.unitQuick(id, ways) : answers, jumpBar(nav),
+    archiveNote(), hero, off ? (story && answers.childElementCount && !(await O.offlineReach()).pool.has(id) ? answers : await O.unitQuick(id, ways)) : answers, jumpBar(nav),
     h('div.cols', h('div.col-main', eoSec ? [...eoSec.childNodes] : null, off ? null : howTo, off ? null : oddsSec, tags, abilities, enh, latent), sideCol(formSec, stats, trust, awaken, equip)),
     h('div.cols-end', sourcesBlock(u.sources, eo ? 'From the fan project Exvius Offline by Elvlin: its own numbers. Abilities shared with the original game\'s units are worded from the game data.' : 'Abilities, stats and materials come from the game data; release dates from the wiki\'s Update Schedule; rates from the wiki\'s summon history.')));
 }
@@ -761,9 +784,9 @@ export async function bannersView() {
   const years = [...new Set(list.map(b => b.date.slice(0, 4)))].sort().reverse();
   const artOf = b => artMap[b.id]?.art || b.art || null;
   const apply = () => {
-    const q = st.q.trim().toLowerCase();
+    const hit = near(list, st.q, b => both(b.name));
     shown = list.filter(b => b.units && (!st.server || b.server === st.server) && (!st.year || b.date.startsWith(st.year)) && (!st.rar || b.rarities.split(',').includes(st.rar))
-      && (!st.art || !!artOf(b) === (st.art === 'yes')) && (!q || both(b.name).includes(q)))
+      && (!st.art || !!artOf(b) === (st.art === 'yes')) && hit(b))
       .sort((a, b) => cmp(b.date, a.date) || cmp(a.server, b.server));
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.textContent = `${fmt.num(shown.length)} featured summons`;

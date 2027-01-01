@@ -1252,3 +1252,76 @@ A player's report on The Ambitious Engineer and the Darkening Cloud, Wave 2. Che
 - [ ] Not known: how that HP scale is stored.
 - [x] **First release build failed:** the APK step stopped after 67,972 site files. An Android app is a zip of at most 65,535 files. Bestiary and fight records now sit together in 64 files each (`tools/groups.mjs`, `groupFile` in i18n-key.js, `grouped` in template.js): 64,105 files. `check-code.mjs` stops at 64,900.
 - [ ] **Before much more data:** about 800 files of room are left. Next to group: team-events, battles, or items (11,699 files).
+
+**Released: v1.2.0 (build 21), 2026-12-24**, at the owner's request: repo commit b81329461, tag v1.2.0. Third try: the first failed on the file limit, the second stopped after 17 seconds for an unknown reason and passed unchanged after. The tag was moved twice before any release existed.
+
+## Phase 113: how to get story units and event reward units (2026-12-31, not released)
+- [x] **Asked for:** story units (Rain, Lid …) say which season and mission gives them.
+- [x] **Story units (9):** Rain, Lasswell, Fina, Lid, Nichol, Jake, Sakura, Blue Mage Fina, Runda: season, place, quest and what to do after it. By hand in `tools/unit-story.json` from the wiki; the new step `ways` (`tools/unit-ways.mjs`, after `save`) checks each quest number against campaign.json and against the story rewards Exvius Offline gives, and stops the build when they differ or when a new story unit is missing here.
+- [x] **Event reward units (21):** the event, and the quest where the original game's quest tables name the unit (`UNIT` rewards in datamine missions.json); 5 by hand from the wiki.
+- [x] **Fixed on the way:** six story units were listed as "featured" in summons because the Update Schedule names them. Now they are under "also released that day", and keep their release dates.
+- [x] Both sides, EN/JA/ID/ES. Test: `tools/ui-tests/unit-ways.py` (desktop and phone).
+- [ ] No source found: Wing of Destiny Sterne, Lord of Light, Beast King Crocodine, Lovely Katy, Radiant Smile Addison Rae, Blade Breaker Esther, and Japan units without a dated banner.
+
+## Phase 114: search that forgives, and more missing information (2026-12-31, not released)
+- [x] **Asked for:** a search "like Google": misspelt names and wrong or missing spaces still find the unit or item. And keep looking for missing information.
+- [x] **Search** (`search-index.js`): names are compared without their spaces, with the fewest mistakes first (Myers' bit-vector distance, neighbours swapped count as one). Allowed: 0 up to 3 letters, 1 to 7, 2 to 13, then 3. Same-sound spellings (ph/f, ck/k, x/ks) cost half. When 8 results match as typed, no guesses are added. Rules taken from Algolia's and Meilisearch's documentation; no library added.
+- [x] **Every list box** uses the same matching (`near`, and `findRows` for the pages searched by effect, which also puts misspelt words right: "fire resistence").
+- [x] **Measured** with `node tools/search-bench.mjs` (names spoiled nine ways): right name in the first 5 went from 54% to 98-99%; about 30 ms a search. `check-search.mjs` has 12 fixed misspellings and the list boxes; `tools/ui-tests/search-typos.py` types them in the browser.
+- [x] **Units:** 22 more name their event or gift (`tools/unit-story.json`); 78 got a release date from the Update Schedule (`tools/unit-dates.json`).
+- [x] **EX awakenings:** what each step gives, 290 units (`tools/ex-rewards.json`, step `ex` = `tools/unit-ex.mjs`): 532 vision cards (522 confirmed by the game data) and 74 items. The items name the unit back.
+- [x] **Shops:** 13 Obnixus Drop shops, 231 offers, from the wiki (`tools/wiki-shops.json`).
+- [ ] No source found: 17 pieces of gear and 7 materia on Global (`flags` empty in items.json), 537 items not looked at yet; how Lovely Katy, Lord of Light, Beast King Crocodine, Wing of Destiny Sterne, Radiant Smile Addison Rae and Blade Breaker Esther were given (dates known, except Esther).
+
+## Phase 115: what a new release moved, and more missing information (2026-12-31, not released)
+- [x] **Asked for:** on a new Exvius Offline release, check that event banners, summon banners and units are still in the same season, or were moved.
+- [x] **`tools/eo-moves.mjs`** compares two releases (summons, events, shops, units) and the site with the release; runs in `check.mjs`, so after every `build.mjs new`. The pin file keeps the release before (`previous`). Tried on all five saved releases and with planted faults.
+- [x] **Found:** v0.2.11 to v0.2.13 moved nothing. v0.1.93 to v0.2.6 moved 2 summons (Season 4 to Collab) and 4 events to another tab. All 1,080 summons and 1,039 events stand where the release has them.
+- [x] **57 old banner pictures replaced:** a later data pack had a new picture under the same name, and the pull kept the first. It now takes the newest and notices replacements (`tools/cache/offline/art-sizes.json`).
+- [x] **Units:** Lovely Katy, Lord of Light, Beast King Crocodine and Radiant Smile Addison Rae: how they were given (wiki, Square Enix, Pocket Gamer, QooApp).
+- [x] **Items:** 150 more have a source. The wiki lookup missed names with [ ] (the wiki writes ( )); the numbered vault keys (`tools/item-ways.json`); gifts named under a gear page's data block. And unit prisms: a spare 5★ copy.
+- [ ] No source found: Wing of Destiny Sterne, Blade Breaker Esther; Rusted Sword, Red Wing, Shiranui, Whale Whisker, Gambanteinn, Hawkeye, Sitting Moogle, Alterdragon Crown and Uniform (no wiki page: likely never released), 7 materia, "20% Featured" tickets, old crafting materials.
+- [x] **Languages:** the new lines and 25 wiki headings on item pages (Purchase, Dropped from, Trust Master reward of ...) in JA/ID/ES.
+- [x] **Unit names on cards are names:** the unit Lightning was translated as the element (雷, Petir, Rayo) on trust, awakening, conversion and event cards; seven places now use `nm()`. On phones a unit card no longer cuts the name in its picture box.
+- [x] **Tested:** all data checks, 308 page openings (computer and phone), unit-ways.py (four languages), search-typos.py (Chromium, Firefox), picture boxes at 360, 390 and 1536 px.
+
+## Phase 116: story tracker and story map (2026-12-31, not released)
+- [x] **Asked for:** in Account > Story, every side quest (done, in progress, to do), chest and key per place, and an interactive map that opens up with the story, with a spoiler option behind a warning. Chosen when asked: also missions and challenges, strongboxes, recipes and espers, towns and Colosseum; what to do next, search and filters, walkthroughs, ticking by hand; unreached places as ???; the game's own maps.
+- [x] **Data** (`tools/ffbe-story.mjs`, step `story`): 270 side quests, 1,114 chests, 86 strongboxes, 19 espers, 75 Colosseum rounds, and the switch that opens each place, mission and quest. The save keeps switches (`progress.switches`), so what is open, opened or done comes from there.
+- [x] **Checked with a real save:** every cleared mission and dungeon counts as open, all 82 credited chests and 50 quest steps are in the tables. Chest counts match the wiki in 42 of 58 places it lists; the rest differ by quest spots the wiki counts, or a second exploration.
+- [x] **Left out on purpose:** chest records numbered after battle missions (never placed on a map; they had hidden three real Latius Woods chests), the unfinished Crest quest and its chests, and strongboxes without a switch.
+- [x] **Maps** (`tools/ffbe-maps.py`): 107 pictures, 32 MB, at most 2000 px. The 7 Story Events areas have none in the packs, so they are a list.
+- [x] **New release:** `eo-update.mjs pull` fetches the story tables; `ffbe-story.mjs build` names maps without a picture and lists their tiles in `tiles.txt`. The pull part has not run against a real new release yet.
+- [ ] Quest texts are English and Japanese (the game's); walkthroughs and hiding places are the wiki's, English only. 13 places whose chests the wiki lists have no chest record tied to them (Maranda Coast, Timber Tracks, Argus Plains, Tooke Town ...).
+- [x] **Tests:** `tools/ui-tests/story.py <pc|phone> [firefox] [ja|id|es]` (needs a save copy in `tools/cache/save-sample/`, never committed).
+- [x] **Tested:** full rebuild from the `story` step, all data checks, 316 page openings, tracker and map on both sizes, in Chromium and Firefox and in four languages; drag, wheel, pinch, keyboard and Back (`tools/ui-tests/story-map.py`). Found and fixed there: Enter did nothing after a drag, and Back left the map instead of going up a level.
+- [ ] Before a release: `check.mjs tabs`, the Android build.
+
+## Phase 117: ticking off by default, and what there is to know about places and missions (2026-12-31, not released)
+- [x] **Asked for:** try the new save; a box that has to be ticked before anything can be marked as done (taps meant to read more changed the state); information on towns, from the wiki.
+- [x] **New save (31 December):** every cleared mission and dungeon counts as open. It showed one chest that was missing (Earth Key #20, Zadehl Westersands); records numbered after an exploration now count. The 12 other chests it has that are not listed are from an event exploration.
+- [x] **Ticking** is off until "Let me tick things off by hand" is on (`story.edit`). Until then a tap on a quest or mission opens it, and a tap on a chest opens its item.
+- [x] **Towns:** the game's own description (English, Japanese; Spanish and Indonesian in `tools/town-texts.json`), what opens it, shops with their stock and prices (52 towns), 188 marked wiki maps (chests, side quests, enemies). A chest names its number on the map; silver chests have the blue numbers.
+- [x] **Missions:** energy, battles, challenges with their rewards (3,843), and bosses, enemies and drops where the wiki has them (1,830).
+- [x] **Challenges in four languages:** Japanese from the Japanese game, only when its sentence asks the same (the versions differ in some missions); Spanish and Indonesian from sentence rules in `tools/ffbe-story-info.mjs`.
+- [x] **Files:** `ffbe-story-info.mjs wiki` (pages, pictures) → `build names` → `ffbe-maps.py wiki` → `build` (step `story-info`). The site has about 64,400 files of the 64,900 allowed for the Android app.
+- [x] **Tested:** `tools/ui-tests/story-info.py` (imports a save zip as a reader would) on both sizes, in Chromium and Firefox and in four languages; tracker, map and search tests; 316 page openings; full rebuild from the `story` step.
+
+## Phase 118: enemies in every mission, and more missing information (2026-12-31, not released)
+- [x] **Asked for:** keep looking for the remaining missing information.
+- [x] **Missions:** enemies known in 3,681 of 3,843 (before 1,830, wiki only). `eo-detail.mjs` writes every quest's fight to `tools/cache/offline/mission-foes.json`; `ffbe-story-info.mjs` lists those first, then who only the wiki names. Compared on 1,829 missions both have: 1,623 agree fully, 194 in part, 12 not at all. Bosses show level, HP and weaknesses; what can only be stolen has its own line.
+- [x] **Vault:** the 21 Sectored Circles (Madam's Manor) say where each is found or who gives it (`tools/item-ways.json`, `slates`). No strongbox is without a key place any more.
+- [x] **Units:** Wing of Destiny Sterne (Crest Pass, April 2024) and Blade Breaker Esther (Crest Pass, August 2024), from the game's own account.
+- [x] **Items:** 27 more sources, found by searching the wiki for each of the 407 names without one: 14 enhancement materials, Master's Crowns, fragments, and Shiranui, Whale Whisker and Hawkeye, whose pages have another name (Phase 115 wrongly took them for unreleased).
+- [x] **Side quests:** 13 more walkthroughs (`tools/quest-guides.json`): The Legendary Raven and its four parts, Ayaka's and Goken's quests, the moogle apprentices.
+- [x] **Colosseum:** all 75 rounds list their enemies and boss (`colosseum_encounters.json`, now in the files pulled for each release). All 75 bosses are the ones the wiki's table names.
+- [x] **Tested:** full rebuild, 316 page openings, story-info.py (both sizes, Chromium and Firefox, four languages; now also enemies, drops and Colosseum), story.py, story-map.py, unit-ways.py, search, links, code and language checks.
+- [ ] **No source found:** Barbariccia Fragment, and how the units Reberta (JP) and Madam are obtained; 162 late story missions without enemies in any table; 24 side quests without a walkthrough; Dark Visions, Monthly Fragment Select and "20% Featured" tickets; old crafting materials; 7 materia (Relax, Evasiveness - Small, Great Earplugs, Dual Wield+, Battler, EXP +25%, Offensive Defense); Rusted Sword, Red Wing, Gambanteinn, Sitting Moogle, Alterdragon Crown and Uniform.
+
+## Phase 119: v1.3.0, the Android app packs its files (2026-12-31, not released)
+- [x] **Asked for:** prepare 1.3.0 and push; first, what to do about the Android app's size. The owner chose the packed file.
+- [x] **Why:** the site has 64,404 files and an Android app holds 65,535. `packSite` (android/app/build.gradle) writes them into packs of up to 256 MB with an index, and `SitePack.java` reads them in place. 109 files in the app, 691 MB. Same web address, so saved data stays.
+- [x] **Checked:** every one of the 64,403 files read out of the built app equals the site, byte for byte (sw.js is left out on purpose); lint: only SetJavaScriptEnabled.
+- [x] `check-code.mjs` now watches the site's size (GitHub Pages holds 1 GB; about 846 MB used), not the number of files.
+- [x] Story tests read the version from site/version.json: the What's new window covered the page after the number rose.
+- [ ] **Before the push:** the owner tries `../Android test app/FFBE-TEST-1.3.0.apk` ("FFBE TEST", installs beside the real one).

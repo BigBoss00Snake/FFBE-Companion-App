@@ -16,7 +16,7 @@
 //   docker run --rm -v "%CD%:/work" -w /work node:22-alpine sh -c "apk add --no-cache python3 libwebp-tools >/dev/null && node tools/eo-update.mjs pull"
 // Exvius Offline data and files are used from the FFBE Offline repo, with the permission of its author (Elvlin).
 import fs from 'node:fs/promises';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
@@ -84,7 +84,7 @@ async function cmdCheck() {
     `[Exvius Offline ${rel.tag}](https://github.com/${pin.repo}/releases/tag/${rel.tag}) was released on ${rel.date}. This site is built from ${pin.version} (${pin.date}).`,
     '', '**To update** (on the PC with the project folder, after a backup of `site/games/ffbe/data` and `assets/offline`):', '',
     '```', 'node tools/build.mjs new', 'node tools/check.mjs pages', 'node tools/check.mjs accept', '```',
-    '', 'The first fetches the release, builds everything and lists what is new and what it lacks; the second opens the new pages; the third marks them as known (README, Adding new content).',
+    '', 'The first fetches the release, builds everything and lists what is new, what it lacks, and which summons, events and units moved to another season; the second opens the new pages; the third marks them as known (README, Adding new content).',
     '', '<details><summary>Release notes</summary>', '', rel.notes.slice(0, 60000), '', '</details>'].join('\n'));
   log(`newer release: ${rel.tag} (${rel.commit.slice(0, 7)}, ${rel.date}); pinned ${pin.version} (${pin.commit.slice(0, 7)}, ${pin.date})`);
   // the notes of EVERY release since the pinned one, not just the newest (2026-12-17)
@@ -135,7 +135,8 @@ async function cmdPull(tag) {
 
   // 2. the new pin (the build tools read it from here on)
   const latest = await readJson(path.join(newDir, 'data__latest.json'));
-  const next = { ...pin, commit: rel.commit, version: rel.tag, date: rel.date, dataRevision: latest.revision, unitTable: `F_UNIT_MST-r${latest.revision}.ndjson` };
+  const next = { ...pin, commit: rel.commit, version: rel.tag, date: rel.date, dataRevision: latest.revision, unitTable: `F_UNIT_MST-r${latest.revision}.ndjson`,
+    ...(rel.commit !== pin.commit ? { previous: { commit: pin.commit, version: pin.version } } : {}) }; // the release before: tools/eo-moves.mjs compares the two
   await fs.writeFile(PIN_FILE, JSON.stringify(next, null, 2) + '\n');
   log(`pin: ${next.version}, data revision ${next.dataRevision}`);
 
@@ -166,6 +167,13 @@ async function cmdPull(tag) {
     const p = newest(`static/mst_decoded/${t}`), out = path.join(OFF, 'packs', t);
     if (p && (sources[t] !== p.url || !existsSync(out))) { run('python3', ['-I', 'tools/remote-zip.py', 'get', p.url, `static/mst_decoded/${t}`, out]); sources[t] = p.url; }
   }
+  // the story tracker and map: quests, places, switches, strongboxes (tools/ffbe-story.mjs reads its own copies)
+  run('node', ['tools/ffbe-story.mjs', 'list']);
+  for (const member of readFileSync(path.join(OFF, 'story', 'list.txt'), 'utf8').split('\n').filter(Boolean)) {
+    const t = member.split('/').pop(), p = newest(member), out = path.join(OFF, 'story', t);
+    if (!p) { log(`story table ${t}: in no pack, kept`); continue; }
+    if (sources[`story/${t}`] !== p.url || !existsSync(out)) { run('python3', ['-I', 'tools/remote-zip.py', 'get', p.url, member, out]); sources[`story/${t}`] = p.url; }
+  }
   const unitPack = newest('static/mst_decoded/F_UNIT_MST.ndjson');
   const unitOut = path.join(OFF, 'packs', next.unitTable);
   if (unitPack && !existsSync(unitOut)) run('python3', ['-I', 'tools/remote-zip.py', 'get', unitPack.url, 'static/mst_decoded/F_UNIT_MST.ndjson', unitOut]);
@@ -181,7 +189,8 @@ async function cmdPull(tag) {
 // page of ours. Each event's file is the one the offline app's own archive names (event_<area>.png, jp_event_<area>_en.png,
 // spd_<date>_bn_list_*.png ...), looked up by file name across all packs.
 async function fetchArt(pin, dir, packs, packsIndex) {
-  const byBase = new Map();
+  const byBase = new Map(), sizes = new Map(); // member -> its size in each pack that holds it, oldest pack first
+  for (const p of packs) for (const e of p.entries) if (/\.(png|jpe?g)$/i.test(e.name)) { if (!sizes.has(e.name)) sizes.set(e.name, []); sizes.get(e.name).push(e.usize); }
   for (const p of packs) for (const e of p.entries) { const b = e.name.split('/').pop().toLowerCase(); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(e.name); }
   const pick = (base, prefer) => { const c = byBase.get(String(base).toLowerCase()) || []; return c.find(n => n.includes(prefer)) || c[0] || null; };
   const index = await readJson(path.join(dir, 'source__server__summon__index.json'));
@@ -189,6 +198,12 @@ async function fetchArt(pin, dir, packs, packsIndex) {
   const repoArt = new Set(readdirSync(ASSETS));
   const haveS = new Set(existsSync(path.join(ASSETS, 'summons')) ? readdirSync(path.join(ASSETS, 'summons')) : []);
   const haveE = new Set(existsSync(path.join(ASSETS, 'events')) ? readdirSync(path.join(ASSETS, 'events')) : []);
+  // a later pack can bring another picture under the same name (57 summon banners until 2026-12-31): the size of the file each stored
+  // picture came from is kept, and when the newest pack's differs, the picture is fetched again
+  const sizeFile = path.join(OFF, 'art-sizes.json'), had = existsSync(sizeFile) ? await readJson(sizeFile) : {};
+  const stale = (m, name, sub) => { const s = sizes.get(m), t = path.join(OFF, `${sub === 'summons' ? 'summon' : 'event'}-banners`, m.split('/').pop()); return !!s && (had[`${sub}/${name}`] ?? (existsSync(t) ? statSync(t).size : s[0])) !== s.at(-1); };
+  const webpOf = a => a.split('/').pop().replace(/\.(png|jpe?g)$/i, '.webp');
+  const oldS = [...new Set(index.banners.map(b => b.art?.banner).filter(a => a && haveS.has(webpOf(a))))].map(a => pick(a, 'static_banner/gacha/main')).filter(m => m && stale(m, webpOf(m), 'summons'));
   const wantS = [...new Set(index.banners.map(b => b.art?.banner).filter(a => a && !repoArt.has(a) && !repoArt.has(a.replace(/\.(png|jpe?g)$/i, '.webp')) && !haveS.has(a.replace(/\.(png|jpe?g)$/i, '.webp'))))]
     .map(a => pick(a, 'static_banner/gacha/main')).filter(Boolean);
   // only events with no page of ours use this art (same matching as ffbe-offline.mjs build); the rest show the wiki banner
@@ -196,23 +211,29 @@ async function fetchArt(pin, dir, packs, packsIndex) {
   const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 90);
   const ownPage = e => { const s = slug(e.name || e.banner_title || ''); return evKeys.has(s) || evKeys.has(`${s}--jp`); };
   // [member in the packs, the name the site stores it under]: events are stored as event_<area>.webp whatever the source is called
-  const wantE = (archive.events || []).filter(e => !ownPage(e) && e.area != null && !haveE.has(`event_${e.area}.webp`))
-    .map(e => [pick(e.filename || `event_${e.area}.png`, 'native/en/sd/area') || pick(`event_${e.area}.png`, 'native/en/sd/area'), `event_${e.area}.webp`]).filter(x => x[0]);
-  const wantS2 = wantS.map(m => [m, m.split('/').pop().replace(/\.(png|jpe?g)$/i, '.webp')]);
+  const wantE = (archive.events || []).filter(e => !ownPage(e) && e.area != null)
+    .map(e => [pick(e.filename || `event_${e.area}.png`, 'native/en/sd/area') || pick(`event_${e.area}.png`, 'native/en/sd/area'), `event_${e.area}.webp`]).filter(x => x[0] && (!haveE.has(x[1]) || stale(...x, 'events')));
+  const wantS2 = [...wantS, ...oldS].map(m => [m, m.split('/').pop().replace(/\.(png|jpe?g)$/i, '.webp')]);
+  const boxFile = path.join(ROOT, 'site', 'games', 'ffbe', 'data', 'art-box.json'), box = existsSync(boxFile) ? await readJson(boxFile) : {};
   for (const [kind, pairs, sub] of [['summon', wantS2, 'summons'], ['event', wantE, 'events']]) {
     const want = [...new Set(pairs.map(p => p[0]))];
-    if (!pairs.length) { log(`${kind} banners: none missing`); continue; }
+    if (!pairs.length) { log(`${kind} banners: none missing or replaced`); continue; }
     const list = path.join(OFF, `${kind}-banners.txt`), tmp = path.join(OFF, `${kind}-banners`);
     await fs.writeFile(list, want.join('\n') + '\n');
-    run('python3', ['-I', 'tools/remote-zip.py', 'getmany', packsIndex, list, tmp]);
-    let n = 0;
+    for (const m of want) rmSync(path.join(tmp, m.split('/').pop()), { force: true }); // an older pack's copy would be kept
+    run('python3', ['-I', 'tools/remote-zip.py', 'getmany', packsIndex, list, tmp, 'newest']);
+    let n = 0, again = 0;
     await fs.mkdir(path.join(ASSETS, sub), { recursive: true });
     for (const [m, name] of pairs) {
       const src = path.join(tmp, m.split('/').pop()), out = path.join(ASSETS, sub, name);
-      if (!existsSync(src) || existsSync(out)) continue;
-      execFileSync('cwebp', ['-quiet', '-q', '82', src, '-o', out]); n++;
+      if (!existsSync(src)) continue;
+      if (existsSync(out)) { again++; delete box.files?.[`offline/${sub}`]?.[name.replace(/\.webp$/, '')]; } else n++; // measured again by build.mjs
+      execFileSync('cwebp', ['-quiet', '-q', '82', src, '-o', out]);
+      had[`${sub}/${name}`] = statSync(src).size;
     }
-    log(`${kind} banners: ${n} new of ${pairs.length} missing`);
+    if (again) await fs.writeFile(boxFile, JSON.stringify(box));
+    await fs.writeFile(sizeFile, JSON.stringify(had));
+    log(`${kind} banners: ${n} new and ${again} replaced, of ${pairs.length} wanted`);
   }
 }
 

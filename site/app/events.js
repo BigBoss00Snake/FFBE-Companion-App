@@ -1,5 +1,6 @@
 // events.js: event banners (Global + Japan) and exchange shops, both linked to the items they give.
 // Data: data/events-index.json + data/events/<key>.json, data/shops.json (built by tools/ffbe-items.mjs).
+import { near } from './search-index.js';
 import { groupFile } from './i18n-key.js';
 import { G, load, rows, h, img, fmt, store, cmp, endless, onInput, banner, once } from './core.js';
 import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, notFound, filterSheet, getCard, plateArt } from './views.js';
@@ -94,9 +95,9 @@ export async function eventsView() {
   const years = [...new Set(list.map(e => e.start.slice(0, 4)).filter(Boolean))].sort().reverse();
 
   const apply = () => {
-    const q = st.q.trim().toLowerCase();
+    const hit = near(list, st.q, e => both(e.title));
     shown = list.filter(e => (!st.server || e.servers.split(',').includes(st.server)) && (!st.type || e.type === st.type)
-      && (!st.year || e.start.startsWith(st.year)) && (!st.has || e.kinds.split(',').includes(st.has)) && (!q || both(e.title).includes(q)))
+      && (!st.year || e.start.startsWith(st.year)) && (!st.has || e.kinds.split(',').includes(st.has)) && hit(e))
       .sort((a, b) => cmp(b.start || '0', a.start || '0') || cmp(a.title, b.title));
     grid.replaceChildren(); drawn = 0; more(); recheck();
     count.replaceChildren(...[`${fmt.num(shown.length)} of ${fmt.num(list.length)} events`, st.q ? h('span.dim', ` · matching "${st.q}"`) : null].filter(Boolean));
@@ -440,9 +441,9 @@ export async function shopsView() {
   const grid = h('div.sgrid'), count = h('p.status-line', { role: 'status' });
   const save = () => store.set('shops.filter', st);
   const apply = () => {
-    const q = st.q.trim().toLowerCase();
+    const hit = near(list, st.q, s => both(s.name));
     const shown = list.filter(s => (!st.kind || (st.kind === 'event' ? s.event : !s.event)) && (!st.server || s.server === st.server)
-      && (!st.type || s.types.split(',').includes(st.type)) && (!q || both(s.name).includes(q)))
+      && (!st.type || s.types.split(',').includes(st.type)) && hit(s))
       .sort((a, b) => (a.server === b.server ? 0 : a.server === 'GL' ? -1 : 1) || cmp(b.start || '', a.start || '') || b.offers - a.offers);
     count.replaceChildren(`${fmt.num(shown.length)} of ${fmt.num(list.length)} shops`);
     nShown = shown.length;
@@ -507,13 +508,13 @@ export async function shopView(key) {
   const list = h('ul.xlist');
   const count = h('p.status-line', { role: 'status' });
   const draw = () => {
-    const q = st.q.trim().toLowerCase();
-    const shown = offers.filter(x => (!st.type || x.type === st.type) && (!q || both(x.name).includes(q)))
+    const hit = near(offers, st.q, x => both(x.name));
+    const shown = offers.filter(x => (!st.type || x.type === st.type) && hit(x))
       .sort((a, b) => (a.server === b.server ? a.price - b.price : a.server === 'GL' ? -1 : 1));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(offers.length)} offers`;
     list.replaceChildren(...shown.map(x => h('li.xrow',
       x.key ? h('a.ilink', { href: `#/item/${x.key}` }, itemIcon(R(x.key), 28), h('span', nm(x.name))) : otherLink(x) || h('span.ilink.dead', h('span.xt', TYPE_LABEL[x.type] || x.type), h('span', nm(x.name))),
-      h('span.xprice', x.amount > 1 ? h('span', `×${fmt.num(x.amount)} for `) : null, h('b.num', fmt.num(x.price)), x.server === 'JP' ? pill('JP', 'red') : null))));
+      h('span.xprice', x.amount > 1 ? h('span', `×${fmt.num(x.amount)} for `) : null, h('b.num', fmt.num(x.price)), x.limit ? h('span.dim', ` limit ${fmt.num(x.limit)}`) : null, x.server === 'JP' ? pill('JP', 'red') : null))));
   };
   const types = [...new Set(offers.map(x => x.type))];
   const chipRow = h('div.chips.static', { role: 'group', 'aria-label': 'Offer type' });
@@ -546,7 +547,7 @@ export async function shopView(key) {
     section('stock', 'Stock and prices', 'gold',
       why(`Everything this shop offered for ${d.name}, cheapest first. Tap an entry for its own page.`),
       h('div.fbar.in', input), chipRow, count, list),
-    sourcesBlock(d.sources, 'Shop stock and prices come from the game data (currency_exchange).'));
+    sourcesBlock(d.sources, offers.some(x => x.limit) ? 'Shop stock and prices come from the FFBE Wiki.' : 'Shop stock and prices come from the game data (currency_exchange).'));
 }
 
 /* ---------- the item page's "Events" section ---------- */

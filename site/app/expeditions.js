@@ -1,5 +1,6 @@
 // expeditions.js: every expedition in the Global game data, by rank: cost, time, party size, reward and bonuses.
 // Data: data/expeditions.json (built by tools/ffbe-extras.mjs).
+import { near } from './search-index.js';
 import { load, h, fmt, store, img, onInput } from './core.js';
 import { why, pill, filterSheet } from './views.js';
 import { itemIcon } from './items.js';
@@ -36,8 +37,8 @@ export async function expeditionsView() {
   const TYPES = { UNIT: 'Unit', ITEM: 'Item', KEYITEM: 'Key item', RECIPE: 'Recipe' };
   let nShown = 0; // for the filter sheet's "Show N expeditions"
   const apply = () => {
-    const q = st.q.trim().toLowerCase();
-    const shown = d.list.filter(x => (!st.rank || x.rank === st.rank) && (!st.reward || x.reward.type === st.reward) && (!q || both(x.name).includes(q) || (x.reward.name || '').toLowerCase().includes(q)));
+    const hit = near(d.list, st.q, x => both(x.name, x.reward.name));
+    const shown = d.list.filter(x => (!st.rank || x.rank === st.rank) && (!st.reward || x.reward.type === st.reward) && hit(x));
     count.textContent = `${fmt.num(shown.length)} of ${fmt.num(d.list.length)} expeditions`;
     nShown = shown.length;
     list.replaceChildren(...RANKS.filter(r => shown.some(x => x.rank === r)).map(r => rankBox(r, shown.filter(x => x.rank === r).length,

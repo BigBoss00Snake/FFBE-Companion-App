@@ -16,6 +16,7 @@ import { AILMENTS, MORE_AIL } from './fx.js';
 import { nodesOn } from './esperboard.js';
 import { waysLine } from './items.js';
 import { rulesData, reqOk } from './partyrules.js';
+import { near } from './search-index.js';
 import { nm, both } from './i18n.js';
 import { isOffline } from './offline.js';
 
@@ -412,7 +413,8 @@ function pickItem({ kind, title, hint, types, u, current, owned, gear, items, ou
     let drawN = 0;
     const draw = async () => {
       const me = ++drawN, s = q.value.trim().toLowerCase();
-      let hits = all.filter(r => (!only || have?.has(r.id)) && (!s || both(r.name).includes(s) || r.type.toLowerCase().includes(s) || (r.g?.[kind === 'equip' ? 8 : 2] || '').toLowerCase().includes(s)));
+      const near1 = near(all, s, r => `${both(r.name)} ${r.type} ${r.g?.[kind === 'equip' ? 8 : 2] || ''}`, r => both(r.name));
+      let hits = all.filter(r => (!only || have?.has(r.id)) && near1(r));
       hits.sort(sort === 'name' ? (a, b) => cmp(a.name, b.name)
         : IDX[sort] != null ? (a, b) => (b.g?.[IDX[sort]] || 0) - (a.g?.[IDX[sort]] || 0) || cmp(a.name, b.name)
           : (a, b) => (madeFor(b.g, u) - madeFor(a.g, u)) || ((have?.has(b.id) ? 1 : 0) - (have?.has(a.id) ? 1 : 0)) || (b.rarity || 0) - (a.rarity || 0) || cmp(a.name, b.name));
@@ -451,7 +453,7 @@ function pickEnh({ weapon, id, on, ENH }) {
     const toggle = e => { const i = pick.indexOf(e.id); if (i >= 0) pick.splice(i, 1); else if (pick.length < ENH.slots) pick.push(e.id); draw(); };
     const draw = () => {
       put(chosen, h('span.enh-n', `${pick.length} of ${ENH.slots} chosen`), pick.map(x => ENH.byId.get(x)).filter(Boolean).map(e => h('button.chip.sm', { type: 'button', 'data-tier': e.tier, 'aria-label': `Remove ${e.name}`, onclick() { toggle(e); } }, nm(e.name), ' ×')));
-      const s = q.value.trim().toLowerCase(), hit = all.filter(e => !s || both(e.name).includes(s) || e.fx.some(t => both(t).includes(s))), full = pick.length >= ENH.slots;
+      const s = q.value.trim().toLowerCase(), hit = all.filter(near(all, s, e => both(e.name, ...e.fx), e => both(e.name))), full = pick.length >= ENH.slots;
       put(listEl, GROUPS.map(([t, label]) => { const l = hit.filter(e => e.tier === t); return l.length ? h('section', h('h3.sub', label), h('ul.enh-l', l.map(e => h('li', h('button.enh-i', { type: 'button', 'aria-pressed': String(pick.includes(e.id)), 'data-tier': e.tier, disabled: (full && !pick.includes(e.id)) || null, onclick() { toggle(e); } },
         h('b', nm(e.name)), h('span.dim.small', e.fx.map((x, i) => [i ? h('br') : null, x]))))))) : null; }),
         hit.length ? null : h('p.dim', 'Nothing matches.'));
@@ -480,7 +482,7 @@ function pickOther({ kind, title, idx, owned, current, outBy }) {
           h('button.btn.sm', { type: 'button', onclick() { dlg.close(); } }, 'Cancel'))));
     const draw = () => {
       const s = q.value.trim().toLowerCase();
-      const hits = all.filter(r => !s || both(r.name).includes(s) || r.extra.toLowerCase().includes(s)).slice(0, 80);
+      const hits = all.filter(near(all, s, r => `${both(r.name)} ${r.extra}`, r => both(r.name))).slice(0, 80);
       listEl.replaceChildren(...(hits.length ? hits.map(r => {
         const mine = mineSet?.has(r.id), o = kind === 'esper' ? owned?.espers?.get(r.id) : null;
         return h('li.bld-opt',

@@ -29,7 +29,7 @@ import java.nio.charset.StandardCharsets;
 
 
 /**
- * The whole companion runs from the APK's assets/www folder. WebViewAssetLoader serves it at
+ * The whole companion runs from the site packed inside the APK (SitePack). WebViewAssetLoader serves it at
  * https://appassets.androidplatform.net/assets/www/, a secure origin, so the site's fetch() calls, ES modules
  * and localStorage behave as they do on the web. The WebView never reaches the internet: any other address is
  * answered with a 403 here. The only network call is the update check (UpdateChecker), made natively.
@@ -46,6 +46,44 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> pendingPick;
     /** The page currently shown (kept on the UI thread, read by the bridge, which runs on another thread). */
     private volatile String currentUrl = "";
+
+    private static SitePack site;   // one for the whole app: its packs stay open
+
+    /** The index is read on the first request, on the WebView's own thread. */
+    private SitePack site() throws java.io.IOException {
+        synchronized (MainActivity.class) {
+            if (site != null) return site;
+            android.content.res.AssetManager am = getApplicationContext().getAssets();
+            String[] names = am.list("pack");
+            int n = 0;
+            for (String s : names) if (s.endsWith(".pack")) n++;
+            SitePack.Source[] packs = new SitePack.Source[n];
+            for (int i = 0; i < n; i++) {
+                final android.content.res.AssetFileDescriptor fd = am.openFd("pack/site-" + i + ".pack");   // stored as is in the APK
+                final long base = fd.getStartOffset();
+                packs[i] = (buf, off, len, pos) -> {
+                    try { return android.system.Os.pread(fd.getFileDescriptor(), buf, off, len, base + pos); }
+                    catch (android.system.ErrnoException e) { throw new java.io.IOException(e); }
+                };
+            }
+            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(am.open("pack/index.txt"), StandardCharsets.UTF_8))) {
+                return site = new SitePack(r, packs);
+            }
+        }
+    }
+
+    private WebResourceResponse siteFile(String path) {
+        try {
+            java.io.InputStream in = site().open(path);
+            if (in != null) {
+                String mime = SitePack.mime(path);
+                return new WebResourceResponse(mime, SitePack.isText(mime) ? "utf-8" : null, in);
+            }
+        } catch (java.io.IOException e) {
+            android.util.Log.e("FFBE", "site file " + path, e);
+        }
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -85,7 +123,7 @@ public class MainActivity extends Activity {
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/www/", this::siteFile)   // the address every version has used: saved data belongs to it
                 .build();
 
         web.setWebViewClient(new WebViewClient() {

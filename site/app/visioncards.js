@@ -6,7 +6,7 @@ import { section, why, pill, quick, fold, jumpBar, sourcesBlock, archiveNote, no
 import { shopCards } from './events.js';
 import { isOffline } from './offline.js';
 import { nm, both, LANG } from './i18n.js';
-import { readTags, finder, knownTicks, strength, norm } from './itemfx.js';
+import { readTags, finder, findRows, knownTicks, strength, norm } from './itemfx.js';
 
 export const vcIndex = once(() => load('data/visioncards.json').then(ix => rows(ix)));
 const KINDS = { summon: 'Summon pools', shop: 'Exchange shops', quest: 'Quest rewards', awaken: 'Unit awakening' };
@@ -44,14 +44,11 @@ export async function vcsView() {
   let nShown = 0; // for the filter sheet's "Show N vision cards"
   const newest = (a, b) => (a.server === b.server ? 0 : a.server === 'EO' ? -1 : b.server === 'EO' ? 1 : a.server === 'GL' ? -1 : 1) || Number(b.id) - Number(a.id);
   const apply = () => {
-    const F = finder(X, st, FX_GROUPS), hits = new Map();
-    const shown = list.filter(v => {
+    const pass = v => {
       if ((st.server && v.server !== st.server) || (st.kind && !v.kinds.split(',').includes(st.kind)) || (st.stat && !v.top.split(' ').some(x => x.startsWith(`${st.stat}+`)))) return false;
       if (st.unit && (!!v.units || /awaken|unit/i.test(v.acquisition)) !== (st.unit === 'yes')) return false;
-      if (!F.on) return true;
-      const m = F.test(v.id, textOf(v)); if (m) hits.set(v, m);
-      return !!m;
-    });
+      return true;
+    }, { shown, hits } = findRows(X, st, FX_GROUPS, list, { key: v => v.id, text: textOf, name: v => both(v.name), pass });
     const ids = v => hits.get(v)?.ids || [], byFx = st.sort === 'auto' && shown.some(v => ids(v).length);
     if (byFx) { const w = new Map(shown.map(v => [v, [hits.get(v)?.name ? 1 : 0, strength(X, v.id, ids(v))]])); shown.sort((a, b) => w.get(b)[0] - w.get(a)[0] || w.get(b)[1] - w.get(a)[1] || newest(a, b)); }
     else shown.sort(st.sort === 'name' ? (a, b) => cmp(a.name, b.name) : newest);
@@ -136,8 +133,8 @@ export async function vcView(id) {
 
   // How to get, as on unit and item pages: unit awakenings (the unit's picture, linked to it), shops (their banner or
   // currency, linked to the shop), then quest rewards and the wiki's notes
-  const awakenCards = awaken.map(g => getCard({ tag: 'Unit awakening', tone: 'nv', href: g.uid ? `#/unit/${g.uid}` : null, title: g.unit,
-    art: plateArt(g.icon ? img(g.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, g.unit),
+  const awakenCards = awaken.map(g => getCard({ tag: 'Unit awakening', tone: 'nv', href: g.uid ? `#/unit/${g.uid}` : null, title: nm(g.unit),
+    art: plateArt(g.icon ? img(g.icon, '', { w: 84, h: 57, cls: 'uic' }) : null, nm(g.unit)),
     badges: [srvPill(g.server)],
     meta: `Awakening it to EX${g.step} gives the card${g.n > 1 ? ` ×${g.n}` : ''}` }));
   const shopCardsOut = await shopCards(shops.filter(g => g.shop).map(g => ({ shop: g.shop, shopName: g.shopName, price: g.price, amount: g.amount, server: g.server })));

@@ -2,6 +2,7 @@
 // what you read last, recommended guides and category tabs. Data: data/handbook.json (index) and data/handbook/<id>.json,
 // written by tools/ffbe-handbook.mjs from the reviewed guides in tools/handbook/.
 import { load, h, fmt, store, onInput } from './core.js';
+import { respell } from './search-index.js';
 import { LANG } from './i18n.js';
 import { why, pill, jumpBar, sourcesBlock, notFound } from './views.js';
 
@@ -23,7 +24,13 @@ const tblKind = t => { const n = t.head.length, long = t.rows.some(r => r.some(c
 
 /* search: words matched at word starts; title and tags weigh most, then headings and summary, then the text */
 const words = s => String(s).toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-function searchGuides(list, q) {
+let vocab; // the guides' own words, to put a misspelt one right
+function searchGuides(list, q0) {
+  const r = findGuides(list, q0); if (r.length || !words(q0).length) return r;
+  if (!vocab) { vocab = new Map(); for (const g of list) for (const w of words([g.title, g.tags.join(' '), g.heads.join(' '), g.summary, g.text].join(' '))) vocab.set(w, (vocab.get(w) || 0) + 1); }
+  return findGuides(list, respell(q0, vocab));
+}
+function findGuides(list, q) {
   const qs = words(q);
   if (!qs.length) return [];
   const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, hits = (x, w) => x.startsWith(w) || (CJK.test(w) && x.includes(w)); // Japanese has no spaces between words

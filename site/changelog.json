@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2027-01-01",
+    "changes": [
+      "Account, Story: track side quests, chests, vault strongboxes and keys, missions, recipes, espers and Colosseum rounds for every place.",
+      "New story map: tap through the game's own maps to see what is left. Places you have not reached stay hidden unless you turn spoilers on.",
+      "Towns have a description, shops with prices and marked maps. Missions show their challenges, rewards, enemies, bosses with HP and weaknesses, and drops. Colosseum rounds show who you fight.",
+      "Units: story units such as Lid, Nichol and Runda say which season and quest gives them, and event reward units name their event.",
+      "Search forgives typos and missing or extra spaces, in the main search and in every list.",
+      "Units: EX awakenings show what they give, and 78 more units have a release date.",
+      "Shops: the 13 Obnixus Drop shops, with prices and limits.",
+      "Items: unit prisms, vault keys, the slate pieces of Madam's Manor and about 120 other items now say where they come from.",
+      "Exvius Offline: 57 summon and event banners show their newer picture.",
+      "Android: the app now keeps its files in a few packed ones, so it can keep growing."
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-24",
     "changes": [

@@ -165,6 +165,9 @@ export async function buildDetails({ ROOT, DATA, CACHE, archive, itemIdx, unitId
   const best = collectBestiary({ ROOT, fights, eventOf, missionMst, tMission, T, reward, resOf, racesOf, en, CJK });
   await writeJson(path.join(ROOT, 'tools', 'cache', 'offline', 'bestiary-raw.json'), best.out);
   console.log(best.line);
+  // each quest's own enemies and drops, for the missions of the story tracker (tools/ffbe-story-info.mjs): { M, R, m: { mission: [foes, loot, remade by the offline app] } }
+  { const t = fights.tables(), m = {}; for (const id of fights.missions()) { const b = fights.read(id, t); if (b?.foes.length) m[id] = [b.foes, b.loot, fights.changed(id) ? 1 : 0]; }
+    await writeJson(path.join(ROOT, 'tools', 'cache', 'offline', 'mission-foes.json'), { M: t.M, R: t.R, m }); }
   // the same for the event pages on the Official side, from the original game's fights only
   console.log(officialFights({ DATA, fights, events, byArea, pictured: sp => !!sp && existsSync(path.join(DATA, '..', 'assets', 'monsters', `${sp}.webp`)), missionName: m => { const n = tMission.get(m) || missionMst.get(m)?.G4L0YIB2 || ''; return CJK.test(n) ? '' : n.replace(/\u001a/g, '').replace(/\s*<br\s*\/?>\s*/gi, ' ').trim(); } }));
 

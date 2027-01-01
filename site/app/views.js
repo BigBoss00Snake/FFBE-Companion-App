@@ -4,7 +4,7 @@ import { G, load, rows, h, img, fmt, odds, store, cmp, toast, edgeFade, search, 
 import { itemIcon } from './items.js';
 import * as O from './offline.js';
 import { unitIndex } from './units.js';
-import { packEntries, unpackEntries } from './search-index.js';
+import { near, packEntries, unpackEntries } from './search-index.js';
 import { tr, nm, both } from './i18n.js';
 import { suggest, amount, shownFx, ONE } from './itemfx.js';
 
@@ -469,14 +469,14 @@ export function searchBox(where, value = '') {
       const groups = new Map();
       res.forEach(r => (groups.get(r.entry.type) || groups.set(r.entry.type, []).get(r.entry.type)).push(r));
       let gi = 0;
-      return [...[...groups].map(([type, all]) => {
+      return [res[0].readAs ? h('p.sg-none', 'Showing the closest names') : null, ...[...groups].map(([type, all]) => {
         const hid = `${list.id}-g${gi++}`, shown = all.slice(0, SG_CAP[type] || 8);
         return h('div.sg-g', { role: 'group', 'aria-labelledby': hid },
           h('div.sg-h', { id: hid }, PLURAL[type] || type, h('span.count', all.length)),
           shown.map(r => h('a.sg-o', { href: r.entry.route, role: 'option' },
             r.entry.icon ? img(r.entry.icon, '', { w: 28, h: 28 }) : h('span.sg-ph'),
             h('span.sg-n', nm(r.entry.name), r.entry.category ? h('span.sg-d', r.entry.category) : null))));
-      }), h('a.sg-all', { href: `#/search?q=${encodeURIComponent(q)}`, role: 'option' }, `See all ${res.length} result${res.length === 1 ? '' : 's'}`)];
+      }), h('a.sg-all', { href: `#/search?q=${encodeURIComponent(q)}`, role: 'option' }, `See all ${res.length} result${res.length === 1 ? '' : 's'}`)].filter(Boolean);
     },
   });
   // a narrow box (the header on a phone in portrait) says just "Search", so the word is never cut off
@@ -493,7 +493,7 @@ export const searchEntries = once(() => load('data/search.json')
 
 export async function searchView(q) {
   const res = search(await searchEntries(), q);
-  const typo = res.find(r => r.readAs);
+  const typo = res[0]?.readAs ? res[0] : null; // only when the best one is a guess
   const groups = {};
   res.forEach(r => (groups[r.entry.type] ??= []).push(r));
   return h('div.page',
@@ -679,8 +679,8 @@ function filterSheet(sectionsIn, st, onChange, total, o = {}) {
     const find = opts.length > 16 ? h('input.search-in.local.fs-find', { type: 'search', placeholder: `Find in ${g.label.toLowerCase()}`, 'aria-label': `Find in ${g.label}`, autocomplete: 'off', value: findText.get(g.key) || '' }) : null;
     const fill = () => {
       if (find) findText.set(g.key, find.value);
-      const q = (find?.value || '').trim().toLowerCase();
-      list.replaceChildren(...opts.filter(([v, t]) => !q || both(String(t)).includes(q) || cur.includes(v)).map(([v, t, ic, n]) => {
+      const hit = near(opts, find?.value || '', o => both(String(o[1])));
+      list.replaceChildren(...opts.filter(o => hit(o) || cur.includes(o[0])).map(([v, t, ic, n]) => {
         const on = cur.includes(v), pic = ic || choiceIcon(t);
         return h('button.fs-o', { type: 'button', role: g.multi ? 'checkbox' : 'radio', 'aria-checked': String(on), onclick() { if (on) take(g, v); else { st[g.key] = g.multi ? [...chosen(g), v] : v; changed(g.key); } } },
           h('i', { 'aria-hidden': 'true' }), pic ? img(pic, '', { w: 22, h: 22 }) : icons ? h('span.fs-noic', { 'aria-hidden': 'true' }) : null, h('span', t), n != null ? h('small', fmt.num(n)) : null);

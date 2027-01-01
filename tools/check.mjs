@@ -167,7 +167,7 @@ if (cmd === 'pages') {
   // the pages that are not a record's: lists and tools, on both sides, with My Box empty and filled (My Box failed for a day
   // without any check opening it: 2026-12-13)
   for (const side of ['official', 'offline']) {
-    for (const route of ['', 'units', 'items', 'item/lapis', 'bestiary', 'skills', 'banners', 'events', 'shops', 'visioncards', 'espers', 'expeditions', 'team', 'about', 'search?q=rain', 'account', 'account?tab=units', 'account?tab=story', 'account?tab=events', 'account?tab=records', 'account?tab=custom', 'account?tab=save', 'box']) list.push({ kind: 'main page', side, route });
+    for (const route of ['', 'units', 'items', 'item/lapis', 'bestiary', 'skills', 'banners', 'events', 'shops', 'visioncards', 'espers', 'expeditions', 'team', 'about', 'search?q=rain', 'account', 'account?tab=units', 'account?tab=story', 'map', 'map?w=1&r=11', 'account?tab=events', 'account?tab=records', 'account?tab=custom', 'account?tab=save', 'box']) list.push({ kind: 'main page', side, route });
     for (const route of ['box', 'box/100000102', 'box/216000207', 'team']) list.push({ kind: 'main page, filled box', side, route, box: true, ...(route.startsWith('box') ? { expect: route.includes('0102') ? 'Rain' : 'Jill Warrick' } : {}) });
   }
   for (const x of fresh) put(x.kind, x.id, records.get(x.kind).get(x.id));
@@ -220,4 +220,7 @@ for (const l of ['ja', 'id', 'es']) for (const [tool, ...args] of [['lang-check.
 // is everything the sources have on the site, and does it link up (tools/check-links.mjs, 2026-12-17)
 console.log('');
 const lr = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'check-links.mjs')], { stdio: 'inherit' });
-if (sr.status || gr.status || lr.status || langBad) process.exit(1);
+// sections: what the new Exvius Offline release moved, and is everything here where it has it (tools/eo-moves.mjs, 2026-12-31)
+console.log('');
+const mr = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'eo-moves.mjs')], { stdio: 'inherit' });
+if (sr.status || gr.status || lr.status || mr.status || langBad) process.exit(1);

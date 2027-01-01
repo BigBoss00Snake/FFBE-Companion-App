@@ -48,7 +48,7 @@ const FILES = [
   'data/latest.json', `release/notes-${PIN.version}.md`,
   'source/server/summon/index.json',
   'source/server/content/unit_name_repair.json', 'source/server/content/permanent_shops.json',
-  'source/server/global_bundles.json', 'source/server/event_archive.json',
+  'source/server/global_bundles.json', 'source/server/colosseum_encounters.json', 'source/server/colosseum_names.json', 'source/server/event_archive.json',
   // reward sources (added 2026-12-07)
   'source/server/content/field_harvests.json', 'source/server/content/field_treasures.json', 'source/server/content/clash_level_rewards.json',
   'source/server/login_calendar.json', 'source/server/content/trust_exchange.json', 'source/server/content/fortuna_rewards.json',
